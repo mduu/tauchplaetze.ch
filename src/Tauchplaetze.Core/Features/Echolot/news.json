@@ -1,5 +1,26 @@
 [
   {
+    "date": "2026-11-29",
+    "texts": {
+      "de": {
+        "title": "Ein neues Logo",
+        "text": "tauchplaetze.ch hat ein neues Logo: ein Kartenpin, halb mit Wasser gefüllt, in dem Luftblasen aufsteigen. Der Pin steht für den Platz, Wasser und Blasen stehen für das Tauchen."
+      },
+      "en": {
+        "title": "A new logo",
+        "text": "tauchplaetze.ch has a new logo: a map pin, half filled with water, with air bubbles rising in it. The pin stands for the site, water and bubbles stand for diving."
+      },
+      "fr": {
+        "title": "Un nouveau logo",
+        "text": "tauchplaetze.ch a un nouveau logo : une épingle de carte à moitié remplie d’eau, dans laquelle montent des bulles d’air. L’épingle représente le site, l’eau et les bulles la plongée."
+      },
+      "it": {
+        "title": "Un nuovo logo",
+        "text": "tauchplaetze.ch ha un nuovo logo: un segnaposto riempito a metà d’acqua, in cui salgono bolle d’aria. Il segnaposto indica il sito, acqua e bolle indicano l’immersione."
+      }
+    }
+  },
+  {
     "date": "2026-11-28",
     "texts": {
       "de": {

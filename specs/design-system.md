@@ -86,15 +86,28 @@ Die Stufen unterscheiden sich in der **Helligkeit**, nicht nur im Farbton. Der I
 
 ## Logo und Favicon
 
-Entwurf vom 17.10.2026, generiert mit Gemini. Die Quellen liegen in `assets/logo/` (PNG und Pixelmator).
+Das Logo ist ein Kartenpin, zur Hälfte mit Wasser gefüllt. Im Wasser steigen drei Luftblasen auf. Der Pin steht für «Platz», Wasser und Blasen stehen für «Tauchen». Entscheid Marc, 29.11.2026, nach mehreren Entwurfsrunden und einer kleinen Umfrage.
+
+- Farben: nur `--color-primary`, `--color-surface-raised` und `--color-bg`. Kein Orange.
+- Das Logo ist eine Vektorgrafik. Die Quellen liegen in `assets/logo/`.
+- Das Logo zeigt nie eine Flasche zusammen mit Flossen und Maske.
 
 | Datei | Verwendung |
 |---|---|
-| `logo_large2.png` | Logo ohne Text: Berge, Seeschichten, Flosse, oranger Punkt. Im Kopf der Seite neben der Wortmarke (`wwwroot/img/logo-128.webp`, 64 px hoch). |
-| `favicon.png` | Vereinfachte Form für kleine Grössen: Welle und Flosse im Kreis. Daraus `favicon.ico` (16, 32, 48 px), `icons/favicon-32.png` und `icons/apple-touch-icon.png` (180 px). |
-| `logo_large_preview.jpg` | Idee für Kopf und Wortmarke. Kein Asset für die Seite. |
+| `assets/logo/logo.svg` | Logo ohne Text. Kopie in `wwwroot/img/logo.svg`: im Kopf der Seite neben der Wortmarke (64 px, auf dem Handy 37 px) und im Kopf von Plattform und Moderation (32 px). |
+| `assets/logo/favicon.svg` | Vereinfachte Form für kleine Grössen: kräftigerer Rand, zwei grössere Blasen. Kopie in `wwwroot/icons/favicon.svg`. |
 
-- Das Logo ist ein Rasterbild. Für scharfe Darstellung in jeder Grösse soll später eine SVG-Fassung entstehen.
+Aus den Quellen erzeugte Rasterbilder in `wwwroot`:
+
+| Datei | Quelle | Verwendung |
+|---|---|---|
+| `favicon.ico` (16, 32, 48 px), `icons/favicon-32.png` | `favicon.svg` | Browser ohne SVG-Favicon |
+| `icons/favicon-192.png` | `logo.svg` | grosses Symbol |
+| `icons/apple-touch-icon.png` (180 px) | `logo.svg` auf `--color-bg` | Startbildschirm |
+| `img/logo-128.png` | `logo.svg` | Logo in den strukturierten Daten und im README |
+| `img/og-default.png` (1200 × 630) | `logo.svg`, Wortmarke, «Wo tauchen wir heute?» | Standardbild für Open Graph (`seo.md`) |
+
+- Wer das Logo ändert, ändert die SVG-Quellen und erzeugt alle Rasterbilder neu.
 
 ## Typografie
 
@@ -128,7 +141,7 @@ Layout: Raster mit `repeat(auto-fit, minmax(min(100%, 440px), 1fr))` für zweisp
 
 | Komponente | Beschreibung |
 |---|---|
-| `SiteHeader` | Logo (Kreis mit Bergen, Seeschichten und Flosse, oranger Punkt), Wortmarke «tauchplaetze.ch» in Bricolage Grotesque, Navigation, Sprachwahl |
+| `SiteHeader` | Logo (Kartenpin mit Wasser und Luftblasen, siehe «Logo und Favicon»), Wortmarke «tauchplaetze.ch» in Bricolage Grotesque, Navigation, Sprachwahl |
 | `DayPills` | Tagesauswahl. Aktiv: Cyan gefüllt, dunkler Text. Inaktiv: Rahmen `--color-border-strong`. Höhe ≥ 46 px. |
 | `BestPickCard` | Seequerschnitt-Illustration oben, darunter Name, Index, Kacheln, Begründung, Aktionen |
 | `LakeCrossSection` | SVG: Schichten, Wellenlinie, Temperaturen, Felswand. Mit Ober- und Unterkante (Beste Wahl) die Sprungschicht als Band in Signal-Orange in Tiefe (0 bis 40 m), Kanten als Linien, links die Tiefen «12 m» und «18 m» in Orange (Mono); liegen die Kanten näher als 4 m, eine Beschriftung «13–14 m». Durchmischt: kein Band, «Keine Sprungschicht, der See ist durchmischt». Ohne Werte (Platzhalter) die gestrichelte Linie als Illustration. |
