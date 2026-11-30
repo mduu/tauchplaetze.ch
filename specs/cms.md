@@ -6,7 +6,7 @@ Es gibt drei Bereiche (Entscheid Marc, 19.10.2026: «reine Admin-Features auf /p
 |---|---|---|
 | **Website** mit Bearbeiten-Modus (`/{lang}/tauchplaetze/{slug}/bearbeiten`), «Neuen Platz vorschlagen» (`/{lang}/tauchplaetze/neu`) und «Meine Vorschläge» im Profil | alle Angemeldeten | Layout und Design der Website. Nur diese zwei Seiten sind interaktiv (ADR-001, Nachtrag 19.10.2026). |
 | **Moderation** `/admin` | Moderatoren und Admins | MudBlazor, Seitenleiste |
-| **Plattform** `/platform` | nur Admins | MudBlazor, Navigation oben, Kopf mit orangem Strich |
+| **Plattform** `/platform` | nur Admins | MudBlazor, Navigation oben, Kopf mit orangem Strich. Bis 760 px Breite zweizeilig: Marke und Links rechts oben, die Navigation darunter über die ganze Breite und seitlich scrollbar; der Kopf scrollt mit. Tabellen werden auf dem Handy zu Karten (Entscheid Marc, 30.11.2026) |
 
 Mitwirkende sehen die Moderation nicht (403). Sie bearbeiten und schlagen Plätze nur auf der Website vor. Auch die Versionen eines Platzes im CMS (`/admin/plaetze/{id}/versionen`) sind nur für die Moderation. «Meine Vorschläge» verlinkt auf die öffentliche History des Platzes. Der Editor im CMS bleibt der Moderation, zum Beispiel für die Felder «nur Moderation». Hinweise bearbeiten alle im Bearbeiten-Modus der Website (`ux.md`).
 

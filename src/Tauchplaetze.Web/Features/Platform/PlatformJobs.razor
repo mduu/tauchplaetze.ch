@@ -31,17 +31,22 @@ else
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="@L["Jobs_Column_Job"]" data-job="@context.Job">
-                <MudLink OnClick="() => Toggle(context.Job)" Typo="Typo.body2">@L[$"Job_{context.Job}"]</MudLink>
-                <MudText Typo="Typo.caption" Class="d-block">@Schedule(context.Schedule)</MudText>
+                <div class="job-cell">
+                    <MudLink OnClick="() => Toggle(context.Job)" Typo="Typo.body2">@L[$"Job_{context.Job}"]</MudLink>
+                    <MudText Typo="Typo.caption" Class="d-block">@Schedule(context.Schedule)</MudText>
+                </div>
             </MudTd>
             <MudTd DataLabel="@L["Jobs_Column_State"]">
-                <JobStateChip State="@State(context)" />
-                @if (context.RunningSince is { } since)
-                {
-                    <MudText Typo="Typo.caption" Class="d-block">@L["Jobs_Since", SwissClock.Time(since)]</MudText>
-                }
+                <div class="job-cell">
+                    <JobStateChip State="@State(context)" />
+                    @if (context.RunningSince is { } since)
+                    {
+                        <MudText Typo="Typo.caption" Class="d-block">@L["Jobs_Since", SwissClock.Time(since)]</MudText>
+                    }
+                </div>
             </MudTd>
             <MudTd DataLabel="@L["Jobs_Column_LastRun"]">
+                <div class="job-cell">
                 @if (context.LastRun is { } last)
                 {
                     <span>@SwissClock.DateTime(last.StartedAt)</span>
@@ -55,15 +60,18 @@ else
                 {
                     <MudText Typo="Typo.caption" Class="d-block">@L["Jobs_LastDay", context.RunsLastDay, context.FailuresLastDay]</MudText>
                 }
+                </div>
             </MudTd>
-            <MudTd DataLabel="@L["Jobs_Column_Result"]">@Result(context.LastRun)</MudTd>
+            <MudTd DataLabel="@L["Jobs_Column_Result"]"><div class="job-cell">@Result(context.LastRun)</div></MudTd>
             <MudTd DataLabel="@L["Jobs_Column_NextRun"]">@(context.NextRun is { } next && context.Enabled ? SwissClock.DateTime(next) : "–")</MudTd>
             <MudTd DataLabel="@L["Jobs_Column_Backlog"]">
-                @Backlog(context)
-                @if (context.Progress is { Total: > 0 } progress)
-                {
-                    <MudProgressLinear Value="@(100.0 * progress.Done / progress.Total)" Class="mt-1" />
-                }
+                <div class="job-cell">
+                    @Backlog(context)
+                    @if (context.Progress is { Total: > 0 } progress)
+                    {
+                        <MudProgressLinear Value="@(100.0 * progress.Done / progress.Total)" Class="mt-1" />
+                    }
+                </div>
             </MudTd>
         </RowTemplate>
         <ChildRowContent>
