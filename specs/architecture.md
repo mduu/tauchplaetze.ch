@@ -275,6 +275,7 @@ Razor-Komponenten und Seiten heissen englisch (`DiveSitePage`, `ForecastRanking`
 - `TreatWarningsAsErrors`, `Nullable` und Code-Stil im Build sind an (`Directory.Build.props`, `.editorconfig`). Ein überflüssiges `using` ist ein Fehler.
 - Package Versions zentral in `Directory.Packages.props`.
 - `CancellationToken ct` wird durchgereicht.
+- **Zeit nur über `TimeProvider`.** `DateTime.Now`, `DateTime.UtcNow`, `DateTime.Today`, `DateTimeOffset.Now` und `DateTimeOffset.UtcNow` sind in Core und Web gesperrt (RS0030, `src/BannedSymbols.txt`, im Build erzwungen).
 
 ### Code-Dokumentation
 

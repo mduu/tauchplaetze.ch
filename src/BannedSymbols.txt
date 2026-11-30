@@ -1,0 +1,5 @@
+P:System.DateTimeOffset.UtcNow;TimeProvider verwenden (architecture.md, «C#»)
+P:System.DateTimeOffset.Now;TimeProvider verwenden (architecture.md, «C#»)
+P:System.DateTime.UtcNow;TimeProvider verwenden (architecture.md, «C#»)
+P:System.DateTime.Now;TimeProvider verwenden (architecture.md, «C#»)
+P:System.DateTime.Today;TimeProvider verwenden (architecture.md, «C#»)

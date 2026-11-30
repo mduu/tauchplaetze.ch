@@ -39,6 +39,8 @@ internal static class StartupTiming
     private static TimeSpan SinceProcessStart()
     {
         using var process = Process.GetCurrentProcess();
+#pragma warning disable RS0030 // Process.StartTime ist lokale Systemzeit, ein TimeProvider passt nicht dazu.
         return DateTime.Now - process.StartTime;
+#pragma warning restore RS0030
     }
 }

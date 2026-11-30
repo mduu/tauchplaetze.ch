@@ -8,7 +8,7 @@ namespace Tauchplaetze.Web.CrossCutting.Jobs;
 /// Führt einen Lauf in einem eigenen Scope aus und meldet Start und Ende an den Core (`cms.md`, «Jobs»). Enthält keine Fachlogik (ADR-006).
 /// Eine Exception des Laufs geht nach dem Melden an den Worker zurück, damit sein Log gleich bleibt (Alerts suchen diese Texte).
 /// </summary>
-internal sealed class JobRunner(IServiceScopeFactory scopes, ILogger<JobRunner> logger)
+internal sealed class JobRunner(IServiceScopeFactory scopes, TimeProvider time, ILogger<JobRunner> logger)
 {
     public async Task Run(JobName job, Func<IServiceProvider, CancellationToken, Task<JobResult>> work, CancellationToken ct)
     {
@@ -40,7 +40,7 @@ internal sealed class JobRunner(IServiceScopeFactory scopes, ILogger<JobRunner> 
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             logger.LogWarning(ex, "Start of job {Job} could not be recorded", job);
-            return DateTimeOffset.UtcNow;
+            return time.GetUtcNow();
         }
     }
 
