@@ -51,13 +51,12 @@ internal class GenerateTerrainsHandler(
         return new GenerateTerrainsResult(sites.Count, ready, changed);
     }
 
-    /// <remarks>Die Ansicht ändert sich mit einer neuen Datei oder wenn der Eintrag den Rückfall neu ersetzt oder nicht mehr ersetzt (<see cref="TerrainView"/>).</remarks>
+    /// <remarks>Die Seite des Platzes ändert sich nur mit einer anderen Datei.</remarks>
     private async Task<(SiteTerrain Terrain, bool ViewChanged)> Generate(Guid siteId, double latitude, double longitude, CancellationToken ct)
     {
         var grid = TerrainGrid.Around(latitude, longitude);
         var terrain = await dbContext.SiteTerrains.SingleOrDefaultAsync(t => t.DiveSiteId == siteId, ct);
         var previousFile = terrain?.File;
-        var before = TerrainView.Of(terrain);
         if (terrain is null)
         {
             terrain = new SiteTerrain { DiveSiteId = siteId };
@@ -91,7 +90,7 @@ internal class GenerateTerrainsHandler(
         }
 
         logger.LogInformation("Terrain for dive site {DiveSiteId}: {Status} ({Lake})", siteId, terrain.Status, terrain.Lake);
-        return (terrain, TerrainView.Of(terrain) != before);
+        return (terrain, terrain.File != previousFile);
     }
 
     /// <remarks>Zwei Plätze mit gleichem Ausschnitt teilen eine Datei. Ein Fehler beim Löschen hält den Lauf nicht auf.</remarks>

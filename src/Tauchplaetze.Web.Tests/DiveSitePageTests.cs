@@ -45,7 +45,8 @@ public class DiveSitePageTests : IClassFixture<WebApp>
     {
         this.app = app;
         app.DiveSites.Add(Slug, new DiveSiteLookup.Found(new DiveSiteDetails(
-            Guid.NewGuid(), Slug, "Riff Williams", "zuerichsee", "Zürichsee", WaterBodyType.Lake, "Herrliberg", "ZH", 47.2849, 8.6085, 0, DateTimeOffset.UtcNow, [], [], OtherNames: ["Grosser Parkplatz", "Seeterrasse"])));
+            Guid.NewGuid(), Slug, "Riff Williams", "zuerichsee", "Zürichsee", WaterBodyType.Lake, "Herrliberg", "ZH", 47.2849, 8.6085, 0, DateTimeOffset.UtcNow, [], [], OtherNames: ["Grosser Parkplatz", "Seeterrasse"],
+            Terrain: new SiteTerrainGrid("2687400_1239200-ab12.bin", 2687400, 1239200, 201, 2))));
         app.DiveSites.Add(WithForecast, new DiveSiteLookup.Found(new DiveSiteDetails(
             ForecastSiteId, WithForecast, "Platz mit Prognose", "zuerichsee", "Zürichsee", WaterBodyType.Lake, "Herrliberg", "ZH", 47.28, 8.6, 0, DateTimeOffset.UtcNow,
             [new SiteNotice(NoticeKind.Closure, "Tauchplatz gesperrt wegen Bauarbeiten.", new DateOnly(2027, 4, 1), true), new SiteNotice(NoticeKind.Info, "Parking payant.", null, false)],
@@ -182,7 +183,7 @@ public class DiveSitePageTests : IClassFixture<WebApp>
 
         // Assert
         Assert.Contains("data-3d-stage", lake);
-        Assert.Matches("data-terrain=\"terrain/[0-9_]+(\\.[a-z0-9]+)?\\.bin\"", lake);
+        Assert.Contains("data-terrain=\"/3d/2687400_1239200-ab12.bin\"", lake);
         Assert.Contains("Riff Williams in 3D ansehen", lake);
         Assert.DoesNotContain("data-3d-stage", river);
     }
