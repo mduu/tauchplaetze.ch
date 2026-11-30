@@ -42,4 +42,18 @@ public class MailTemplateTests
         // Assert
         Assert.Equal(subject, Assert.Single(mail.Sender.Sent).Subject);
     }
+
+    [Fact]
+    public async Task Der_Vorschlag_eines_neuen_Platzes_sagt_es_im_Betreff()
+    {
+        // Arrange
+        var mail = new TestMail();
+        await mail.Dispatcher.Enqueue("bert@example.org", "de", new ProposalPendingMail("Bert", "Anna", "Bäbigartä", true, null, "https://tauchplaetze.test/admin/vorschlaege"), TestContext.Current.CancellationToken);
+
+        // Act
+        await mail.Process();
+
+        // Assert
+        Assert.Equal("Neuer Platz «Bäbigartä» vorgeschlagen – wartet auf Freigabe", Assert.Single(mail.Sender.Sent).Subject);
+    }
 }

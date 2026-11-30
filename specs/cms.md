@@ -13,7 +13,7 @@ Mitwirkende sehen die Moderation nicht (403). Sie bearbeiten und schlagen Plätz
 | Pfad | Inhalt | Wer |
 |---|---|---|
 | `/{lang}/tauchplaetze/{slug}/bearbeiten` | Bearbeiten-Modus: Name und Ort, Bewertungen mit Legende, Texte pro Sprache, Einstiege und Orte, Tauchskizze, Fotos, Kommentar (`ux.md`, «Bearbeiten-Modus») | alle Angemeldeten |
-| `/{lang}/tauchplaetze/neu` | Neuen Platz vorschlagen: Name, Gewässer, Koordinate per Karte, Gemeinde, Kanton, Kommentar (`ux.md`, «Neuer Platz») | alle Angemeldeten |
+| `/{lang}/tauchplaetze/neu` | Neuen Platz vorschlagen: Name, Gewässer, Koordinate per Karte, Gemeinde, Kanton, freiwillig Texte, Tiefe und Bewertungen, Kommentar (`ux.md`, «Neuer Platz») | alle Angemeldeten |
 | `/{lang}/account/proposals` | Meine Vorschläge | alle Angemeldeten |
 | `/admin` | Übersicht: Plätze, offene Vorschläge | Moderatoren, Admins |
 | `/admin/plaetze` | Liste mit Suche, Status, Ausbaustufe, Datenstufe, offenen Vorschlägen | Moderatoren, Admins |
@@ -149,7 +149,7 @@ Mails gehen über die Mail-Queue (ADR-010), formatiert mit gemeinsamem Layout un
 
 | Ereignis | Empfänger | Inhalt |
 |---|---|---|
-| Mitwirkende schlagen eine Änderung oder einen neuen Platz vor | alle Moderatoren und Admins | Platz, Autorin, Kommentar, Link auf «Vorschläge» |
+| Mitwirkende schlagen eine Änderung oder einen neuen Platz vor | alle Moderatoren und Admins | Platz, Autorin, Kommentar, Link auf «Vorschläge». Der Betreff unterscheidet «Neuer Platz … vorgeschlagen» und «Neuer Vorschlag zu …» |
 | Ein Vorschlag wird freigegeben | Autorin oder Autor | Link auf den Platz |
 | Ein Vorschlag wird abgelehnt | Autorin oder Autor | Begründung als Zitat |
 | Der Import des SUSV findet neue, geänderte oder entfernte Einträge (`ImportSusvEntries`) | alle Moderatoren und Admins, eine Mail pro Lauf | Zahl und Titel der Einträge pro Gruppe (neu, geändert, entfernt), Link auf `/admin/susv` |
@@ -168,7 +168,7 @@ Konto-Mails (Bestätigung, Passwort) und das Kontaktformular nutzen dasselbe Lay
 ### Was Mitwirkende dürfen
 
 - Texte, Bewertungen, Einstiege und Lage eines bestehenden Platzes ändern.
-- Einen neuen Platz vorschlagen (Name, Koordinate, Gewässer).
+- Einen neuen Platz vorschlagen (Name, Koordinate, Gewässer). Freiwillig dazu Texte in einer Sprache, Max. Tiefe, Zugang, Eigenschaften und Bewertungen (`NewSiteDetails`). Einen Hinweis zum Tauchverbot übernimmt der Core dabei nicht.
 - Fotos hochladen. Dabei bestätigen sie, dass sie die Rechte haben und tauchplaetze.ch das Foto mit Namensnennung zeigen darf. Ein Foto ist erst nach der Freigabe der Version öffentlich, die es verwendet.
 - Nicht: archivieren, Slugs ändern, Prognose ausschalten, Satellitenpunkt setzen, Gewässer und Stationen ändern, Schwellen des Abflusses setzen. Der Core übernimmt diese Felder bei Vorschlägen von Mitwirkenden aus der aktuellen Version (`Proposals.ProtectModeratorFields`).
 

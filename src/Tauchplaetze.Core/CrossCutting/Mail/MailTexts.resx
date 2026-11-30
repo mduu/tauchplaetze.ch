@@ -23,6 +23,7 @@
   <data name="Rejected_Thanks" xml:space="preserve"><value>Danke trotzdem für deinen Beitrag. Du kannst den Platz jederzeit erneut bearbeiten.</value></data>
   <data name="Rejected_NoReason" xml:space="preserve"><value>(ohne Begründung)</value></data>
   <data name="Pending_Subject" xml:space="preserve"><value>Neuer Vorschlag zu «{0}» wartet auf Freigabe</value></data>
+  <data name="Pending_NewSite_Subject" xml:space="preserve"><value>Neuer Platz «{0}» vorgeschlagen – wartet auf Freigabe</value></data>
   <data name="Pending_Text" xml:space="preserve"><value>{0} hat eine Änderung an «{1}» vorgeschlagen. Sie wartet auf deine Freigabe.</value></data>
   <data name="Pending_NewSite" xml:space="preserve"><value>{0} hat den neuen Platz «{1}» vorgeschlagen. Er wartet auf deine Freigabe.</value></data>
   <data name="Pending_Comment" xml:space="preserve"><value>Kommentar:</value></data>

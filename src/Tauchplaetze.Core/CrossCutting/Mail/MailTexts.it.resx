@@ -23,6 +23,7 @@
   <data name="Rejected_Thanks" xml:space="preserve"><value>Grazie comunque per il tuo contributo. Puoi modificare il sito in qualsiasi momento.</value></data>
   <data name="Rejected_NoReason" xml:space="preserve"><value>(senza motivazione)</value></data>
   <data name="Pending_Subject" xml:space="preserve"><value>Nuova proposta per «{0}» in attesa di approvazione</value></data>
+  <data name="Pending_NewSite_Subject" xml:space="preserve"><value>Nuovo sito «{0}» proposto – in attesa di approvazione</value></data>
   <data name="Pending_Text" xml:space="preserve"><value>{0} ha proposto una modifica a «{1}». È in attesa della tua approvazione.</value></data>
   <data name="Pending_NewSite" xml:space="preserve"><value>{0} ha proposto il nuovo sito «{1}». È in attesa della tua approvazione.</value></data>
   <data name="Pending_Comment" xml:space="preserve"><value>Commento:</value></data>

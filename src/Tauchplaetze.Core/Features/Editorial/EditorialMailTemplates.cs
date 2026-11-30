@@ -20,7 +20,7 @@ internal class ProposalPendingTemplate : MailTemplate<ProposalPendingMail>
     public override string Name => "ProposalPending";
 
     protected override MailContent Render(ProposalPendingMail model, CultureInfo culture) => new(
-        T(culture, "Pending_Subject", model.SiteName),
+        T(culture, model.IsNewSite ? "Pending_NewSite_Subject" : "Pending_Subject", model.SiteName),
         T(culture, "Greeting", model.RecipientName),
         [T(culture, model.IsNewSite ? "Pending_NewSite" : "Pending_Text", model.AuthorName, model.SiteName),
             .. model.Comment is { Length: > 0 } ? [T(culture, "Pending_Comment")] : Array.Empty<string>()],

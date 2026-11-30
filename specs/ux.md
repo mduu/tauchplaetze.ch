@@ -171,7 +171,11 @@ Wer einen Platz ändern will, bleibt im Design der Website (Entscheid Marc, 19.1
 ### Neuer Platz
 
 - Pfad `/{lang}/tauchplaetze/neu`, nur angemeldet, `noindex`. Einstieg: Satz «Fehlt ein Platz? Neuen Platz vorschlagen» im Kopf des Verzeichnisses (für alle sichtbar, ohne Anmeldung zuerst zur Anmeldung) und Eintrag im Kontomenü.
-- Felder: Name, Gewässer, Gemeinde, Kanton; Koordinate per Klick in die Karte (mit Tiefenlinien) oder als Breite und Länge (die Karte folgt); Kommentar für die Moderation. Ein Platz im Verzeichnis braucht nicht mehr (siehe `vision.md`, «Verzeichnis zuerst»).
+- Felder: Name, Gewässer, Gemeinde, Kanton; Koordinate per Klick in die Karte (mit Tiefenlinien) oder als Breite und Länge (die Karte folgt); Kommentar für die Moderation (wird nicht veröffentlicht). Ein Platz im Verzeichnis braucht nicht mehr (siehe `vision.md`, «Verzeichnis zuerst»).
+- **«Was weisst du über den Platz?»** (freiwillig, Entscheid Marc, 30.11.2026): Wer einen Platz vorschlägt, kennt ihn. Ob wir die Person wieder erreichen, ist offen. Darum fragt das Formular gleich nach dem Wissen, ohne Pflichtfelder:
+  - Texte in der Sprache der Seite: Unter Wasser, Anfahrt und Parkplatz, Gefahren, Umgebung, Restaurants und Toiletten. Kurze Hilfen nennen Beispiele. Die Moderation ergänzt und übersetzt.
+  - Max. Tiefe, Zugang, Eigenschaften und die Bewertungen, mit denselben Feldern wie der Bearbeiten-Modus.
+  - Einstiege, Fotos, Hinweise und Skizze bleiben im Bearbeiten-Modus nach der Freigabe. So bleibt das Formular kurz.
 - Die Koordinate ist Pflicht: Ohne Klick oder Eingabe sendet die Seite nicht und zeigt den Fehler am Feld «Lage». Der Core lehnt einen Vorschlag ohne Koordinate mit `MissingLocation` ab. Eine Prüfung der Distanz zum Gewässer gibt es bewusst nicht: Ein Gewässer hat nur einen Mittelpunkt, und bei Flüssen und grossen Seen sagt die Distanz dazu nichts. Die Moderation prüft die Lage.
 - Sobald die Koordinate steht, zeigt die Seite öffentliche Plätze im Umkreis von 300 m mit Distanz und Link (neuer Tab), damit niemand einen Platz doppelt vorschlägt.
 - Speichern nutzt `ProposeDiveSite`. Mitwirkende landen auf «Meine Vorschläge» mit «Danke! Dein Vorschlag … ist eingereicht.», Moderatoren im Editor des neuen Platzes.

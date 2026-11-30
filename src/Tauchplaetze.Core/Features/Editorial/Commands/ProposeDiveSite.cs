@@ -8,11 +8,25 @@ using Tauchplaetze.Core.Features.DiveSites;
 namespace Tauchplaetze.Core.Features.Editorial.Commands;
 
 /// <summary>
-/// Schlägt einen neuen Platz vor: Name, Gewässer, Koordinate, Gemeinde (`cms.md`, «Was Mitwirkende dürfen»).
+/// Schlägt einen neuen Platz vor: Name, Gewässer, Koordinate, Gemeinde und freiwillig <see cref="NewSiteDetails"/> (`cms.md`, «Was Mitwirkende dürfen»).
 /// Der Platz bleibt Entwurf bis zur Freigabe. Moderation und Admin geben beim Speichern selbst frei.
 /// Ohne Koordinate (<c>null</c>) gibt es <see cref="EditorialError.MissingLocation"/>.
 /// </summary>
-public record ProposeDiveSiteCommand(string EditorId, string Name, int WaterBodyId, double? Latitude, double? Longitude, string? Municipality, string? Canton, string? Comment);
+public record ProposeDiveSiteCommand(
+    string EditorId, string Name, int WaterBodyId, double? Latitude, double? Longitude, string? Municipality, string? Canton, string? Comment, NewSiteDetails? Details = null);
+
+/// <summary>Was die vorschlagende Person sonst über den Platz weiss. Alles freiwillig, Texte in einer Sprache.</summary>
+public record NewSiteDetails(
+    int? MaxDepth,
+    DiveSiteAccess? Access,
+    DiveSiteFeatures Features,
+    byte? DifficultyRating,
+    byte? WallRating,
+    byte? MarineLifeRating,
+    byte? WrecksRating,
+    byte? CurrentRating,
+    byte? SurroundingsRating,
+    DiveSiteContentTranslation? Text);
 
 internal class ProposeDiveSiteHandler(TauchplaetzeDbContext dbContext, RevisionWriter revisions, AccountRoles roles, EditorialNotifications notifications) : ICommandHandler<ProposeDiveSiteCommand, EditorialResult>
 {
@@ -34,9 +48,12 @@ internal class ProposeDiveSiteHandler(TauchplaetzeDbContext dbContext, RevisionW
             return EditorialResult.Fail(EditorialError.MissingLocation);
         }
 
+        var details = command.Details;
         var content = new DiveSiteContent(
             command.Name, await FreeSlug(Slugs.From($"{command.Name} {command.Municipality}"), ct), command.WaterBodyId, latitude, longitude,
-            command.Municipality, command.Canton, null, null, null, null, null, null, null, null, default, false, null, null, null, false, [], []);
+            command.Municipality, command.Canton, details?.MaxDepth, details?.DifficultyRating, details?.WallRating, details?.MarineLifeRating,
+            details?.WrecksRating, details?.CurrentRating, details?.SurroundingsRating, details?.Access, details?.Features ?? default,
+            false, null, null, null, false, details?.Text is { } text ? [text with { DivingBanNote = null, IsMachineTranslated = false }] : [], []);
         var errors = ContentValidation.Errors(content, await dbContext.WaterBodies.AnyAsync(w => w.Id == command.WaterBodyId, ct));
         if (errors.Count > 0)
         {
