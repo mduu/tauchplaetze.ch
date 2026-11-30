@@ -13,7 +13,6 @@ using Tauchplaetze.Web.CrossCutting.RateLimiting;
 using Tauchplaetze.Web.CrossCutting.Security;
 using Tauchplaetze.Web.Features.About;
 using Tauchplaetze.Web.Features.Accounts;
-using Tauchplaetze.Web.Features.DiveSites;
 using Tauchplaetze.Web.Features.Forecasts;
 using Tauchplaetze.Web.Features.IndexNow;
 using Tauchplaetze.Web.Features.Mail;
@@ -40,7 +39,6 @@ builder.Services.Configure<ForecastSchedule>(builder.Configuration.GetSection(Fo
 builder.Services.Configure<JobOptions>(builder.Configuration.GetSection(JobOptions.Section));
 builder.Services.AddSingleton<StartupGrace>();
 builder.Services.AddSingleton<JobRunner>();
-builder.Services.AddSingleton(services => new SiteTerrainCatalog(services.GetRequiredService<IWebHostEnvironment>().WebRootFileProvider, services.GetRequiredService<ILogger<SiteTerrainCatalog>>()));
 builder.Services.AddHostedService<ForecastWorker>();
 builder.Services.AddHostedService<DischargeWorker>();
 builder.Services.AddHostedService<LakeLevelWorker>();

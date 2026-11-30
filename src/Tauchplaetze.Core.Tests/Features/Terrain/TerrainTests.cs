@@ -33,7 +33,7 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal(new GenerateTerrainsResult(1, 1, 1), first);
         Assert.Equal(new GenerateTerrainsResult(0, 0, 0), second);
         var terrain = Assert.IsType<SiteTerrainGrid>((await Details(site)).Terrain);
-        Assert.Equal(TerrainRules.Points * TerrainRules.Points * 2, Sql.TerrainFiles.Files[terrain.File!].Length);
+        Assert.Equal(TerrainRules.Points * TerrainRules.Points * 2, Sql.TerrainFiles.Files[terrain.File].Length);
     }
 
     [SqlFact]
@@ -55,7 +55,7 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal(1, afterLargeMove.Ready);
         var after = (await Details(site)).Terrain!;
         Assert.NotEqual(before.North, after.North);
-        Assert.Equal([after.File!], Sql.TerrainFiles.Files.Keys);
+        Assert.Equal([after.File], Sql.TerrainFiles.Files.Keys);
     }
 
     [SqlFact]
@@ -66,7 +66,7 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
         var lake = (await Query<GetWaterBodiesQuery, IReadOnlyList<WaterBodySummary>>(new GetWaterBodiesQuery("de"))).Single(w => w.Slug == "zuerichsee").Id;
         var twin = (await Command<ProposeDiveSiteCommand, EditorialResult>(new ProposeDiveSiteCommand(admin, "Seehalde Nord", lake, 47.30, 8.58, "Meilen", "ZH", null))).DiveSiteId!.Value;
         await Generate();
-        var shared = (await Details(twin)).Terrain!.File!;
+        var shared = (await Details(twin)).Terrain!.File;
 
         // Act
         await Move(admin, site, 50);
@@ -115,7 +115,7 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
-    public async Task Scheitert_der_erste_Versuch_gilt_der_Platz_als_noch_nie_gerechnet()
+    public async Task Scheitert_der_erste_Versuch_hat_der_Platz_keine_3D_Ansicht_und_keine_Seite_aendert_sich()
     {
         // Arrange
         var (_, site) = await Prepare();
@@ -127,26 +127,6 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
         // Assert
         Assert.Equal(new GenerateTerrainsResult(1, 0, 0), result);
         Assert.Null((await Details(site)).Terrain);
-    }
-
-    [SqlFact]
-    public async Task Bringt_neu_rechnen_nach_einem_gescheiterten_ersten_Versuch_kein_Raster_aendert_sich_die_Seite()
-    {
-        // Arrange
-        var (admin, site) = await Prepare();
-        Sql.Terrain.Failing = true;
-        await Generate();
-        await Command<RecalculateTerrainCommand, bool>(new RecalculateTerrainCommand(admin, site));
-        var duringRequest = (await Details(site)).Terrain;
-        (Sql.Terrain.Failing, Sql.Terrain.Lake) = (false, null);
-
-        // Act
-        var result = await Generate();
-
-        // Assert
-        Assert.Null(duringRequest);
-        Assert.Equal(new GenerateTerrainsResult(1, 0, 1), result);
-        Assert.Null((await Details(site)).Terrain!.File);
     }
 
     [SqlFact]
@@ -162,9 +142,9 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
         var later = await Query<GetTerrainBacklogQuery, int>(new GetTerrainBacklogQuery());
 
         // Assert
-        Assert.Equal(new GenerateTerrainsResult(1, 0, 1), first);
+        Assert.Equal(new GenerateTerrainsResult(1, 0, 0), first);
         Assert.Equal(0, later);
-        Assert.Null((await Details(site)).Terrain!.File);
+        Assert.Null((await Details(site)).Terrain);
     }
 
     private async Task<(string Admin, Guid Site)> Prepare()
