@@ -368,8 +368,8 @@
   <data name="Site3d_Attribution" xml:space="preserve"><value>swissBATHY3D, swissALTI3D, SWISSIMAGE © swisstopo · Sketch, not for navigation</value></data>
   <data name="Site3d_Loading" xml:space="preserve"><value>Loading 3D view …</value></data>
   <data name="Site3d_Failed" xml:space="preserve"><value>The 3D view could not be loaded.</value></data>
-  <data name="NewSite_Details" xml:space="preserve"><value>What do you know about the site?</value></data>
-  <data name="NewSite_Details_Lead" xml:space="preserve"><value>All optional. Write what you know – keywords help too. The moderators complete and translate it.</value></data>
+  <data name="NewSite_Details" xml:space="preserve"><value>Do you know more about the site?</value></data>
+  <data name="NewSite_Details_Lead" xml:space="preserve"><value>Everything here is optional. If you know a site, you often know a lot that helps others. Feel free to write it here – keywords are enough. The moderators complete and translate it.</value></data>
   <data name="NewSite_Underwater_Help" xml:space="preserve"><value>Route, depths, wall, objects, fish and plants.</value></data>
   <data name="NewSite_Approach_Help" xml:space="preserve"><value>How do you get there, where do you park, where do you get into the water?</value></data>
   <data name="NewSite_Hazards_Help" xml:space="preserve"><value>For example boats, current, nets, a steep wall or diving bans.</value></data>

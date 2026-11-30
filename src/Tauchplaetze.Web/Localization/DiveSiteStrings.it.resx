@@ -368,8 +368,8 @@
   <data name="Site3d_Attribution" xml:space="preserve"><value>swissBATHY3D, swissALTI3D, SWISSIMAGE © swisstopo · Schizzo, non per la navigazione</value></data>
   <data name="Site3d_Loading" xml:space="preserve"><value>Caricamento della vista 3D …</value></data>
   <data name="Site3d_Failed" xml:space="preserve"><value>Impossibile caricare la vista 3D.</value></data>
-  <data name="NewSite_Details" xml:space="preserve"><value>Cosa sai di questo sito?</value></data>
-  <data name="NewSite_Details_Lead" xml:space="preserve"><value>Tutto facoltativo. Scrivi quello che sai – anche parole chiave aiutano. La moderazione completa e traduce.</value></data>
+  <data name="NewSite_Details" xml:space="preserve"><value>Sai qualcosa di più su questo sito?</value></data>
+  <data name="NewSite_Details_Lead" xml:space="preserve"><value>Qui tutto è facoltativo. Chi conosce un sito spesso sa molte cose utili agli altri. Scrivile pure qui – bastano parole chiave. La moderazione completa e traduce.</value></data>
   <data name="NewSite_Underwater_Help" xml:space="preserve"><value>Percorso, profondità, parete, oggetti, pesci e piante.</value></data>
   <data name="NewSite_Approach_Help" xml:space="preserve"><value>Come arrivare, dove parcheggiare, dove entrare in acqua?</value></data>
   <data name="NewSite_Hazards_Help" xml:space="preserve"><value>Ad esempio barche, corrente, reti, parete ripida o divieti di immersione.</value></data>

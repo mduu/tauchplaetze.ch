@@ -1681,6 +1681,33 @@ button.chip-toggle:focus-visible {
   margin-bottom: 48px;
 }
 
+/* Formular «Neuer Platz»: Pflicht oben, Freiwilliges unten, schwebender Knopf erst ab dem freiwilligen Teil. */
+.details-intro {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 2px solid var(--color-signal);
+}
+
+.details-intro-title {
+  margin: 0 0 8px;
+}
+
+.edit-float {
+  position: fixed;
+  right: var(--space-gutter);
+  bottom: 24px;
+  z-index: 1200;
+  display: none;
+}
+
+.edit-float[data-shown]:not([data-at-end]) {
+  display: block;
+}
+
+.edit-float .button {
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.4);
+}
+
 .location-field {
   display: grid;
   gap: 10px;

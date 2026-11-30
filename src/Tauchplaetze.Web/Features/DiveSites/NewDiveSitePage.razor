@@ -70,9 +70,13 @@
         }
     </section>
 
-    <section class="page-section edit-section" aria-labelledby="new-details" data-new-details>
-        <h2 id="new-details" class="edit-section-title">@Site["NewSite_Details"]</h2>
-        <p class="field-help">@Site["NewSite_Details_Lead"]</p>
+    <header class="edit-container details-intro" data-details-intro @ref="detailsIntro">
+        <h2 id="new-details" class="details-intro-title">@Site["NewSite_Details"]</h2>
+        <p class="lead">@Site["NewSite_Details_Lead"]</p>
+    </header>
+
+    <section class="page-section edit-section" aria-labelledby="new-texts">
+        <h2 id="new-texts" class="edit-section-title">@Site["EditMode_Section_Texts"]</h2>
         <div class="edit-texts">
             <FormTextArea Label="@L["Field_UnderwaterDescription"]" @bind-Value="text.UnderwaterDescription" Help="@Site["NewSite_Underwater_Help"]" Rows="6" />
             <FormTextArea Label="@L["Field_ApproachInfo"]" @bind-Value="text.ApproachInfo" Help="@Site["NewSite_Approach_Help"]" MaxLength="2000" />
@@ -116,11 +120,13 @@
         <FormTextArea Label="@Site["EditMode_Comment"]" @bind-Value="comment" MaxLength="500" Rows="3" Help="@Site["NewSite_Comment_Help"]" />
     </section>
 
-    <div class="edit-container edit-actions">
+    <div class="edit-container edit-actions" @ref="endActions">
         <a class="button secondary" href="@($"/{Language}/{PublicRoutes.DiveSites[Language]}")">@Site["EditMode_Cancel"]</a>
-        <button type="button" class="button" disabled="@saving" @onclick="Submit">
-            @(saving ? Site["EditMode_Saving"] : IsModerator ? Site["NewSite_Submit_Moderator"] : Site["NewSite_Submit_Contributor"])
-        </button>
+        <button type="button" class="button" disabled="@saving" @onclick="Submit">@SubmitLabel</button>
+    </div>
+
+    <div class="edit-float" data-edit-float @ref="floatBar">
+        <button type="button" class="button" disabled="@saving" @onclick="Submit">@SubmitLabel</button>
     </div>
 </div>
 
@@ -159,6 +165,12 @@
 
     private ElementReference messageBox;
 
+    private ElementReference detailsIntro;
+
+    private ElementReference floatBar;
+
+    private ElementReference endActions;
+
     private bool focusMessage;
 
     private bool IsDirty => !saving && (!string.IsNullOrWhiteSpace(name) || waterBodyId != 0 || latitude is not null || municipality is { Length: > 0 } || comment is { Length: > 0 }
@@ -188,8 +200,15 @@
     protected override async Task Load() =>
         waterBodies = await Query<GetWaterBodiesQuery, IReadOnlyList<WaterBodySummary>>(new GetWaterBodiesQuery(Language));
 
+    private string SubmitLabel => saving ? Site["EditMode_Saving"] : IsModerator ? Site["NewSite_Submit_Moderator"] : Site["NewSite_Submit_Contributor"];
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("tauchplaetzeEdit.floatAfter", detailsIntro, floatBar, endActions);
+        }
+
         if (focusMessage)
         {
             focusMessage = false;
