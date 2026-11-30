@@ -1,0 +1,199 @@
+@page "/platform/jobs"
+@layout PlatformLayout
+@attribute [Authorize(Roles = Roles.Admin)]
+@inherits AdminPage
+@implements IDisposable
+@using Microsoft.AspNetCore.Authorization
+@using Tauchplaetze.Core.Features.Accounts
+@using Tauchplaetze.Core.Features.Jobs
+@using Tauchplaetze.Core.Features.Jobs.Queries
+@using Tauchplaetze.Web.Features.Editorial
+@using Tauchplaetze.Web.Features.Susv
+@inject SusvTranslationQueue Translations
+@inject ILogger<PlatformJobs> Logger
+
+<MudText Typo="Typo.h4" GutterBottom="true">@L["Jobs_Title"]</MudText>
+<MudText Typo="Typo.body2" Class="mb-4">@L["Jobs_Lead"]</MudText>
+
+@if (jobs is null)
+{
+    <MudAlert Severity="Severity.Warning" data-no-data>@L["Platform_NoData"]</MudAlert>
+}
+else
+{
+    <MudTable Items="jobs" Dense="true" Hover="true" Elevation="0" Outlined="true" Breakpoint="Breakpoint.Sm" data-jobs>
+        <HeaderContent>
+            <MudTh>@L["Jobs_Column_Job"]</MudTh>
+            <MudTh>@L["Jobs_Column_State"]</MudTh>
+            <MudTh>@L["Jobs_Column_LastRun"]</MudTh>
+            <MudTh>@L["Jobs_Column_Result"]</MudTh>
+            <MudTh>@L["Jobs_Column_NextRun"]</MudTh>
+            <MudTh>@L["Jobs_Column_Backlog"]</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["Jobs_Column_Job"]" data-job="@context.Job">
+                <div class="job-cell">
+                    <MudLink OnClick="() => Toggle(context.Job)" Typo="Typo.body2">@L[$"Job_{context.Job}"]</MudLink>
+                    <MudText Typo="Typo.caption" Class="d-block">@Schedule(context.Schedule)</MudText>
+                </div>
+            </MudTd>
+            <MudTd DataLabel="@L["Jobs_Column_State"]">
+                <div class="job-cell">
+                    <JobStateChip State="@context.State.ToString()" />
+                    @if (context.RunningSince is { } since)
+                    {
+                        <MudText Typo="Typo.caption" Class="d-block">@L["Jobs_Since", SwissClock.Time(since)]</MudText>
+                    }
+                </div>
+            </MudTd>
+            <MudTd DataLabel="@L["Jobs_Column_LastRun"]">
+                <div class="job-cell">
+                @if (context.LastRun is { } last)
+                {
+                    <span>@SwissClock.DateTime(last.StartedAt)</span>
+                    <MudText Typo="Typo.caption" Class="d-block">@Duration(last)</MudText>
+                }
+                else
+                {
+                    <span>–</span>
+                }
+                @if (context.RunsLastDay > 0)
+                {
+                    <MudText Typo="Typo.caption" Class="d-block">@L["Jobs_LastDay", context.RunsLastDay, context.FailuresLastDay]</MudText>
+                }
+                </div>
+            </MudTd>
+            <MudTd DataLabel="@L["Jobs_Column_Result"]"><div class="job-cell">@Result(context.LastRun)</div></MudTd>
+            <MudTd DataLabel="@L["Jobs_Column_NextRun"]">@(context.NextRun is { } next && context.Enabled ? SwissClock.DateTime(next) : "–")</MudTd>
+            <MudTd DataLabel="@L["Jobs_Column_Backlog"]">
+                <div class="job-cell">
+                    @Backlog(context)
+                    @if (context.Progress is { Total: > 0 } progress)
+                    {
+                        <MudProgressLinear Value="@(100.0 * progress.Done / progress.Total)" Class="mt-1" />
+                    }
+                </div>
+            </MudTd>
+        </RowTemplate>
+        <ChildRowContent>
+            @if (expanded == context.Job)
+            {
+                <MudTr>
+                    <td colspan="6" class="pa-4" data-runs="@context.Job">
+                        @if (DetailPage(context.Job) is { } detail)
+                        {
+                            <MudLink Href="@detail">@L["Jobs_Details"] →</MudLink>
+                        }
+                        else if (runs is null || runs.Count == 0)
+                        {
+                            <MudText Typo="Typo.body2">@L["Jobs_NoRuns"]</MudText>
+                        }
+                        else
+                        {
+                            <MudSimpleTable Dense="true" Elevation="0">
+                                <tbody>
+                                    @foreach (var run in runs)
+                                    {
+                                        <tr>
+                                            <td>@SwissClock.DateTime(run.StartedAt)</td>
+                                            <td>@Duration(run)</td>
+                                            <td><JobStateChip State="@run.Outcome.ToString()" /></td>
+                                            <td>@Result(run)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </MudSimpleTable>
+                        }
+                    </td>
+                </MudTr>
+            }
+        </ChildRowContent>
+    </MudTable>
+}
+
+@code {
+    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(30);
+
+    private IReadOnlyList<JobStatus>? jobs;
+
+    private JobName? expanded;
+
+    private IReadOnlyList<JobRunEntry>? runs;
+
+    private Timer? refresh;
+
+    protected override async Task Load()
+    {
+        jobs = await Query<GetJobsQuery, IReadOnlyList<JobStatus>?>(new GetJobsQuery(UserId));
+        if (expanded is { } job && DetailPage(job) is null)
+        {
+            runs = await Query<GetJobRunsQuery, IReadOnlyList<JobRunEntry>?>(new GetJobRunsQuery(UserId, job));
+        }
+
+        refresh ??= new Timer(_ => _ = InvokeAsync(Refresh), null, RefreshInterval, RefreshInterval);
+    }
+
+    /// <remarks>Ein Fehler beim Nachfragen lässt den letzten Stand stehen. Der nächste Takt versucht es wieder.</remarks>
+    private async Task Refresh()
+    {
+        try
+        {
+            await Load();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Refreshing the jobs page failed");
+        }
+    }
+
+    private async Task Toggle(JobName job)
+    {
+        (expanded, runs) = (expanded == job ? null : job, null);
+        await Load();
+    }
+
+    /// <remarks>Prognose und Mail-Queue haben eigene Seiten mit allen Läufen bzw. den Dead Letters.</remarks>
+    private static string? DetailPage(JobName job) => job switch
+    {
+        JobName.Forecast => "/platform/prognose",
+        JobName.MailQueue or JobName.DeadLetters => "/platform/queues",
+        _ => null,
+    };
+
+    private string Schedule(JobSchedule schedule) => schedule switch
+    {
+        { Kind: JobScheduleKind.Interval, Interval: { } interval } => L["JobSchedule_Interval", Span(interval)],
+        { Kind: JobScheduleKind.Daily, Times: { } times } => L["JobSchedule_Daily", string.Join(", ", times.Select(t => t.ToString("HH:mm", CultureInfo.InvariantCulture)))],
+        { Kind: JobScheduleKind.Continuous } => L["JobSchedule_Continuous"],
+        _ => L["JobSchedule_OnDemand"],
+    };
+
+    private static string Span(TimeSpan span) => span.TotalHours >= 1 && span.Minutes == 0 ? $"{span.TotalHours:0} h" : $"{span.TotalMinutes:0} min";
+
+    private static string Duration(JobRunEntry run) => run.FinishedAt is { } end
+        ? (end - run.StartedAt) is var d && d.TotalMinutes >= 1 ? $"{(int)d.TotalMinutes} min {d.Seconds} s" : $"{Math.Max(0, d.TotalSeconds):0} s"
+        : "–";
+
+    private string Result(JobRunEntry? run) => run switch
+    {
+        null => "",
+        { Error: { } error } when run.Counters.Count == 0 => error,
+        { Error: { } error } => $"{Counters(run)} · {error}",
+        _ => Counters(run),
+    };
+
+    private string Counters(JobRunEntry run) => string.Join(" · ", run.Counters.Select(c => L[$"JobCounter_{c.Key}", c.Value].Value));
+
+    private string Backlog(JobStatus job) => job switch
+    {
+        { Progress: { } progress } => L["Jobs_Progress", progress.Done, progress.Total],
+        { Job: JobName.Terrain, Backlog: { Total: { } total } backlog } => L["Jobs_Progress", backlog.Open, total],
+        { Job: JobName.MailQueue, Backlog: { } mail } => L["Jobs_Backlog_Waiting", mail.Open],
+        { Job: JobName.DeadLetters, Backlog: { } dead } => L["Jobs_Backlog_DeadLetters", dead.Open],
+        { Job: JobName.SusvTranslation } => L["Jobs_Backlog_Waiting", Translations.Count],
+        _ => "–",
+    };
+
+    public void Dispose() => refresh?.Dispose();
+}

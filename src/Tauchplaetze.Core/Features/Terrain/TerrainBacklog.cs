@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Tauchplaetze.Core.CrossCutting.Geo;
 using Tauchplaetze.Core.Data;
+using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.WaterBodies;
 
@@ -12,11 +13,12 @@ namespace Tauchplaetze.Core.Features.Terrain;
 /// </summary>
 internal class TerrainBacklog(TauchplaetzeDbContext dbContext, TimeProvider time)
 {
+    /// <summary>Alle Plätze, die ein Raster haben können: öffentlich und an einem See.</summary>
+    public Task<int> LakeSites(CancellationToken ct) => LakeSiteQuery().CountAsync(ct);
+
     public async Task<IReadOnlyList<(Guid Id, double Latitude, double Longitude)>> Sites(CancellationToken ct)
     {
-        var sites = await dbContext.DiveSites
-            .AsNoTracking()
-            .Where(d => d.Status == DiveSiteStatus.Published && d.WaterBody!.WaterBodyType == WaterBodyType.Lake)
+        var sites = await LakeSiteQuery()
             .Select(d => new { d.Id, d.Location })
             .ToListAsync(ct);
         var terrains = await dbContext.SiteTerrains.AsNoTracking().ToDictionaryAsync(t => t.DiveSiteId, ct);
@@ -28,4 +30,7 @@ internal class TerrainBacklog(TauchplaetzeDbContext dbContext, TimeProvider time
                 || (terrain.Status == TerrainStatus.Failed && terrain.CheckedAt < retryBefore))
             .Select(s => (s.Id, s.Location.Y, s.Location.X))];
     }
+
+    private IQueryable<DiveSite> LakeSiteQuery() =>
+        dbContext.DiveSites.AsNoTracking().Where(d => d.Status == DiveSiteStatus.Published && d.WaterBody!.WaterBodyType == WaterBodyType.Lake);
 }

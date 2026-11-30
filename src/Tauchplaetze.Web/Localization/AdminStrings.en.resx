@@ -505,4 +505,63 @@
   <data name="Terrain_Tried" xml:space="preserve"><value>checked on {0}</value></data>
   <data name="Terrain_Recalculate" xml:space="preserve"><value>Recalculate 3D</value></data>
   <data name="Terrain_Requested" xml:space="preserve"><value>The 3D grid will be recalculated within the next few minutes.</value></data>
+  <data name="Nav_Jobs" xml:space="preserve"><value>Jobs</value></data>
+  <data name="Jobs_Title" xml:space="preserve"><value>Jobs</value></data>
+  <data name="Jobs_Lead" xml:space="preserve"><value>What the worker does in the background: schedule, running jobs, last run and open work. Runs without work are not listed. The page refreshes every 30 seconds.</value></data>
+  <data name="Jobs_Column_Job" xml:space="preserve"><value>Job</value></data>
+  <data name="Jobs_Column_State" xml:space="preserve"><value>State</value></data>
+  <data name="Jobs_Column_LastRun" xml:space="preserve"><value>Last run</value></data>
+  <data name="Jobs_Column_Result" xml:space="preserve"><value>Result</value></data>
+  <data name="Jobs_Column_NextRun" xml:space="preserve"><value>Next run</value></data>
+  <data name="Jobs_Column_Backlog" xml:space="preserve"><value>Open</value></data>
+  <data name="Jobs_Since" xml:space="preserve"><value>since {0}</value></data>
+  <data name="Jobs_LastDay" xml:space="preserve"><value>{0} runs, {1} failed in 24 h</value></data>
+  <data name="Jobs_Details" xml:space="preserve"><value>All runs and details</value></data>
+  <data name="Jobs_NoRuns" xml:space="preserve"><value>No runs with work in the last 30 days.</value></data>
+  <data name="Jobs_Progress" xml:space="preserve"><value>{0} of {1} sites</value></data>
+  <data name="Jobs_Backlog_Waiting" xml:space="preserve"><value>{0} waiting</value></data>
+  <data name="Jobs_Backlog_DeadLetters" xml:space="preserve"><value>{0} dead letters</value></data>
+  <data name="Dashboard_JobsDetail" xml:space="preserve"><value>failed on their last run · {0} running now</value></data>
+  <data name="JobSchedule_Interval" xml:space="preserve"><value>every {0}</value></data>
+  <data name="JobSchedule_Daily" xml:space="preserve"><value>daily at {0}</value></data>
+  <data name="JobSchedule_Continuous" xml:space="preserve"><value>continuous</value></data>
+  <data name="JobSchedule_OnDemand" xml:space="preserve"><value>on demand</value></data>
+  <data name="JobState_Running" xml:space="preserve"><value>running</value></data>
+  <data name="JobState_Succeeded" xml:space="preserve"><value>ok</value></data>
+  <data name="JobState_Partial" xml:space="preserve"><value>partial</value></data>
+  <data name="JobState_Failed" xml:space="preserve"><value>failed</value></data>
+  <data name="JobState_Skipped" xml:space="preserve"><value>skipped (lock)</value></data>
+  <data name="JobState_Disabled" xml:space="preserve"><value>off</value></data>
+  <data name="JobState_None" xml:space="preserve"><value>no run yet</value></data>
+  <data name="JobState_Idle" xml:space="preserve"><value>nothing to do</value></data>
+  <data name="Job_Forecast" xml:space="preserve"><value>Forecast</value></data>
+  <data name="Job_Discharge" xml:space="preserve"><value>Discharge (FOEN)</value></data>
+  <data name="Job_LakeLevel" xml:space="preserve"><value>Lake level (FOEN)</value></data>
+  <data name="Job_Susv" xml:space="preserve"><value>SUSV entries</value></data>
+  <data name="Job_SusvTranslation" xml:space="preserve"><value>SUSV translation</value></data>
+  <data name="Job_MailQueue" xml:space="preserve"><value>Mail delivery</value></data>
+  <data name="Job_DeadLetters" xml:space="preserve"><value>Dead letter check</value></data>
+  <data name="Job_IndexNow" xml:space="preserve"><value>IndexNow</value></data>
+  <data name="Job_Terrain" xml:space="preserve"><value>3D grids</value></data>
+  <data name="Job_MediaPurge" xml:space="preserve"><value>Delete unused photos</value></data>
+  <data name="Job_UnconfirmedAccounts" xml:space="preserve"><value>Delete unconfirmed accounts</value></data>
+  <data name="JobCounter_sites" xml:space="preserve"><value>{0} sites</value></data>
+  <data name="JobCounter_stations" xml:space="preserve"><value>{0} stations</value></data>
+  <data name="JobCounter_withoutValues" xml:space="preserve"><value>{0} without values</value></data>
+  <data name="JobCounter_forecasts" xml:space="preserve"><value>{0} new forecasts</value></data>
+  <data name="JobCounter_norms" xml:space="preserve"><value>{0} new norms</value></data>
+  <data name="JobCounter_entries" xml:space="preserve"><value>{0} entries</value></data>
+  <data name="JobCounter_new" xml:space="preserve"><value>{0} new</value></data>
+  <data name="JobCounter_changed" xml:space="preserve"><value>{0} changed</value></data>
+  <data name="JobCounter_removed" xml:space="preserve"><value>{0} removed</value></data>
+  <data name="JobCounter_failedTopics" xml:space="preserve"><value>{0} topics failed</value></data>
+  <data name="JobCounter_checked" xml:space="preserve"><value>{0} calculated</value></data>
+  <data name="JobCounter_ready" xml:space="preserve"><value>{0} with grid</value></data>
+  <data name="JobCounter_sent" xml:space="preserve"><value>{0} sent</value></data>
+  <data name="JobCounter_retried" xml:space="preserve"><value>{0} retried</value></data>
+  <data name="JobCounter_deadLettered" xml:space="preserve"><value>{0} to dead letters</value></data>
+  <data name="JobCounter_deadLetters" xml:space="preserve"><value>{0} dead letters</value></data>
+  <data name="JobCounter_urls" xml:space="preserve"><value>{0} URLs</value></data>
+  <data name="JobCounter_deleted" xml:space="preserve"><value>{0} deleted</value></data>
+  <data name="JobCounter_translated" xml:space="preserve"><value>{0} translated</value></data>
 </root>

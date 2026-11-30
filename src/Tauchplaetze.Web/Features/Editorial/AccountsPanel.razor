@@ -12,7 +12,7 @@
     <MudAlert Severity="Severity.Error" Class="mb-4">@error</MudAlert>
 }
 
-<MudTable Items="accounts" Dense="true" Outlined="true" Elevation="0">
+<MudTable Items="accounts" Dense="true" Outlined="true" Elevation="0" Breakpoint="Breakpoint.Sm">
     <HeaderContent>
         <MudTh>@L["Column_Name"]</MudTh>
         @if (IsAdmin)
@@ -29,7 +29,7 @@
         <MudTh></MudTh>
     </HeaderContent>
     <RowTemplate>
-        <MudTd>
+        <MudTd DataLabel="@L["Column_Name"]">
             @if (IsAdmin)
             {
                 <MudLink Href="@($"/platform/konten/{context.UserId}")" data-account-link>@context.DisplayName</MudLink>
@@ -49,7 +49,7 @@
         </MudTd>
         @if (IsAdmin)
         {
-            <MudTd>@context.Email</MudTd>
+            <MudTd DataLabel="@L["Column_Email"]" Style="overflow-wrap: anywhere">@context.Email</MudTd>
         }
         @if (IsAdmin)
         {
@@ -57,7 +57,7 @@
             {
                 var account = context;
                 var current = role;
-                <MudTd><MudCheckBox T="bool" Value="account.Roles.Contains(current)" ValueChanged="@(on => SetRole(account, current, on))" Disabled="@(account.UserId == UserId && current == Roles.Admin)" /></MudTd>
+                <MudTd DataLabel="@L[$"Role_{current}"]"><MudCheckBox T="bool" Value="account.Roles.Contains(current)" ValueChanged="@(on => SetRole(account, current, on))" Disabled="@(account.UserId == UserId && current == Roles.Admin)" /></MudTd>
             }
         }
         <MudTd>

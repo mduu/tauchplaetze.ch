@@ -4,6 +4,7 @@ using Tauchplaetze.Core.Features.Accounts.Commands;
 using Tauchplaetze.Core.Features.Contact.Commands;
 using Tauchplaetze.Core.Features.Editorial.Commands;
 using Tauchplaetze.Core.Features.Forecasts.Commands;
+using Tauchplaetze.Core.Features.Jobs.Commands;
 using Tauchplaetze.Core.Features.Mail.Commands;
 using Tauchplaetze.Core.Features.Media.Commands;
 using Tauchplaetze.Core.Features.Operations.Commands;
@@ -40,6 +41,8 @@ internal static class CommandCacheEviction
         typeof(BackfillFirstDescribedCommand),
         typeof(TranslateSiteTextCommand),
         typeof(RecalculateTerrainCommand),
+        typeof(BeginJobRunCommand),
+        typeof(EndJobRunCommand),
     ];
 
     /// <summary>Der Tag, den ein Command aus dem Cache nimmt. Null: keiner.</summary>

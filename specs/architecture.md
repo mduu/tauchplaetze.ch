@@ -101,6 +101,7 @@ Später möglich: `Tauchplaetze.Cli` als zweite Fassade (Import, Training des Mo
 | `Seo` | Query `GetSitemapEntries` (im Slice `DiveSites`) | `sitemap.xml` (`Sitemap`), `robots.txt` (`RobotsTxt`) und die Weiterleitungen nach Host (`HostRedirects`) liegen in `CrossCutting/Hosting` |
 | `Mail` | Commands `ProcessMailQueue`, `ReplayDeadLetters`, `DeleteDeadLetters`, `CheckDeadLetters`; Query `GetMailQueueStatus`. Queue, Dispatcher, Vorlagen und Layout in `CrossCutting/Mail` (ADR-010) | `MailQueueWorker`, `DeadLetterMonitorWorker`, Seite `/platform/queues` |
 | `Content` | Query `ExportContent`, `GetContentSyncStatus`; Commands `ImportContent`, `PullContentFromSource` (ADR-011) | Seite `/platform/inhalt`, Endpoints `/platform/inhalt/export` und `/api/platform/content-export` |
+| `Jobs` | Commands `BeginJobRun`, `EndJobRun`; Queries `GetJobs`, `GetJobRuns`; Zeitpläne `JobSchedules`, laufende Jobs im Speicher `JobActivity` | `JobRunner` für alle Worker ausser der Prognose, Seite `/platform/jobs` |
 | `Operations` | Command `MigrateDatabase` | Start der Web-App (`Database:PrepareOnStartup`, lokal mit Aspire) |
 
 Derselbe Slice-Name in Core und Web meint dasselbe Thema.
@@ -224,6 +225,8 @@ Jede Antwort trägt `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, 
 
 - `ForecastWorker` (BackgroundService) im Web-Host. Er enthält nur Zeitplan und Aufruf des Commands `RunForecast`.
 - Ein Lauf hält eine Sperre (Blob Lease). Mehrere Instanzen laufen nie gleichzeitig.
+- Die übrigen Worker laufen über den `JobRunner`: Er meldet Start und Ende jedes Laufs an den Core (`BeginJobRun`, `EndJobRun`). Die Plattform zeigt daraus «Jobs» (`cms.md`). Eine Exception geht nach dem Melden an den Worker zurück, sein Log bleibt gleich (die Alerts suchen diese Texte). Ein Fehler beim Melden stört den Job nie.
+- Zeitpläne stehen an einem Ort (`JobSchedules`). Worker und Plattform lesen sie dort.
 - App Service muss «Always On» haben (B1 erlaubt das), sonst schläft der Worker ein.
 
 ## Konfiguration und Secrets

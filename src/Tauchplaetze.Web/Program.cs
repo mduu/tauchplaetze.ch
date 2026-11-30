@@ -39,6 +39,7 @@ builder.Services.Configure<BathymetryOptions>(options =>
 builder.Services.Configure<ForecastSchedule>(builder.Configuration.GetSection(ForecastSchedule.Section));
 builder.Services.Configure<JobOptions>(builder.Configuration.GetSection(JobOptions.Section));
 builder.Services.AddSingleton<StartupGrace>();
+builder.Services.AddSingleton<JobRunner>();
 builder.Services.AddSingleton(services => new SiteTerrainCatalog(services.GetRequiredService<IWebHostEnvironment>().WebRootFileProvider, services.GetRequiredService<ILogger<SiteTerrainCatalog>>()));
 builder.Services.AddHostedService<ForecastWorker>();
 builder.Services.AddHostedService<DischargeWorker>();

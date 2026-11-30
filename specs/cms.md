@@ -6,7 +6,7 @@ Es gibt drei Bereiche (Entscheid Marc, 19.10.2026: «reine Admin-Features auf /p
 |---|---|---|
 | **Website** mit Bearbeiten-Modus (`/{lang}/tauchplaetze/{slug}/bearbeiten`), «Neuen Platz vorschlagen» (`/{lang}/tauchplaetze/neu`) und «Meine Vorschläge» im Profil | alle Angemeldeten | Layout und Design der Website. Nur diese zwei Seiten sind interaktiv (ADR-001, Nachtrag 19.10.2026). |
 | **Moderation** `/admin` | Moderatoren und Admins | MudBlazor, Seitenleiste |
-| **Plattform** `/platform` | nur Admins | MudBlazor, Navigation oben, Kopf mit orangem Strich |
+| **Plattform** `/platform` | nur Admins | MudBlazor, Navigation oben, Kopf mit orangem Strich. Bis 760 px Breite zweizeilig: Marke und Links rechts oben, die Navigation darunter über die ganze Breite und seitlich scrollbar; der Kopf scrollt mit. Tabellen werden auf dem Handy zu Karten (Entscheid Marc, 30.11.2026) |
 
 Mitwirkende sehen die Moderation nicht (403). Sie bearbeiten und schlagen Plätze nur auf der Website vor. Auch die Versionen eines Platzes im CMS (`/admin/plaetze/{id}/versionen`) sind nur für die Moderation. «Meine Vorschläge» verlinkt auf die öffentliche History des Platzes. Der Editor im CMS bleibt der Moderation, zum Beispiel für die Felder «nur Moderation». Hinweise bearbeiten alle im Bearbeiten-Modus der Website (`ux.md`).
 
@@ -22,10 +22,11 @@ Mitwirkende sehen die Moderation nicht (403). Sie bearbeiten und schlagen Plätz
 | `/admin/plaetze/{id}/versionen` | Versionen mit Vergleich zum Vorgänger, Wiederherstellen | Moderatoren und Admins (Security-Review 20.10.2026: zeigte Mitwirkenden Namen ohne Einwilligung, Begründungen und fremde Vorschläge). Der Core liefert ohne Recht nichts. |
 | `/admin/vorschlaege` | offene Vorschläge mit Vergleich zur Basis, Freigeben, Ablehnen mit Begründung | Moderatoren, Admins |
 | `/admin/konten` | Konten sperren (ohne E-Mail-Adressen und Rollen) | Moderatoren; Admins nutzen `/platform/konten` |
-| `/platform` | Übersicht: Konten (davon gesperrt), offene Vorschläge, letzter Prognose-Lauf, Mail-Queue | Admins |
+| `/platform` | Übersicht: Konten (davon gesperrt), offene Vorschläge, letzter Prognose-Lauf, Mail-Queue, Jobs mit Fehler | Admins |
 | `/platform/konten` | Konten, Rollen, Sperre, E-Mail-Adressen | Admins |
 | `/platform/konten/{id}` | Ein Konto im Detail (siehe «Konten auf der Plattform») | Admins |
 | `/platform/prognose` | Prognose-Läufe mit Fehlern, «Lauf jetzt starten», «Vergangenheit neu rechnen» | Admins |
+| `/platform/jobs` | Alle Jobs mit Zeitplan, Zustand, letztem Lauf, Ergebnis, nächstem Lauf und offener Arbeit (siehe «Jobs») | Admins |
 | `/platform/queues` | Mail-Queue mit Dead-Letter | Admins |
 
 Alte Adressen leiten weiter: `/admin/prognose` → `/platform/prognose` (301), `/admin/meine-vorschlaege` → `/{lang}/account/proposals` (302, die Sprache hängt vom Profil ab). Links zwischen Website, Moderation und Plattform laden die ganze Seite, weil die Bereiche verschiedene Render-Modi und Skripte haben.
@@ -288,6 +289,16 @@ Die Moderation bestätigt jeden Eintrag des SUSV einmal: Plätze, bei einer Eins
 - Erneut senden: eine oder alle. Sie beginnen wieder beim ersten Versuch.
 - Löschen: eine oder alle, mit Bestätigung. Endgültig.
 - Alle Aktionen prüfen die Rolle im Core (`GetMailQueueStatus`, `ReplayDeadLetters`, `DeleteDeadLetters`).
+
+### Jobs (Admin)
+
+- `/platform/jobs`, nur Admin, Navigation der Plattform (Entscheid Marc, 30.11.2026).
+- Eine Zeile pro Job: Name mit Zeitplan («alle 5 min», «täglich 04:30», «laufend», «bei Bedarf»), Zustand (läuft seit, ok, teilweise, Fehler, übersprungen wegen Lock, aus, nichts zu tun, noch kein Lauf; fand eine Prüfung nach einem Fehler nichts zu tun, gilt der Job als «nichts zu tun» und nicht mehr als Fehler), letzter Lauf mit Dauer und Zahl der Läufe und Fehler in 24 h, Ergebnis (Zähler wie «5 gerechnet · 2 mit Raster» oder der Fehlertext), nächster Lauf, offene Arbeit.
+- Offene Arbeit: 3D-Raster «offen von Plätzen an Seen», Mail-Versand «wartend», Dead-Letter-Prüfung die Dead Letters, Übersetzung SUSV die Queue im Speicher, laufende Prognose «Plätze fertig von».
+- Ein Klick auf den Namen zeigt die letzten 20 Läufe. Prognose und Mail-Queue verweisen auf ihre eigenen Seiten.
+- Die Prognose liest ihre eigenen Läufe (`ForecastRuns`), auch Starts von Hand. Alle anderen Jobs melden Start und Ende über den `JobRunner` (`architecture.md`, «Background Worker»). Läufe ohne Arbeit (leere Mail-Queue, kein 3D-Rückstand, nichts für IndexNow) werden nicht gespeichert, zählen aber für den nächsten Lauf. «Läuft» und der letzte Start gelten nur für diesen Prozess, nach einem Neustart erst ab dem ersten Lauf.
+- Die Seite fragt alle 30 Sekunden nach (SQL Basic schonen). Die Übersicht der Plattform zeigt eine Kachel «Jobs» mit der Zahl der Jobs, deren letzter Lauf scheiterte, und der laufenden.
+- Daten: `JobRuns` (`datastructure.md`), 30 Tage. Queries `GetJobs`, `GetJobRuns`, nur Admins (Rolle im Core geprüft).
 
 ### Inhalt (Admin)
 
