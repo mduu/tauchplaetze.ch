@@ -41,6 +41,7 @@ internal class SwisstopoTerrainSource(HttpClient http, ILogger<SwisstopoTerrainS
         return lake;
     }
 
+    /// <remarks>Ein See gilt nur, wenn sein ZIP die Kachel des Platzes enthält. Nahe Seen (Silsersee, Silvaplanersee) haben verschiedene Seehöhen.</remarks>
     private async Task<string?> ReadLake(TerrainGrid grid, IReadOnlyList<(int E, int N)> tiles, CancellationToken ct)
     {
         var (latitude, longitude) = Lv95.ToWgs84(grid.East + TerrainRules.HalfSize, grid.North + TerrainRules.HalfSize);
@@ -75,7 +76,6 @@ internal class SwisstopoTerrainSource(HttpClient http, ILogger<SwisstopoTerrainS
         return null;
     }
 
-    /// <remarks>Ein See gilt nur, wenn sein ZIP die Kachel des Platzes enthält. Nahe Seen (Silsersee, Silvaplanersee) haben verschiedene Seehöhen.</remarks>
     private static string TileName((int E, int N) tile) => $"_{tile.E}_{tile.N}.asc";
 
     private async Task ReadLand(TerrainGrid grid, int e, int n, CancellationToken ct)

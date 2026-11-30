@@ -100,6 +100,21 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
+    public async Task Scheitert_der_erste_Versuch_gilt_der_Platz_als_noch_nie_gerechnet()
+    {
+        // Arrange
+        var (_, site) = await Prepare();
+        Sql.Terrain.Failing = true;
+
+        // Act
+        var result = await Generate();
+
+        // Assert
+        Assert.Equal(new GenerateTerrainsResult(1, 0), result);
+        Assert.Null((await Details(site)).Terrain);
+    }
+
+    [SqlFact]
     public async Task Ohne_Seegrund_von_swisstopo_gibt_es_kein_Raster_und_keinen_neuen_Versuch()
     {
         // Arrange

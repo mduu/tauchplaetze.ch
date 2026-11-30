@@ -501,6 +501,8 @@
   <data name="Terrain_NotEnoughData" xml:space="preserve"><value>3D: zu wenig Seegrund im Ausschnitt</value></data>
   <data name="Terrain_Failed" xml:space="preserve"><value>3D: Fehler, ein neuer Versuch folgt</value></data>
   <data name="Terrain_Checked" xml:space="preserve"><value>gerechnet am {0}</value></data>
+  <data name="Terrain_ReadyFailed" xml:space="preserve"><value>3D: vorhanden · neu rechnen am {0} gescheitert, ein neuer Versuch folgt</value></data>
+  <data name="Terrain_Tried" xml:space="preserve"><value>geprüft am {0}</value></data>
   <data name="Terrain_Recalculate" xml:space="preserve"><value>3D neu rechnen</value></data>
   <data name="Terrain_Requested" xml:space="preserve"><value>Das 3D-Raster wird in den nächsten Minuten neu gerechnet.</value></data>
 </root>

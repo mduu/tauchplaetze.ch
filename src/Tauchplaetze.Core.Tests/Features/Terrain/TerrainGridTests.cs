@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using Tauchplaetze.Core.Features.Terrain;
 
 namespace Tauchplaetze.Core.Tests.Features.Terrain;
@@ -50,6 +52,34 @@ public class TerrainGridTests
         // Assert
         Assert.Null(fromShallow);
         Assert.Null(fromGap);
+    }
+
+    [Fact]
+    public async Task Eine_Kachel_von_swissBATHY3D_beginnt_im_Norden_und_laesst_Fuellwerte_weg()
+    {
+        // Arrange
+        var grid = TerrainGrid.Around(47.30, 8.58);
+        const int size = 4;
+        const int count = (TerrainRules.HalfSize * 2 + 20) / size;
+        var left = grid.East - 10;
+        var bottom = grid.North - 10;
+        var ascii = new StringBuilder($"ncols {count}\nnrows {count}\nxllcorner {left}\nyllcorner {bottom}\ncellsize {size}\nNODATA_value -9999\n");
+        for (var row = 0; row < count; row++)
+        {
+            var north = bottom + (count - row - 0.5) * size;
+            var height = north > grid.North + TerrainRules.HalfSize ? Surface - 10 : Surface - 30;
+            var values = Enumerable.Range(0, count).Select(col => col == 10 ? "-9999" : height.ToString(CultureInfo.InvariantCulture));
+            ascii.Append(string.Join(' ', values)).Append('\n');
+        }
+
+        // Act
+        await grid.ReadLakeAscii(new MemoryStream(Encoding.ASCII.GetBytes(ascii.ToString())), CancellationToken.None);
+        var heights = Decode(grid.Encode(Surface)!);
+
+        // Assert
+        Assert.Equal(-300, heights[TerrainRules.Points * 10 + 100]);
+        Assert.Equal(-100, heights[^(TerrainRules.Points * 10 + 100)]);
+        Assert.Equal(-300, heights.Min());
     }
 
     private static void Cover(TerrainGrid grid, Action<int, int> add)

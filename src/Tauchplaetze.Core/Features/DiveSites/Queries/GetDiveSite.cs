@@ -88,9 +88,10 @@ internal class GetDiveSiteHandler(TauchplaetzeDbContext dbContext, IMediaStore m
         };
     }
 
+    /// <remarks>Ein gescheiterter Versuch ohne Datei gilt wie «noch nie gerechnet», damit der Rückfall auf die statischen Dateien bleibt.</remarks>
     private Task<SiteTerrainGrid?> Terrain(Guid siteId, CancellationToken ct) =>
         dbContext.SiteTerrains.AsNoTracking()
-            .Where(t => t.DiveSiteId == siteId)
+            .Where(t => t.DiveSiteId == siteId && (t.File != null || t.Status != TerrainStatus.Failed))
             .Select(t => new SiteTerrainGrid(t.File, t.East, t.North, TerrainRules.Points, TerrainRules.Cell))
             .SingleOrDefaultAsync(ct);
 

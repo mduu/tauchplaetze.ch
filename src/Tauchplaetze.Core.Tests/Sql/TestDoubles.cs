@@ -381,11 +381,8 @@ internal sealed class FakeTerrainSource : ITerrainSource
 
     public bool Failing { get; set; }
 
-    public int Calls { get; private set; }
-
     public Task<string?> Load(TerrainGrid grid, CancellationToken ct)
     {
-        Calls++;
         if (Failing)
         {
             throw new HttpRequestException("swisstopo nicht erreichbar");
@@ -407,7 +404,7 @@ internal sealed class FakeTerrainSource : ITerrainSource
 
     public void Reset()
     {
-        (Lake, Failing, Calls) = ("zuerichsee", false, 0);
+        (Lake, Failing) = ("zuerichsee", false);
     }
 }
 

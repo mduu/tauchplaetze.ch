@@ -501,6 +501,8 @@
   <data name="Terrain_NotEnoughData" xml:space="preserve"><value>3D: too little lake bed in the area</value></data>
   <data name="Terrain_Failed" xml:space="preserve"><value>3D: failed, a new attempt follows</value></data>
   <data name="Terrain_Checked" xml:space="preserve"><value>calculated on {0}</value></data>
+  <data name="Terrain_ReadyFailed" xml:space="preserve"><value>3D: available · recalculation on {0} failed, a new attempt follows</value></data>
+  <data name="Terrain_Tried" xml:space="preserve"><value>checked on {0}</value></data>
   <data name="Terrain_Recalculate" xml:space="preserve"><value>Recalculate 3D</value></data>
   <data name="Terrain_Requested" xml:space="preserve"><value>The 3D grid will be recalculated within the next few minutes.</value></data>
 </root>

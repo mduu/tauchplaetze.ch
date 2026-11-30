@@ -501,6 +501,8 @@
   <data name="Terrain_NotEnoughData" xml:space="preserve"><value>3D : trop peu de fond dans la zone</value></data>
   <data name="Terrain_Failed" xml:space="preserve"><value>3D : erreur, un nouvel essai suivra</value></data>
   <data name="Terrain_Checked" xml:space="preserve"><value>calculé le {0}</value></data>
+  <data name="Terrain_ReadyFailed" xml:space="preserve"><value>3D : disponible · nouveau calcul du {0} échoué, un nouvel essai suivra</value></data>
+  <data name="Terrain_Tried" xml:space="preserve"><value>vérifié le {0}</value></data>
   <data name="Terrain_Recalculate" xml:space="preserve"><value>Recalculer la 3D</value></data>
   <data name="Terrain_Requested" xml:space="preserve"><value>La grille 3D sera recalculée dans les prochaines minutes.</value></data>
 </root>

@@ -7,7 +7,7 @@ using Tauchplaetze.Core.Features.WaterBodies;
 namespace Tauchplaetze.Core.Features.Terrain;
 
 /// <summary>
-/// Welche Plätze ein Raster brauchen: öffentliche Plätze an Seen ohne Raster, mit um mehr als <see cref="TerrainRules.MovedMetres"/> verschobener Koordinate
+/// Welche Plätze ein Raster brauchen: öffentliche Plätze an Seen ohne Raster, mit um mehr als <see cref="TerrainRules.MovedMetres"/> verschobener Koordinate,
 /// mit Wunsch der Moderation oder mit Fehler vor mehr als <see cref="TerrainRules.RetryAfterFailure"/>.
 /// </summary>
 internal class TerrainBacklog(TauchplaetzeDbContext dbContext, TimeProvider time)

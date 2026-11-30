@@ -32,11 +32,11 @@ internal sealed class HttpRangeStream : Stream
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
         if (response.StatusCode != System.Net.HttpStatusCode.PartialContent)
         {
-            throw new InvalidOperationException($"{uri}: {(int)response.StatusCode} statt 206, kein HTTP Range.");
+            throw new InvalidOperationException($"{uri}: {(int)response.StatusCode} instead of 206, no HTTP range support.");
         }
 
         var length = response.Content.Headers.ContentRange?.Length
-            ?? throw new InvalidOperationException($"{uri} unterstützt kein HTTP Range.");
+            ?? throw new InvalidOperationException($"{uri}: no Content-Range in the response.");
         return new HttpRangeStream(http, uri, length);
     }
 
@@ -105,13 +105,13 @@ internal sealed class HttpRangeStream : Stream
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
         if (response.StatusCode != System.Net.HttpStatusCode.PartialContent)
         {
-            throw new InvalidOperationException($"{uri}: {(int)response.StatusCode} statt 206 für Range ab {from}.");
+            throw new InvalidOperationException($"{uri}: {(int)response.StatusCode} instead of 206 for range from {from}.");
         }
 
         var data = await response.Content.ReadAsByteArrayAsync(ct);
         if (data.Length != to - from + 1)
         {
-            throw new InvalidOperationException($"{uri}: {data.Length} statt {to - from + 1} Bytes ab {from}.");
+            throw new InvalidOperationException($"{uri}: {data.Length} instead of {to - from + 1} bytes from {from}.");
         }
 
         Requests++;
