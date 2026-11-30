@@ -56,6 +56,6 @@ public class JobRunnerTests
             .AddSingleton<ICommandHandler<BeginJobRunCommand, DateTimeOffset>>(begin)
             .AddSingleton<ICommandHandler<EndJobRunCommand, Unit>>(end)
             .BuildServiceProvider();
-        return new JobRunner(services.GetRequiredService<IServiceScopeFactory>(), NullLogger<JobRunner>.Instance);
+        return new JobRunner(services.GetRequiredService<IServiceScopeFactory>(), TimeProvider.System, NullLogger<JobRunner>.Instance);
     }
 }
