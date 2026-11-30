@@ -101,6 +101,7 @@ Später möglich: `Tauchplaetze.Cli` als zweite Fassade (Import, Training des Mo
 | `Seo` | Query `GetSitemapEntries` (im Slice `DiveSites`) | `sitemap.xml` (`Sitemap`), `robots.txt` (`RobotsTxt`) und die Weiterleitungen nach Host (`HostRedirects`) liegen in `CrossCutting/Hosting` |
 | `Mail` | Commands `ProcessMailQueue`, `ReplayDeadLetters`, `DeleteDeadLetters`, `CheckDeadLetters`; Query `GetMailQueueStatus`. Queue, Dispatcher, Vorlagen und Layout in `CrossCutting/Mail` (ADR-010) | `MailQueueWorker`, `DeadLetterMonitorWorker`, Seite `/platform/queues` |
 | `Content` | Query `ExportContent`, `GetContentSyncStatus`; Commands `ImportContent`, `PullContentFromSource` (ADR-011) | Seite `/platform/inhalt`, Endpoints `/platform/inhalt/export` und `/api/platform/content-export` |
+| `Jobs` | Commands `BeginJobRun`, `EndJobRun`; Queries `GetJobs`, `GetJobRuns`; Zeitpläne `JobSchedules`, laufende Jobs im Speicher `JobActivity` | `JobRunner` für alle Worker ausser der Prognose, Seite `/platform/jobs` |
 | `Operations` | Command `MigrateDatabase` | Start der Web-App (`Database:PrepareOnStartup`, lokal mit Aspire) |
 
 Derselbe Slice-Name in Core und Web meint dasselbe Thema.

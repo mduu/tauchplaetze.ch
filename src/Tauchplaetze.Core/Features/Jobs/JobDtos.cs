@@ -16,7 +16,7 @@ public enum JobName
     UnconfirmedAccounts,
 }
 
-/// <summary>Ergebnis eines Laufs. <see cref="Idle"/>: nichts zu tun, wird nicht gespeichert.</summary>
+/// <summary>Ergebnis eines Laufs. <see cref="Idle"/> wird nicht gespeichert.</summary>
 public enum JobOutcome
 {
     Succeeded,
@@ -29,10 +29,13 @@ public enum JobOutcome
 /// <summary>Ergebnis eines Laufs mit Zählern (z.B. «checked» 5) oder dem Fehler.</summary>
 public record JobResult(JobOutcome Outcome, IReadOnlyDictionary<string, int> Counters, string? Error = null)
 {
-    /// <summary>Nichts zu tun. Der Lauf erscheint nicht in der Liste.</summary>
+    /// <summary>Nichts zu tun.</summary>
     public static readonly JobResult Idle = new(JobOutcome.Idle, new Dictionary<string, int>());
 
     public static JobResult Done(params (string Name, int Value)[] counters) => new(JobOutcome.Succeeded, counters.ToDictionary(c => c.Name, c => c.Value));
+
+    /// <summary>Teilweise gelungen, z.B. einzelne Themen gescheitert.</summary>
+    public static JobResult Partial(params (string Name, int Value)[] counters) => new(JobOutcome.Partial, counters.ToDictionary(c => c.Name, c => c.Value));
 
     /// <summary>Ein anderer Lauf hielt den Lock.</summary>
     public static JobResult Skipped() => new(JobOutcome.Skipped, new Dictionary<string, int>());
@@ -52,7 +55,6 @@ public enum JobScheduleKind
     OnDemand,
 }
 
-/// <summary>Ein Lauf eines Jobs.</summary>
 public record JobRunEntry(DateTimeOffset StartedAt, DateTimeOffset? FinishedAt, JobOutcome Outcome, IReadOnlyDictionary<string, int> Counters, string? Error);
 
 /// <summary>Offene Arbeit: <see cref="Open"/> von <see cref="Total"/> (falls bekannt). Bei der Mail-Queue zusätzlich die Dead Letters.</summary>
@@ -62,11 +64,27 @@ public record JobBacklog(int Open, int? Total = null, int? DeadLetters = null);
 public record JobProgress(int Done, int Total);
 
 /// <summary>
+/// Zustand eines Jobs. <see cref="Idle"/>: Die letzte Prüfung fand nichts zu tun, ein älterer Lauf zählt dann nicht mehr.
+/// </summary>
+public enum JobState
+{
+    Running,
+    Succeeded,
+    Partial,
+    Failed,
+    Skipped,
+    Idle,
+    Disabled,
+    None,
+}
+
+/// <summary>
 /// Stand eines Jobs für die Plattform. <see cref="Enabled"/> false: per Konfiguration aus.
 /// <see cref="LastCheckedAt"/>: letzter Start in diesem Prozess, auch ohne Arbeit.
 /// </summary>
 public record JobStatus(
     JobName Job,
+    JobState State,
     JobSchedule Schedule,
     bool Enabled,
     DateTimeOffset? RunningSince,

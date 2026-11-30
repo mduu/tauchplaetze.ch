@@ -12,11 +12,7 @@ internal sealed class JobRunner(IServiceScopeFactory scopes, ILogger<JobRunner> 
 {
     public async Task Run(JobName job, Func<IServiceProvider, CancellationToken, Task<JobResult>> work, CancellationToken ct)
     {
-        DateTimeOffset startedAt;
-        await using (var scope = scopes.CreateAsyncScope())
-        {
-            startedAt = await scope.ServiceProvider.GetRequiredService<ICommandHandler<BeginJobRunCommand, DateTimeOffset>>().Handle(new BeginJobRunCommand(job), ct);
-        }
+        var startedAt = await Begin(job, ct);
 
         JobResult result;
         try
@@ -31,6 +27,21 @@ internal sealed class JobRunner(IServiceScopeFactory scopes, ILogger<JobRunner> 
         }
 
         await End(job, startedAt, result);
+    }
+
+    /// <remarks>Ein Fehler beim Melden darf den Job nicht stören. Er landet nur im Log, der Lauf zählt ab jetzt.</remarks>
+    private async Task<DateTimeOffset> Begin(JobName job, CancellationToken ct)
+    {
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            return await scope.ServiceProvider.GetRequiredService<ICommandHandler<BeginJobRunCommand, DateTimeOffset>>().Handle(new BeginJobRunCommand(job), ct);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            logger.LogWarning(ex, "Start of job {Job} could not be recorded", job);
+            return DateTimeOffset.UtcNow;
+        }
     }
 
     /// <remarks>Ein Fehler beim Melden darf den Job nicht stören. Er landet nur im Log.</remarks>

@@ -5,7 +5,7 @@ using Tauchplaetze.Web.CrossCutting.Jobs;
 
 namespace Tauchplaetze.Web.Features.Susv;
 
-/// <summary>Startet täglich zur Zeit aus <see cref="JobSchedules.Susv"/> (04:30 Lokalzeit) den Command `ImportSusvEntries`. Enthält keine Fachlogik (ADR-006).</summary>
+/// <summary>Startet täglich zur Zeit aus <see cref="JobSchedules.Susv"/> den Command `ImportSusvEntries`. Enthält keine Fachlogik (ADR-006).</summary>
 internal class SusvWorker(JobRunner runner, TimeProvider time, ILogger<SusvWorker> logger)
     : DailyWorker(JobName.Susv, JobSchedules.Susv, runner, time, logger)
 {
@@ -16,6 +16,6 @@ internal class SusvWorker(JobRunner runner, TimeProvider time, ILogger<SusvWorke
         logger.LogInformation("SUSV import: {Entries} entries, {New} new, {Changed} changed, {Removed} removed, {FailedTopics} topics failed, locked {Locked}",
             result.Entries, result.New, result.Changed, result.Removed, result.FailedTopics, result.Locked);
         var counters = new[] { ("entries", result.Entries), ("new", result.New), ("changed", result.Changed), ("removed", result.Removed), ("failedTopics", result.FailedTopics) };
-        return result.Locked ? JobResult.Skipped() : result.FailedTopics > 0 ? JobResult.Done(counters) with { Outcome = JobOutcome.Partial } : JobResult.Done(counters);
+        return result.Locked ? JobResult.Skipped() : result.FailedTopics > 0 ? JobResult.Partial(counters) : JobResult.Done(counters);
     }
 }

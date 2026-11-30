@@ -5,7 +5,7 @@ using Tauchplaetze.Web.CrossCutting.Jobs;
 
 namespace Tauchplaetze.Web.Features.Media;
 
-/// <summary>Startet täglich zur Zeit aus <see cref="JobSchedules.MediaPurge"/> (03:30 Lokalzeit) den Command `PurgeUnusedMedia`. Enthält keine Fachlogik (ADR-006).</summary>
+/// <summary>Startet täglich zur Zeit aus <see cref="JobSchedules.MediaPurge"/> den Command `PurgeUnusedMedia`. Enthält keine Fachlogik (ADR-006).</summary>
 internal class MediaPurgeWorker(JobRunner runner, TimeProvider time, ILogger<MediaPurgeWorker> logger)
     : DailyWorker(JobName.MediaPurge, JobSchedules.MediaPurge, runner, time, logger)
 {

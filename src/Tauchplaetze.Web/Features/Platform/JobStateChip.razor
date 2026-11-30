@@ -3,7 +3,7 @@
 <MudChip T="string" Size="Size.Small" Color="@ColorOf(State)" Variant="Variant.Text" data-state="@State">@L[$"JobState_{State}"]</MudChip>
 
 @code {
-    /// <summary>Running, Succeeded, Partial, Failed, Skipped, Disabled oder None.</summary>
+    /// <summary>Ein Wert von <see cref="Tauchplaetze.Core.Features.Jobs.JobState"/> oder <see cref="Tauchplaetze.Core.Features.Jobs.JobOutcome"/>.</summary>
     [Parameter, EditorRequired]
     public string State { get; set; } = "";
 

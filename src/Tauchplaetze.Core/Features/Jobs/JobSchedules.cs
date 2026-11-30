@@ -1,3 +1,4 @@
+using Tauchplaetze.Core.CrossCutting.Time;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.IndexNow;
 
@@ -20,18 +21,8 @@ public static class JobSchedules
 
     public static readonly TimeOnly UnconfirmedAccounts = new(3, 45);
 
-    private static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich");
-
-    /// <summary>Der nächste Termin nach <paramref name="now"/> zu einer der Lokalzeiten <paramref name="times"/>.</summary>
-    public static DateTimeOffset NextDaily(DateTimeOffset now, IReadOnlyList<TimeOnly> times)
-    {
-        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, Zone).DateTime);
-        return Enumerable.Range(0, 2)
-            .SelectMany(offset => times.Select(t => today.AddDays(offset).ToDateTime(t)))
-            .Select(candidate => new DateTimeOffset(candidate, Zone.GetUtcOffset(candidate)))
-            .Where(candidate => candidate > now)
-            .Min();
-    }
+    /// <summary>Der nächste Termin nach <paramref name="now"/> zu einer der Lokalzeiten <paramref name="times"/> (Schweiz).</summary>
+    public static DateTimeOffset NextDaily(DateTimeOffset now, IReadOnlyList<TimeOnly> times) => SwissTime.NextAt(now, times);
 
     internal static JobSchedule Of(JobName job, ForecastSchedule forecast, IndexNowOptions indexNow) => job switch
     {
@@ -45,6 +36,7 @@ public static class JobSchedules
         JobName.MediaPurge => new JobSchedule(JobScheduleKind.Daily, Times: [MediaPurge]),
         JobName.UnconfirmedAccounts => new JobSchedule(JobScheduleKind.Daily, Times: [UnconfirmedAccounts]),
         JobName.MailQueue => new JobSchedule(JobScheduleKind.Continuous),
-        _ => new JobSchedule(JobScheduleKind.OnDemand),
+        JobName.SusvTranslation => new JobSchedule(JobScheduleKind.OnDemand),
+        _ => throw new ArgumentOutOfRangeException(nameof(job), job, "Job without schedule"),
     };
 }

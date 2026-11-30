@@ -19,6 +19,14 @@ internal class IndexNowWorker(JobRunner runner, IOptions<IndexNowOptions> option
         }
     }
 
+    /// <summary>Ein Fehlerstatus zählt als Fehler, auch wenn die URLs für einen Retry zurück in die Queue gingen (<c>Urls</c> = 0).</summary>
+    internal static JobResult Outcome(SubmitIndexNowResult result) => result switch
+    {
+        { Status: { } status } when (int)status >= 300 => JobResult.Failed($"HTTP {(int)status}", ("urls", result.Urls)),
+        { Urls: 0 } => JobResult.Idle,
+        _ => JobResult.Done(("urls", result.Urls)),
+    };
+
     private async Task Run(CancellationToken ct)
     {
         try
@@ -26,12 +34,7 @@ internal class IndexNowWorker(JobRunner runner, IOptions<IndexNowOptions> option
             await runner.Run(JobName.IndexNow, async (services, token) =>
             {
                 var result = await services.GetRequiredService<ICommandHandler<SubmitIndexNowCommand, SubmitIndexNowResult>>().Handle(new SubmitIndexNowCommand(), token);
-                return result switch
-                {
-                    { Urls: 0 } => JobResult.Idle,
-                    { Status: { } status } when (int)status >= 300 => JobResult.Failed($"HTTP {(int)status}", ("urls", result.Urls)),
-                    _ => JobResult.Done(("urls", result.Urls)),
-                };
+                return Outcome(result);
             }, ct);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)

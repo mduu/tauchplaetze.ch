@@ -507,7 +507,7 @@
   <data name="Terrain_Requested" xml:space="preserve"><value>La griglia 3D verrà ricalcolata nei prossimi minuti.</value></data>
   <data name="Nav_Jobs" xml:space="preserve"><value>Job</value></data>
   <data name="Jobs_Title" xml:space="preserve"><value>Job</value></data>
-  <data name="Jobs_Lead" xml:space="preserve"><value>Cosa fa il worker in background: pianificazione, job in corso, ultima esecuzione e lavoro in sospeso. Le esecuzioni senza lavoro non sono elencate. La pagina si aggiorna ogni 10 secondi.</value></data>
+  <data name="Jobs_Lead" xml:space="preserve"><value>Cosa fa il worker in background: pianificazione, job in corso, ultima esecuzione e lavoro in sospeso. Le esecuzioni senza lavoro non sono elencate. La pagina si aggiorna ogni 30 secondi.</value></data>
   <data name="Jobs_Column_Job" xml:space="preserve"><value>Job</value></data>
   <data name="Jobs_Column_State" xml:space="preserve"><value>Stato</value></data>
   <data name="Jobs_Column_LastRun" xml:space="preserve"><value>Ultima esecuzione</value></data>
@@ -519,7 +519,6 @@
   <data name="Jobs_Details" xml:space="preserve"><value>Tutte le esecuzioni e dettagli</value></data>
   <data name="Jobs_NoRuns" xml:space="preserve"><value>Nessuna esecuzione con lavoro negli ultimi 30 giorni.</value></data>
   <data name="Jobs_Progress" xml:space="preserve"><value>{0} di {1} siti</value></data>
-  <data name="Jobs_Backlog_Sites" xml:space="preserve"><value>{0} di {1} siti</value></data>
   <data name="Jobs_Backlog_Waiting" xml:space="preserve"><value>{0} in attesa</value></data>
   <data name="Jobs_Backlog_DeadLetters" xml:space="preserve"><value>{0} dead letter</value></data>
   <data name="Dashboard_JobsDetail" xml:space="preserve"><value>con errore all’ultima esecuzione · {0} in corso</value></data>
@@ -538,7 +537,7 @@
   <data name="Job_Forecast" xml:space="preserve"><value>Previsione</value></data>
   <data name="Job_Discharge" xml:space="preserve"><value>Portata (UFAM)</value></data>
   <data name="Job_LakeLevel" xml:space="preserve"><value>Livello del lago (UFAM)</value></data>
-  <data name="Job_Susv" xml:space="preserve"><value>Indicazioni della FSSS</value></data>
+  <data name="Job_Susv" xml:space="preserve"><value>Informazioni della FSSS</value></data>
   <data name="Job_SusvTranslation" xml:space="preserve"><value>Traduzione FSSS</value></data>
   <data name="Job_MailQueue" xml:space="preserve"><value>Invio e-mail</value></data>
   <data name="Job_DeadLetters" xml:space="preserve"><value>Controllo dead letter</value></data>

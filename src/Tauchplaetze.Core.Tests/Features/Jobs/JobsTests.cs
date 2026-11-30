@@ -31,11 +31,30 @@ public class JobsTests(SqlServer sql) : SqlTest(sql)
         Assert.NotNull(whileRunning.LastCheckedAt);
         Assert.Equal(started, whileRunning.RunningSince);
         Assert.Null(after.RunningSince);
-        Assert.Equal((JobOutcome.Failed, "timeout"), (after.LastRun!.Outcome, after.LastRun.Error));
+        Assert.Equal((JobState.Failed, "timeout"), (after.State, after.LastRun!.Error));
         Assert.Equal((2, 1), (after.RunsLastDay, after.FailuresLastDay));
         Assert.Equal(started + JobSchedules.Discharge, after.NextRun);
         Assert.Equal([JobOutcome.Failed, JobOutcome.Succeeded], (await Runs(admin, JobName.Discharge)).Select(r => r.Outcome));
         Assert.Equal(12, (await Runs(admin, JobName.Discharge))[1].Counters["stations"]);
+    }
+
+    [SqlFact]
+    public async Task Findet_eine_spaetere_Pruefung_nichts_zu_tun_ist_ein_alter_Fehler_erledigt()
+    {
+        // Arrange
+        var admin = await Admin();
+        await Run(JobName.Terrain, JobResult.Failed("swisstopo"));
+        var failed = Single(await Jobs(admin), JobName.Terrain).State;
+        Sql.Time.Now += JobSchedules.Terrain;
+
+        // Act
+        await Run(JobName.Terrain, JobResult.Idle);
+        var later = Single(await Jobs(admin), JobName.Terrain);
+
+        // Assert
+        Assert.Equal(JobState.Failed, failed);
+        Assert.Equal(JobState.Idle, later.State);
+        Assert.Equal(JobOutcome.Failed, later.LastRun!.Outcome);
     }
 
     [SqlFact]
@@ -68,7 +87,9 @@ public class JobsTests(SqlServer sql) : SqlTest(sql)
         // Assert
         Assert.Null(forOthers);
         Assert.Equal(Enum.GetValues<JobName>(), jobs.Select(j => j.Job).Order());
-        Assert.Equal(JobSchedules.NextDaily(Sql.Time.GetUtcNow(), [JobSchedules.Susv]), Single(jobs, JobName.Susv).NextRun);
+        var susv = Single(jobs, JobName.Susv).NextRun!.Value;
+        Assert.Equal(new TimeOnly(4, 30), TimeOnly.FromDateTime(TimeZoneInfo.ConvertTime(susv, TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich")).DateTime));
+        Assert.InRange(susv - Sql.Time.GetUtcNow(), TimeSpan.Zero, TimeSpan.FromDays(1));
     }
 
     private async Task<string> Admin() =>

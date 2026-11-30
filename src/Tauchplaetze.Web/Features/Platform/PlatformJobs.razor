@@ -10,6 +10,7 @@
 @using Tauchplaetze.Web.Features.Editorial
 @using Tauchplaetze.Web.Features.Susv
 @inject SusvTranslationQueue Translations
+@inject ILogger<PlatformJobs> Logger
 
 <MudText Typo="Typo.h4" GutterBottom="true">@L["Jobs_Title"]</MudText>
 <MudText Typo="Typo.body2" Class="mb-4">@L["Jobs_Lead"]</MudText>
@@ -38,7 +39,7 @@ else
             </MudTd>
             <MudTd DataLabel="@L["Jobs_Column_State"]">
                 <div class="job-cell">
-                    <JobStateChip State="@State(context)" />
+                    <JobStateChip State="@context.State.ToString()" />
                     @if (context.RunningSince is { } since)
                     {
                         <MudText Typo="Typo.caption" Class="d-block">@L["Jobs_Since", SwissClock.Time(since)]</MudText>
@@ -111,7 +112,7 @@ else
 }
 
 @code {
-    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(30);
 
     private IReadOnlyList<JobStatus>? jobs;
 
@@ -129,11 +130,21 @@ else
             runs = await Query<GetJobRunsQuery, IReadOnlyList<JobRunEntry>?>(new GetJobRunsQuery(UserId, job));
         }
 
-        refresh ??= new Timer(_ => InvokeAsync(async () =>
+        refresh ??= new Timer(_ => _ = InvokeAsync(Refresh), null, RefreshInterval, RefreshInterval);
+    }
+
+    /// <remarks>Ein Fehler beim Nachfragen lässt den letzten Stand stehen. Der nächste Takt versucht es wieder.</remarks>
+    private async Task Refresh()
+    {
+        try
         {
             await Load();
             StateHasChanged();
-        }), null, RefreshInterval, RefreshInterval);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Refreshing the jobs page failed");
+        }
     }
 
     private async Task Toggle(JobName job)
@@ -150,15 +161,6 @@ else
         _ => null,
     };
 
-    private static string State(JobStatus job) => job switch
-    {
-        { Enabled: false } => "Disabled",
-        { RunningSince: not null } => "Running",
-        { LastRun: { } last } => last.Outcome.ToString(),
-        { LastCheckedAt: not null } => "Idle",
-        _ => "None",
-    };
-
     private string Schedule(JobSchedule schedule) => schedule switch
     {
         { Kind: JobScheduleKind.Interval, Interval: { } interval } => L["JobSchedule_Interval", Span(interval)],
@@ -170,7 +172,7 @@ else
     private static string Span(TimeSpan span) => span.TotalHours >= 1 && span.Minutes == 0 ? $"{span.TotalHours:0} h" : $"{span.TotalMinutes:0} min";
 
     private static string Duration(JobRunEntry run) => run.FinishedAt is { } end
-        ? (end - run.StartedAt) is var d && d.TotalMinutes >= 1 ? $"{d.TotalMinutes:0} min {d.Seconds} s" : $"{Math.Max(0, d.TotalSeconds):0} s"
+        ? (end - run.StartedAt) is var d && d.TotalMinutes >= 1 ? $"{(int)d.TotalMinutes} min {d.Seconds} s" : $"{Math.Max(0, d.TotalSeconds):0} s"
         : "–";
 
     private string Result(JobRunEntry? run) => run switch
@@ -186,7 +188,7 @@ else
     private string Backlog(JobStatus job) => job switch
     {
         { Progress: { } progress } => L["Jobs_Progress", progress.Done, progress.Total],
-        { Job: JobName.Terrain, Backlog: { Total: { } total } backlog } => L["Jobs_Backlog_Sites", backlog.Open, total],
+        { Job: JobName.Terrain, Backlog: { Total: { } total } backlog } => L["Jobs_Progress", backlog.Open, total],
         { Job: JobName.MailQueue, Backlog: { } mail } => L["Jobs_Backlog_Waiting", mail.Open],
         { Job: JobName.DeadLetters, Backlog: { } dead } => L["Jobs_Backlog_DeadLetters", dead.Open],
         { Job: JobName.SusvTranslation } => L["Jobs_Backlog_Waiting", Translations.Count],

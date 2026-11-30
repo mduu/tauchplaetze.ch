@@ -1,17 +1,16 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Tauchplaetze.Core.CrossCutting.Mail.Queue;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.Accounts;
-using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.Forecasts.Queries;
 using Tauchplaetze.Core.Features.IndexNow;
 using Tauchplaetze.Core.Features.Terrain;
-using Tauchplaetze.Core.Features.WaterBodies;
 
 namespace Tauchplaetze.Core.Features.Jobs.Queries;
 
@@ -27,7 +26,8 @@ internal class GetJobsHandler(
     IOptions<IndexNowOptions> indexNow,
     IMailQueue mailQueue,
     TerrainBacklog terrainBacklog,
-    TimeProvider time) : IQueryHandler<GetJobsQuery, IReadOnlyList<JobStatus>?>
+    TimeProvider time,
+    ILogger<GetJobsHandler> logger) : IQueryHandler<GetJobsQuery, IReadOnlyList<JobStatus>?>
 {
     private static readonly TimeSpan LastDay = TimeSpan.FromDays(1);
 
@@ -58,13 +58,16 @@ internal class GetJobsHandler(
             var state = activity.Of(job);
             var last = lastRuns.FirstOrDefault(r => r.Job == job);
             var day = lastDay.GetValueOrDefault(job);
+            var enabled = job != JobName.IndexNow || indexNow.Value.IsActive;
+            var entry = last is null ? null : Entry(last);
             jobs.Add(new JobStatus(
                 job,
+                StateOf(enabled, state?.RunningSince, entry, state?.LastStartedAt),
                 schedule,
-                job != JobName.IndexNow || indexNow.Value.IsActive,
+                enabled,
                 state?.RunningSince,
                 null,
-                last is null ? null : Entry(last),
+                entry,
                 day?.Runs ?? 0,
                 day?.Failures ?? 0,
                 NextRun(schedule, state?.LastStartedAt, now),
@@ -74,6 +77,23 @@ internal class GetJobsHandler(
 
         return jobs;
     }
+
+    /// <remarks>Liegt die letzte Prüfung ohne Arbeit nach dem letzten gespeicherten Lauf, ist der Job wieder in Ordnung.</remarks>
+    internal static JobState StateOf(bool enabled, DateTimeOffset? runningSince, JobRunEntry? last, DateTimeOffset? lastCheckedAt) => (enabled, runningSince, last, lastCheckedAt) switch
+    {
+        (false, _, _, _) => JobState.Disabled,
+        (_, not null, _, _) => JobState.Running,
+        (_, _, { } run, { } checkedAt) when checkedAt > run.StartedAt => JobState.Idle,
+        (_, _, { } run, _) => run.Outcome switch
+        {
+            JobOutcome.Succeeded => JobState.Succeeded,
+            JobOutcome.Partial => JobState.Partial,
+            JobOutcome.Skipped => JobState.Skipped,
+            _ => JobState.Failed,
+        },
+        (_, _, null, not null) => JobState.Idle,
+        _ => JobState.None,
+    };
 
     internal static JobRunEntry Entry(JobRun run) =>
         new(run.StartedAt, run.FinishedAt, run.Outcome, JsonSerializer.Deserialize<Dictionary<string, int>>(run.Counters) ?? [], run.Error);
@@ -103,11 +123,13 @@ internal class GetJobsHandler(
             last.Sites is { } sites ? new Dictionary<string, int> { ["sites"] = sites } : [],
             null);
         var schedule = forecastSchedule.Value;
+        var runningSince = isRunning ? last!.StartedAt : (DateTimeOffset?)null;
         return new JobStatus(
             JobName.Forecast,
-            new JobSchedule(JobScheduleKind.Daily, Times: schedule.Times),
+            StateOf(true, runningSince, entry, null),
+            JobSchedules.Of(JobName.Forecast, schedule, indexNow.Value),
             true,
-            isRunning ? last!.StartedAt : null,
+            runningSince,
             running is null ? null : new JobProgress(running.SitesDone, running.Sites),
             entry,
             day?.Runs ?? 0,
@@ -127,10 +149,9 @@ internal class GetJobsHandler(
     /// <remarks>Ist die Mail-Queue nicht erreichbar, fehlt nur ihr Rückstand.</remarks>
     private async Task<Dictionary<JobName, JobBacklog>> Backlogs(CancellationToken ct)
     {
-        var lakeSites = await dbContext.DiveSites.CountAsync(d => d.Status == DiveSiteStatus.Published && d.WaterBody!.WaterBodyType == WaterBodyType.Lake, ct);
         var backlogs = new Dictionary<JobName, JobBacklog>
         {
-            [JobName.Terrain] = new JobBacklog((await terrainBacklog.Sites(ct)).Count, lakeSites),
+            [JobName.Terrain] = new JobBacklog((await terrainBacklog.Sites(ct)).Count, await terrainBacklog.LakeSites(ct)),
         };
         try
         {
@@ -138,9 +159,9 @@ internal class GetJobsHandler(
             backlogs[JobName.MailQueue] = new JobBacklog(mail.Waiting);
             backlogs[JobName.DeadLetters] = new JobBacklog(mail.DeadLetters);
         }
-        catch (Exception) when (!ct.IsCancellationRequested)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
-            return backlogs;
+            logger.LogWarning(ex, "Mail queue counts for the jobs page failed");
         }
 
         return backlogs;

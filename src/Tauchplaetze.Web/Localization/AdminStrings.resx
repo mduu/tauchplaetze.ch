@@ -507,7 +507,7 @@
   <data name="Terrain_Requested" xml:space="preserve"><value>Das 3D-Raster wird in den nächsten Minuten neu gerechnet.</value></data>
   <data name="Nav_Jobs" xml:space="preserve"><value>Jobs</value></data>
   <data name="Jobs_Title" xml:space="preserve"><value>Jobs</value></data>
-  <data name="Jobs_Lead" xml:space="preserve"><value>Was der Worker im Hintergrund tut: Zeitplan, laufende Jobs, letzter Lauf und offene Arbeit. Läufe ohne Arbeit erscheinen nicht. Die Seite aktualisiert sich alle 10 Sekunden.</value></data>
+  <data name="Jobs_Lead" xml:space="preserve"><value>Was der Worker im Hintergrund tut: Zeitplan, laufende Jobs, letzter Lauf und offene Arbeit. Läufe ohne Arbeit erscheinen nicht. Die Seite aktualisiert sich alle 30 Sekunden.</value></data>
   <data name="Jobs_Column_Job" xml:space="preserve"><value>Job</value></data>
   <data name="Jobs_Column_State" xml:space="preserve"><value>Zustand</value></data>
   <data name="Jobs_Column_LastRun" xml:space="preserve"><value>Letzter Lauf</value></data>
@@ -519,7 +519,6 @@
   <data name="Jobs_Details" xml:space="preserve"><value>Alle Läufe und Details</value></data>
   <data name="Jobs_NoRuns" xml:space="preserve"><value>Keine Läufe mit Arbeit in den letzten 30 Tagen.</value></data>
   <data name="Jobs_Progress" xml:space="preserve"><value>{0} von {1} Plätzen</value></data>
-  <data name="Jobs_Backlog_Sites" xml:space="preserve"><value>{0} von {1} Plätzen</value></data>
   <data name="Jobs_Backlog_Waiting" xml:space="preserve"><value>{0} wartend</value></data>
   <data name="Jobs_Backlog_DeadLetters" xml:space="preserve"><value>{0} Dead Letters</value></data>
   <data name="Dashboard_JobsDetail" xml:space="preserve"><value>mit Fehler beim letzten Lauf · {0} laufen gerade</value></data>
@@ -538,7 +537,7 @@
   <data name="Job_Forecast" xml:space="preserve"><value>Prognose</value></data>
   <data name="Job_Discharge" xml:space="preserve"><value>Abfluss (BAFU)</value></data>
   <data name="Job_LakeLevel" xml:space="preserve"><value>Seepegel (BAFU)</value></data>
-  <data name="Job_Susv" xml:space="preserve"><value>Hinweise des SUSV</value></data>
+  <data name="Job_Susv" xml:space="preserve"><value>Einträge des SUSV</value></data>
   <data name="Job_SusvTranslation" xml:space="preserve"><value>Übersetzung SUSV</value></data>
   <data name="Job_MailQueue" xml:space="preserve"><value>Mail-Versand</value></data>
   <data name="Job_DeadLetters" xml:space="preserve"><value>Dead-Letter-Prüfung</value></data>

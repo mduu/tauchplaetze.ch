@@ -98,7 +98,7 @@
         waiting = queue?.Waiting ?? 0;
         deadLetters = queue?.DeadLetters ?? 0;
         var jobs = await Query<GetJobsQuery, IReadOnlyList<JobStatus>?>(new GetJobsQuery(UserId)) ?? [];
-        jobsRunning = jobs.Count(j => j.RunningSince is not null);
-        jobsFailed = jobs.Count(j => j.LastRun?.Outcome == JobOutcome.Failed);
+        jobsRunning = jobs.Count(j => j.State == JobState.Running);
+        jobsFailed = jobs.Count(j => j.State == JobState.Failed);
     }
 }
