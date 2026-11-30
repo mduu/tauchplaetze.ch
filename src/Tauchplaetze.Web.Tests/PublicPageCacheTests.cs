@@ -26,7 +26,7 @@ public class PublicPageCacheTests(WebApp app) : IClassFixture<WebApp>
 
     private readonly FakeQuery<ImportDischargeCommand, ImportDischargeResult> importDischarge = new(_ => new ImportDischargeResult(1, 0));
 
-    private readonly FakeQuery<GenerateTerrainsCommand, GenerateTerrainsResult> generateTerrains = new(_ => new GenerateTerrainsResult(1, 1));
+    private readonly FakeQuery<GenerateTerrainsCommand, GenerateTerrainsResult> generateTerrains = new(_ => new GenerateTerrainsResult(1, 1, 1));
 
     [Fact]
     public async Task Eine_Seite_kommt_aus_dem_Cache_bis_ein_Command_Inhalte_aendert()

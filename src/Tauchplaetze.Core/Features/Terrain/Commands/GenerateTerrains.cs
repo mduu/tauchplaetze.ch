@@ -13,11 +13,8 @@ namespace Tauchplaetze.Core.Features.Terrain.Commands;
 /// </summary>
 public record GenerateTerrainsCommand;
 
-/// <summary>
-/// Ergebnis: gerechnete Plätze, davon mit Raster, davon mit geänderter 3D-Ansicht. <see cref="Skipped"/>: Ein anderer Lauf hielt den Lock.
-/// Nur eine geänderte Ansicht leert den Output Cache.
-/// </summary>
-public record GenerateTerrainsResult(int Checked, int Ready, int Changed = 0, bool Skipped = false) : IPublicChange
+/// <summary>Ergebnis: gerechnete Plätze, davon mit Raster, davon mit geänderter 3D-Ansicht. <see cref="Skipped"/>: Ein anderer Lauf hielt den Lock.</summary>
+public record GenerateTerrainsResult(int Checked, int Ready, int Changed, bool Skipped = false) : IPublicChange
 {
     /// <inheritdoc />
     public bool ChangedPublicPages => Changed > 0;
@@ -39,7 +36,7 @@ internal class GenerateTerrainsHandler(
         await using var acquired = await runLock.TryAcquire(LockName, ct);
         if (acquired is null)
         {
-            return new GenerateTerrainsResult(0, 0, Skipped: true);
+            return new GenerateTerrainsResult(0, 0, 0, Skipped: true);
         }
 
         var sites = (await backlog.Sites(ct)).Take(TerrainRules.SitesPerRun).ToList();
@@ -54,15 +51,13 @@ internal class GenerateTerrainsHandler(
         return new GenerateTerrainsResult(sites.Count, ready, changed);
     }
 
-    /// <remarks>
-    /// Die Ansicht ändert sich mit einer neuen Datei. Beim ersten Ergebnis ohne Fehler auch ohne Datei: Dann fällt der Rückfall auf die statischen Dateien weg.
-    /// </remarks>
+    /// <remarks>Die Ansicht ändert sich mit einer neuen Datei oder wenn der Eintrag den Rückfall neu ersetzt oder nicht mehr ersetzt (<see cref="TerrainView"/>).</remarks>
     private async Task<(SiteTerrain Terrain, bool ViewChanged)> Generate(Guid siteId, double latitude, double longitude, CancellationToken ct)
     {
         var grid = TerrainGrid.Around(latitude, longitude);
         var terrain = await dbContext.SiteTerrains.SingleOrDefaultAsync(t => t.DiveSiteId == siteId, ct);
         var previousFile = terrain?.File;
-        var previouslyShown = terrain is not null && (terrain.File is not null || terrain.Status != TerrainStatus.Failed);
+        var before = TerrainView.Of(terrain);
         if (terrain is null)
         {
             terrain = new SiteTerrain { DiveSiteId = siteId };
@@ -96,8 +91,7 @@ internal class GenerateTerrainsHandler(
         }
 
         logger.LogInformation("Terrain for dive site {DiveSiteId}: {Status} ({Lake})", siteId, terrain.Status, terrain.Lake);
-        var shown = terrain.File is not null || terrain.Status != TerrainStatus.Failed;
-        return (terrain, terrain.File != previousFile || shown != previouslyShown);
+        return (terrain, TerrainView.Of(terrain) != before);
     }
 
     /// <remarks>Zwei Plätze mit gleichem Ausschnitt teilen eine Datei. Ein Fehler beim Löschen hält den Lauf nicht auf.</remarks>
