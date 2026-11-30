@@ -191,7 +191,7 @@ window.tauchplaetzeEdit = (function () {
 
     if (end) {
       new IntersectionObserver(function (entries) {
-        bar.toggleAttribute('data-at-end', entries[0].isIntersecting);
+        bar.toggleAttribute('data-at-end', entries[entries.length - 1].isIntersecting);
       }).observe(end);
     }
   }
