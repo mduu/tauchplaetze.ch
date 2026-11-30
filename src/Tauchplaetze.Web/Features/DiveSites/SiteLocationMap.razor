@@ -4,13 +4,14 @@
 @using Tauchplaetze.Core.Features.Shipping.Queries
 @using Tauchplaetze.Core.Features.WaterBodies
 @inject IStringLocalizer<DiveSiteStrings> L
+@using Tauchplaetze.Web.Features.Terrain
 @inject SiteTerrainCatalog TerrainCatalog
 
 <section class="page-section" aria-labelledby="location">
     <h2 id="location" class="location-title">@Title</h2>
     @if (Terrain is { } terrain)
     {
-        <div class="location-stage" data-3d-stage data-mode="map" data-terrain="@Assets[terrain.File]" data-e="@terrain.East" data-n="@terrain.North"
+        <div class="location-stage" data-3d-stage data-mode="map" data-terrain="@terrain.File" data-e="@terrain.East" data-n="@terrain.North"
              data-points="@terrain.Points" data-cell="@Invariant(terrain.Cell)" data-three="@Assets["lib/three/three.min.js"]" data-orbit="@Assets["lib/three/OrbitControls.js"]"
              data-entries="@EntriesJson" data-texts="@TextsJson">
             @MapDiv
@@ -135,7 +136,13 @@
 
     private static RenderFragment RotateIcon(int size) => @<svg class="rot-icon" width="@size" height="@size" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5.2" /><ellipse cx="12" cy="12" rx="5.2" ry="2.1" /><path d="M3.6 9.2A9 9 0 0 1 9.2 3.6M9.2 3.6 6.6 3.4M9.2 3.6 8.4 6M20.4 14.8a9 9 0 0 1-5.6 5.6M14.8 20.4l2.6.2M14.8 20.4l.8-2.4M14.8 3.6a9 9 0 0 1 5.6 5.6M20.4 9.2l.2-2.6M20.4 9.2l-2.4-.8M9.2 20.4a9 9 0 0 1-5.6-5.6M3.6 14.8l-.2 2.6M3.6 14.8l2.4.8" /></svg>;
 
-    private SiteTerrain? Terrain => TerrainCatalog.Find(Site.Latitude, Site.Longitude);
+    /// <remarks>Raster aus dem Job (Blob Storage). Hat der Job den Platz noch nie gerechnet, bis zum Abschluss der ersten Läufe die statischen Dateien in `wwwroot/terrain`.</remarks>
+    private SiteTerrain? Terrain => Site.Terrain switch
+    {
+        { File: { } file } grid => new SiteTerrain(TerrainEndpoints.Path(file), grid.East, grid.North, grid.Points, grid.Cell),
+        not null => null,
+        null => TerrainCatalog.Find(Site.Latitude, Site.Longitude) is { } fallback ? fallback with { File = Assets[fallback.File] } : null,
+    };
 
     private string EntriesJson
     {

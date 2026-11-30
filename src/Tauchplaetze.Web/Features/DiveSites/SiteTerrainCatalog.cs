@@ -6,7 +6,7 @@ namespace Tauchplaetze.Web.Features.DiveSites;
 /// <summary>Höhenraster der 3D-Ansicht (Story 007): Ecke im Südwesten in LV95, Abstand der Punkte in Metern.</summary>
 public record SiteTerrain(string File, int East, int North, int Points, double Cell);
 
-/// <summary>Die Höhenraster der Plätze als statische Dateien (`wwwroot/terrain`, erzeugt von `tools/bathymetry/terrain.cs`).</summary>
+/// <summary>Die Höhenraster der Plätze als statische Dateien (`wwwroot/terrain`). Übergang, bis der Job alle Plätze gerechnet hat (`data-sources.md`).</summary>
 public sealed class SiteTerrainCatalog(IFileProvider webRoot, ILogger<SiteTerrainCatalog> logger)
 {
     private const double MaxDistanceMetres = 60;

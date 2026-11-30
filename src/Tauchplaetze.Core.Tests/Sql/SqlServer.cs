@@ -26,6 +26,7 @@ using Tauchplaetze.Core.Features.Operations.Commands;
 using Tauchplaetze.Core.Features.Translations;
 using Tauchplaetze.Core.Features.IndexNow;
 using Testcontainers.MsSql;
+using Tauchplaetze.Core.Features.Terrain;
 
 namespace Tauchplaetze.Core.Tests.Sql;
 
@@ -68,6 +69,10 @@ public sealed class SqlServer : IAsyncLifetime
 
     internal FakeTranslator Translator { get; } = new();
 
+    internal FakeTerrainSource Terrain { get; } = new();
+
+    internal InMemoryTerrainStore TerrainFiles { get; } = new();
+
     public IServiceProvider Services => host?.Services ?? throw new InvalidOperationException("SQL Server läuft nicht. Test ohne [SqlFact]?");
 
     public async ValueTask InitializeAsync()
@@ -106,6 +111,8 @@ public sealed class SqlServer : IAsyncLifetime
         builder.Services.Replace(ServiceDescriptor.Singleton<IMailSender>(Mail));
         builder.Services.Replace(ServiceDescriptor.Singleton<IMailQueue>(MailQueue));
         builder.Services.Replace(ServiceDescriptor.Singleton<ITextTranslator>(Translator));
+        builder.Services.Replace(ServiceDescriptor.Singleton<ITerrainSource>(Terrain));
+        builder.Services.Replace(ServiceDescriptor.Singleton<ITerrainStore>(TerrainFiles));
         builder.Services.ConfigureHttpClientDefaults(client => client.ConfigurePrimaryHttpMessageHandler(() => Sources));
         builder.Services.PostConfigureAll<HttpStandardResilienceOptions>(options => options.Retry.Delay = TimeSpan.Zero);
         host = builder.Build();
@@ -177,6 +184,8 @@ public sealed class SqlServer : IAsyncLifetime
         Services.GetRequiredService<IndexNowOutbox>().Take();
         Sources.OnRequest = null;
         Translator.Reset();
+        Terrain.Reset();
+        TerrainFiles.Files.Clear();
         Time.Now = FixedTime.SpikeDay;
     }
 

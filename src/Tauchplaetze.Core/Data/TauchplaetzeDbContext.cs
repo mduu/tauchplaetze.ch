@@ -54,6 +54,8 @@ internal class TauchplaetzeDbContext(DbContextOptions<TauchplaetzeDbContext> opt
 
     public DbSet<ShippingFeature> ShippingFeatures => Set<ShippingFeature>();
 
+    public DbSet<SiteTerrain> SiteTerrains => Set<SiteTerrain>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

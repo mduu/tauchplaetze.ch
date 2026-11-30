@@ -183,6 +183,20 @@ Objekt der Schifffahrt für die Ebene «Schifffahrt» (`stories/005-tauchen-und-
 | `Source` | enum | `Bav`, `OpenStreetMap` |
 | `SourceKey` | string(40) | Nummer der Haltestelle bzw. OSM-Id. Eindeutig mit `Source` |
 
+### SiteTerrain
+
+Höhenraster der 3D-Ansicht eines Platzes und Stand seiner Berechnung (`stories/007-platz-in-3d.md`, `data-sources.md`, «Höhenraster für die 3D-Ansicht»). Der Job `GenerateTerrains` schreibt die Zeile. Fehlt sie, rechnet der Job. Nicht Teil der Revision, nicht im Inhaltspaket (der lokale Job rechnet selbst).
+
+| Feld | Typ | Bemerkung |
+|---|---|---|
+| `DiveSiteId` | Guid | Schlüssel, FK auf `DiveSite`, Cascade |
+| `Status` | enum | `Ready`, `NoBathymetry`, `NotEnoughData`, `Requested` («3D neu rechnen»), `Failed` |
+| `Latitude`, `Longitude` | double | Koordinate des Platzes bei der Berechnung. Mehr als 20 m Abweichung: neu rechnen |
+| `East`, `North` | int | Ecke im Südwesten in LV95, zur Datei |
+| `Lake` | string(40), optional | See von swissBATHY3D |
+| `File` | string(80), optional | Datei im Container `terrain`. Bleibt nach einem Fehler, damit das bisherige Raster sichtbar bleibt. Zwei Plätze mit gleichem Ausschnitt teilen eine Datei; gelöscht wird sie erst, wenn keine Zeile sie mehr nennt |
+| `CheckedAt` | datetimeoffset | Letzter Versuch. Nach `Failed` frühestens einen Tag später ein neuer |
+
 ### DiveSiteRevision
 
 Eine Version eines Platzes. Jede Speicherung im CMS erzeugt eine. Ablauf und Datenschutz in `cms.md`, Entscheid in ADR-008.

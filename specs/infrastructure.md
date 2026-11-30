@@ -13,7 +13,7 @@ Bicep: `deploy/main.bicep` (Resource-Group-Scope, die Resource Group legt Marc v
 | Web App | `app-tauchplaetze-prod` | .NET 10 | System-assigned Managed Identity |
 | SQL Server (logisch) | `sql-tauchplaetze-prod` | – | nur Entra-Authentifizierung |
 | SQL Database | `sqldb-tauchplaetze` | **Basic, 5 DTU, 2 GB** (Entscheid Marc, 20.10.2026); Free Offer als Option `sqlPlan = 'Free'` | siehe unten |
-| Storage Account | `sttauchplaetzeprod` | Standard LRS | Container `media`, `forecast-raw`, `models`, `locks` |
+| Storage Account | `sttauchplaetzeprod` | Standard LRS | Container `media`, `forecast-raw`, `models`, `locks`, `terrain` |
 | Log Analytics + Application Insights | `log-tauchplaetze-prod`, `appi-tauchplaetze-prod` | Pay-as-you-go | Tageslimit 0.15 GB (unter dem Gratisvolumen von 5 GB im Monat), kein Sampling (`Telemetry:SamplingRatio`, Standard 1.0), Aufbewahrung 30 Tage, IP-Adressen nicht speichern (Standard von Application Insights, nicht ändern) |
 | Key Vault | `kv-tauchplaetze-prod` | Standard, RBAC | Secrets der App, als Key-Vault-Referenzen in den App Settings |
 | Action Group, Alerts, Budget | `ag-tauchplaetze-prod`, `alert-*`, `budget-tauchplaetze-prod` | – | nur mit `ALERT_EMAIL`, siehe «Betrieb» |
@@ -56,6 +56,7 @@ Quelle: Microsoft Learn, «Azure SQL Database free offer».
 | `revisions` | Inhalt aller Versionen der Plätze als JSON (`{diveSiteId}/{number}.json`) | privat |
 | `forecast-raw` | Rohdaten der Läufe als JSON | privat |
 | `models` | ML-Modelle (Phase 2) | privat |
+| `terrain` | Höhenraster der 3D-Ansicht (`{e}_{n}-{hash}.bin`, rund 79 KB pro Platz, zusammen rund 30 MB). Die App liefert sie unter `/3d/{datei}` aus. Der Core legt den Container selbst an | privat |
 | `locks` | Blob Leases für Job-Sperren | privat |
 
 ## Storage Queues

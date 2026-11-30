@@ -46,7 +46,8 @@ public record DiveSiteDetails(
     int? MountainLakeElevation = null,
     IReadOnlyList<DateOnly>? ClosedDays = null,
     IReadOnlyList<SiteSusvProject>? SusvProjects = null,
-    SiteSymbols? Symbols = null)
+    SiteSymbols? Symbols = null,
+    SiteTerrainGrid? Terrain = null)
 {
     public SiteSymbols SymbolList => Symbols ?? SiteSymbols.None;
 
@@ -159,3 +160,9 @@ public record SiteNoticeSusv(string Title, string DetailUrl);
 
 /// <summary>Ein Einstieg mit dem Namen in der gewünschten Sprache, sonst auf Deutsch, sonst ohne Namen.</summary>
 public record SiteEntryPoint(EntryPointKind Kind, double Latitude, double Longitude, string? Name);
+
+/// <summary>
+/// Höhenraster der 3D-Ansicht (Story 007): Datei unter `/3d/`, Ecke im Südwesten in LV95, Punkte pro Kante, Abstand in Metern.
+/// <see cref="File"/> ist <c>null</c>, wenn der Job den Platz gerechnet hat, aber kein Raster entstand.
+/// </summary>
+public record SiteTerrainGrid(string? File, int East, int North, int Points, double Cell);

@@ -7,6 +7,9 @@
 @using Tauchplaetze.Core.Features.Editorial
 @using Tauchplaetze.Core.Features.Editorial.Commands
 @using Tauchplaetze.Core.Features.Editorial.Queries
+@using Tauchplaetze.Core.Features.Terrain
+@using Tauchplaetze.Core.Features.Terrain.Commands
+@using Tauchplaetze.Core.Features.Terrain.Queries
 @using Tauchplaetze.Core.Features.WaterBodies
 @using Tauchplaetze.Core.Features.WaterBodies.Queries
 @using Tauchplaetze.Web.Features.Accounts
@@ -40,6 +43,16 @@ else
             <span> · @L["Edit_PendingInfo", site.Pending.Count]</span>
         }
     </MudText>
+    @if (IsLake && site.Status == DiveSiteStatus.Published)
+    {
+        <div class="d-flex align-center flex-wrap gap-2 mb-4" data-terrain-status>
+            <MudText Typo="Typo.body2">@TerrainText</MudText>
+            @if (IsModerator)
+            {
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="RecalculateTerrain">@L["Terrain_Recalculate"]</MudButton>
+            }
+        </div>
+    }
 
     @if (message is not null)
     {
@@ -261,6 +274,29 @@ else
         site = await Query<GetDiveSiteForEditingQuery, DiveSiteForEditing?>(new GetDiveSiteForEditingQuery(Id));
         form = site is null ? null : SiteForm.From(site.Content);
         myOpenProposal = (await Query<GetMyProposalsQuery, IReadOnlyList<MyProposal>>(new GetMyProposalsQuery(UserId, Id, PendingOnly: true))).FirstOrDefault();
+        terrain = await Query<GetSiteTerrainStatusQuery, SiteTerrainStatus?>(new GetSiteTerrainStatusQuery(Id));
+    }
+
+    private SiteTerrainStatus? terrain;
+
+    private bool IsLake => waterBodies.FirstOrDefault(w => w.Id == site?.Content.WaterBodyId)?.Type == WaterBodyType.Lake;
+
+    /// <remarks>Ein Raster bleibt nach einem Fehler sichtbar. Das Datum gehört dann zum gescheiterten Versuch, nicht zum Raster.</remarks>
+    private string TerrainText => terrain switch
+    {
+        null or { Status: TerrainStatus.Requested } => L["Terrain_Missing"],
+        { Status: TerrainStatus.Failed, HasFile: true } => L["Terrain_ReadyFailed", SwissClock.DateTime(terrain.CheckedAt)],
+        { HasFile: true } => $"{L["Terrain_Ready"]} · {L["Terrain_Checked", SwissClock.DateTime(terrain.CheckedAt)]}",
+        _ => $"{L[$"Terrain_{terrain.Status}"]} · {L["Terrain_Tried", SwissClock.DateTime(terrain.CheckedAt)]}",
+    };
+
+    private async Task RecalculateTerrain()
+    {
+        if (await Command<RecalculateTerrainCommand, bool>(new RecalculateTerrainCommand(UserId, Id)))
+        {
+            message = L["Terrain_Requested"];
+            terrain = await Query<GetSiteTerrainStatusQuery, SiteTerrainStatus?>(new GetSiteTerrainStatusQuery(Id));
+        }
     }
 
     private void Toggle(Tauchplaetze.Core.Features.DiveSites.DiveSiteFeatures feature, bool on)

@@ -495,4 +495,14 @@
   <data name="New_FromSusv" xml:space="preserve"><value>Le nom, la position et le plan d’eau viennent de l’entrée de la FSSS. Merci de les vérifier. Après l’enregistrement, tu reviens à la vérification, où le nouveau site est proposé.</value></data>
   <data name="SketchKind_MooringField" xml:space="preserve"><value>Champ de bouées</value></data>
   <data name="Susv_Error_Busy" xml:space="preserve"><value>La synchronisation avec la FSSS est en cours. Réessaie dans une minute.</value></data>
+  <data name="Terrain_Ready" xml:space="preserve"><value>3D : disponible</value></data>
+  <data name="Terrain_Missing" xml:space="preserve"><value>3D : sera calculé dans les prochaines minutes</value></data>
+  <data name="Terrain_NoBathymetry" xml:space="preserve"><value>3D : pas de données du fond de swisstopo pour ce lac</value></data>
+  <data name="Terrain_NotEnoughData" xml:space="preserve"><value>3D : trop peu de fond dans la zone</value></data>
+  <data name="Terrain_Failed" xml:space="preserve"><value>3D : erreur, un nouvel essai suivra</value></data>
+  <data name="Terrain_Checked" xml:space="preserve"><value>calculé le {0}</value></data>
+  <data name="Terrain_ReadyFailed" xml:space="preserve"><value>3D : disponible · nouveau calcul du {0} échoué, un nouvel essai suivra</value></data>
+  <data name="Terrain_Tried" xml:space="preserve"><value>vérifié le {0}</value></data>
+  <data name="Terrain_Recalculate" xml:space="preserve"><value>Recalculer la 3D</value></data>
+  <data name="Terrain_Requested" xml:space="preserve"><value>La grille 3D sera recalculée dans les prochaines minutes.</value></data>
 </root>

@@ -7,6 +7,7 @@ using Tauchplaetze.Core.Features.Forecasts.Commands;
 using Tauchplaetze.Core.Features.Mail.Commands;
 using Tauchplaetze.Core.Features.Media.Commands;
 using Tauchplaetze.Core.Features.Operations.Commands;
+using Tauchplaetze.Core.Features.Terrain.Commands;
 using Tauchplaetze.Core.Features.Translations.Commands;
 
 namespace Tauchplaetze.Web.CrossCutting.Caching;
@@ -38,6 +39,7 @@ internal static class CommandCacheEviction
         typeof(MigrateDatabaseCommand),
         typeof(BackfillFirstDescribedCommand),
         typeof(TranslateSiteTextCommand),
+        typeof(RecalculateTerrainCommand),
     ];
 
     /// <summary>Der Tag, den ein Command aus dem Cache nimmt. Null: keiner.</summary>

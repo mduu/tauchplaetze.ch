@@ -46,8 +46,8 @@ Vor der Umsetzung entstand eine Vorschau mit Seegrund, Land und Luftbild von Fis
 ## Daten
 
 - **Bibliothek:** three.js r147 (globaler Build `three.min.js` und `OrbitControls.js` aus `examples/js`, MIT-Lizenz) unter `wwwroot/lib/three`. Ab r148 gibt es `examples/js` nicht mehr; ein Upgrade braucht ES-Module.
-- **Gelände:** aus dem 1-m-Raster von swissBATHY3D (`data-sources.md`, «Tiefenlinien»), nicht aus den Tiefenlinien. Das Skript `tools/bathymetry` erzeugt pro Platz ein Raster: 2 m Abstand, Höhe in Dezimetern als `Int16`, 201 × 201 Punkte, rund 79 KB. Ablage als statische Datei bei der App (`wwwroot/terrain/{e}_{n}.bin` mit `index.json`, `data-sources.md`, «Höhenraster für die 3D-Ansicht»).
-- **Land:** aus dem Höhenmodell swissALTI3D (STAC `ch.swisstopo.swissalti3d`, 2 m, gleiche Höhenbasis wie swissBATHY3D), im selben Raster wie der Seegrund (Entscheid Marc, 28.11.2026). Nullpunkt ist die Seehöhe aus dem Index: darüber Land, darunter Seegrund. Die Uferlinie ergibt sich daraus, wo das Land die Seehöhe erreicht. Das Skript lädt nur die Kacheln um die Plätze. swissALTI3D ist der nackte Boden: Bäume und Häuser zeigt nur das Luftbild.
+- **Gelände:** aus dem 1-m-Raster von swissBATHY3D (`data-sources.md`, «Tiefenlinien»), nicht aus den Tiefenlinien. Der Job `GenerateTerrains` erzeugt pro Platz ein Raster: 2 m Abstand, Höhe in Dezimetern als `Int16`, 201 × 201 Punkte, rund 79 KB. Ablage im Blob Storage, Auslieferung über `/3d/{datei}` (`data-sources.md`, «Höhenraster für die 3D-Ansicht»). Bis 30.11.2026 rechnete das Skript `tools/bathymetry/terrain.cs` die Raster als statische Dateien.
+- **Land:** aus dem Höhenmodell swissALTI3D (STAC `ch.swisstopo.swissalti3d`, 2 m, gleiche Höhenbasis wie swissBATHY3D), im selben Raster wie der Seegrund (Entscheid Marc, 28.11.2026). Nullpunkt ist die Seehöhe des Sees (`TerrainRules.LakeLevels`, `data-sources.md`): darüber Land, darunter Seegrund. Die Uferlinie ergibt sich daraus, wo das Land die Seehöhe erreicht. Der Job lädt nur die Kacheln um den Platz. swissALTI3D ist der nackte Boden: Bäume und Häuser zeigt nur das Luftbild.
 - **Luftbild:** SWISSIMAGE als Kacheln von swisstopo (WMTS), wie die Ebene «Luftbild» der Karte. Der Browser lädt die Kacheln, die Seite selbst ruft swisstopo nicht ab.
 - **Skizze und Route:** aus der veröffentlichten Version (`DiveSite.Sketch`), dieselben Daten wie die Ebene «Skizze» der Karte. Kein neues Feld.
 - **Tiefe aus dem Gelände:** im Browser aus dem Raster (bilinear), nicht gespeichert. Die Skizze bleibt, wie die Redaktion sie erfasst hat.
@@ -58,13 +58,14 @@ Kein fertiges 3D-Modell pro Platz. Vorbereitet werden nur die Daten, die Szene b
 
 | Teil | Wann | Wo |
 |---|---|---|
-| Höhenraster (Seegrund und Land, 201 × 201 Punkte zu 2 m, `Int16` in Dezimetern, rund 79 KB) | einmal pro Platz, neu nur bei neuem Platz oder verschobener Koordinate | Skript, Ablage in `wwwroot/terrain` |
+| Höhenraster (Seegrund und Land, 201 × 201 Punkte zu 2 m, `Int16` in Dezimetern, rund 79 KB) | einmal pro Platz, neu nur bei neuem Platz, verschobener Koordinate oder auf Wunsch der Moderation | Job im Worker, Ablage im Blob Storage |
 | Luftbild | beim Öffnen | Kacheln von swisstopo (WMTS), lädt der Browser wie die Ebene «Luftbild» |
 | Skizze, Objekte, Route | beim Öffnen | aus der veröffentlichten Version, wie die Ebene «Skizze». Eine geänderte Skizze braucht keine neue Vorbereitung |
 | Tiefe aus dem Gelände, Glättung der Route, Netz, Animation | beim Öffnen | im Browser |
 
-- **Erste Stufe:** Das Skript (`tools/bathymetry`) rechnet die Raster für alle Plätze an Seen mit swissBATHY3D, wie heute die Tiefenlinien. Ein neuer Platz bekommt seine 3D-Ansicht nach dem nächsten Lauf des Skripts und dem Deploy. Bis dahin fehlt der Sticker.
-- **Später:** ein Command im Core (`GenerateSiteTerrain`), den der Worker nach dem Speichern eines neuen Platzes startet. Ablage in Blob Storage statt bei der App. Dafür braucht der Worker die Kacheln von swisstopo (je rund 0.5 bis 1 MB). Erst nötig, wenn neue Plätze häufig sind.
+- **Erste Stufe (28.11.2026):** Das Skript (`tools/bathymetry/terrain.cs`) rechnete die Raster für die Plätze aus dem Seed. Ein Platz, der nur in Prod entstand, bekam keine 3D-Ansicht (Anlass: «Bäbigartä», 30.11.2026).
+- **Zweite Stufe (Entscheid Marc, 30.11.2026):** Der Worker prüft alle 5 Minuten, ob öffentliche Plätze an Seen ein Raster brauchen (`GetTerrainBacklog`), und startet dann `GenerateTerrains`. Ein neuer Platz bekommt seine 3D-Ansicht so wenige Minuten nach der Freigabe, ein verschobener Platz (mehr als 20 m) ein neues Raster. Im Admin-Bereich zeigt die Seite des Platzes den Stand («3D: vorhanden», «wird gerechnet», «kein Seegrund», «zu wenig Seegrund», «Fehler») und den Knopf «3D neu rechnen» für die Moderation. Nach einem Fehler bleibt ein bisheriges Raster sichtbar. Das Skript `terrain.cs` ist entfernt.
+- **Nur Prüfung bei Arbeit:** Jeder Command leert den Output Cache. Der Worker ruft `GenerateTerrains` darum nur, wenn die Query Arbeit meldet.
 - **Grenzen:** Plätze an Flüssen und an Seen ohne swissBATHY3D haben keine 3D-Ansicht.
 
 ## Aufwand und Risiken
@@ -113,7 +114,7 @@ Zusammen rund ein Arbeitstag mit zwei bis drei Runden Feedback. Den grössten Te
 | Land hinter einem steilen Hang abschneiden? | Nein. Bei Fischbalme steigt der Hang auf gut 50 m und verdeckt die Wand nicht |
 | Überhöhung der Tiefe? | Keine, echte Proportionen |
 | Taucher als Figur oder als leuchtender Punkt? | Figur, als Mensch erkennbar (Entscheid Marc, 28.11.2026) |
-| Neue Plätze: Raster beim Erfassen oder mit dem Skript? | Skript, wie bei den Tiefenlinien |
+| Neue Plätze: Raster beim Erfassen oder mit dem Skript? | Zuerst Skript, seit 30.11.2026 automatisch im Worker nach der Freigabe (Entscheid Marc) |
 
 Noch offen, nicht umgesetzt:
 
@@ -121,7 +122,6 @@ Noch offen, nicht umgesetzt:
 |---|---|
 | Knopf «Vollbild»? | Ja, als Ergänzung zur Ansicht an der Stelle der Karte |
 | Symbol «3D» in den Listen (Story 006)? | Ja, als Symbol |
-| Raster für Plätze, die nur in Prod angelegt werden? | Später ein Job, der aus Prod liest |
 
 ## Abhängigkeiten
 
