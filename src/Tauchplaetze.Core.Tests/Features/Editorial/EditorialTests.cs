@@ -247,6 +247,30 @@ public class EditorialTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
+    public async Task Ein_neuer_Platz_geht_mit_Texten_und_Bewertungen_aus_dem_Vorschlag_online()
+    {
+        // Arrange
+        var (moderator, anna, site) = await Prepare();
+        var waterBody = (await ForEditing(site)).Content.WaterBodyId;
+        var details = new NewSiteDetails(65, DiveSiteAccess.Shore, DiveSiteFeatures.Cave, 3, 5, null, 2, null, null,
+            new DiveSiteContentTranslation("fr", "Tombant jusqu'à 65 m.", null, "Parking au port.", null, null, "Interdit", true));
+
+        // Act
+        var proposed = await Command<ProposeDiveSiteCommand, EditorialResult>(new ProposeDiveSiteCommand(anna, "Bäbigartä", waterBody, 47.30, 8.58, "Sisikon", "UR", null, details));
+        var pending = Assert.Single(await Query<GetPendingRevisionsQuery, IReadOnlyList<PendingRevision>>(new GetPendingRevisionsQuery(moderator)));
+        await Command<ApproveRevisionCommand, EditorialResult>(new ApproveRevisionCommand(moderator, pending.Revision.Id));
+
+        // Assert
+        var content = (await ForEditing(proposed.DiveSiteId!.Value)).Content;
+        Assert.Equal((65, (byte?)3, (byte?)5, (byte?)2, DiveSiteAccess.Shore, DiveSiteFeatures.Cave),
+            (content.MaxDepth!.Value, content.DifficultyRating, content.WallRating, content.WrecksRating, content.Access!.Value, content.Features));
+        var text = Assert.Single(content.Translations);
+        Assert.Equal(("fr", "Tombant jusqu'à 65 m.", "Parking au port."), (text.Culture, text.UnderwaterDescription, text.ApproachInfo));
+        Assert.Null(text.DivingBanNote);
+        Assert.False(text.IsMachineTranslated);
+    }
+
+    [SqlFact]
     public async Task Ein_Platz_bekommt_nie_den_Slug_der_Seite_Neuer_Platz()
     {
         // Arrange

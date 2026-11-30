@@ -5,6 +5,7 @@
 @attribute [Authorize]
 @inherits AdminPage
 @using Microsoft.AspNetCore.Authorization
+@using Tauchplaetze.Core.Features.DiveSites
 @using Tauchplaetze.Core.Features.DiveSites.Queries
 @using Tauchplaetze.Core.Features.Editorial
 @using Tauchplaetze.Core.Features.Editorial.Commands
@@ -69,16 +70,63 @@
         }
     </section>
 
+    <header class="edit-container details-intro" data-details-intro @ref="detailsIntro">
+        <h2 id="new-details" class="details-intro-title">@Site["NewSite_Details"]</h2>
+        <p class="lead">@Site["NewSite_Details_Lead"]</p>
+    </header>
+
+    <section class="page-section edit-section" aria-labelledby="new-texts">
+        <h2 id="new-texts" class="edit-section-title">@Site["EditMode_Section_Texts"]</h2>
+        <div class="edit-texts">
+            <FormTextArea Label="@L["Field_UnderwaterDescription"]" @bind-Value="text.UnderwaterDescription" Help="@Site["NewSite_Underwater_Help"]" Rows="6" />
+            <FormTextArea Label="@L["Field_ApproachInfo"]" @bind-Value="text.ApproachInfo" Help="@Site["NewSite_Approach_Help"]" MaxLength="2000" />
+            <FormTextArea Label="@L["Field_HazardsInfo"]" @bind-Value="text.HazardsInfo" Help="@Site["NewSite_Hazards_Help"]" MaxLength="2000" />
+            <FormTextArea Label="@L["Field_SurroundingsInfo"]" @bind-Value="text.SurroundingsInfo" Help="@Site["NewSite_Surroundings_Help"]" MaxLength="2000" />
+            <FormTextArea Label="@L["Field_FacilitiesInfo"]" @bind-Value="text.FacilitiesInfo" Rows="2" MaxLength="1000" />
+        </div>
+    </section>
+
+    <section class="page-section edit-section" aria-labelledby="new-ratings">
+        <h2 id="new-ratings" class="edit-section-title">@Site["Ratings_Title"]</h2>
+        <div class="edit-grid">
+            <FormNumber Label="@L["Field_MaxDepth"]" @bind-Value="maxDepth" Min="1" Max="300" Unit="m" />
+            <FormSelect TValue="DiveSiteAccess?" Label="@L["Field_Access"]" @bind-Value="access" EmptyLabel="@L["Rating_None"]"
+                        Options="@([.. Enum.GetValues<DiveSiteAccess>().Select(a => ((DiveSiteAccess?)a, L[$"Access_{a}"].Value))])" />
+        </div>
+        <fieldset class="chips-field">
+            <legend class="field-label">@L["Field_Features"]</legend>
+            <div class="chips">
+                @foreach (var feature in SiteForm.AllFeatures)
+                {
+                    var current = feature;
+                    <FormChip Label="@L[$"Feature_{current}"]" Checked="features.Contains(current)" CheckedChanged="@(on => Toggle(current, on))" />
+                }
+            </div>
+        </fieldset>
+        <div class="level-grid">
+            @foreach (var field in SiteForm.RatingFields)
+            {
+                var current = field;
+                var scale = field.Replace("Rating", "");
+                <LevelPicker Label="@Site[$"Rating_{scale}"]" Value="ratings.GetValueOrDefault(current)" ValueChanged="@(value => ratings[current] = value)"
+                             Legend="Legend(scale)" NoneLabel="@L["Rating_None"]" InfoLabel="@Site["Rating_Info", Site[$"Rating_{scale}"]]"
+                             IsLevel="@(scale is "Difficulty" or "Current")" />
+            }
+        </div>
+    </section>
+
     <section class="page-section edit-section" aria-labelledby="new-comment">
         <h2 id="new-comment" class="edit-section-title">@Site["EditMode_Comment"]</h2>
         <FormTextArea Label="@Site["EditMode_Comment"]" @bind-Value="comment" MaxLength="500" Rows="3" Help="@Site["NewSite_Comment_Help"]" />
     </section>
 
-    <div class="edit-container edit-actions">
+    <div class="edit-container edit-actions" @ref="endActions">
         <a class="button secondary" href="@($"/{Language}/{PublicRoutes.DiveSites[Language]}")">@Site["EditMode_Cancel"]</a>
-        <button type="button" class="button" disabled="@saving" @onclick="Submit">
-            @(saving ? Site["EditMode_Saving"] : IsModerator ? Site["NewSite_Submit_Moderator"] : Site["NewSite_Submit_Contributor"])
-        </button>
+        <button type="button" class="button" disabled="@saving" @onclick="Submit">@SubmitLabel</button>
+    </div>
+
+    <div class="edit-float" data-edit-float @ref="floatBar">
+        <button type="button" class="button" disabled="@saving" @onclick="Submit">@SubmitLabel</button>
     </div>
 </div>
 
@@ -103,19 +151,64 @@
 
     private string? comment;
 
+    private readonly TextForm text = new();
+
+    private int? maxDepth;
+
+    private DiveSiteAccess? access;
+
+    private readonly HashSet<DiveSiteFeatures> features = [];
+
+    private readonly Dictionary<string, byte?> ratings = [];
+
     private bool saving;
 
     private ElementReference messageBox;
 
+    private ElementReference detailsIntro;
+
+    private ElementReference floatBar;
+
+    private ElementReference endActions;
+
     private bool focusMessage;
 
-    private bool IsDirty => !saving && (!string.IsNullOrWhiteSpace(name) || waterBodyId != 0 || latitude is not null || municipality is { Length: > 0 } || comment is { Length: > 0 });
+    private bool IsDirty => !saving && (!string.IsNullOrWhiteSpace(name) || waterBodyId != 0 || latitude is not null || municipality is { Length: > 0 } || comment is { Length: > 0 }
+        || text.HasText || maxDepth is not null || access is not null || features.Count > 0 || ratings.Values.Any(r => r is not null));
+
+    private NewSiteDetails Details => new(
+        maxDepth, access, features.Aggregate(DiveSiteFeatures.None, (all, f) => all | f),
+        ratings.GetValueOrDefault("DifficultyRating"), ratings.GetValueOrDefault("WallRating"), ratings.GetValueOrDefault("MarineLifeRating"),
+        ratings.GetValueOrDefault("WrecksRating"), ratings.GetValueOrDefault("CurrentRating"), ratings.GetValueOrDefault("SurroundingsRating"),
+        text.HasText ? text.ToContent(Language) : null);
+
+    private IReadOnlyList<(string Short, string Text)> Legend(string scale) =>
+        [.. Enumerable.Range(1, 5).Select(step => (Site[$"Rating_{scale}_{step}"].Value, Site[$"Rating_{scale}_{step}_Text"].Value))];
+
+    private void Toggle(DiveSiteFeatures feature, bool on)
+    {
+        if (on)
+        {
+            features.Add(feature);
+        }
+        else
+        {
+            features.Remove(feature);
+        }
+    }
 
     protected override async Task Load() =>
         waterBodies = await Query<GetWaterBodiesQuery, IReadOnlyList<WaterBodySummary>>(new GetWaterBodiesQuery(Language));
 
+    private string SubmitLabel => saving ? Site["EditMode_Saving"] : IsModerator ? Site["NewSite_Submit_Moderator"] : Site["NewSite_Submit_Contributor"];
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("tauchplaetzeEdit.floatAfter", detailsIntro, floatBar, endActions);
+        }
+
         if (focusMessage)
         {
             focusMessage = false;
@@ -145,7 +238,7 @@
 
         saving = true;
         var result = await Command<ProposeDiveSiteCommand, EditorialResult>(new ProposeDiveSiteCommand(
-            UserId, name?.Trim() ?? "", waterBodyId, latitude, longitude, municipality?.Trim(), canton?.Trim().ToUpperInvariant(), comment));
+            UserId, name?.Trim() ?? "", waterBodyId, latitude, longitude, municipality?.Trim(), canton?.Trim().ToUpperInvariant(), comment, Details));
         errors = result.Errors;
         focusMessage = errors.Except([EditorialError.MissingLocation]).Any();
         if (result is { Succeeded: true, DiveSiteId: { } id })

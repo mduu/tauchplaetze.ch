@@ -235,11 +235,11 @@
   <data name="EditMode_Tools_Line" xml:space="preserve"><value>Sketch: lines</value></data>
   <data name="EditMode_Tools_Area" xml:space="preserve"><value>Sketch: areas</value></data>
   <data name="NewSite_Title" xml:space="preserve"><value>Suggest a new dive site</value></data>
-  <data name="NewSite_Lead" xml:space="preserve"><value>A dive site only needs a name, a water body and a coordinate. You can add everything else later in edit mode, once the site is approved.</value></data>
+  <data name="NewSite_Lead" xml:space="preserve"><value>A dive site only needs a name, a water body and a coordinate. You can add everything else further down or later.</value></data>
   <data name="NewSite_Location" xml:space="preserve"><value>Location</value></data>
   <data name="NewSite_Location_Help" xml:space="preserve"><value>Click the main entry point on the map. You can also type the coordinate.</value></data>
   <data name="NewSite_Canton_Help" xml:space="preserve"><value>Abbreviation, e.g. ZH</value></data>
-  <data name="NewSite_Comment_Help" xml:space="preserve"><value>What should the moderators know? For example your source.</value></data>
+  <data name="NewSite_Comment_Help" xml:space="preserve"><value>Only for the moderators, not published. For example your source.</value></data>
   <data name="NewSite_Submit_Contributor" xml:space="preserve"><value>Submit suggestion</value></data>
   <data name="NewSite_Submit_Moderator" xml:space="preserve"><value>Create site</value></data>
   <data name="NewSite_Missing" xml:space="preserve"><value>Is a site missing?</value></data>
@@ -368,4 +368,10 @@
   <data name="Site3d_Attribution" xml:space="preserve"><value>swissBATHY3D, swissALTI3D, SWISSIMAGE © swisstopo · Sketch, not for navigation</value></data>
   <data name="Site3d_Loading" xml:space="preserve"><value>Loading 3D view …</value></data>
   <data name="Site3d_Failed" xml:space="preserve"><value>The 3D view could not be loaded.</value></data>
+  <data name="NewSite_Details" xml:space="preserve"><value>Do you know more about the site?</value></data>
+  <data name="NewSite_Details_Lead" xml:space="preserve"><value>Everything here is optional. If you know a site, you often know a lot that helps others. Feel free to write it here – keywords are enough. The moderators complete and translate it.</value></data>
+  <data name="NewSite_Underwater_Help" xml:space="preserve"><value>Route, depths, wall, objects, fish and plants.</value></data>
+  <data name="NewSite_Approach_Help" xml:space="preserve"><value>How do you get there, where do you park, where do you get into the water?</value></data>
+  <data name="NewSite_Hazards_Help" xml:space="preserve"><value>For example boats, current, nets, a steep wall or diving bans.</value></data>
+  <data name="NewSite_Surroundings_Help" xml:space="preserve"><value>What is there above water? For example a meadow, a beach or a view.</value></data>
 </root>

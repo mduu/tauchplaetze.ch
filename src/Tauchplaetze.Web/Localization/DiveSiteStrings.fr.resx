@@ -235,11 +235,11 @@
   <data name="EditMode_Tools_Line" xml:space="preserve"><value>Croquis : lignes</value></data>
   <data name="EditMode_Tools_Area" xml:space="preserve"><value>Croquis : surfaces</value></data>
   <data name="NewSite_Title" xml:space="preserve"><value>Proposer un nouveau site</value></data>
-  <data name="NewSite_Lead" xml:space="preserve"><value>Un site n'a besoin que d'un nom, d'un plan d'eau et d'une coordonnée. Tu complètes le reste plus tard en mode édition, dès que le site est validé.</value></data>
+  <data name="NewSite_Lead" xml:space="preserve"><value>Un site n'a besoin que d'un nom, d'un plan d'eau et d'une coordonnée. Tu peux ajouter le reste plus bas ou plus tard.</value></data>
   <data name="NewSite_Location" xml:space="preserve"><value>Emplacement</value></data>
   <data name="NewSite_Location_Help" xml:space="preserve"><value>Clique sur le point d'entrée principal sur la carte. Tu peux aussi saisir la coordonnée.</value></data>
   <data name="NewSite_Canton_Help" xml:space="preserve"><value>Abréviation, p. ex. VD</value></data>
-  <data name="NewSite_Comment_Help" xml:space="preserve"><value>Que doivent savoir les modératrices et modérateurs ? Par exemple ta source.</value></data>
+  <data name="NewSite_Comment_Help" xml:space="preserve"><value>Uniquement pour la modération, pas publié. Par exemple ta source.</value></data>
   <data name="NewSite_Submit_Contributor" xml:space="preserve"><value>Envoyer la proposition</value></data>
   <data name="NewSite_Submit_Moderator" xml:space="preserve"><value>Créer le site</value></data>
   <data name="NewSite_Missing" xml:space="preserve"><value>Il manque un site ?</value></data>
@@ -368,4 +368,10 @@
   <data name="Site3d_Attribution" xml:space="preserve"><value>swissBATHY3D, swissALTI3D, SWISSIMAGE © swisstopo · Croquis, pas pour la navigation</value></data>
   <data name="Site3d_Loading" xml:space="preserve"><value>Chargement de la vue 3D …</value></data>
   <data name="Site3d_Failed" xml:space="preserve"><value>La vue 3D n’a pas pu être chargée.</value></data>
+  <data name="NewSite_Details" xml:space="preserve"><value>Tu en sais plus sur ce site ?</value></data>
+  <data name="NewSite_Details_Lead" xml:space="preserve"><value>Tout est facultatif ici. Qui connaît un site en sait souvent beaucoup, et cela aide les autres. Écris-le volontiers ici – des mots-clés suffisent. La modération complète et traduit.</value></data>
+  <data name="NewSite_Underwater_Help" xml:space="preserve"><value>Parcours, profondeurs, tombant, objets, poissons et plantes.</value></data>
+  <data name="NewSite_Approach_Help" xml:space="preserve"><value>Comment y aller, où se garer, où entrer dans l’eau ?</value></data>
+  <data name="NewSite_Hazards_Help" xml:space="preserve"><value>Par exemple bateaux, courant, filets, tombant ou interdictions de plongée.</value></data>
+  <data name="NewSite_Surroundings_Help" xml:space="preserve"><value>Qu’y a-t-il hors de l’eau ? Par exemple un pré, une plage ou une vue.</value></data>
 </root>

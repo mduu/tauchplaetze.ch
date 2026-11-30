@@ -1,5 +1,26 @@
 [
   {
+    "date": "2026-11-30",
+    "texts": {
+      "de": {
+        "title": "Mehr Wissen beim neuen Platz",
+        "text": "Wer einen neuen Tauchplatz vorschlägt, kann jetzt gleich beschreiben, was ihn unter und über Wasser erwartet, wie man hinkommt und worauf man achten muss. Dazu kommen Tiefe und Bewertungen. Alles ist freiwillig."
+      },
+      "en": {
+        "title": "More knowledge for new sites",
+        "text": "When you propose a new dive site, you can now also describe what awaits divers under and above water, how to get there and what to watch out for. Depth and ratings are possible too. Everything is optional."
+      },
+      "fr": {
+        "title": "Plus de savoir pour les nouveaux sites",
+        "text": "Qui propose un nouveau site de plongée peut maintenant décrire ce qui l’attend sous et hors de l’eau, comment y accéder et à quoi faire attention. La profondeur et les évaluations s’y ajoutent. Tout est facultatif."
+      },
+      "it": {
+        "title": "Più conoscenze per i nuovi siti",
+        "text": "Chi propone un nuovo sito d’immersione può ora descrivere cosa lo aspetta sott’acqua e fuori, come arrivarci e a cosa fare attenzione. Si aggiungono profondità e valutazioni. Tutto è facoltativo."
+      }
+    }
+  },
+  {
     "date": "2026-11-29",
     "texts": {
       "de": {

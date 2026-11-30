@@ -175,7 +175,28 @@ window.tauchplaetzeEdit = (function () {
     }
   });
 
-  return { saved: function () { saved = true; } };
+  // Zeigt den schwebenden Knopf (data-shown), sobald der Anfang (start) einmal im Bild war, und blendet ihn aus, solange das Ende (end) sichtbar ist.
+  function floatAfter(start, bar, end) {
+    if (!start || !bar || !('IntersectionObserver' in window)) {
+      return;
+    }
+
+    const seen = new IntersectionObserver(function (entries) {
+      if (entries.some(function (entry) { return entry.isIntersecting || entry.boundingClientRect.top < 0; })) {
+        bar.setAttribute('data-shown', '');
+        seen.disconnect();
+      }
+    });
+    seen.observe(start);
+
+    if (end) {
+      new IntersectionObserver(function (entries) {
+        bar.toggleAttribute('data-at-end', entries[entries.length - 1].isIntersecting);
+      }).observe(end);
+    }
+  }
+
+  return { saved: function () { saved = true; }, floatAfter: floatAfter };
 })();
 
 // «Meinen Standort verwenden» auf der Startseite: nur auf Klick. Die Koordinate bleibt im Browser,
