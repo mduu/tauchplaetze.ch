@@ -80,10 +80,28 @@ internal class GenerateTerrainsHandler(
         await dbContext.SaveChangesAsync(ct);
         if (previousFile is not null && previousFile != terrain.File)
         {
-            await store.Delete(previousFile, ct);
+            await DeleteUnused(previousFile, ct);
         }
 
         logger.LogInformation("Terrain for dive site {DiveSiteId}: {Status} ({Lake})", siteId, terrain.Status, terrain.Lake);
         return terrain;
+    }
+
+    /// <remarks>Zwei Plätze mit gleichem Ausschnitt teilen eine Datei. Ein Fehler beim Löschen hält den Lauf nicht auf.</remarks>
+    private async Task DeleteUnused(string file, CancellationToken ct)
+    {
+        if (await dbContext.SiteTerrains.AnyAsync(t => t.File == file, ct))
+        {
+            return;
+        }
+
+        try
+        {
+            await store.Delete(file, ct);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            logger.LogWarning(ex, "Deleting terrain file {File} failed", file);
+        }
     }
 }

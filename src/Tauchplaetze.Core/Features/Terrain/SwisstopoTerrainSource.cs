@@ -45,6 +45,7 @@ internal class SwisstopoTerrainSource(HttpClient http, ILogger<SwisstopoTerrainS
     {
         var (latitude, longitude) = Lv95.ToWgs84(grid.East + TerrainRules.HalfSize, grid.North + TerrainRules.HalfSize);
         var items = await Items(BathyItems, latitude, longitude, 0.005, ct);
+        var siteTile = ((grid.East + TerrainRules.HalfSize) / 1000, (grid.North + TerrainRules.HalfSize) / 1000);
         foreach (var (id, href) in items.Select(i => (i.Id, Href: i.Assets.FirstOrDefault(a => a.EndsWith(BathyAsset, StringComparison.Ordinal)))))
         {
             var slug = id.Replace("swissbathy3d_", "", StringComparison.Ordinal);
@@ -55,8 +56,8 @@ internal class SwisstopoTerrainSource(HttpClient http, ILogger<SwisstopoTerrainS
 
             await using var stream = await HttpRangeStream.Open(http, new Uri(href), ct);
             await using var zip = await ZipArchive.CreateAsync(stream, ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: null, ct);
-            var entries = zip.Entries.Where(entry => tiles.Any(t => entry.Name.EndsWith($"_{t.E}_{t.N}.asc", StringComparison.Ordinal))).ToList();
-            if (entries.Count == 0)
+            var entries = zip.Entries.Where(entry => tiles.Any(t => entry.Name.EndsWith(TileName(t), StringComparison.Ordinal))).ToList();
+            if (!entries.Any(entry => entry.Name.EndsWith(TileName(siteTile), StringComparison.Ordinal)))
             {
                 continue;
             }
@@ -64,7 +65,7 @@ internal class SwisstopoTerrainSource(HttpClient http, ILogger<SwisstopoTerrainS
             foreach (var entry in entries)
             {
                 await using var content = await entry.OpenAsync(ct);
-                grid.ReadLakeAscii(content);
+                await grid.ReadLakeAscii(content, ct);
             }
 
             logger.LogInformation("Terrain lake {Lake}: {Tiles} tiles with {Requests} range requests", slug, entries.Count, stream.Requests);
@@ -73,6 +74,9 @@ internal class SwisstopoTerrainSource(HttpClient http, ILogger<SwisstopoTerrainS
 
         return null;
     }
+
+    /// <remarks>Ein See gilt nur, wenn sein ZIP die Kachel des Platzes enthält. Nahe Seen (Silsersee, Silvaplanersee) haben verschiedene Seehöhen.</remarks>
+    private static string TileName((int E, int N) tile) => $"_{tile.E}_{tile.N}.asc";
 
     private async Task ReadLand(TerrainGrid grid, int e, int n, CancellationToken ct)
     {

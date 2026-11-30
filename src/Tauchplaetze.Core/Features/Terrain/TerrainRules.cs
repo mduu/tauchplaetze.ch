@@ -64,6 +64,9 @@ public enum TerrainStatus
     /// <summary>Zu wenig Seegrund oder Lücken im Ausschnitt.</summary>
     NotEnoughData,
 
+    /// <summary>Die Moderation hat «3D neu rechnen» gewählt. Der Job rechnet beim nächsten Lauf.</summary>
+    Requested,
+
     /// <summary>Fehler beim Laden oder Rechnen. Der Job versucht es nach <see cref="TerrainRules.RetryAfterFailure"/> wieder.</summary>
     Failed,
 }

@@ -1,10 +1,11 @@
+using Azure;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Tauchplaetze.Core.CrossCutting.Storage;
 
 namespace Tauchplaetze.Core.Features.Terrain;
 
-/// <summary>Ablage der Höhenraster. Die App liefert sie selbst aus (`/terrain/{datei}`), darum privat.</summary>
+/// <summary>Ablage der Höhenraster. Die App liefert sie selbst aus (`/3d/{datei}`), darum privat.</summary>
 internal interface ITerrainStore
 {
     Task Save(string file, byte[] content, CancellationToken ct);
@@ -26,13 +27,14 @@ internal class BlobTerrainStore(BlobServiceClient blobs) : ITerrainStore
 
     public async Task<byte[]?> Load(string file, CancellationToken ct)
     {
-        var blob = (await Container(ct)).GetBlobClient(file);
-        if (!await blob.ExistsAsync(ct))
+        try
+        {
+            return (await (await Container(ct)).GetBlobClient(file).DownloadContentAsync(ct)).Value.Content.ToArray();
+        }
+        catch (RequestFailedException ex) when (ex.Status == 404)
         {
             return null;
         }
-
-        return (await blob.DownloadContentAsync(ct)).Value.Content.ToArray();
     }
 
     public async Task Delete(string file, CancellationToken ct) =>

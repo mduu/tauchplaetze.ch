@@ -90,8 +90,8 @@ internal class GetDiveSiteHandler(TauchplaetzeDbContext dbContext, IMediaStore m
 
     private Task<SiteTerrainGrid?> Terrain(Guid siteId, CancellationToken ct) =>
         dbContext.SiteTerrains.AsNoTracking()
-            .Where(t => t.DiveSiteId == siteId && t.File != null)
-            .Select(t => new SiteTerrainGrid(t.File!, t.East, t.North, TerrainRules.Points, TerrainRules.Cell))
+            .Where(t => t.DiveSiteId == siteId)
+            .Select(t => new SiteTerrainGrid(t.File, t.East, t.North, TerrainRules.Points, TerrainRules.Cell))
             .SingleOrDefaultAsync(ct);
 
     private async Task<IReadOnlyList<PublicPhoto>> Photos(Guid siteId, string culture, CancellationToken ct)

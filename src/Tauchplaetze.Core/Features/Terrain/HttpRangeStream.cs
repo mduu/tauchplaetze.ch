@@ -30,7 +30,11 @@ internal sealed class HttpRangeStream : Stream
         using var request = new HttpRequestMessage(HttpMethod.Get, uri);
         request.Headers.Range = new RangeHeaderValue(0, 0);
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
-        response.EnsureSuccessStatusCode();
+        if (response.StatusCode != System.Net.HttpStatusCode.PartialContent)
+        {
+            throw new InvalidOperationException($"{uri}: {(int)response.StatusCode} statt 206, kein HTTP Range.");
+        }
+
         var length = response.Content.Headers.ContentRange?.Length
             ?? throw new InvalidOperationException($"{uri} unterstützt kein HTTP Range.");
         return new HttpRangeStream(http, uri, length);
@@ -50,7 +54,10 @@ internal sealed class HttpRangeStream : Stream
         set => position = Math.Clamp(value, 0, Length);
     }
 
+    /// <remarks>Nur als Rückfall. Der Job liest asynchron.</remarks>
     public override int Read(byte[] buffer, int offset, int count) => ReadAsync(buffer.AsMemory(offset, count)).AsTask().GetAwaiter().GetResult();
+
+    public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken ct) => ReadAsync(buffer.AsMemory(offset, count), ct).AsTask();
 
     public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default)
     {
@@ -95,8 +102,12 @@ internal sealed class HttpRangeStream : Stream
         var to = Math.Min(Length, from + BlockSize) - 1;
         using var request = new HttpRequestMessage(HttpMethod.Get, uri);
         request.Headers.Range = new RangeHeaderValue(from, to);
-        using var response = await http.SendAsync(request, ct);
-        response.EnsureSuccessStatusCode();
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+        if (response.StatusCode != System.Net.HttpStatusCode.PartialContent)
+        {
+            throw new InvalidOperationException($"{uri}: {(int)response.StatusCode} statt 206 für Range ab {from}.");
+        }
+
         var data = await response.Content.ReadAsByteArrayAsync(ct);
         if (data.Length != to - from + 1)
         {

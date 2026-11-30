@@ -23,8 +23,7 @@ internal class RecalculateTerrainHandler(TauchplaetzeDbContext dbContext, Accoun
         var terrain = await dbContext.SiteTerrains.SingleOrDefaultAsync(t => t.DiveSiteId == command.DiveSiteId, ct);
         if (terrain is not null)
         {
-            terrain.Status = TerrainStatus.Failed;
-            terrain.CheckedAt = DateTimeOffset.MinValue;
+            terrain.Status = TerrainStatus.Requested;
             await dbContext.SaveChangesAsync(ct);
         }
 

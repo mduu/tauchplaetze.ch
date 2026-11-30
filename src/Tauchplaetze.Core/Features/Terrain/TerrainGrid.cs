@@ -108,13 +108,13 @@ internal sealed class TerrainGrid
     }
 
     /// <summary>Liest eine Kachel von swissBATHY3D (ESRI ASCII Grid) und übernimmt nur die Zeilen im Ausschnitt.</summary>
-    public void ReadLakeAscii(Stream stream)
+    public async Task ReadLakeAscii(Stream stream, CancellationToken ct)
     {
         using var reader = new StreamReader(stream, Encoding.ASCII, false, 1 << 20);
         var header = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < 6; i++)
         {
-            var parts = reader.ReadLine()!.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var parts = (await reader.ReadLineAsync(ct))!.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             header[parts[0]] = double.Parse(parts[1], CultureInfo.InvariantCulture);
         }
 
@@ -125,7 +125,7 @@ internal sealed class TerrainGrid
         var noData = header["nodata_value"];
         for (var row = 0; row < rows; row++)
         {
-            var line = reader.ReadLine();
+            var line = await reader.ReadLineAsync(ct);
             var north = top - (row + 0.5) * size;
             if (line is null || north < North - Cell || north > North + Size + Cell)
             {

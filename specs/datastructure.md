@@ -190,11 +190,11 @@ Höhenraster der 3D-Ansicht eines Platzes und Stand seiner Berechnung (`stories/
 | Feld | Typ | Bemerkung |
 |---|---|---|
 | `DiveSiteId` | Guid | Schlüssel, FK auf `DiveSite`, Cascade |
-| `Status` | enum | `Ready`, `NoBathymetry`, `NotEnoughData`, `Failed` |
+| `Status` | enum | `Ready`, `NoBathymetry`, `NotEnoughData`, `Requested` («3D neu rechnen»), `Failed` |
 | `Latitude`, `Longitude` | double | Koordinate des Platzes bei der Berechnung. Mehr als 20 m Abweichung: neu rechnen |
 | `East`, `North` | int | Ecke im Südwesten in LV95, zur Datei |
 | `Lake` | string(40), optional | See von swissBATHY3D |
-| `File` | string(80), optional | Datei im Container `terrain`. Bleibt nach einem Fehler, damit das bisherige Raster sichtbar bleibt |
+| `File` | string(80), optional | Datei im Container `terrain`. Bleibt nach einem Fehler, damit das bisherige Raster sichtbar bleibt. Zwei Plätze mit gleichem Ausschnitt teilen eine Datei; gelöscht wird sie erst, wenn keine Zeile sie mehr nennt |
 | `CheckedAt` | datetimeoffset | Letzter Versuch. Nach `Failed` frühestens einen Tag später ein neuer |
 
 ### DiveSiteRevision

@@ -48,7 +48,7 @@ else
         <div class="d-flex align-center flex-wrap gap-2 mb-4" data-terrain-status>
             <MudText Typo="Typo.body2">
                 @L[$"Terrain_{TerrainLabel}"]
-                @if (terrain is { CheckedAt.Year: > 1 } checkedTerrain)
+                @if (terrain is { Status: not TerrainStatus.Requested } checkedTerrain)
                 {
                     <span> · @L["Terrain_Checked", SwissClock.DateTime(checkedTerrain.CheckedAt)]</span>
                 }
@@ -290,7 +290,7 @@ else
     /// <remarks>Ein Raster bleibt nach einem Fehler sichtbar, darum zählt zuerst die Datei.</remarks>
     private string TerrainLabel => terrain switch
     {
-        null => "Missing",
+        null or { Status: TerrainStatus.Requested } => "Missing",
         { HasFile: true } => nameof(TerrainStatus.Ready),
         _ => terrain.Status.ToString(),
     };

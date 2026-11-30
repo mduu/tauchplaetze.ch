@@ -33,7 +33,7 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal(new GenerateTerrainsResult(1, 1), first);
         Assert.Equal(new GenerateTerrainsResult(0, 0), second);
         var terrain = Assert.IsType<SiteTerrainGrid>((await Details(site)).Terrain);
-        Assert.Equal(TerrainRules.Points * TerrainRules.Points * 2, Sql.TerrainFiles.Files[terrain.File].Length);
+        Assert.Equal(TerrainRules.Points * TerrainRules.Points * 2, Sql.TerrainFiles.Files[terrain.File!].Length);
     }
 
     [SqlFact]
@@ -55,7 +55,26 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal(1, afterLargeMove.Ready);
         var after = (await Details(site)).Terrain!;
         Assert.NotEqual(before.North, after.North);
-        Assert.Equal([after.File], Sql.TerrainFiles.Files.Keys);
+        Assert.Equal([after.File!], Sql.TerrainFiles.Files.Keys);
+    }
+
+    [SqlFact]
+    public async Task Teilen_zwei_Plaetze_ein_Raster_bleibt_es_dem_einen_wenn_der_andere_verschoben_wird()
+    {
+        // Arrange
+        var (admin, site) = await Prepare();
+        var lake = (await Query<GetWaterBodiesQuery, IReadOnlyList<WaterBodySummary>>(new GetWaterBodiesQuery("de"))).Single(w => w.Slug == "zuerichsee").Id;
+        var twin = (await Command<ProposeDiveSiteCommand, EditorialResult>(new ProposeDiveSiteCommand(admin, "Seehalde Nord", lake, 47.30, 8.58, "Meilen", "ZH", null))).DiveSiteId!.Value;
+        await Generate();
+        var shared = (await Details(twin)).Terrain!.File!;
+
+        // Act
+        await Move(admin, site, 50);
+        await Generate();
+
+        // Assert
+        Assert.Equal(shared, (await Details(twin)).Terrain!.File);
+        Assert.True(Sql.TerrainFiles.Files.ContainsKey(shared));
     }
 
     [SqlFact]
@@ -95,7 +114,7 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
         // Assert
         Assert.Equal(new GenerateTerrainsResult(1, 0), first);
         Assert.Equal(0, later);
-        Assert.Null((await Details(site)).Terrain);
+        Assert.Null((await Details(site)).Terrain!.File);
     }
 
     private async Task<(string Admin, Guid Site)> Prepare()
