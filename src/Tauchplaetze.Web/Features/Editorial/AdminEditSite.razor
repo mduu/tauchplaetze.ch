@@ -7,6 +7,9 @@
 @using Tauchplaetze.Core.Features.Editorial
 @using Tauchplaetze.Core.Features.Editorial.Commands
 @using Tauchplaetze.Core.Features.Editorial.Queries
+@using Tauchplaetze.Core.Features.Terrain
+@using Tauchplaetze.Core.Features.Terrain.Commands
+@using Tauchplaetze.Core.Features.Terrain.Queries
 @using Tauchplaetze.Core.Features.WaterBodies
 @using Tauchplaetze.Core.Features.WaterBodies.Queries
 @using Tauchplaetze.Web.Features.Accounts
@@ -40,6 +43,22 @@ else
             <span> · @L["Edit_PendingInfo", site.Pending.Count]</span>
         }
     </MudText>
+    @if (IsLake)
+    {
+        <div class="d-flex align-center flex-wrap gap-2 mb-4" data-terrain-status>
+            <MudText Typo="Typo.body2">
+                @L[$"Terrain_{TerrainLabel}"]
+                @if (terrain is { CheckedAt.Year: > 1 } checkedTerrain)
+                {
+                    <span> · @L["Terrain_Checked", SwissClock.DateTime(checkedTerrain.CheckedAt)]</span>
+                }
+            </MudText>
+            @if (IsModerator && site.Status == DiveSiteStatus.Published)
+            {
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="RecalculateTerrain">@L["Terrain_Recalculate"]</MudButton>
+            }
+        </div>
+    }
 
     @if (message is not null)
     {
@@ -261,6 +280,27 @@ else
         site = await Query<GetDiveSiteForEditingQuery, DiveSiteForEditing?>(new GetDiveSiteForEditingQuery(Id));
         form = site is null ? null : SiteForm.From(site.Content);
         myOpenProposal = (await Query<GetMyProposalsQuery, IReadOnlyList<MyProposal>>(new GetMyProposalsQuery(UserId, Id, PendingOnly: true))).FirstOrDefault();
+        terrain = await Query<GetSiteTerrainStatusQuery, SiteTerrainStatus?>(new GetSiteTerrainStatusQuery(Id));
+    }
+
+    private SiteTerrainStatus? terrain;
+
+    private bool IsLake => waterBodies.FirstOrDefault(w => w.Id == site?.Content.WaterBodyId)?.Type == WaterBodyType.Lake;
+
+    /// <remarks>Ein Raster bleibt nach einem Fehler sichtbar, darum zählt zuerst die Datei.</remarks>
+    private string TerrainLabel => terrain switch
+    {
+        null => "Missing",
+        { HasFile: true } => nameof(TerrainStatus.Ready),
+        _ => terrain.Status.ToString(),
+    };
+
+    private async Task RecalculateTerrain()
+    {
+        if (await Command<RecalculateTerrainCommand, bool>(new RecalculateTerrainCommand(UserId, Id)))
+        {
+            message = L["Terrain_Requested"];
+        }
     }
 
     private void Toggle(Tauchplaetze.Core.Features.DiveSites.DiveSiteFeatures feature, bool on)

@@ -495,4 +495,12 @@
   <data name="New_FromSusv" xml:space="preserve"><value>Name, Lage und Gewässer stammen aus dem Eintrag des SUSV. Bitte prüfen. Nach dem Speichern geht es zurück zur Prüfung, der neue Platz ist dort vorgeschlagen.</value></data>
   <data name="SketchKind_MooringField" xml:space="preserve"><value>Bojenfeld</value></data>
   <data name="Susv_Error_Busy" xml:space="preserve"><value>Der Abgleich mit dem SUSV läuft gerade. Bitte in einer Minute nochmals versuchen.</value></data>
+  <data name="Terrain_Ready" xml:space="preserve"><value>3D: vorhanden</value></data>
+  <data name="Terrain_Missing" xml:space="preserve"><value>3D: wird in den nächsten Minuten gerechnet</value></data>
+  <data name="Terrain_NoBathymetry" xml:space="preserve"><value>3D: kein Seegrund von swisstopo für diesen See</value></data>
+  <data name="Terrain_NotEnoughData" xml:space="preserve"><value>3D: zu wenig Seegrund im Ausschnitt</value></data>
+  <data name="Terrain_Failed" xml:space="preserve"><value>3D: Fehler, ein neuer Versuch folgt</value></data>
+  <data name="Terrain_Checked" xml:space="preserve"><value>gerechnet am {0}</value></data>
+  <data name="Terrain_Recalculate" xml:space="preserve"><value>3D neu rechnen</value></data>
+  <data name="Terrain_Requested" xml:space="preserve"><value>Das 3D-Raster wird in den nächsten Minuten neu gerechnet.</value></data>
 </root>

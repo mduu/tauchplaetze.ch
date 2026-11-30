@@ -198,6 +198,7 @@ Konto-Mails (Bestätigung, Passwort) und das Kontaktformular nutzen dasselbe Lay
 - Button «Automatisch übersetzen» in jedem Sprach-Tab, im CMS und im Bearbeiten-Modus der Website. Details im nächsten Abschnitt.
 - Speichern ergibt eine neue Version (siehe «Mitwirken und Freigabe»). Bei Moderatoren und Admins ist sie sofort freigegeben.
 - Optimistische Sperre über `RowVersion`. Hat jemand anders zwischenzeitlich eine Version freigegeben, erscheint ein Hinweis mit Vergleich.
+- **3D-Ansicht** (nur Plätze an Seen): Stand des Höhenrasters und Zeit der letzten Berechnung. Die Moderation kann «3D neu rechnen» wählen; der Job im Worker rechnet dann in den nächsten Minuten (`stories/007-platz-in-3d.md`).
 
 ### Automatisch übersetzen
 

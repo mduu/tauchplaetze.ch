@@ -495,4 +495,12 @@
   <data name="New_FromSusv" xml:space="preserve"><value>Name, location and water body come from the SUSV entry. Please check them. After saving you return to the review, where the new site is suggested.</value></data>
   <data name="SketchKind_MooringField" xml:space="preserve"><value>Mooring field</value></data>
   <data name="Susv_Error_Busy" xml:space="preserve"><value>The sync with the SUSV is running. Please try again in a minute.</value></data>
+  <data name="Terrain_Ready" xml:space="preserve"><value>3D: available</value></data>
+  <data name="Terrain_Missing" xml:space="preserve"><value>3D: will be calculated within the next few minutes</value></data>
+  <data name="Terrain_NoBathymetry" xml:space="preserve"><value>3D: no lake bed data from swisstopo for this lake</value></data>
+  <data name="Terrain_NotEnoughData" xml:space="preserve"><value>3D: too little lake bed in the area</value></data>
+  <data name="Terrain_Failed" xml:space="preserve"><value>3D: failed, a new attempt follows</value></data>
+  <data name="Terrain_Checked" xml:space="preserve"><value>calculated on {0}</value></data>
+  <data name="Terrain_Recalculate" xml:space="preserve"><value>Recalculate 3D</value></data>
+  <data name="Terrain_Requested" xml:space="preserve"><value>The 3D grid will be recalculated within the next few minutes.</value></data>
 </root>

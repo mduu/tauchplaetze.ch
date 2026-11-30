@@ -21,6 +21,7 @@ using Tauchplaetze.Web.Features.Media;
 using Tauchplaetze.Web.Features.Partner;
 using Tauchplaetze.Web.Features.Platform;
 using Tauchplaetze.Web.Features.Susv;
+using Tauchplaetze.Web.Features.Terrain;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -50,6 +51,7 @@ builder.Services.AddHostedService<UnconfirmedAccountsWorker>();
 builder.Services.AddHostedService<MailQueueWorker>();
 builder.Services.AddHostedService<DeadLetterMonitorWorker>();
 builder.Services.AddHostedService<IndexNowWorker>();
+builder.Services.AddHostedService<TerrainWorker>();
 builder.Services.Configure<OperatorOptions>(builder.Configuration.GetSection(OperatorOptions.Section));
 builder.Services.Configure<PartnerOptions>(builder.Configuration.GetSection(PartnerOptions.Section));
 builder.Services.AddRateLimits(builder.Configuration);
@@ -101,6 +103,7 @@ app.MapIndexNowKey();
 app.MapLlmsTxt();
 app.MapAccountEndpoints();
 app.MapMediaEndpoints();
+app.MapTerrainEndpoints();
 app.MapContentEndpoints();
 app.MapMovedPages();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode(options => options.ContentSecurityFrameAncestorsPolicy = null);

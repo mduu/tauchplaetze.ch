@@ -495,4 +495,12 @@
   <data name="New_FromSusv" xml:space="preserve"><value>Nome, posizione e specchio d’acqua provengono dalla voce della FSSS. Controllali. Dopo il salvataggio torni alla verifica, dove il nuovo sito è proposto.</value></data>
   <data name="SketchKind_MooringField" xml:space="preserve"><value>Campo boe</value></data>
   <data name="Susv_Error_Busy" xml:space="preserve"><value>La sincronizzazione con la FSSS è in corso. Riprova tra un minuto.</value></data>
+  <data name="Terrain_Ready" xml:space="preserve"><value>3D: disponibile</value></data>
+  <data name="Terrain_Missing" xml:space="preserve"><value>3D: verrà calcolato nei prossimi minuti</value></data>
+  <data name="Terrain_NoBathymetry" xml:space="preserve"><value>3D: nessun dato del fondale di swisstopo per questo lago</value></data>
+  <data name="Terrain_NotEnoughData" xml:space="preserve"><value>3D: troppo poco fondale nell’area</value></data>
+  <data name="Terrain_Failed" xml:space="preserve"><value>3D: errore, seguirà un nuovo tentativo</value></data>
+  <data name="Terrain_Checked" xml:space="preserve"><value>calcolato il {0}</value></data>
+  <data name="Terrain_Recalculate" xml:space="preserve"><value>Ricalcola 3D</value></data>
+  <data name="Terrain_Requested" xml:space="preserve"><value>La griglia 3D verrà ricalcolata nei prossimi minuti.</value></data>
 </root>

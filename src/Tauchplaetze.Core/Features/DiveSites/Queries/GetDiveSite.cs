@@ -8,6 +8,7 @@ using Tauchplaetze.Core.Features.Editorial;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.Media;
 using Tauchplaetze.Core.Features.Susv;
+using Tauchplaetze.Core.Features.Terrain;
 using Tauchplaetze.Core.Features.WaterBodies;
 
 namespace Tauchplaetze.Core.Features.DiveSites.Queries;
@@ -79,12 +80,19 @@ internal class GetDiveSiteHandler(TauchplaetzeDbContext dbContext, IMediaStore m
                     notices.Where(n => n.Timing == NoticeTiming.Today).Select(n => (NoticeKind?)n.Kind).Max(),
                     site.Ratings.Difficulty, site.MaxDepth, site.Ratings.Wall, site.Ratings.Wrecks, site.Features,
                     site.WaterBody.WaterBodyType, site.WaterBody.Elevation,
-                    susvProjects.Select(p => p.Topic).ToHashSet(), entryPoints.Select(e => e.Kind).ToHashSet())))),
+                    susvProjects.Select(p => p.Topic).ToHashSet(), entryPoints.Select(e => e.Kind).ToHashSet())),
+                await Terrain(site.Id, ct))),
             DiveSiteStatus.Archived => new DiveSiteLookup.Gone(),
             DiveSiteStatus.Draft => new DiveSiteLookup.NotFound(),
             _ => await FollowRedirect(query.Slug, ct),
         };
     }
+
+    private Task<SiteTerrainGrid?> Terrain(Guid siteId, CancellationToken ct) =>
+        dbContext.SiteTerrains.AsNoTracking()
+            .Where(t => t.DiveSiteId == siteId && t.File != null)
+            .Select(t => new SiteTerrainGrid(t.File!, t.East, t.North, TerrainRules.Points, TerrainRules.Cell))
+            .SingleOrDefaultAsync(ct);
 
     private async Task<IReadOnlyList<PublicPhoto>> Photos(Guid siteId, string culture, CancellationToken ct)
     {

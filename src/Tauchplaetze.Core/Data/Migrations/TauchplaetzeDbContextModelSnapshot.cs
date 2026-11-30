@@ -1120,6 +1120,47 @@ namespace Tauchplaetze.Core.Data.Migrations
                     b.ToTable("ShippingFeatures", (string)null);
                 });
 
+            modelBuilder.Entity("Tauchplaetze.Core.Data.Entities.SiteTerrain", b =>
+                {
+                    b.Property<Guid>("DiveSiteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CheckedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("East")
+                        .HasColumnType("int");
+
+                    b.Property<string>("File")
+                        .HasMaxLength(80)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(80)");
+
+                    b.Property<string>("Lake")
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("float");
+
+                    b.Property<int>("North")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("DiveSiteId");
+
+                    b.ToTable("SiteTerrains", (string)null);
+                });
+
             modelBuilder.Entity("Tauchplaetze.Core.Data.Entities.SiteWeatherOutlook", b =>
                 {
                     b.Property<Guid>("DiveSiteId")
@@ -1679,6 +1720,15 @@ namespace Tauchplaetze.Core.Data.Migrations
                     b.HasOne("Tauchplaetze.Core.Data.Entities.DiveSite", null)
                         .WithMany()
                         .HasForeignKey("DiveSiteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Tauchplaetze.Core.Data.Entities.SiteTerrain", b =>
+                {
+                    b.HasOne("Tauchplaetze.Core.Data.Entities.DiveSite", null)
+                        .WithOne()
+                        .HasForeignKey("Tauchplaetze.Core.Data.Entities.SiteTerrain", "DiveSiteId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

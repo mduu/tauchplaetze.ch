@@ -7,6 +7,7 @@ using Tauchplaetze.Core.CrossCutting.Storage;
 using Tauchplaetze.Core.Features.Translations;
 using Microsoft.Extensions.Logging;
 using Tauchplaetze.Core.Tests.Features.Forecasts;
+using Tauchplaetze.Core.Features.Terrain;
 
 namespace Tauchplaetze.Core.Tests.Sql;
 
@@ -370,5 +371,61 @@ internal sealed class CollectingLogger : ILoggerProvider, ILogger
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
             owner.entries.Enqueue((name, formatter(state, exception), System.Diagnostics.Activity.Current is not null));
+    }
+}
+
+/// <summary>Seegrund ohne swisstopo: jeder Punkt des Ausschnitts liegt 20 m unter dem Spiegel von <see cref="Lake"/>.</summary>
+internal sealed class FakeTerrainSource : ITerrainSource
+{
+    public string? Lake { get; set; } = "zuerichsee";
+
+    public bool Failing { get; set; }
+
+    public int Calls { get; private set; }
+
+    public Task<string?> Load(TerrainGrid grid, CancellationToken ct)
+    {
+        Calls++;
+        if (Failing)
+        {
+            throw new HttpRequestException("swisstopo nicht erreichbar");
+        }
+
+        if (Lake is { } lake)
+        {
+            for (var e = 0; e < TerrainRules.Points; e++)
+            {
+                for (var n = 0; n < TerrainRules.Points; n++)
+                {
+                    grid.AddLake(grid.East + e * TerrainRules.Cell, grid.North + n * TerrainRules.Cell, TerrainRules.LakeLevels[lake] - 20, 1);
+                }
+            }
+        }
+
+        return Task.FromResult(Lake);
+    }
+
+    public void Reset()
+    {
+        (Lake, Failing, Calls) = ("zuerichsee", false, 0);
+    }
+}
+
+internal sealed class InMemoryTerrainStore : ITerrainStore
+{
+    public System.Collections.Concurrent.ConcurrentDictionary<string, byte[]> Files { get; } = new();
+
+    public Task Save(string file, byte[] content, CancellationToken ct)
+    {
+        Files[file] = content;
+        return Task.CompletedTask;
+    }
+
+    public Task<byte[]?> Load(string file, CancellationToken ct) => Task.FromResult(Files.GetValueOrDefault(file));
+
+    public Task Delete(string file, CancellationToken ct)
+    {
+        Files.TryRemove(file, out _);
+        return Task.CompletedTask;
     }
 }
