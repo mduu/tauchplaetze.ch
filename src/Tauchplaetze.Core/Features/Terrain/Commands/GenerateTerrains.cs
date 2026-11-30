@@ -51,7 +51,6 @@ internal class GenerateTerrainsHandler(
         return new GenerateTerrainsResult(sites.Count, ready, changed);
     }
 
-    /// <remarks>Die Seite des Platzes ändert sich nur mit einer anderen Datei.</remarks>
     private async Task<(SiteTerrain Terrain, bool ViewChanged)> Generate(Guid siteId, double latitude, double longitude, CancellationToken ct)
     {
         var grid = TerrainGrid.Around(latitude, longitude);
