@@ -9,6 +9,7 @@ using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Editorial;
 using Tauchplaetze.Core.Features.Editorial.Commands;
 using Tauchplaetze.Core.Features.Forecasts.Commands;
+using Tauchplaetze.Core.Features.Terrain.Commands;
 using Tauchplaetze.Core.Features.WaterBodies;
 using Tauchplaetze.Core.Features.WaterBodies.Queries;
 using Tauchplaetze.Web.CrossCutting.Caching;
@@ -24,6 +25,8 @@ public class PublicPageCacheTests(WebApp app) : IClassFixture<WebApp>
     private readonly FakeQuery<ArchiveDiveSiteCommand, EditorialResult> archive = new(_ => new EditorialResult([]));
 
     private readonly FakeQuery<ImportDischargeCommand, ImportDischargeResult> importDischarge = new(_ => new ImportDischargeResult(1, 0));
+
+    private readonly FakeQuery<GenerateTerrainsCommand, GenerateTerrainsResult> generateTerrains = new(_ => new GenerateTerrainsResult(1, 1));
 
     [Fact]
     public async Task Eine_Seite_kommt_aus_dem_Cache_bis_ein_Command_Inhalte_aendert()
@@ -70,6 +73,30 @@ public class PublicPageCacheTests(WebApp app) : IClassFixture<WebApp>
         // Assert
         Assert.Contains("Rhein – Basel", VisibleText.Of(river));
         Assert.DoesNotContain("Zürichsee (neu)", VisibleText.Of(water));
+    }
+
+    [Fact]
+    public async Task Ein_3D_Lauf_leert_den_Cache_nur_wenn_sich_eine_Ansicht_geaendert_hat()
+    {
+        // Arrange
+        using var cached = WithCache();
+        using var browser = Browser(cached);
+        app.WaterBody.Answer = _ => Water("Zürichsee");
+        await browser.GetStringAsync(WaterPage, TestContext.Current.CancellationToken);
+        app.WaterBody.Answer = _ => Water("Zürichsee (neu)");
+        var terrains = cached.Services.GetRequiredService<ICommandHandler<GenerateTerrainsCommand, GenerateTerrainsResult>>();
+
+        // Act
+        generateTerrains.Answer = _ => new GenerateTerrainsResult(5, 5, Changed: 0);
+        await terrains.Handle(new GenerateTerrainsCommand(), TestContext.Current.CancellationToken);
+        var unchanged = await browser.GetStringAsync(WaterPage, TestContext.Current.CancellationToken);
+        generateTerrains.Answer = _ => new GenerateTerrainsResult(5, 5, Changed: 1);
+        await terrains.Handle(new GenerateTerrainsCommand(), TestContext.Current.CancellationToken);
+        var changed = await browser.GetStringAsync(WaterPage, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.DoesNotContain("Zürichsee (neu)", VisibleText.Of(unchanged));
+        Assert.Contains("Zürichsee (neu)", VisibleText.Of(changed));
     }
 
     [Theory]
@@ -121,6 +148,7 @@ public class PublicPageCacheTests(WebApp app) : IClassFixture<WebApp>
         {
             services.Replace(ServiceDescriptor.Singleton<ICommandHandler<ArchiveDiveSiteCommand, EditorialResult>>(archive));
             services.Replace(ServiceDescriptor.Singleton<ICommandHandler<ImportDischargeCommand, ImportDischargeResult>>(importDischarge));
+            services.Replace(ServiceDescriptor.Singleton<ICommandHandler<GenerateTerrainsCommand, GenerateTerrainsResult>>(generateTerrains));
             services.EvictPublicPagesAfterCommands();
         });
     });

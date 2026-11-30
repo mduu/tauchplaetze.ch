@@ -87,19 +87,36 @@ internal static class CommandCacheEviction
     private sealed class EvictingCommandHandler<TCommand, TResult>(ICommandHandler<TCommand, TResult> inner, string tag, IOutputCacheStore store)
         : ICommandHandler<TCommand, TResult>
     {
-        /// <remarks>Leert auch nach einer Exception: Der Command kann vorher schon einen Teil gespeichert haben.</remarks>
+        /// <remarks>
+        /// Leert auch nach einer Exception: Der Command kann vorher schon einen Teil gespeichert haben.
+        /// Meldet das Ergebnis keine Änderung (<see cref="IPublicChange"/>), bleibt der Cache.
+        /// </remarks>
         public async Task<TResult> Handle(TCommand command, CancellationToken ct = default)
         {
+            TResult result;
             try
             {
-                return await inner.Handle(command, ct);
+                result = await inner.Handle(command, ct);
             }
-            finally
+            catch
             {
-                if (tag.Length > 0)
-                {
-                    await store.EvictByTagAsync(tag, CancellationToken.None);
-                }
+                await Evict();
+                throw;
+            }
+
+            if (result is not IPublicChange { ChangedPublicPages: false })
+            {
+                await Evict();
+            }
+
+            return result;
+        }
+
+        private async Task Evict()
+        {
+            if (tag.Length > 0)
+            {
+                await store.EvictByTagAsync(tag, CancellationToken.None);
             }
         }
     }

@@ -21,8 +21,8 @@ public static class TerrainRules
     /// <summary>Nach einem Fehler versucht der Job es frühestens so viel später wieder.</summary>
     public static readonly TimeSpan RetryAfterFailure = TimeSpan.FromDays(1);
 
-    /// <summary>Höchstens so viele Plätze pro Lauf. Ein Platz lädt einige MB bei swisstopo und rechnet einige Sekunden.</summary>
-    public const int SitesPerRun = 5;
+    /// <summary>Höchstens so viele Plätze pro Lauf. Ein Platz lädt einige MB bei swisstopo und rechnet 1 bis 3 Sekunden (Prod 30.11.2026: 5 Plätze in 7 bis 15 s).</summary>
+    public const int SitesPerRun = 25;
 
     /// <summary>Mittlerer Seespiegel in m ü. M. pro See von swissBATHY3D, wie bei den Tiefenlinien (`tools/bathymetry/contours.cs`).</summary>
     public static readonly IReadOnlyDictionary<string, double> LakeLevels = new Dictionary<string, double>

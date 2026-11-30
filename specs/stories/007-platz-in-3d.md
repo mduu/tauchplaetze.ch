@@ -65,7 +65,7 @@ Kein fertiges 3D-Modell pro Platz. Vorbereitet werden nur die Daten, die Szene b
 
 - **Erste Stufe (28.11.2026):** Das Skript (`tools/bathymetry/terrain.cs`) rechnete die Raster für die Plätze aus dem Seed. Ein Platz, der nur in Prod entstand, bekam keine 3D-Ansicht (Anlass: «Bäbigartä», 30.11.2026).
 - **Zweite Stufe (Entscheid Marc, 30.11.2026):** Der Worker prüft alle 5 Minuten, ob öffentliche Plätze an Seen ein Raster brauchen (`GetTerrainBacklog`), und startet dann `GenerateTerrains`. Ein neuer Platz bekommt seine 3D-Ansicht so wenige Minuten nach der Freigabe, ein verschobener Platz (mehr als 20 m) ein neues Raster. Im Admin-Bereich zeigt die Seite des Platzes den Stand («3D: vorhanden», «wird gerechnet», «kein Seegrund», «zu wenig Seegrund», «Fehler») und den Knopf «3D neu rechnen» für die Moderation. Nach einem Fehler bleibt ein bisheriges Raster sichtbar. Das Skript `terrain.cs` ist entfernt.
-- **Nur Prüfung bei Arbeit:** Jeder Command leert den Output Cache. Der Worker ruft `GenerateTerrains` darum nur, wenn die Query Arbeit meldet.
+- **Nur Prüfung bei Arbeit:** Der Worker ruft `GenerateTerrains` nur, wenn die Query Arbeit meldet. Der Command leert den Output Cache nur, wenn sich eine 3D-Ansicht geändert hat: neue Datei, oder das erste Ergebnis ohne Fehler ersetzt den Rückfall (`IPublicChange`, Entscheid Marc, 30.11.2026).
 - **Grenzen:** Plätze an Flüssen und an Seen ohne swissBATHY3D haben keine 3D-Ansicht.
 
 ## Aufwand und Risiken
