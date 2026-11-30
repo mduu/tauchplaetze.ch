@@ -300,6 +300,7 @@ else
         if (await Command<RecalculateTerrainCommand, bool>(new RecalculateTerrainCommand(UserId, Id)))
         {
             message = L["Terrain_Requested"];
+            terrain = await Query<GetSiteTerrainStatusQuery, SiteTerrainStatus?>(new GetSiteTerrainStatusQuery(Id));
         }
     }
 
