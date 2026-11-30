@@ -2,6 +2,9 @@ using System.Threading.Channels;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.Susv.Commands;
 
+using Tauchplaetze.Core.Features.Jobs;
+using Tauchplaetze.Web.CrossCutting.Jobs;
+
 namespace Tauchplaetze.Web.Features.Susv;
 
 /// <summary>Einträge, die nach dem Bestätigen ins Englische übersetzt werden. Die Prüfseite wartet so nicht auf die Claude API.</summary>
@@ -12,10 +15,13 @@ public sealed class SusvTranslationQueue
     public void Enqueue(Guid entryId) => entries.Writer.TryWrite(entryId);
 
     internal ChannelReader<Guid> Reader => entries.Reader;
+
+    /// <summary>Einträge, die noch auf die Übersetzung warten.</summary>
+    public int Count => entries.Reader.Count;
 }
 
 /// <summary>Ruft den Command `TranslateSusvEntry` für jeden Eintrag der Queue. Enthält keine Fachlogik (ADR-006). Ein Fehler beendet die Schleife nie.</summary>
-internal class SusvTranslationWorker(SusvTranslationQueue queue, IServiceScopeFactory scopes, ILogger<SusvTranslationWorker> logger) : BackgroundService
+internal class SusvTranslationWorker(SusvTranslationQueue queue, JobRunner runner, ILogger<SusvTranslationWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -23,9 +29,11 @@ internal class SusvTranslationWorker(SusvTranslationQueue queue, IServiceScopeFa
         {
             try
             {
-                await using var scope = scopes.CreateAsyncScope();
-                await scope.ServiceProvider.GetRequiredService<ICommandHandler<TranslateSusvEntryCommand, Unit>>()
-                    .Handle(new TranslateSusvEntryCommand(entryId), stoppingToken);
+                await runner.Run(JobName.SusvTranslation, async (services, token) =>
+                {
+                    await services.GetRequiredService<ICommandHandler<TranslateSusvEntryCommand, Unit>>().Handle(new TranslateSusvEntryCommand(entryId), token);
+                    return JobResult.Done(("translated", 1));
+                }, stoppingToken);
             }
             catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {

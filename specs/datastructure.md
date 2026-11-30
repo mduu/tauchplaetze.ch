@@ -197,6 +197,19 @@ Höhenraster der 3D-Ansicht eines Platzes und Stand seiner Berechnung (`stories/
 | `File` | string(80), optional | Datei im Container `terrain`. Bleibt nach einem Fehler, damit das bisherige Raster sichtbar bleibt. Zwei Plätze mit gleichem Ausschnitt teilen eine Datei; gelöscht wird sie erst, wenn keine Zeile sie mehr nennt |
 | `CheckedAt` | datetimeoffset | Letzter Versuch. Nach `Failed` frühestens einen Tag später ein neuer |
 
+### JobRun
+
+Ein Lauf eines Jobs mit Arbeit (`cms.md`, «Jobs», seit 30.11.2026). Läufe ohne Arbeit fehlen, die Prognose hat eigene Läufe (`ForecastRun`). Der nächste Lauf desselben Jobs löscht Läufe, die älter als 30 Tage sind.
+
+| Feld | Typ | Bemerkung |
+|---|---|---|
+| `Id` | long | Schlüssel (Identity) |
+| `Job` | enum | `JobName`, z.B. `Discharge`, `Terrain`, `MailQueue`. Index mit `StartedAt` |
+| `StartedAt`, `FinishedAt` | datetimeoffset | |
+| `Outcome` | enum | `Succeeded`, `Partial`, `Failed`, `Skipped` (Lock) |
+| `Counters` | string(500) | Zähler als JSON, z.B. `{"checked":5,"ready":2}`. Die Plattform übersetzt die Namen |
+| `Error` | string(1000), optional | Fehlertext, gekürzt |
+
 ### DiveSiteRevision
 
 Eine Version eines Platzes. Jede Speicherung im CMS erzeugt eine. Ablauf und Datenschutz in `cms.md`, Entscheid in ADR-008.

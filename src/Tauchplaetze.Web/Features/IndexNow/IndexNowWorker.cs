@@ -2,11 +2,13 @@ using Microsoft.Extensions.Options;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.IndexNow;
 using Tauchplaetze.Core.Features.IndexNow.Commands;
+using Tauchplaetze.Core.Features.Jobs;
+using Tauchplaetze.Web.CrossCutting.Jobs;
 
 namespace Tauchplaetze.Web.Features.IndexNow;
 
 /// <summary>Startet den Command `SubmitIndexNow` im Intervall aus `IndexNow:Interval`. Enthält keine Fachlogik (ADR-006).</summary>
-internal class IndexNowWorker(IServiceScopeFactory scopes, IOptions<IndexNowOptions> options, TimeProvider time, ILogger<IndexNowWorker> logger) : BackgroundService
+internal class IndexNowWorker(JobRunner runner, IOptions<IndexNowOptions> options, TimeProvider time, ILogger<IndexNowWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -21,8 +23,16 @@ internal class IndexNowWorker(IServiceScopeFactory scopes, IOptions<IndexNowOpti
     {
         try
         {
-            await using var scope = scopes.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<ICommandHandler<SubmitIndexNowCommand, SubmitIndexNowResult>>().Handle(new SubmitIndexNowCommand(), ct);
+            await runner.Run(JobName.IndexNow, async (services, token) =>
+            {
+                var result = await services.GetRequiredService<ICommandHandler<SubmitIndexNowCommand, SubmitIndexNowResult>>().Handle(new SubmitIndexNowCommand(), token);
+                return result switch
+                {
+                    { Urls: 0 } => JobResult.Idle,
+                    { Status: { } status } when (int)status >= 300 => JobResult.Failed($"HTTP {(int)status}", ("urls", result.Urls)),
+                    _ => JobResult.Done(("urls", result.Urls)),
+                };
+            }, ct);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {

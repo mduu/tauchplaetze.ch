@@ -224,6 +224,8 @@ Jede Antwort trägt `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, 
 
 - `ForecastWorker` (BackgroundService) im Web-Host. Er enthält nur Zeitplan und Aufruf des Commands `RunForecast`.
 - Ein Lauf hält eine Sperre (Blob Lease). Mehrere Instanzen laufen nie gleichzeitig.
+- Die übrigen Worker laufen über den `JobRunner`: Er meldet Start und Ende jedes Laufs an den Core (`BeginJobRun`, `EndJobRun`). Die Plattform zeigt daraus «Jobs» (`cms.md`). Eine Exception geht nach dem Melden an den Worker zurück, sein Log bleibt gleich (die Alerts suchen diese Texte). Ein Fehler beim Melden stört den Job nie.
+- Zeitpläne stehen an einem Ort (`JobSchedules`). Worker und Plattform lesen sie dort.
 - App Service muss «Always On» haben (B1 erlaubt das), sonst schläft der Worker ein.
 
 ## Konfiguration und Secrets

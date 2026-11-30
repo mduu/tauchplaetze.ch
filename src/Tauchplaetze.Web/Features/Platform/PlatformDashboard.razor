@@ -7,6 +7,8 @@
 @using Tauchplaetze.Core.Features.Accounts.Queries
 @using Tauchplaetze.Core.Features.Editorial.Queries
 @using Tauchplaetze.Core.Features.Forecasts.Queries
+@using Tauchplaetze.Core.Features.Jobs
+@using Tauchplaetze.Core.Features.Jobs.Queries
 @using Tauchplaetze.Core.Features.Mail
 @using Tauchplaetze.Core.Features.Mail.Queries
 @using Tauchplaetze.Web.Features.Editorial
@@ -58,6 +60,14 @@
             <MudLink Href="/platform/queues">@L["Platform_Queues_Title"] →</MudLink>
         </MudPaper>
     </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-4" Outlined="true" data-tile="jobs">
+            <MudText Typo="Typo.overline">@L["Nav_Jobs"]</MudText>
+            <MudText Typo="Typo.h4" Color="@(jobsFailed > 0 ? Color.Error : Color.Default)">@jobsFailed</MudText>
+            <MudText Typo="Typo.body2">@L["Dashboard_JobsDetail", jobsRunning]</MudText>
+            <MudLink Href="/platform/jobs">@L["Nav_Jobs"] →</MudLink>
+        </MudPaper>
+    </MudItem>
 </MudGrid>
 
 @code {
@@ -73,6 +83,10 @@
 
     private ForecastRunSummary? lastRun;
 
+    private int jobsRunning;
+
+    private int jobsFailed;
+
     protected override async Task Load()
     {
         var list = await Query<GetAccountsQuery, IReadOnlyList<AccountSummary>>(new GetAccountsQuery(UserId));
@@ -83,5 +97,8 @@
         var queue = await Query<GetMailQueueStatusQuery, MailQueueStatus?>(new GetMailQueueStatusQuery(UserId));
         waiting = queue?.Waiting ?? 0;
         deadLetters = queue?.DeadLetters ?? 0;
+        var jobs = await Query<GetJobsQuery, IReadOnlyList<JobStatus>?>(new GetJobsQuery(UserId)) ?? [];
+        jobsRunning = jobs.Count(j => j.RunningSince is not null);
+        jobsFailed = jobs.Count(j => j.LastRun?.Outcome == JobOutcome.Failed);
     }
 }
