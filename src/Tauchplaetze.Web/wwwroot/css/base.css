@@ -1685,11 +1685,13 @@ button.chip-toggle:focus-visible {
 .details-intro {
   margin-top: 48px;
   padding-top: 32px;
-  border-top: 2px solid var(--color-signal);
+  border-top: 2px solid var(--color-primary);
 }
 
 .details-intro-title {
   margin: 0 0 8px;
+  font-size: 36px;
+  letter-spacing: -0.02em;
 }
 
 .edit-float {
