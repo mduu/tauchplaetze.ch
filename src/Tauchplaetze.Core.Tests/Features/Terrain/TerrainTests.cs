@@ -30,8 +30,8 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
 
         // Assert
         Assert.Equal(1, backlog);
-        Assert.Equal(new GenerateTerrainsResult(1, 1), first);
-        Assert.Equal(new GenerateTerrainsResult(0, 0), second);
+        Assert.Equal(new GenerateTerrainsResult(1, 1, 1), first);
+        Assert.Equal(new GenerateTerrainsResult(0, 0, 0), second);
         var terrain = Assert.IsType<SiteTerrainGrid>((await Details(site)).Terrain);
         Assert.Equal(TerrainRules.Points * TerrainRules.Points * 2, Sql.TerrainFiles.Files[terrain.File!].Length);
     }
@@ -78,6 +78,21 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
+    public async Task Ein_neu_gerechnetes_gleiches_Raster_aendert_keine_Seite()
+    {
+        // Arrange
+        var (admin, site) = await Prepare();
+        await Generate();
+        await Command<RecalculateTerrainCommand, bool>(new RecalculateTerrainCommand(admin, site));
+
+        // Act
+        var again = await Generate();
+
+        // Assert
+        Assert.Equal(new GenerateTerrainsResult(1, 1, 0), again);
+    }
+
+    [SqlFact]
     public async Task Nach_einem_Fehler_bleibt_das_bisherige_Raster_und_der_Job_versucht_es_erst_nach_einem_Tag_wieder()
     {
         // Arrange
@@ -94,7 +109,7 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
         var nextDay = await Generate();
 
         // Assert
-        Assert.Equal((1, 0, 0, 1), (failed.Checked, failed.Ready, sameDay.Checked, nextDay.Checked));
+        Assert.Equal((1, 0, 0, 0, 1), (failed.Checked, failed.Ready, failed.Changed, sameDay.Checked, nextDay.Checked));
         Assert.Equal(before, (await Details(site)).Terrain);
         Assert.Equal(TerrainStatus.Failed, (await Query<GetSiteTerrainStatusQuery, SiteTerrainStatus?>(new GetSiteTerrainStatusQuery(site)))!.Status);
     }
@@ -110,8 +125,28 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
         var result = await Generate();
 
         // Assert
-        Assert.Equal(new GenerateTerrainsResult(1, 0), result);
+        Assert.Equal(new GenerateTerrainsResult(1, 0, 0), result);
         Assert.Null((await Details(site)).Terrain);
+    }
+
+    [SqlFact]
+    public async Task Bringt_neu_rechnen_nach_einem_gescheiterten_ersten_Versuch_kein_Raster_aendert_sich_die_Seite()
+    {
+        // Arrange
+        var (admin, site) = await Prepare();
+        Sql.Terrain.Failing = true;
+        await Generate();
+        await Command<RecalculateTerrainCommand, bool>(new RecalculateTerrainCommand(admin, site));
+        var duringRequest = (await Details(site)).Terrain;
+        (Sql.Terrain.Failing, Sql.Terrain.Lake) = (false, null);
+
+        // Act
+        var result = await Generate();
+
+        // Assert
+        Assert.Null(duringRequest);
+        Assert.Equal(new GenerateTerrainsResult(1, 0, 1), result);
+        Assert.Null((await Details(site)).Terrain!.File);
     }
 
     [SqlFact]
@@ -127,7 +162,7 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
         var later = await Query<GetTerrainBacklogQuery, int>(new GetTerrainBacklogQuery());
 
         // Assert
-        Assert.Equal(new GenerateTerrainsResult(1, 0), first);
+        Assert.Equal(new GenerateTerrainsResult(1, 0, 1), first);
         Assert.Equal(0, later);
         Assert.Null((await Details(site)).Terrain!.File);
     }

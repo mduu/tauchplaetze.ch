@@ -13,8 +13,12 @@ namespace Tauchplaetze.Core.Features.Terrain.Commands;
 /// </summary>
 public record GenerateTerrainsCommand;
 
-/// <summary>Ergebnis: gerechnete Plätze, davon mit Raster. <see cref="Skipped"/>: Ein anderer Lauf hielt den Lock.</summary>
-public record GenerateTerrainsResult(int Checked, int Ready, bool Skipped = false);
+/// <summary>Ergebnis: gerechnete Plätze, davon mit Raster, davon mit geänderter 3D-Ansicht. <see cref="Skipped"/>: Ein anderer Lauf hielt den Lock.</summary>
+public record GenerateTerrainsResult(int Checked, int Ready, int Changed, bool Skipped = false) : IPublicChange
+{
+    /// <inheritdoc />
+    public bool ChangedPublicPages => Changed > 0;
+}
 
 internal class GenerateTerrainsHandler(
     TauchplaetzeDbContext dbContext,
@@ -32,25 +36,28 @@ internal class GenerateTerrainsHandler(
         await using var acquired = await runLock.TryAcquire(LockName, ct);
         if (acquired is null)
         {
-            return new GenerateTerrainsResult(0, 0, Skipped: true);
+            return new GenerateTerrainsResult(0, 0, 0, Skipped: true);
         }
 
         var sites = (await backlog.Sites(ct)).Take(TerrainRules.SitesPerRun).ToList();
-        var ready = 0;
+        var (ready, changed) = (0, 0);
         foreach (var (id, latitude, longitude) in sites)
         {
-            var terrain = await Generate(id, latitude, longitude, ct);
+            var (terrain, viewChanged) = await Generate(id, latitude, longitude, ct);
             ready += terrain.Status == TerrainStatus.Ready ? 1 : 0;
+            changed += viewChanged ? 1 : 0;
         }
 
-        return new GenerateTerrainsResult(sites.Count, ready);
+        return new GenerateTerrainsResult(sites.Count, ready, changed);
     }
 
-    private async Task<SiteTerrain> Generate(Guid siteId, double latitude, double longitude, CancellationToken ct)
+    /// <remarks>Die Ansicht ändert sich mit einer neuen Datei oder wenn der Eintrag den Rückfall neu ersetzt oder nicht mehr ersetzt (<see cref="TerrainView"/>).</remarks>
+    private async Task<(SiteTerrain Terrain, bool ViewChanged)> Generate(Guid siteId, double latitude, double longitude, CancellationToken ct)
     {
         var grid = TerrainGrid.Around(latitude, longitude);
         var terrain = await dbContext.SiteTerrains.SingleOrDefaultAsync(t => t.DiveSiteId == siteId, ct);
         var previousFile = terrain?.File;
+        var before = TerrainView.Of(terrain);
         if (terrain is null)
         {
             terrain = new SiteTerrain { DiveSiteId = siteId };
@@ -84,7 +91,7 @@ internal class GenerateTerrainsHandler(
         }
 
         logger.LogInformation("Terrain for dive site {DiveSiteId}: {Status} ({Lake})", siteId, terrain.Status, terrain.Lake);
-        return terrain;
+        return (terrain, TerrainView.Of(terrain) != before);
     }
 
     /// <remarks>Zwei Plätze mit gleichem Ausschnitt teilen eine Datei. Ein Fehler beim Löschen hält den Lauf nicht auf.</remarks>

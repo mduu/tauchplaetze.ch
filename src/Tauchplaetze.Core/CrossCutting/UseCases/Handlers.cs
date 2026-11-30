@@ -14,6 +14,13 @@ public interface IQueryHandler<in TQuery, TResult>
     Task<TResult> Handle(TQuery query, CancellationToken ct = default);
 }
 
+/// <summary>Ergebnis, das meldet, ob der Command öffentliche Seiten geändert hat. Ohne Änderung bleibt der Output Cache.</summary>
+public interface IPublicChange
+{
+    /// <summary>Mindestens eine öffentliche Seite zeigt jetzt etwas anderes.</summary>
+    bool ChangedPublicPages { get; }
+}
+
 /// <summary>Ergebnis eines Commands ohne Rückgabewert.</summary>
 public readonly record struct Unit
 {

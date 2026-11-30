@@ -7,7 +7,7 @@ namespace Tauchplaetze.Web.Features.Terrain;
 
 /// <summary>
 /// Prüft alle 5 Minuten, ob Plätze ein Höhenraster brauchen, und startet dann `GenerateTerrains` (Story 007). Enthält keine Fachlogik (ADR-006).
-/// Der Command leert den Output Cache, darum nur bei Arbeit.
+/// Der Command öffnet den Lock und lädt bei swisstopo, darum nur bei Arbeit.
 /// </summary>
 internal class TerrainWorker(IServiceScopeFactory scopes, StartupGrace grace, TimeProvider time, ILogger<TerrainWorker> logger) : BackgroundService
 {
@@ -35,7 +35,7 @@ internal class TerrainWorker(IServiceScopeFactory scopes, StartupGrace grace, Ti
             }
 
             var result = await scope.ServiceProvider.GetRequiredService<ICommandHandler<GenerateTerrainsCommand, GenerateTerrainsResult>>().Handle(new GenerateTerrainsCommand(), ct);
-            logger.LogInformation("Terrain run: {Checked} checked, {Ready} ready, skipped {Skipped}", result.Checked, result.Ready, result.Skipped);
+            logger.LogInformation("Terrain run: {Checked} checked, {Ready} ready, {Changed} changed, skipped {Skipped}", result.Checked, result.Ready, result.Changed, result.Skipped);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
