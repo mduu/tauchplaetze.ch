@@ -28,7 +28,7 @@ window.tauchplaetzeSketch = (function () {
     Edge: function () { return { className: 'sketch-path sketch-path-edge', weight: 3, dashArray: '8 6', opacity: 0.9 }; },
     Route: function () { return { className: 'sketch-path sketch-path-route', weight: 4, dashArray: '1 8', lineCap: 'round', opacity: 1 }; },
     Line: function () { return { className: 'sketch-path sketch-path-line', weight: 2, opacity: 1 }; },
-    PlantField: function () { return { className: 'sketch-path sketch-path-plantfield', weight: 1.5, fillOpacity: 0.25, opacity: 0.9 }; },
+    PlantField: function () { return { className: 'sketch-path-plantfield', weight: 1.5, fillOpacity: 0.25, opacity: 0.9 }; },
     MooringField: function () { return { color: token('--color-notice-closure', '#FF6F61'), weight: 1.5, dashArray: '4 4', fillOpacity: 0.15, opacity: 0.9 }; }
   };
 

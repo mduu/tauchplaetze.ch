@@ -653,7 +653,7 @@ a:hover {
   }
 }
 
-/* Linien und Flächen der Tauchskizze je Grundkarte (data-base aus map.js): dunkel auf Karte und grauer Karte, hell auf dem Luftbild. */
+/* Tauchskizze je Grundkarte (data-base aus map.js). */
 .leaflet-container {
   --sketch-route: var(--color-sketch-route);
   --sketch-wall: var(--color-sketch-wall);
@@ -678,7 +678,7 @@ a:hover {
 .sketch-path-wall,
 .sketch-path-edge { stroke: var(--sketch-wall); }
 .sketch-path-line { stroke: var(--sketch-line); }
-.sketch-path-plantfield { stroke: var(--sketch-plants); fill: var(--sketch-plants); filter: none; }
+.sketch-path-plantfield { stroke: var(--sketch-plants); fill: var(--sketch-plants); }
 
 /* Tauchskizze (sketch.js): Symbole als Schild, Farbe pro Art. */
 .sketch-symbol {
