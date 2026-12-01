@@ -14,8 +14,8 @@ internal sealed class TerrainGrid
     private const int Cell = TerrainRules.Cell;
     private const int Size = TerrainRules.HalfSize * 2;
     private const int LandCell = 2;
-    private const int MaxFillPasses = 6 / Cell;
-    private const int SmoothPasses = 3 * (2 / Cell) * (2 / Cell);
+    private const int MaxFillPasses = 6;
+    private const int SmoothPasses = 12;
     private const int ShoreBandBelowDecimetres = -40;
     private const int ShoreBandAboveDecimetres = 30;
 
@@ -202,10 +202,7 @@ internal sealed class TerrainGrid
         }
     }
 
-    /// <summary>
-    /// Glättet den Übergang zwischen Seegrund und Land: swissBATHY3D endet rund einen Meter unter dem Wasserspiegel, swissALTI3D zeigt dort den Spiegel.
-    /// Ohne Glättung entsteht am Ufer eine gezackte Stufe.
-    /// </summary>
+    /// <summary>Glättet die Uferlinie, sonst bleibt zwischen Rampe und Land eine gezackte Kante.</summary>
     private static void SmoothShore(short[] values)
     {
         for (var pass = 0; pass < SmoothPasses; pass++)
@@ -229,10 +226,7 @@ internal sealed class TerrainGrid
         }
     }
 
-    /// <summary>
-    /// swissBATHY3D endet oft einige Meter vor dem Ufer, an Mauern auch in mehreren Metern Tiefe. Dazwischen misst swissALTI3D den Wasserspiegel, nicht den Grund.
-    /// Diese Punkte (Land auf Höhe des Spiegels, mit dem Seegrund verbunden) bekommen eine Rampe: 0 an der Uferlinie, der nächste Wert von swissBATHY3D am Seegrund.
-    /// </summary>
+    /// <summary>Rampe, wo swissALTI3D nur den Wasserspiegel zeigt: 0 an der Uferlinie, am Seegrund der nächste Wert von swissBATHY3D.</summary>
     private void RampToShore(short[] values)
     {
         var water = WaterSurface(values);

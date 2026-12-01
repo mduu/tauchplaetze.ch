@@ -3,10 +3,7 @@ namespace Tauchplaetze.Core.Features.Terrain;
 /// <summary>Regeln für das Höhenraster der 3D-Ansicht (Story 007, `data-sources.md`, «Höhenraster für die 3D-Ansicht»).</summary>
 public static class TerrainRules
 {
-    /// <summary>
-    /// Version der Regeln. Ändert sich das Raster (Auflösung, Ausschnitt, Rechnung), steigt sie, und der Job rechnet alle Plätze neu.
-    /// 1: 2 m (bis 01.12.2026). 2: 1 m und Rampe am Ufer.
-    /// </summary>
+    /// <summary>Version der Regeln. Ändert sich das Raster, steigt sie, und der Job rechnet alle Plätze neu.</summary>
     public const int Version = 2;
 
     /// <summary>Abstand der Punkte in Metern.</summary>

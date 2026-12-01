@@ -58,7 +58,7 @@ Kein fertiges 3D-Modell pro Platz. Vorbereitet werden nur die Daten, die Szene b
 
 | Teil | Wann | Wo |
 |---|---|---|
-| Höhenraster (Seegrund und Land, 401 × 401 Punkte zu 1 m, `Int16` in Dezimetern, rund 314 KB, komprimiert 60 bis 190 KB) | einmal pro Platz, neu nur bei neuem Platz, verschobener Koordinate oder auf Wunsch der Moderation | Job im Worker, Ablage im Blob Storage |
+| Höhenraster (Seegrund und Land, 401 × 401 Punkte zu 1 m, `Int16` in Dezimetern, rund 314 KB, komprimiert 100 bis 190 KB) | einmal pro Platz, neu nur bei neuem Platz, verschobener Koordinate oder auf Wunsch der Moderation | Job im Worker, Ablage im Blob Storage |
 | Luftbild | beim Öffnen | Kacheln von swisstopo (WMTS), lädt der Browser wie die Ebene «Luftbild» |
 | Skizze, Objekte, Route | beim Öffnen | aus der veröffentlichten Version, wie die Ebene «Skizze». Eine geänderte Skizze braucht keine neue Vorbereitung |
 | Tiefe aus dem Gelände, Glättung der Route, Netz, Animation | beim Öffnen | im Browser |

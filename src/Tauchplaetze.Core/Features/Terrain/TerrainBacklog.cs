@@ -10,6 +10,7 @@ namespace Tauchplaetze.Core.Features.Terrain;
 /// <summary>
 /// Welche Plätze ein Raster brauchen: öffentliche Plätze an Seen ohne Raster, mit um mehr als <see cref="TerrainRules.MovedMetres"/> verschobener Koordinate,
 /// aus einer älteren <see cref="TerrainRules.Version"/>, mit Wunsch der Moderation oder mit Fehler vor mehr als <see cref="TerrainRules.RetryAfterFailure"/>.
+/// Plätze, die nur wegen einer älteren Version anstehen, kommen zuletzt: Neue und verschobene Plätze warten nicht auf das Neurechnen aller.
 /// </summary>
 internal class TerrainBacklog(TauchplaetzeDbContext dbContext, TimeProvider time)
 {
@@ -29,6 +30,7 @@ internal class TerrainBacklog(TauchplaetzeDbContext dbContext, TimeProvider time
                 || terrain.Version < TerrainRules.Version
                 || terrain.Status == TerrainStatus.Requested
                 || (terrain.Status == TerrainStatus.Failed && terrain.CheckedAt < retryBefore))
+            .OrderBy(s => terrains.TryGetValue(s.Id, out var terrain) && terrain.Version < TerrainRules.Version && terrain.Status != TerrainStatus.Requested)
             .Select(s => (s.Id, s.Location.Y, s.Location.X))];
     }
 
