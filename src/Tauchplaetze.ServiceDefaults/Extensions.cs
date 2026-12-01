@@ -75,6 +75,7 @@ public static class Extensions
                     .AddAspNetCoreInstrumentation(options => options.Filter = context => IsTraced(context.Request.Path))
                     .AddHttpClientInstrumentation()
                     .AddProcessor(new WithoutStorageSpans())
+                    .AddProcessor(new WithoutCircuitSpans())
                     .AddProcessor(new WithoutBotSubSpans())
                     .AddProcessor(new WithoutSqlText());
             });
@@ -192,6 +193,27 @@ public sealed class WithoutStorageSpans : BaseProcessor<Activity>
 
     private static bool IsStorage(Activity? activity) =>
         activity is not null && (activity.Source.Name.StartsWith("Azure.Storage.", StringComparison.Ordinal) || IsStorage(activity.Parent));
+}
+
+/// <summary>
+/// Spans der Blazor-Verbindung im Admin-Bereich (Hub-Aufrufe über SignalR, UI-Events wie `oninput`) und alles darunter gehen nicht an Application Insights.
+/// Keine Ansicht liest sie, das Workbook blendet sie aus. Fehler kommen weiterhin als Log.
+/// </summary>
+public sealed class WithoutCircuitSpans : BaseProcessor<Activity>
+{
+    private static readonly string[] CircuitSources = ["Microsoft.AspNetCore.SignalR.Server", "Microsoft.AspNetCore.Components"];
+
+    public override void OnStart(Activity data)
+    {
+        if (IsCircuit(data))
+        {
+            data.IsAllDataRequested = false;
+            data.ActivityTraceFlags &= ~ActivityTraceFlags.Recorded;
+        }
+    }
+
+    private static bool IsCircuit(Activity? activity) =>
+        activity is not null && (CircuitSources.Contains(activity.Source.Name) || IsCircuit(activity.Parent));
 }
 
 /// <summary>
