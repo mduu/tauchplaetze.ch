@@ -247,6 +247,7 @@ window.tauchplaetzeMap = (function () {
     map.setMaxBounds(swissBounds);
     map.options.maxBoundsViscosity = 1;
     base[storedLayer()].addTo(map);
+    map.getContainer().dataset.base = storedLayer();
     // Die Grösse der Karte steht beim ersten Laden oft noch nicht fest. Darum bei jeder Grössenänderung und nach jeder Bewegung neu prüfen.
     map.on('resize moveend', function () {
       limitZoom(map, map.hasLayer(base.photo));
@@ -258,7 +259,9 @@ window.tauchplaetzeMap = (function () {
     }
     map.tauchplaetzeLayers = L.control.layers(labels, null, { collapsed: false, position: 'topright' }).addTo(map);
     map.on('baselayerchange', function (event) {
-      storeLayer(Object.keys(base).find(function (name) { return base[name] === event.layer; }) || 'map');
+      const name = Object.keys(base).find(function (key) { return base[key] === event.layer; }) || 'map';
+      storeLayer(name);
+      map.getContainer().dataset.base = name;
       limitZoom(map, event.layer === base.photo);
     });
     watchLabels(map);

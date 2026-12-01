@@ -623,6 +623,33 @@ a:hover {
   }
 }
 
+/* Linien und Flächen der Tauchskizze je Grundkarte (data-base aus map.js): dunkel auf Karte und grauer Karte, hell auf dem Luftbild. */
+.leaflet-container {
+  --sketch-route: var(--color-sketch-route);
+  --sketch-wall: var(--color-sketch-wall);
+  --sketch-line: var(--color-sketch-line);
+  --sketch-plants: var(--color-sketch-plants);
+  --sketch-halo: rgb(255 255 255 / 0.9);
+}
+
+.leaflet-container[data-base="photo"] {
+  --sketch-route: var(--color-primary);
+  --sketch-wall: var(--color-sketch-wall-photo);
+  --sketch-line: var(--color-sketch-line-photo);
+  --sketch-plants: var(--color-sketch-plants-photo);
+  --sketch-halo: rgb(0 0 0 / 0.6);
+}
+
+.sketch-path {
+  filter: drop-shadow(0 0 1px var(--sketch-halo)) drop-shadow(0 0 1px var(--sketch-halo));
+}
+
+.sketch-path-route { stroke: var(--sketch-route); }
+.sketch-path-wall,
+.sketch-path-edge { stroke: var(--sketch-wall); }
+.sketch-path-line { stroke: var(--sketch-line); }
+.sketch-path-plantfield { stroke: var(--sketch-plants); fill: var(--sketch-plants); }
+
 /* Tauchskizze (sketch.js): Symbole als Schild, Farbe pro Art. */
 .sketch-symbol {
   display: flex;
