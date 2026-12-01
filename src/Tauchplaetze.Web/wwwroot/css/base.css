@@ -678,7 +678,7 @@ a:hover {
 .sketch-path-wall,
 .sketch-path-edge { stroke: var(--sketch-wall); }
 .sketch-path-line { stroke: var(--sketch-line); }
-.sketch-path-plantfield { stroke: var(--sketch-plants); fill: var(--sketch-plants); }
+.sketch-path-plantfield { stroke: var(--sketch-plants); fill: var(--sketch-plants); filter: none; }
 
 /* Tauchskizze (sketch.js): Symbole als Schild, Farbe pro Art. */
 .sketch-symbol {
