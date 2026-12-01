@@ -26,6 +26,8 @@
   --color-sketch-wall-photo: #D5DEDC;
   --color-sketch-line-photo: #F0B04A;
   --color-sketch-plants-photo: #7DD69A;
+  --color-sketch-halo: rgb(255 255 255 / 0.9);
+  --color-sketch-halo-photo: rgb(0 0 0 / 0.6);
   --color-depth-line: #0B6E99;
   --color-depth-label-bg: rgb(255 255 255 / 0.75);
   --color-place-parking-text: #FFFFFF;

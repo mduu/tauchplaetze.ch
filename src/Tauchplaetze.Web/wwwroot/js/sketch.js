@@ -22,14 +22,13 @@ window.tauchplaetzeSketch = (function () {
     Danger: '<path d="M12 3 22 20H2Z"/><path d="M12 9v5M12 16.5v.5" class="sketch-cut" stroke-width="2" stroke-linecap="round"/>'
   };
 
-  // Die Farbe je Grundkarte setzt base.css über die Klasse sketch-path-{art} (data-base aus map.js).
-  // color ist nur der Rückfall ohne CSS.
+  // Farben je Grundkarte: base.css über sketch-path-{art} (data-base aus map.js).
   const lineStyles = {
-    Wall: function () { return { className: 'sketch-path sketch-path-wall', color: token('--color-sketch-wall', '#3B4B49'), weight: 6, opacity: 0.95, lineCap: 'butt' }; },
-    Edge: function () { return { className: 'sketch-path sketch-path-edge', color: token('--color-sketch-wall', '#3B4B49'), weight: 3, dashArray: '8 6', opacity: 0.9 }; },
-    Route: function () { return { className: 'sketch-path sketch-path-route', color: token('--color-sketch-route', '#0A6B63'), weight: 4, dashArray: '1 8', lineCap: 'round', opacity: 1 }; },
-    Line: function () { return { className: 'sketch-path sketch-path-line', color: token('--color-sketch-line', '#B8740F'), weight: 2, opacity: 1 }; },
-    PlantField: function () { return { className: 'sketch-path sketch-path-plantfield', color: token('--color-sketch-plants', '#2F8F55'), weight: 1.5, fillOpacity: 0.25, opacity: 0.9 }; },
+    Wall: function () { return { className: 'sketch-path sketch-path-wall', weight: 6, opacity: 0.95, lineCap: 'butt' }; },
+    Edge: function () { return { className: 'sketch-path sketch-path-edge', weight: 3, dashArray: '8 6', opacity: 0.9 }; },
+    Route: function () { return { className: 'sketch-path sketch-path-route', weight: 4, dashArray: '1 8', lineCap: 'round', opacity: 1 }; },
+    Line: function () { return { className: 'sketch-path sketch-path-line', weight: 2, opacity: 1 }; },
+    PlantField: function () { return { className: 'sketch-path sketch-path-plantfield', weight: 1.5, fillOpacity: 0.25, opacity: 0.9 }; },
     MooringField: function () { return { color: token('--color-notice-closure', '#FF6F61'), weight: 1.5, dashArray: '4 4', fillOpacity: 0.15, opacity: 0.9 }; }
   };
 

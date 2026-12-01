@@ -246,8 +246,9 @@ window.tauchplaetzeMap = (function () {
     map.setMinZoom(swissMinZoom);
     map.setMaxBounds(swissBounds);
     map.options.maxBoundsViscosity = 1;
-    base[storedLayer()].addTo(map);
-    map.getContainer().dataset.base = storedLayer();
+    const initial = storedLayer();
+    base[initial].addTo(map);
+    map.getContainer().dataset.base = initial;
     // Die Grösse der Karte steht beim ersten Laden oft noch nicht fest. Darum bei jeder Grössenänderung und nach jeder Bewegung neu prüfen.
     map.on('resize moveend', function () {
       limitZoom(map, map.hasLayer(base.photo));

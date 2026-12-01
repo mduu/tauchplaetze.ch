@@ -629,7 +629,7 @@ a:hover {
   --sketch-wall: var(--color-sketch-wall);
   --sketch-line: var(--color-sketch-line);
   --sketch-plants: var(--color-sketch-plants);
-  --sketch-halo: rgb(255 255 255 / 0.9);
+  --sketch-halo: var(--color-sketch-halo);
 }
 
 .leaflet-container[data-base="photo"] {
@@ -637,7 +637,7 @@ a:hover {
   --sketch-wall: var(--color-sketch-wall-photo);
   --sketch-line: var(--color-sketch-line-photo);
   --sketch-plants: var(--color-sketch-plants-photo);
-  --sketch-halo: rgb(0 0 0 / 0.6);
+  --sketch-halo: var(--color-sketch-halo-photo);
 }
 
 .sketch-path {
