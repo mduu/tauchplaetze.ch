@@ -196,6 +196,7 @@ Höhenraster der 3D-Ansicht eines Platzes und Stand seiner Berechnung (`stories/
 | `Lake` | string(40), optional | See von swissBATHY3D |
 | `File` | string(80), optional | Datei im Container `terrain`. Bleibt nach einem Fehler, damit das bisherige Raster sichtbar bleibt. Zwei Plätze mit gleichem Ausschnitt teilen eine Datei; gelöscht wird sie erst, wenn keine Zeile sie mehr nennt |
 | `CheckedAt` | datetimeoffset | Letzter Versuch. Nach `Failed` frühestens einen Tag später ein neuer |
+| `Version` | int | `TerrainRules.Version` bei der Berechnung. Ist sie älter, rechnet der Job neu (Migration `TerrainVersion`: bestehende Zeilen 0) |
 
 ### JobRun
 

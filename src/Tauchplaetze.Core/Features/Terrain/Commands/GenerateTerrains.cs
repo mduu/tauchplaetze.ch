@@ -62,7 +62,7 @@ internal class GenerateTerrainsHandler(
             dbContext.SiteTerrains.Add(terrain);
         }
 
-        (terrain.Latitude, terrain.Longitude, terrain.CheckedAt) = (latitude, longitude, time.GetUtcNow());
+        (terrain.Latitude, terrain.Longitude, terrain.CheckedAt, terrain.Version) = (latitude, longitude, time.GetUtcNow(), TerrainRules.Version);
         try
         {
             var lake = await source.Load(grid, ct);

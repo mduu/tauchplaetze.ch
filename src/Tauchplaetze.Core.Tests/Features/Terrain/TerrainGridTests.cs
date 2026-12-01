@@ -31,6 +31,71 @@ public class TerrainGridTests
     }
 
     [Fact]
+    public void Zeigt_swissALTI3D_zwischen_Ufer_und_Seegrund_nur_den_Wasserspiegel_faellt_der_Grund_gleichmaessig_ab()
+    {
+        // Arrange
+        var grid = TerrainGrid.Around(47.30, 8.58);
+        const int shore = 100;
+        const int lake = 110;
+        Cover(grid, (e, n) =>
+        {
+            var x = e - grid.East;
+            if (x < lake)
+            {
+                grid.AddLand(e, n, x < shore ? Surface + 2 : Surface);
+            }
+            else
+            {
+                grid.AddLake(e, n, Surface - 6, 1);
+            }
+        });
+
+        // Act
+        var heights = Decode(grid.Encode(Surface)!);
+        var row = Enumerable.Range(shore / TerrainRules.Cell, (lake - shore) / TerrainRules.Cell + 1)
+            .Select(col => heights[TerrainRules.Points * (TerrainRules.Points / 2) + col])
+            .ToList();
+
+        // Assert
+        Assert.InRange(row[row.Count / 2], -45, -15);
+        Assert.Equal(row.OrderByDescending(h => h), row);
+    }
+
+    [Fact]
+    public void Land_ueber_der_Schwelle_und_eine_Senke_ohne_Verbindung_zum_See_bleiben_Land()
+    {
+        // Arrange
+        var grid = TerrainGrid.Around(47.30, 8.58);
+        Cover(grid, (e, n) =>
+        {
+            var x = e - grid.East;
+            switch (x)
+            {
+                case >= 20 and < 30:
+                    grid.AddLand(e, n, Surface - 5);
+                    break;
+                case < 100:
+                    grid.AddLand(e, n, Surface + 2);
+                    break;
+                case < 110:
+                    grid.AddLand(e, n, Surface + 0.4);
+                    break;
+                default:
+                    grid.AddLake(e, n, Surface - 6, 1);
+                    break;
+            }
+        });
+
+        // Act
+        var heights = Decode(grid.Encode(Surface)!);
+        var middle = TerrainRules.Points * (TerrainRules.Points / 2);
+
+        // Assert
+        Assert.True(heights[middle + 104 / TerrainRules.Cell] > 0);
+        Assert.Equal(-50, heights[middle + 25 / TerrainRules.Cell]);
+    }
+
+    [Fact]
     public void Ein_zu_flacher_Ausschnitt_oder_eine_grosse_Luecke_gibt_kein_Raster()
     {
         // Arrange
