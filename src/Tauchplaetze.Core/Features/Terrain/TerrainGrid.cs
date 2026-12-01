@@ -13,10 +13,14 @@ internal sealed class TerrainGrid
     private const int Points = TerrainRules.Points;
     private const int Cell = TerrainRules.Cell;
     private const int Size = TerrainRules.HalfSize * 2;
-    private const int MaxFillPasses = 3;
-    private const int SmoothPasses = 3;
+    private const int LandCell = 2;
+    private const int MaxFillPasses = 6 / Cell;
+    private const int SmoothPasses = 3 * (2 / Cell) * (2 / Cell);
     private const int ShoreBandBelowDecimetres = -40;
     private const int ShoreBandAboveDecimetres = 30;
+
+    /// <summary>Bis so hoch über dem Seespiegel kann ein Wert von swissALTI3D der Wasserspiegel sein (der Spiegel schwankt).</summary>
+    private const int WaterSurfaceDecimetres = 3;
 
     /// <summary>Werte darunter sind Füllwerte, kein Seegrund (der tiefste Seegrund der Schweiz liegt rund 180 m unter Meer).</summary>
     private const double ImpossibleHeight = -1000;
@@ -38,7 +42,7 @@ internal sealed class TerrainGrid
 
     public bool HasLake => lakeCount.Any(c => c > 0);
 
-    /// <summary>Der Ausschnitt um eine Koordinate, ausgerichtet auf das Raster von 2 m.</summary>
+    /// <summary>Der Ausschnitt um eine Koordinate, ausgerichtet auf das Raster von <see cref="Cell"/> m.</summary>
     public static TerrainGrid Around(double latitude, double longitude)
     {
         var (east, north) = Lv95.FromWgs84(latitude, longitude);
@@ -75,7 +79,7 @@ internal sealed class TerrainGrid
     /// <summary>swissALTI3D liegt um 1 m versetzt zu den Punkten des Rasters. Ein Wert zählt darum für alle Punkte, die höchstens 1 m entfernt liegen.</summary>
     public void AddLand(double east, double north, double height)
     {
-        foreach (var i in Near(east, north, Cell / 2.0))
+        foreach (var i in Near(east, north, Math.Max(Cell, LandCell) / 2.0))
         {
             landSum[i] += (float)height;
             landCount[i]++;
@@ -84,7 +88,8 @@ internal sealed class TerrainGrid
 
     /// <summary>
     /// Das Raster als <c>Int16</c> little-endian in Dezimetern über (+) oder unter (−) <paramref name="surface"/>, Zeile für Zeile von Süden nach Norden.
-    /// Seegrund geht vor Land. Schmale Lücken füllt der Mittelwert der Nachbarn. <c>null</c>, wenn Lücken bleiben oder der Ausschnitt zu flach ist.
+    /// Seegrund geht vor Land. Wo swissALTI3D zwischen Ufer und Seegrund nur den Wasserspiegel zeigt, fällt der Grund gleichmässig vom Ufer zum Seegrund ab.
+    /// Schmale Lücken füllt der Mittelwert der Nachbarn. <c>null</c>, wenn Lücken bleiben oder der Ausschnitt zu flach ist.
     /// </summary>
     public byte[]? Encode(double surface)
     {
@@ -95,6 +100,7 @@ internal sealed class TerrainGrid
             values[i] = height is { } h ? (short)Math.Clamp(Math.Round((h - surface) * 10), short.MinValue + 1, short.MaxValue) : short.MinValue;
         }
 
+        RampToShore(values);
         Fill(values);
         if (values.Contains(short.MinValue) || values.Min() > -TerrainRules.MinDepthDecimetres)
         {
@@ -220,6 +226,111 @@ internal sealed class TerrainGrid
             }
 
             Array.Copy(next, values, values.Length);
+        }
+    }
+
+    /// <summary>
+    /// swissBATHY3D endet oft einige Meter vor dem Ufer, an Mauern auch in mehreren Metern Tiefe. Dazwischen misst swissALTI3D den Wasserspiegel, nicht den Grund.
+    /// Diese Punkte (Land auf Höhe des Spiegels, mit dem Seegrund verbunden) bekommen eine Rampe: 0 an der Uferlinie, der nächste Wert von swissBATHY3D am Seegrund.
+    /// </summary>
+    private void RampToShore(short[] values)
+    {
+        var water = WaterSurface(values);
+        var (lakeDistance, lakeValue) = Distances(values, water, i => lakeCount[i] > 0);
+        var (landDistance, _) = Distances(values, water, i => lakeCount[i] == 0 && landCount[i] > 0 && !water[i]);
+        for (var i = 0; i < values.Length; i++)
+        {
+            if (!water[i] || lakeDistance[i] == int.MaxValue)
+            {
+                continue;
+            }
+
+            values[i] = landDistance[i] == int.MaxValue
+                ? lakeValue[i]
+                : (short)Math.Round((double)lakeValue[i] * landDistance[i] / (landDistance[i] + lakeDistance[i]));
+        }
+    }
+
+    /// <summary>Punkte aus swissALTI3D höchstens <see cref="WaterSurfaceDecimetres"/> über dem Spiegel, die über solche Punkte am Seegrund hängen.</summary>
+    private bool[] WaterSurface(short[] values)
+    {
+        var water = new bool[values.Length];
+        var queue = new Queue<int>();
+        for (var i = 0; i < values.Length; i++)
+        {
+            if (lakeCount[i] > 0)
+            {
+                queue.Enqueue(i);
+            }
+        }
+
+        while (queue.TryDequeue(out var i))
+        {
+            foreach (var next in Neighbours(i))
+            {
+                if (!water[next] && lakeCount[next] == 0 && landCount[next] > 0 && values[next] <= WaterSurfaceDecimetres)
+                {
+                    water[next] = true;
+                    queue.Enqueue(next);
+                }
+            }
+        }
+
+        return water;
+    }
+
+    /// <summary>Schritte durch die Wasserpunkte bis zum nächsten Punkt, der <paramref name="isSource"/> erfüllt, und dessen Wert.</summary>
+    private static (int[] Distance, short[] Value) Distances(short[] values, bool[] water, Func<int, bool> isSource)
+    {
+        var distance = new int[values.Length];
+        var value = new short[values.Length];
+        Array.Fill(distance, int.MaxValue);
+        var queue = new Queue<int>();
+        for (var i = 0; i < values.Length; i++)
+        {
+            if (isSource(i))
+            {
+                (distance[i], value[i]) = (0, values[i]);
+                queue.Enqueue(i);
+            }
+        }
+
+        while (queue.TryDequeue(out var i))
+        {
+            foreach (var next in Neighbours(i))
+            {
+                if (water[next] && distance[next] == int.MaxValue)
+                {
+                    (distance[next], value[next]) = (distance[i] + 1, value[i]);
+                    queue.Enqueue(next);
+                }
+            }
+        }
+
+        return (distance, value);
+    }
+
+    private static IEnumerable<int> Neighbours(int i)
+    {
+        var (row, col) = Math.DivRem(i, Points);
+        if (row > 0)
+        {
+            yield return i - Points;
+        }
+
+        if (row < Points - 1)
+        {
+            yield return i + Points;
+        }
+
+        if (col > 0)
+        {
+            yield return i - 1;
+        }
+
+        if (col < Points - 1)
+        {
+            yield return i + 1;
         }
     }
 

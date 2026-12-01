@@ -91,7 +91,7 @@
     }
     const buffer = await response.arrayBuffer();
     const raw = new Int16Array(buffer);
-    const points = parseInt(stage.dataset.points, 10);
+    const points = Math.round(Math.sqrt(raw.length));
     if (raw.length !== points * points) {
       throw new Error('terrain size ' + raw.length);
     }
@@ -175,9 +175,9 @@
     const kinds = JSON.parse(map.dataset.sketchKinds || '{}');
     const sketch = JSON.parse(map.dataset.sketch || '[]');
     const entries = JSON.parse(stage.dataset.entries || '[]');
-    const N = parseInt(stage.dataset.points, 10);
-    const CELL = parseFloat(stage.dataset.cell);
-    const SIZE = (N - 1) * CELL;
+    const SIZE = (parseInt(stage.dataset.points, 10) - 1) * parseFloat(stage.dataset.cell);
+    const N = Math.round(Math.sqrt(heights.length));
+    const CELL = SIZE / (N - 1);
     const origin = { e: parseFloat(stage.dataset.e), n: parseFloat(stage.dataset.n) };
     const HALF = SIZE / 2;
     /** Die Ansichten sind für einen Block von 240 m gemacht; grössere Blöcke rücken die Kamera entsprechend zurück. */

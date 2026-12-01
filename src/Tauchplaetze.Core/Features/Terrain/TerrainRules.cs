@@ -3,13 +3,19 @@ namespace Tauchplaetze.Core.Features.Terrain;
 /// <summary>Regeln für das Höhenraster der 3D-Ansicht (Story 007, `data-sources.md`, «Höhenraster für die 3D-Ansicht»).</summary>
 public static class TerrainRules
 {
+    /// <summary>
+    /// Version der Regeln. Ändert sich das Raster (Auflösung, Ausschnitt, Rechnung), steigt sie, und der Job rechnet alle Plätze neu.
+    /// 1: 2 m (bis 01.12.2026). 2: 1 m und Rampe am Ufer.
+    /// </summary>
+    public const int Version = 2;
+
     /// <summary>Abstand der Punkte in Metern.</summary>
-    public const int Cell = 2;
+    public const int Cell = 1;
 
     /// <summary>Halbe Kantenlänge des Ausschnitts in Metern (Block 400 × 400 m).</summary>
     public const int HalfSize = 200;
 
-    /// <summary>Punkte pro Kante (201).</summary>
+    /// <summary>Punkte pro Kante (401).</summary>
     public const int Points = HalfSize * 2 / Cell + 1;
 
     /// <summary>Ab dieser Verschiebung der Koordinate rechnet der Job das Raster neu.</summary>

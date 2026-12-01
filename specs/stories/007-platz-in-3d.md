@@ -46,7 +46,7 @@ Vor der Umsetzung entstand eine Vorschau mit Seegrund, Land und Luftbild von Fis
 ## Daten
 
 - **Bibliothek:** three.js r147 (globaler Build `three.min.js` und `OrbitControls.js` aus `examples/js`, MIT-Lizenz) unter `wwwroot/lib/three`. Ab r148 gibt es `examples/js` nicht mehr; ein Upgrade braucht ES-Module.
-- **Gelände:** aus dem 1-m-Raster von swissBATHY3D (`data-sources.md`, «Tiefenlinien»), nicht aus den Tiefenlinien. Der Job `GenerateTerrains` erzeugt pro Platz ein Raster: 2 m Abstand, Höhe in Dezimetern als `Int16`, 201 × 201 Punkte, rund 79 KB. Ablage im Blob Storage, Auslieferung über `/3d/{datei}` (`data-sources.md`, «Höhenraster für die 3D-Ansicht»). Bis 30.11.2026 rechnete das Skript `tools/bathymetry/terrain.cs` die Raster als statische Dateien.
+- **Gelände:** aus dem 1-m-Raster von swissBATHY3D (`data-sources.md`, «Tiefenlinien»), nicht aus den Tiefenlinien. Der Job `GenerateTerrains` erzeugt pro Platz ein Raster: 1 m Abstand (bis 01.12.2026 2 m), Höhe in Dezimetern als `Int16`, 401 × 401 Punkte, rund 314 KB. Ablage im Blob Storage, Auslieferung über `/3d/{datei}` (`data-sources.md`, «Höhenraster für die 3D-Ansicht»). Bis 30.11.2026 rechnete das Skript `tools/bathymetry/terrain.cs` die Raster als statische Dateien.
 - **Land:** aus dem Höhenmodell swissALTI3D (STAC `ch.swisstopo.swissalti3d`, 2 m, gleiche Höhenbasis wie swissBATHY3D), im selben Raster wie der Seegrund (Entscheid Marc, 28.11.2026). Nullpunkt ist die Seehöhe des Sees (`TerrainRules.LakeLevels`, `data-sources.md`): darüber Land, darunter Seegrund. Die Uferlinie ergibt sich daraus, wo das Land die Seehöhe erreicht. Der Job lädt nur die Kacheln um den Platz. swissALTI3D ist der nackte Boden: Bäume und Häuser zeigt nur das Luftbild.
 - **Luftbild:** SWISSIMAGE als Kacheln von swisstopo (WMTS), wie die Ebene «Luftbild» der Karte. Der Browser lädt die Kacheln, die Seite selbst ruft swisstopo nicht ab.
 - **Skizze und Route:** aus der veröffentlichten Version (`DiveSite.Sketch`), dieselben Daten wie die Ebene «Skizze» der Karte. Kein neues Feld.
@@ -58,7 +58,7 @@ Kein fertiges 3D-Modell pro Platz. Vorbereitet werden nur die Daten, die Szene b
 
 | Teil | Wann | Wo |
 |---|---|---|
-| Höhenraster (Seegrund und Land, 201 × 201 Punkte zu 2 m, `Int16` in Dezimetern, rund 79 KB) | einmal pro Platz, neu nur bei neuem Platz, verschobener Koordinate oder auf Wunsch der Moderation | Job im Worker, Ablage im Blob Storage |
+| Höhenraster (Seegrund und Land, 401 × 401 Punkte zu 1 m, `Int16` in Dezimetern, rund 314 KB, komprimiert 60 bis 190 KB) | einmal pro Platz, neu nur bei neuem Platz, verschobener Koordinate oder auf Wunsch der Moderation | Job im Worker, Ablage im Blob Storage |
 | Luftbild | beim Öffnen | Kacheln von swisstopo (WMTS), lädt der Browser wie die Ebene «Luftbild» |
 | Skizze, Objekte, Route | beim Öffnen | aus der veröffentlichten Version, wie die Ebene «Skizze». Eine geänderte Skizze braucht keine neue Vorbereitung |
 | Tiefe aus dem Gelände, Glättung der Route, Netz, Animation | beim Öffnen | im Browser |
@@ -81,7 +81,7 @@ Schätzung für die Umsetzung mit Claude Code (28.11.2026). Die Vorschau enthäl
 
 Zusammen rund ein Arbeitstag mit zwei bis drei Runden Feedback. Den grössten Teil der Zeit braucht das Ansehen und Abstimmen der Optik auf echten Geräten.
 
-- Risiko Handy: schwache Grafik. Das Netz hat rund 80 000 Dreiecke (201 × 201 Punkte), das geht auch auf dem Handy. Die Ansicht rendert nur, solange sie sichtbar ist.
+- Risiko Handy: schwache Grafik. Das Netz hat rund 320 000 Dreiecke (401 × 401 Punkte). Mit 2 m (80 000) lud die Ansicht auf einem iPhone 16 Pro in 1 bis 2 s (01.12.2026); mit 1 m auf einem Handy nachprüfen. Die Ansicht rendert nur, solange sie sichtbar ist.
 - Risiko Grösse: three.js lädt erst beim Klick, rund 150 KB komprimiert, bei der App abgelegt.
 - Kosten im Betrieb: keine. Die Raster sind statisch, die Luftbilder lädt der Browser bei swisstopo.
 

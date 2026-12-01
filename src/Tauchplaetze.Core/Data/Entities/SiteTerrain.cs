@@ -26,4 +26,7 @@ internal class SiteTerrain
     public string? File { get; set; }
 
     public DateTimeOffset CheckedAt { get; set; }
+
+    /// <summary>Die Version der Regeln bei der Berechnung. Ist sie älter als <see cref="TerrainRules.Version"/>, rechnet der Job neu.</summary>
+    public int Version { get; set; }
 }

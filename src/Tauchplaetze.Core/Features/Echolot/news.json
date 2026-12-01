@@ -1,5 +1,26 @@
 [
   {
+    "date": "2026-12-01",
+    "texts": {
+      "de": {
+        "title": "Schärfere 3D-Ansicht",
+        "text": "Der Seegrund in der 3D-Ansicht ist jetzt doppelt so fein. Am Ufer fällt der Grund nicht mehr in einer Stufe ab, sondern gleichmässig."
+      },
+      "en": {
+        "title": "Sharper 3D view",
+        "text": "The lake bed in the 3D view is now twice as detailed. At the shore, the bottom no longer drops in one step but slopes evenly."
+      },
+      "fr": {
+        "title": "Vue 3D plus nette",
+        "text": "Le fond du lac dans la vue 3D est maintenant deux fois plus détaillé. Au bord, le fond ne descend plus d’une marche, mais en pente régulière."
+      },
+      "it": {
+        "title": "Vista 3D più nitida",
+        "text": "Il fondale nella vista 3D è ora due volte più dettagliato. Vicino alla riva il fondo non scende più a gradino, ma in modo uniforme."
+      }
+    }
+  },
+  {
     "date": "2026-11-30",
     "texts": {
       "de": {

@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Tauchplaetze.Core.Features.Accounts.Commands;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.DiveSites.Queries;
@@ -34,6 +35,23 @@ public class TerrainTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal(new GenerateTerrainsResult(0, 0, 0), second);
         var terrain = Assert.IsType<SiteTerrainGrid>((await Details(site)).Terrain);
         Assert.Equal(TerrainRules.Points * TerrainRules.Points * 2, Sql.TerrainFiles.Files[terrain.File].Length);
+    }
+
+    [SqlFact]
+    public async Task Ein_Raster_aus_einer_aelteren_Version_der_Regeln_rechnet_der_Job_neu()
+    {
+        // Arrange
+        await Prepare();
+        await Generate();
+        await Sql.Arrange(async db => (await db.SiteTerrains.SingleAsync()).Version = TerrainRules.Version - 1);
+
+        // Act
+        var backlog = await Query<GetTerrainBacklogQuery, int>(new GetTerrainBacklogQuery());
+        var again = await Generate();
+        var after = await Query<GetTerrainBacklogQuery, int>(new GetTerrainBacklogQuery());
+
+        // Assert
+        Assert.Equal((1, 1, 0), (backlog, again.Checked, after));
     }
 
     [SqlFact]

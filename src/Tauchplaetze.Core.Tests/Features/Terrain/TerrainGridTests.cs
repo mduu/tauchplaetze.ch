@@ -31,6 +31,37 @@ public class TerrainGridTests
     }
 
     [Fact]
+    public void Zeigt_swissALTI3D_zwischen_Ufer_und_Seegrund_nur_den_Wasserspiegel_faellt_der_Grund_gleichmaessig_ab()
+    {
+        // Arrange
+        var grid = TerrainGrid.Around(47.30, 8.58);
+        const int shore = 100;
+        const int lake = 110;
+        Cover(grid, (e, n) =>
+        {
+            var x = e - grid.East;
+            if (x < lake)
+            {
+                grid.AddLand(e, n, x < shore ? Surface + 2 : Surface);
+            }
+            else
+            {
+                grid.AddLake(e, n, Surface - 6, 1);
+            }
+        });
+
+        // Act
+        var heights = Decode(grid.Encode(Surface)!);
+        var row = Enumerable.Range(shore / TerrainRules.Cell, (lake - shore) / TerrainRules.Cell + 1)
+            .Select(col => heights[TerrainRules.Points * (TerrainRules.Points / 2) + col])
+            .ToList();
+
+        // Assert
+        Assert.InRange(row[row.Count / 2], -45, -15);
+        Assert.Equal(row.OrderByDescending(h => h), row);
+    }
+
+    [Fact]
     public void Ein_zu_flacher_Ausschnitt_oder_eine_grosse_Luecke_gibt_kein_Raster()
     {
         // Arrange

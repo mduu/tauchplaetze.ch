@@ -1199,6 +1199,9 @@ namespace Tauchplaetze.Core.Data.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(20)");
 
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
                     b.HasKey("DiveSiteId");
 
                     b.ToTable("SiteTerrains", (string)null);
