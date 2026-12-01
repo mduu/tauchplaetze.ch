@@ -6,6 +6,9 @@ namespace Tauchplaetze.Web.Features.Terrain;
 /// <summary>Liefert die Höhenraster der 3D-Ansicht aus dem Blob Storage. Der Name enthält einen Hash des Inhalts, darum darf der Browser die Datei behalten.</summary>
 internal static class TerrainEndpoints
 {
+    /// <summary>Eigener Typ, damit die Kompression nur die Raster erfasst und nicht jede Binärdatei.</summary>
+    public const string ContentType = "application/vnd.tauchplaetze.terrain";
+
     public static string Path(string file) => $"/3d/{file}";
 
     public static IEndpointRouteBuilder MapTerrainEndpoints(this IEndpointRouteBuilder endpoints)
@@ -19,7 +22,7 @@ internal static class TerrainEndpoints
             }
 
             context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
-            return Results.File(content, "application/octet-stream");
+            return Results.File(content, ContentType);
         });
 
         return endpoints;
