@@ -230,6 +230,30 @@ window.tauchplaetzeMap = (function () {
     map.setMinZoom(Math.max(swissMinZoom, inside));
   }
 
+  function compactAttribution(map) {
+    const control = map.attributionControl;
+    control.setPrefix(false);
+    const container = control.getContainer();
+    container.tabIndex = 0;
+    container.setAttribute('role', 'button');
+    container.setAttribute('aria-expanded', 'false');
+    function toggle() {
+      container.setAttribute('aria-expanded', String(container.classList.toggle('is-open')));
+    }
+
+    container.addEventListener('click', function (event) {
+      if (!event.target.closest('a')) {
+        toggle();
+      }
+    });
+    container.addEventListener('keydown', function (event) {
+      if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('a')) {
+        event.preventDefault();
+        toggle();
+      }
+    });
+  }
+
   // Landeskarte, graue Landeskarte und Luftbild von swisstopo mit Umschalter.
   // Die Beschriftung kommt aus data-layer-map, data-layer-grey und data-layer-photo.
   function addBaseLayers(map, element) {
@@ -246,7 +270,9 @@ window.tauchplaetzeMap = (function () {
     map.setMinZoom(swissMinZoom);
     map.setMaxBounds(swissBounds);
     map.options.maxBoundsViscosity = 1;
-    base[storedLayer()].addTo(map);
+    const initial = storedLayer();
+    base[initial].addTo(map);
+    map.getContainer().dataset.base = initial;
     // Die Grösse der Karte steht beim ersten Laden oft noch nicht fest. Darum bei jeder Grössenänderung und nach jeder Bewegung neu prüfen.
     map.on('resize moveend', function () {
       limitZoom(map, map.hasLayer(base.photo));
@@ -257,8 +283,11 @@ window.tauchplaetzeMap = (function () {
       map.on('unload', function () { observer.disconnect(); });
     }
     map.tauchplaetzeLayers = L.control.layers(labels, null, { collapsed: false, position: 'topright' }).addTo(map);
+    compactAttribution(map);
     map.on('baselayerchange', function (event) {
-      storeLayer(Object.keys(base).find(function (name) { return base[name] === event.layer; }) || 'map');
+      const name = Object.keys(base).find(function (key) { return base[key] === event.layer; }) || 'map';
+      storeLayer(name);
+      map.getContainer().dataset.base = name;
       limitZoom(map, event.layer === base.photo);
     });
     watchLabels(map);

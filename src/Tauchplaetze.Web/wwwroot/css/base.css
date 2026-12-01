@@ -623,6 +623,63 @@ a:hover {
   }
 }
 
+/* Quellenangabe der Karten (map.js, compactAttribution). */
+.leaflet-container .leaflet-control-attribution {
+  padding: 1px 6px;
+  border-top-left-radius: 6px;
+  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 760px) {
+  .leaflet-container .leaflet-control-attribution {
+    max-width: 60vw;
+    overflow: hidden;
+    cursor: pointer;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .leaflet-container .leaflet-control-attribution.is-open {
+    max-width: calc(100% - 28px);
+    white-space: normal;
+  }
+}
+
+/* Tauchskizze je Grundkarte (data-base aus map.js). */
+.leaflet-container {
+  --sketch-route: var(--color-sketch-route);
+  --sketch-wall: var(--color-sketch-wall);
+  --sketch-line: var(--color-sketch-line);
+  --sketch-plants: var(--color-sketch-plants);
+  --sketch-halo: var(--color-sketch-halo);
+}
+
+.leaflet-container[data-base="photo"] {
+  --sketch-route: var(--color-primary);
+  --sketch-wall: var(--color-sketch-wall-photo);
+  --sketch-line: var(--color-sketch-line-photo);
+  --sketch-plants: var(--color-sketch-plants-photo);
+  --sketch-halo: var(--color-sketch-halo-photo);
+}
+
+.sketch-path {
+  filter: drop-shadow(0 0 1px var(--sketch-halo)) drop-shadow(0 0 1px var(--sketch-halo));
+}
+
+.sketch-path-route { stroke: var(--sketch-route); }
+.sketch-path-wall,
+.sketch-path-edge { stroke: var(--sketch-wall); }
+.sketch-path-line { stroke: var(--sketch-line); }
+.sketch-path-plantfield { stroke: var(--sketch-plants); fill: var(--sketch-plants); }
+
 /* Tauchskizze (sketch.js): Symbole als Schild, Farbe pro Art. */
 .sketch-symbol {
   display: flex;
