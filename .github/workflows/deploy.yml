@@ -1,4 +1,5 @@
-# Deploy der App auf prod, nach einer grünen CI auf main (infrastructure.md, CI/CD).
+# Build, Tests und Deploy der App auf prod bei einem Push auf main (infrastructure.md, CI/CD).
+# Ein Lauf pro Merge: zuerst ci.yml (Build und Tests), dann der Deploy. Ein manueller Lauf deployt ohne Tests (Rollback).
 # Environment prod-app: ohne Freigabe (Entscheid Marc, 20.10.2026), nur vom Branch main.
 # Die App migriert die Datenbank beim Start und legt fehlende Stammdaten an (Database__PrepareOnStartup).
 # Läuft erst, wenn die Repository-Variable AZURE_CLIENT_ID gesetzt ist (doc/go-live.md, OIDC).
@@ -6,19 +7,24 @@
 name: Deploy
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main]
+    # Ein Push nur mit Doku baut und deployt nicht.
+    # Ausnahme: specs/ubiquitous-language.md ist als Glossar der Übersetzung in den Core eingebettet
+    # (Tauchplaetze.Core.csproj). Das spätere Muster gewinnt, darum steht die Datei am Schluss.
+    paths:
+      - '**'
+      - '!specs/**'
+      - '!doc/**'
+      - '!.claude/**'
+      - '!README.md'
+      - '!AGENTS.md'
+      - '!CLAUDE.md'
+      - 'specs/ubiquitous-language.md'
   workflow_dispatch:
 
 permissions:
   contents: read
-  id-token: write
-
-concurrency:
-  group: deploy-prod
-  cancel-in-progress: false
 
 env:
   APP_NAME: app-tauchplaetze-prod
@@ -29,32 +35,40 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
+  ci:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+
   deploy:
-    # `branches: [main]` prüft nur den Namen des Branches. Ein Pull Request aus einem Fork mit einem Branch «main» darf nicht deployen.
+    needs: ci
+    # !cancelled(): Beim manuellen Lauf ist der Job ci übersprungen.
     if: >-
-      vars.AZURE_CLIENT_ID != '' && (
-        github.event_name == 'workflow_dispatch' || (
-          github.event.workflow_run.event == 'push' &&
-          github.event.workflow_run.head_repository.full_name == github.repository &&
-          github.event.workflow_run.conclusion == 'success'))
+      !cancelled() && vars.AZURE_CLIENT_ID != '' && (
+        github.event_name == 'workflow_dispatch' || needs.ci.result == 'success')
     runs-on: ubuntu-latest
     environment: prod-app
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploy-prod
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
-      # Zwei Merges kurz nacheinander: Die CI des älteren Commits kann später fertig sein. Ohne diese Prüfung überschreibt
+      # Zwei Merges kurz nacheinander: Die Tests des älteren Commits können später fertig sein. Ohne diese Prüfung überschreibt
       # er den neueren (23.11.2026). Ein manueller Lauf deployt immer, so bleibt ein Rollback möglich.
       - name: Älter als die laufende Version?
         id: order
         env:
-          BUILD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          BUILD_SHA: ${{ github.sha }}
         run: |
           running=$(curl -s -o /dev/null -D - --max-time 20 "$APP_URL/alive" | tr -d '\r' | awk 'tolower($1)=="x-build:" {print $2}' || true)
           echo "running: ${running:-none}, this run: $BUILD_SHA"
-          if [ "$GITHUB_EVENT_NAME" = "workflow_run" ] && [ -n "$running" ] && [ "$running" != "$BUILD_SHA" ] \
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ -n "$running" ] && [ "$running" != "$BUILD_SHA" ] \
             && git cat-file -e "$running^{commit}" 2>/dev/null && git merge-base --is-ancestor "$BUILD_SHA" "$running"; then
             echo "stale=true" >> "$GITHUB_OUTPUT"
             echo "::notice::Commit $BUILD_SHA ist älter als die laufende Version $running. Deploy übersprungen."
@@ -70,7 +84,7 @@ jobs:
       - name: Publish
         if: steps.order.outputs.stale != 'true'
         env:
-          BUILD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          BUILD_SHA: ${{ github.sha }}
         run: dotnet publish src/Tauchplaetze.Web/Tauchplaetze.Web.csproj --configuration Release --runtime linux-x64 --no-self-contained -p:PublishReadyToRun=true --output ./publish "-p:SourceRevisionId=$BUILD_SHA"
 
       - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2.3.1
@@ -110,7 +124,7 @@ jobs:
       - name: Health
         if: steps.app.outputs.exists == 'true'
         env:
-          BUILD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          BUILD_SHA: ${{ github.sha }}
         run: |
           running=""
           for i in $(seq 1 60); do
