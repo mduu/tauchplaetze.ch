@@ -230,22 +230,27 @@ window.tauchplaetzeMap = (function () {
     map.setMinZoom(Math.max(swissMinZoom, inside));
   }
 
-  // Quellenangabe ohne Präfix «Leaflet» und schmal: auf dem Handy eine Zeile, ein Tipp zeigt alles (base.css).
   function compactAttribution(map) {
     const control = map.attributionControl;
-    if (!control) {
-      return;
-    }
-
     control.setPrefix(false);
     const container = control.getContainer();
-    L.DomEvent.disableClickPropagation(container);
-    container.addEventListener('click', function (event) {
-      if (event.target.closest('a')) {
-        return;
-      }
+    container.tabIndex = 0;
+    container.setAttribute('role', 'button');
+    container.setAttribute('aria-expanded', 'false');
+    function toggle() {
+      container.setAttribute('aria-expanded', String(container.classList.toggle('is-open')));
+    }
 
-      container.classList.toggle('is-open');
+    container.addEventListener('click', function (event) {
+      if (!event.target.closest('a')) {
+        toggle();
+      }
+    });
+    container.addEventListener('keydown', function (event) {
+      if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('a')) {
+        event.preventDefault();
+        toggle();
+      }
     });
   }
 

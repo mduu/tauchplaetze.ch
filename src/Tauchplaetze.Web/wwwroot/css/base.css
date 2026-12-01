@@ -623,11 +623,11 @@ a:hover {
   }
 }
 
-/* Quellenangabe der Karten (map.js, compactAttribution): klein und dunkel; schmal nur eine Zeile, ein Tipp zeigt alles. */
+/* Quellenangabe der Karten (map.js, compactAttribution). */
 .leaflet-container .leaflet-control-attribution {
   padding: 1px 6px;
   border-top-left-radius: 6px;
-  background: rgb(7 20 23 / 0.7);
+  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
   color: var(--color-text-muted);
   font-family: var(--font-body);
   font-size: 10px;
@@ -648,7 +648,7 @@ a:hover {
   }
 
   .leaflet-container .leaflet-control-attribution.is-open {
-    max-width: calc(100% - var(--radius-card));
+    max-width: calc(100% - 28px);
     white-space: normal;
   }
 }
