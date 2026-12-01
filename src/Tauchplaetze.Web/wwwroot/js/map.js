@@ -230,6 +230,25 @@ window.tauchplaetzeMap = (function () {
     map.setMinZoom(Math.max(swissMinZoom, inside));
   }
 
+  // Quellenangabe ohne Präfix «Leaflet» und schmal: auf dem Handy eine Zeile, ein Tipp zeigt alles (base.css).
+  function compactAttribution(map) {
+    const control = map.attributionControl;
+    if (!control) {
+      return;
+    }
+
+    control.setPrefix(false);
+    const container = control.getContainer();
+    L.DomEvent.disableClickPropagation(container);
+    container.addEventListener('click', function (event) {
+      if (event.target.closest('a')) {
+        return;
+      }
+
+      container.classList.toggle('is-open');
+    });
+  }
+
   // Landeskarte, graue Landeskarte und Luftbild von swisstopo mit Umschalter.
   // Die Beschriftung kommt aus data-layer-map, data-layer-grey und data-layer-photo.
   function addBaseLayers(map, element) {
@@ -259,6 +278,7 @@ window.tauchplaetzeMap = (function () {
       map.on('unload', function () { observer.disconnect(); });
     }
     map.tauchplaetzeLayers = L.control.layers(labels, null, { collapsed: false, position: 'topright' }).addTo(map);
+    compactAttribution(map);
     map.on('baselayerchange', function (event) {
       const name = Object.keys(base).find(function (key) { return base[key] === event.layer; }) || 'map';
       storeLayer(name);
