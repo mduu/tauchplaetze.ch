@@ -41,9 +41,9 @@ jobs:
 
   deploy:
     needs: ci
-    # always(): Beim manuellen Lauf ist der Job ci übersprungen.
+    # !cancelled(): Beim manuellen Lauf ist der Job ci übersprungen.
     if: >-
-      always() && vars.AZURE_CLIENT_ID != '' && (
+      !cancelled() && vars.AZURE_CLIENT_ID != '' && (
         github.event_name == 'workflow_dispatch' || needs.ci.result == 'success')
     runs-on: ubuntu-latest
     environment: prod-app

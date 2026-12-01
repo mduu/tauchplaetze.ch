@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/mduu/tauchplaetze.ch/actions/workflows/ci.yml"><img src="https://github.com/mduu/tauchplaetze.ch/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/mduu/tauchplaetze.ch/actions/workflows/deploy.yml"><img src="https://github.com/mduu/tauchplaetze.ch/actions/workflows/deploy.yml/badge.svg?branch=main" alt="CI und Deploy"></a>
 </p>
 
 ---
