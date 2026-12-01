@@ -29,8 +29,6 @@ public static class Extensions
 
     private static readonly string[] InstrumentedMeters = ["Microsoft.AspNetCore", "System.", "OpenTelemetry.Instrumentation"];
 
-    private static readonly HashSet<string> KeptMetrics = ["http.server.request.duration", "http.client.request.duration", "dotnet.gc.last_collection.heap.size", "dotnet.gc.pause.time"];
-
     /// <summary>
     /// Adds the service defaults to the application.
     /// </summary>
@@ -95,11 +93,11 @@ public static class Extensions
         && !StaticFileExtensions.Contains(Path.GetExtension(path.Value ?? string.Empty), StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Von den Metriken der Instrumentierung bleiben nur Dauer der Requests, Dauer der ausgehenden Aufrufe, Heap und GC-Pausen. Keine Ansicht liest die übrigen,
-    /// sie machten mehr als die Hälfte des Tageslimits aus (`infrastructure.md`, «Betrieb»).
+    /// Die Metriken der Instrumentierung gehen nicht hinaus. Keine Ansicht liest sie, die Dauer steht schon in Requests und Dependencies
+    /// (`infrastructure.md`, «Betrieb»). Die Standard-Metriken von Azure Monitor haben eigene Meter und bleiben.
     /// </summary>
     private static bool IsKept(Instrument instrument) =>
-        KeptMetrics.Contains(instrument.Name) || !InstrumentedMeters.Any(prefix => instrument.Meter.Name.StartsWith(prefix, StringComparison.Ordinal));
+        !InstrumentedMeters.Any(prefix => instrument.Meter.Name.StartsWith(prefix, StringComparison.Ordinal));
 
     private static TBuilder AddOpenTelemetryExporters<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
