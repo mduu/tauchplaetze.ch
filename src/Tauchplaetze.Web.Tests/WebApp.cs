@@ -27,6 +27,7 @@ using Tauchplaetze.Core.Features.Mail.Queries;
 using Tauchplaetze.Core.Features.Media;
 using Tauchplaetze.Core.Features.Media.Queries;
 using Tauchplaetze.Core.Features.Forecasts.Queries;
+using Tauchplaetze.Core.Features.Terrain.Queries;
 using Tauchplaetze.Core.Features.WaterBodies;
 using Tauchplaetze.Core.Features.WaterBodies.Queries;
 using Tauchplaetze.Core.Features.Operations.Queries;
@@ -66,6 +67,8 @@ public sealed class WebApp : WebApplicationFactory<Program>
     public FakeQuery<GetForecastRunStateQuery, ForecastRunState> RunState { get; } = new(_ => new ForecastRunState(false, false));
 
     public FakeQuery<GetSiteReportsQuery, IReadOnlyList<SiteReport>> SiteReports { get; } = new(_ => []);
+
+    public FakeQuery<GetTerrainFileQuery, byte[]?> TerrainFile { get; } = new(_ => new byte[201 * 201 * 2]);
 
     public FakeQuery<SubmitReportCommand, ReportResult> SubmitReport { get; } = new(_ => new ReportResult([], Guid.NewGuid()));
 
@@ -163,6 +166,7 @@ public sealed class WebApp : WebApplicationFactory<Program>
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetReadinessQuery, Readiness>>(Readiness));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetForecastRunStateQuery, ForecastRunState>>(RunState));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetSiteReportsQuery, IReadOnlyList<SiteReport>>>(SiteReports));
+            services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetTerrainFileQuery, byte[]?>>(TerrainFile));
             services.Replace(ServiceDescriptor.Singleton<ICommandHandler<SubmitReportCommand, ReportResult>>(SubmitReport));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetSitemapEntriesQuery, SitemapEntries>>(SitemapEntries));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetSiteForecastQuery, SiteForecast>>(Forecasts));

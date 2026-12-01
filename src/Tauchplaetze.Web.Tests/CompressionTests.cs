@@ -4,21 +4,24 @@ namespace Tauchplaetze.Web.Tests;
 
 public class CompressionTests(WebApp app) : IClassFixture<WebApp>
 {
-    [Fact]
-    public async Task Eine_Seite_kommt_ueber_HTTPS_mit_Brotli_komprimiert()
+    [Theory]
+    [InlineData("/de/gewaesser")]
+    [InlineData("/3d/2687400_1239200-ab12.bin")]
+    public async Task Seiten_und_Hoehenraster_kommen_ueber_HTTPS_mit_Brotli_komprimiert(string path)
     {
         // Arrange
         using var browser = app.Browser();
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/de/gewaesser");
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.AcceptEncoding.ParseAdd("br, gzip");
 
         // Act
         using var response = await browser.SendAsync(request, TestContext.Current.CancellationToken);
         await using var body = new BrotliStream(await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken), CompressionMode.Decompress);
-        var html = await new StreamReader(body).ReadToEndAsync(TestContext.Current.CancellationToken);
+        using var content = new MemoryStream();
+        await body.CopyToAsync(content, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(["br"], response.Content.Headers.ContentEncoding);
-        Assert.Contains("</html>", html);
+        Assert.True(content.Length > 0);
     }
 }
