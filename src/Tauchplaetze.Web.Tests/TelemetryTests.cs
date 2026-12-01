@@ -37,6 +37,44 @@ public class TelemetryTests
         Assert.Equal(["GET alplakes"], exported);
     }
 
+    [Fact]
+    public void Spans_der_Blazor_Verbindung_und_alles_darunter_gehen_nicht_hinaus_Seitenaufrufe_schon()
+    {
+        // Arrange
+        var exported = new List<string>();
+        using var hub = new ActivitySource("Microsoft.AspNetCore.SignalR.Server");
+        using var components = new ActivitySource("Microsoft.AspNetCore.Components");
+        using var web = new ActivitySource("Microsoft.AspNetCore");
+        using var sql = new ActivitySource("OpenTelemetry.Instrumentation.SqlClient");
+        using var tracer = Sdk.CreateTracerProviderBuilder()
+            .AddSource(hub.Name, components.Name, web.Name, sql.Name)
+            .SetSampler(new AlwaysOnSampler())
+            .AddProcessor(new WithoutCircuitSpans())
+            .AddProcessor(new SimpleActivityExportProcessor(new Collecting(exported)))
+            .Build();
+
+        // Act
+        using (hub.StartActivity("ComponentHub/BeginInvokeDotNetFromJS", ActivityKind.Server))
+        {
+            using (components.StartActivity("Event oninput"))
+            {
+                using (sql.StartActivity("UPDATE [DiveSites]", ActivityKind.Client))
+                {
+                }
+            }
+        }
+
+        using (web.StartActivity("GET /de/tauchplaetze/{Slug}", ActivityKind.Server))
+        {
+            using (sql.StartActivity("SELECT [DiveSites]", ActivityKind.Client))
+            {
+            }
+        }
+
+        // Assert
+        Assert.Equal(["SELECT [DiveSites]", "GET /de/tauchplaetze/{Slug}"], exported);
+    }
+
     [Theory]
     [InlineData("Mozilla/5.0 (compatible; SERankingBacklinksBot/1.0; +https://seranking.com/backlinks-crawler)", false)]
     [InlineData("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", false)]
