@@ -15,8 +15,7 @@ using Tauchplaetze.Core.Features.Media;
 namespace Tauchplaetze.Core.Features.Content.Queries;
 
 /// <summary>
-/// Schreibt das Inhaltspaket (ADR-011): Gewässer, veröffentlichte und archivierte Plätze mit dem Inhalt der neuesten freigegebenen Version,
-/// Slug-Redirects und öffentliche Fotos mit ihren Bildgrössen. Keine Konten, keine offenen Vorschläge, keine privaten Fotos.
+/// Schreibt das Inhaltspaket. Inhalt und Ausschlüsse: ADR-011.
 /// Erlaubt für einen Admin (<paramref name="AdminId"/>) oder mit dem Schlüssel aus `Content:ExportKey` (<paramref name="ExportKey"/>).
 /// <paramref name="OpenOutput"/> läuft erst nach der Prüfung, mit der Zeit des Pakets, und liefert den Stream für das ZIP.
 /// Der Stream braucht weder Positionierung noch synchrone Schreibzugriffe, z.B. der Body der Antwort. Der Core schliesst ihn nicht.

@@ -36,11 +36,7 @@ internal static class CurrentEstimate
     /// <summary>
     /// Die stärkste Strömung im Tauchfenster des Tages, über den Tauchbereich gemittelt. <c>null</c> ohne Werte.
     /// </summary>
-    /// <remarks>
-    /// Pro Zeitschritt zählt der Mittelwert der Geschwindigkeiten aller Tiefen im Tauchbereich. So heben sich Strömungen in
-    /// entgegengesetzter Richtung nicht auf. Die Richtung kommt aus dem Mittel der Vektoren. Über den Tag gilt der stärkste
-    /// Zeitschritt, wie beim Wind: Für einen Tauchgang zählt, wie stark es werden kann.
-    /// </remarks>
+    /// <remarks>Mittel pro Zeitschritt und Maximum über den Tag nach `forecast.md`, «Strömung».</remarks>
     public static DayCurrent? For(DateOnly day, DepthTimeSeries? series, DiveWindow window, CurrentRules rules)
     {
         if (series is not { EastVelocity: { } east, NorthVelocity: { } north })

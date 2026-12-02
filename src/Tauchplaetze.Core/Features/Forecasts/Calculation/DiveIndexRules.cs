@@ -6,20 +6,7 @@ internal record SupportPoint(double Input, double Score);
 /// <summary>
 /// Gewichte und Stützpunkte des regelbasierten Index (`forecast.md`, «Der regelbasierte Index»). Jede Änderung erhöht <see cref="ModelVersion"/>.
 /// </summary>
-/// <remarks>
-/// Die Werte für Algen, die Korrektur der Klarheit und die Schichtung sind Startwerte vom 18.10.2026 ohne Messung.
-/// `rules-1.1` (18.10.2026): fehlende Klarheit zählt vorsichtig statt gar nicht, alte Satellitenwerte verlieren Gewicht,
-/// die Schätzung aus der Seemitte gilt in Ufernähe nur teilweise, und eine trübe Oberfläche deckelt die Schichtung.
-/// `rules-1.2` (19.10.2026): Sentinel-2 in Ufernähe ist die Hauptquelle der Klarheit, ohne Uferfaktor. Sentinel-3 bleibt Rückfall.
-/// Volle Punkte für die Schichtung erst ab guter Sicht in Ufernähe (6 m).
-/// `rules-1.3` (19.10.2026, Entscheid Marc): Mässige Sicht in Ufernähe begrenzt den Index auf 7, schlechte auf 5.
-/// `rules-1.4` (20.10.2026, Entscheid Marc): An künftigen Tagen zählt für Zuflüsse und Korrektur der Klarheit der vorhergesagte Abfluss des BAFU.
-/// `rules-1.5` (20.10.2026, Entscheid Marc): Ein Zufluss zählt nach der Distanz zu seiner Mündung, der Median mindestens 1 m³/s,
-/// am Fluss die Station des Platzes, und viel Wasser im Fluss gibt einen Abzug für die Strömung.
-/// `rules-1.6` (21.10.2026, Fehlerbehebung): Die Sprungschicht zählt erst ab 1 m Tiefe und ab 1 m Dicke.
-/// Sonst hielt die warme Haut der obersten Dezimeter im 3D-Modell als Sprungschicht «0–0 m» her.
-/// Sie werden mit Meldungen und eigenen Tauchgängen geprüft.
-/// </remarks>
+/// <remarks>Die Werte sind Annahmen ohne Messung. Versionen und Gründe der Änderungen: `forecast.md`.</remarks>
 internal record DiveIndexRules
 {
     public static readonly DiveIndexRules Default = new();

@@ -290,6 +290,7 @@ Razor-Komponenten und Seiten heissen englisch (`DiveSitePage`, `ForecastRanking`
   | `private` und `internal` | nicht erwartet – der Code ist die Erklärung |
 - **Kommentare sind die Ausnahme.** Im Zweifel kein Kommentar. Design, Geschichte und Alternativen gehören in Specs und ADRs, nicht in den Code.
 - **Nur mit echtem Mehrwert, so kurz wie möglich.** Ein Kommentar sagt, was der Code nicht zeigen kann: eine Eigenheit einer externen API, ein Fall aus dem Betrieb, eine bewusst verworfene Alternative. In der Regel ein Satz, bevorzugt im `<remarks>` des Members.
+- **Ein XML-Kommentar hat höchstens 6 Zeilen** (Entscheid Marc, 02.12.2026). Braucht er mehr, gehört das Design in die Spec. Der Kommentar verweist auf den Abschnitt. Ein Regeltest in `ArchitectureTests` prüft es. Ausnahmen stehen dort in einer Liste, jede mit Grund.
 - Belege mit Datum, wo eine Regel aus einem echten Fall stammt («Spike 17.10.2026: …»), und Verweise auf ADR oder Spec-Abschnitt statt sie zu wiederholen.
 - **Keine Kommentare in Method Bodies** im Produktivcode. Ausgenommen sind Tests (`// Arrange` …), Migrations, erzeugter Code und Anweisungen an Werkzeuge (`// language=regex`, `// ReSharper disable`). Ein Regeltest (Roslyn) prüft es.
 

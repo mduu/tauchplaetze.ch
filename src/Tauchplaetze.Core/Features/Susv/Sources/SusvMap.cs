@@ -14,11 +14,8 @@ internal record SusvMap(IReadOnlyList<SusvMapEntry> Entries, int Skipped)
     private static readonly string[] DateFormats = ["yyyy-MM-dd HH:mm:ss.ffffff", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd"];
 
     /// <remarks>
-    /// Die Seite ist im Aufbau (Antwort SUSV, 25.11.2026). Der Parser ist darum nachsichtig:
-    /// Die Liste darf unter `content.entries`, `entries` oder als Array an der Wurzel stehen.
-    /// Zahlen dürfen als Text kommen, das Datum als Objekt oder als Text, der Link relativ.
-    /// Unbekannte Felder zählen nicht. Ein einzelner unlesbarer Eintrag fällt weg, statt den Call scheitern zu lassen.
-    /// Fehlt die Liste ganz, ist das ein Fehler: Dann gilt der Call als gescheitert, und nichts wird entfernt.
+    /// Liest nachsichtig (`stories/002-susv-import-und-moderation.md`, «Robust gegen Umbauten der Seite»). Ein unlesbarer Eintrag fällt weg.
+    /// Fehlt die Liste ganz, wirft der Parser: Der Call gilt als gescheitert, und nichts wird entfernt.
     /// </remarks>
     public static SusvMap Parse(string json, Uri baseUri)
     {

@@ -1,4 +1,5 @@
 using System.Reflection;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Mono.Cecil;
@@ -23,6 +24,11 @@ public class ArchitectureTests
     ];
 
     private static readonly string[] WritingMethods = ["SaveChanges", "SaveChangesAsync", "ExecuteUpdate", "ExecuteUpdateAsync", "ExecuteDelete", "ExecuteDeleteAsync"];
+
+    private const int MaxDocCommentLines = 6;
+
+    /// <summary>Längere XML-Kommentare: «Pfad ab `src` Member» und Grund in einer Zeile.</summary>
+    private static readonly Dictionary<string, string> LongDocCommentExceptions = [];
 
     private static Assembly CoreAssembly => typeof(CoreRegistration).Assembly;
 
@@ -147,6 +153,58 @@ public class ArchitectureTests
         Assert.NotNull(finding);
     }
 
+    [Fact]
+    public void Ein_XML_Kommentar_hat_hoechstens_sechs_Zeilen()
+    {
+        // Arrange
+        var src = Path.Combine(RepositorySources.Root(), "src");
+
+        // Act
+        var comments = RepositorySources.CSharpFiles()
+            .Where(IsProductionSource)
+            .Select(f => Path.GetRelativePath(src, f).Replace('\\', '/'))
+            .SelectMany(f => LongDocComments(f, File.ReadAllText(Path.Combine(src, f))))
+            .ToList();
+        var findings = comments.Where(c => !LongDocCommentExceptions.ContainsKey(c.Key)).Select(c => c.Finding).ToList();
+        var staleExceptions = LongDocCommentExceptions.Keys.Except(comments.Select(c => c.Key)).ToList();
+
+        // Assert
+        Assert.True(findings.Count == 0,
+            $"XML-Kommentar mit mehr als {MaxDocCommentLines} Zeilen (architecture.md, Code-Dokumentation: kürzen, Design in die Spec):\n  "
+            + string.Join("\n  ", findings));
+        Assert.True(staleExceptions.Count == 0, "Ausnahme ohne langen Kommentar, bitte entfernen:\n  " + string.Join("\n  ", staleExceptions));
+    }
+
+    [Fact]
+    public void Ein_XML_Kommentar_mit_sieben_Zeilen_faellt_auf_einer_mit_sechs_nicht()
+    {
+        // Arrange
+        const string source = """
+            /// <summary>
+            /// 1
+            /// 2
+            /// 3
+            /// 4
+            /// </summary>
+            public class Six { }
+
+            /// <summary>
+            /// 1
+            /// 2
+            /// 3
+            /// 4
+            /// 5
+            /// </summary>
+            public class Seven { }
+            """;
+
+        // Act
+        var findings = LongDocComments("Probe.cs", source).Select(c => c.Finding).ToList();
+
+        // Assert
+        Assert.Equal(["Probe.cs:9 Seven (7 Zeilen)"], findings);
+    }
+
     private static IEnumerable<string> InfrastructureReferences(ModuleDefinition module) =>
         module.AssemblyReferences
             .Select(r => r.Name)
@@ -201,4 +259,34 @@ public class ArchitectureTests
 
         return handlers == 1 ? null : $"{Path.GetFileName(file)}: {handlers} × {contract}";
     }
+
+    private static bool IsProductionSource(string file)
+    {
+        var separator = Path.DirectorySeparatorChar;
+
+        return (file.Contains($"{separator}Tauchplaetze.Core{separator}", StringComparison.Ordinal)
+                || file.Contains($"{separator}Tauchplaetze.Web{separator}", StringComparison.Ordinal))
+               && !file.EndsWith(".g.cs", StringComparison.Ordinal);
+    }
+
+    private static IEnumerable<(string Key, string Finding)> LongDocComments(string file, string source) =>
+        CSharpSyntaxTree.ParseText(source).GetRoot()
+            .DescendantTrivia(descendIntoTrivia: false)
+            .Where(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
+            .Select(t => (Trivia: t, Count: t.ToFullString().TrimEnd().Split('\n').Length))
+            .Where(c => c.Count > MaxDocCommentLines)
+            .Select(c => (Member: DocumentedMember(c.Trivia), Line: c.Trivia.GetLocation().GetLineSpan().StartLinePosition.Line + 1, c.Count))
+            .Select(c => ($"{file} {c.Member}", $"{file}:{c.Line} {c.Member} ({c.Count} Zeilen)"));
+
+    private static string DocumentedMember(SyntaxTrivia comment) =>
+        comment.Token.Parent?.AncestorsAndSelf().OfType<MemberDeclarationSyntax>().FirstOrDefault() switch
+        {
+            BaseTypeDeclarationSyntax type => type.Identifier.Text,
+            DelegateDeclarationSyntax @delegate => @delegate.Identifier.Text,
+            MethodDeclarationSyntax method => method.Identifier.Text,
+            PropertyDeclarationSyntax property => property.Identifier.Text,
+            BaseFieldDeclarationSyntax field => field.Declaration.Variables[0].Identifier.Text,
+            { } other => other.Kind().ToString(),
+            null => "?",
+        };
 }

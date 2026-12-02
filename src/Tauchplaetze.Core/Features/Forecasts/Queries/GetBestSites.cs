@@ -15,11 +15,9 @@ namespace Tauchplaetze.Core.Features.Forecasts.Queries;
 public record Area(double Latitude, double Longitude, int RadiusKm);
 
 /// <summary>
-/// Die Rangliste eines Tages nach <see cref="RankingRules"/>: bester Index zuerst, mit Ort abzüglich der Distanz, höchstens
-/// <see cref="RankingRules.SitesPerWaterBody"/> Plätze pro Gewässer (die weiteren in <see cref="RankedSite.MoreList"/>).
-/// Nur Plätze mit Index (`forecast.md`, «Datenstufe»), ohne Plätze, die an dem Tag gesperrt sind.
-/// Bergseen ab <see cref="MountainLakes.ExcursionFromMetres"/> stehen nicht in der Rangliste, sondern in <see cref="BestSites.MountainLakeSites"/>.
-/// Ohne <paramref name="Area"/> gilt die ganze Schweiz (`features.md`). Ohne <paramref name="Date"/> gilt heute.
+/// Die Rangliste eines Tages nach <see cref="RankingRules"/> (`forecast.md`, «Rangliste»).
+/// Weitere Plätze eines Gewässers stehen in <see cref="RankedSite.MoreList"/>, Bergseen in <see cref="BestSites.MountainLakeSites"/>.
+/// Ohne <paramref name="Area"/> gilt die ganze Schweiz. Ohne <paramref name="Date"/> gilt heute.
 /// </summary>
 public record GetBestSitesQuery(string Culture, DateOnly? Date = null, Area? Area = null);
 

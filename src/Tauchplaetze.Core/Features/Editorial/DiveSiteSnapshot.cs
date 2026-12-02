@@ -4,9 +4,7 @@ using System.Text.Json.Nodes;
 
 namespace Tauchplaetze.Core.Features.Editorial;
 
-/// <summary>
-/// Speicherformat einer Version: der Inhalt als JSON mit `snapshotVersion` (ADR-008).
-/// </summary>
+/// <summary>Speicherformat einer Version: der Inhalt als JSON mit `snapshotVersion` (ADR-008).</summary>
 /// <remarks>
 /// Format 1 vom 17.10.2026 hatte zuerst keine Einstiege, bis 18.10.2026 keine Hinweise, keine Skizze und keine Fotos. Fehlen sie, gilt eine leere Liste.
 /// Bis 27.11.2026 hatten Hinweise kein «jedes Jahr». Fehlt es, gilt «nicht jährlich».
