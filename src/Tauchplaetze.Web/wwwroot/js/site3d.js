@@ -246,7 +246,8 @@
       uSat: { value: aerial ? new THREE.CanvasTexture(aerial) : null },
       uHasSat: { value: aerial ? 1 : 0 },
       uHalf: { value: HALF },
-      uDeep: { value: Math.max(40, -minHeight) }
+      uDeep: { value: Math.max(40, -minHeight) },
+      uDown: { value: new THREE.Vector2(down[0], -down[1]) }
     };
 
     addTerrain();
@@ -283,9 +284,22 @@
           '  if (d < 50.0) return mix(c2, c3, (d - 25.0) / 25.0);',
           '  return mix(c3, c4, clamp((d - 50.0) / max(10.0, uDeep - 50.0), 0.0, 1.0));',
           '}',
+          'vec2 cellPoint(vec2 cell, float t) {',
+          '  vec2 h = fract(sin(vec2(dot(cell, vec2(41.3, 289.1)), dot(cell, vec2(173.9, 97.7)))) * 15731.7);',
+          '  return 0.5 + 0.38 * sin(t * (0.6 + 0.5 * h.yx) + 6.2831853 * h);',
+          '}',
           'float caustic(vec2 p, float t) {',
-          '  float c = sin(p.x * 0.9 + t * 1.1 + sin(p.y * 0.7 + t)) + sin(p.y * 1.1 - t * 0.9 + sin(p.x * 0.6 - t * 0.7)) + sin((p.x + p.y) * 0.6 + t * 0.8);',
-          '  return pow(max(0.0, c / 3.0), 6.0);',
+          '  p += 0.4 * vec2(sin(p.y * 1.3 + t * 0.8), sin(p.x * 1.1 - t * 0.7));',
+          '  vec2 cell = floor(p); vec2 f = fract(p); float d1 = 9.0; float d2 = 9.0;',
+          '  for (int y = -1; y <= 1; y++) {',
+          '    for (int x = -1; x <= 1; x++) {',
+          '      vec2 g = vec2(float(x), float(y));',
+          '      float d = length(g + cellPoint(cell + g, t) - f);',
+          '      if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) { d2 = d; }',
+          '    }',
+          '  }',
+          '  float edge = 1.0 - smoothstep(0.0, 0.45, d2 - d1);',
+          '  return edge * edge * 1.1 + d1 * d1 * 0.25;',
           '}',
           'void main() {',
           '  vec3 n = normalize(vNormal);',
@@ -302,7 +316,7 @@
           '    col = ramp(depth);',
           '    col = mix(col, col * vec3(0.72, 0.78, 0.8), smoothstep(0.35, 0.8, steep));',
           '    col *= 0.5 + 0.7 * diff;',
-          '    col += vec3(0.55, 0.95, 0.9) * caustic(vPos.xz * 0.6, uTime * 1.4) * exp(-depth / 7.0) * 0.55;',
+          '    if (depth < 30.0) { col += vec3(0.55, 0.95, 0.9) * caustic(vPos.xz * 0.15, uTime * 0.5) * exp(-depth / 9.0) * 0.6; }',
           '    float f = depth / 5.0;',
           '    float w = fwidth(f);',
           '    float line = 1.0 - smoothstep(0.0, w * 1.4, abs(fract(f + 0.5) - 0.5));',
@@ -363,7 +377,27 @@
       scene.add(new THREE.Mesh(surfGeo, new THREE.ShaderMaterial({
         uniforms: uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
         vertexShader: 'varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader: 'uniform float uTime; varying vec3 vPos; void main(){ vec2 p = vPos.xz * 0.08; float w = sin(p.x * 3.0 + uTime * 0.8) * sin(p.y * 2.3 - uTime * 0.6) + sin((p.x - p.y) * 4.1 + uTime); float glint = smoothstep(1.7, 1.95, w); vec3 c = mix(vec3(0.30, 0.78, 0.76), vec3(0.85, 1.0, 0.97), glint); gl_FragColor = vec4(c, 0.07 + glint * 0.12); }'
+        fragmentShader: [
+          'uniform float uTime; uniform vec2 uDown; varying vec3 vPos;',
+          'vec2 slope(vec2 p, float angle, float k, float a, float s) {',
+          '  vec2 d = vec2(uDown.x * cos(angle) - uDown.y * sin(angle), uDown.x * sin(angle) + uDown.y * cos(angle));',
+          '  return d * a * k * cos(dot(p, d) * k + uTime * s);',
+          '}',
+          'void main() {',
+          '  vec2 p = vPos.xz;',
+          '  vec2 g = slope(p, 0.25, 0.08, 1.5, 0.44) + slope(p, -0.2, 0.11, 0.8, 0.52)',
+          '         + slope(p, 0.6, 0.15, 0.4, 0.61) + slope(p, -0.7, 0.21, 0.19, 0.72);',
+          '  vec3 n = normalize(vec3(-g.x, 1.0, -g.y));',
+          '  vec3 v = normalize(cameraPosition - vPos);',
+          '  if (v.y < 0.0) { n.y = -n.y; }',
+          '  vec3 r = reflect(-v, n);',
+          '  float x = (abs(r.y) - abs(v.y)) * 3.0;',
+          '  float light = clamp(0.5 + (x > 0.0 ? x * 0.45 : x), 0.0, 1.0);',
+          '  float glitter = pow(max(dot(r, normalize(vec3(-0.5, 0.55, 0.35))), 0.0), 40.0);',
+          '  vec3 c = mix(vec3(0.10, 0.40, 0.44), vec3(0.55, 0.80, 0.80), light) + vec3(1.0, 0.98, 0.92) * glitter * 0.6;',
+          '  gl_FragColor = vec4(c, clamp(0.04 + light * 0.16 + glitter * 0.2, 0.0, 0.3));',
+          '}'
+        ].join('\n')
       })));
       const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(SIZE, 0.01, SIZE)), new THREE.LineBasicMaterial({ color: 0x7FE3D6, transparent: true, opacity: 0.35 }));
       scene.add(rim);

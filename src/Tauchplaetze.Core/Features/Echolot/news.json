@@ -1,5 +1,26 @@
 [
   {
+    "date": "2026-12-02",
+    "texts": {
+      "de": {
+        "title": "Wellen in der 3D-Ansicht",
+        "text": "In der 3D-Ansicht laufen jetzt ruhige Wellen zum Ufer. Am flachen Grund spielt das Licht, und der Seegrund bleibt gut sichtbar."
+      },
+      "en": {
+        "title": "Waves in the 3D view",
+        "text": "Calm waves now roll towards the shore in the 3D view. Light plays on the shallow bottom, and the lake bed stays easy to see."
+      },
+      "fr": {
+        "title": "Vagues dans la vue 3D",
+        "text": "Dans la vue 3D, des vagues calmes avancent maintenant vers la rive. La lumière joue sur le fond peu profond, et le fond du lac reste bien visible."
+      },
+      "it": {
+        "title": "Onde nella vista 3D",
+        "text": "Nella vista 3D ora onde calme scorrono verso la riva. La luce gioca sul fondo basso e il fondale resta ben visibile."
+      }
+    }
+  },
+  {
     "date": "2026-12-01",
     "texts": {
       "de": {
