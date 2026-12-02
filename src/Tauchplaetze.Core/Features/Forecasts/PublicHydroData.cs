@@ -34,21 +34,25 @@ internal sealed class PublicHydroData(PublicDataCache cache)
             .Select(s => new { s.Id, s.Location, s.InflowStationOverride, s.WaterBodyId, s.DischargeLowFrom, s.DischargeMediumFrom, s.DischargeStrongFrom })
             .ToListAsync(ct);
         var waterBodyIds = sites.Select(s => s.WaterBodyId).Distinct().ToList();
-        var waterBodies = await dbContext.WaterBodies
-            .AsNoTracking()
+        var types = await dbContext.WaterBodies
             .Where(w => waterBodyIds.Contains(w.Id))
-            .Include(w => w.HydroStations)
-            .ToDictionaryAsync(w => w.Id, ct);
+            .ToDictionaryAsync(w => w.Id, w => w.WaterBodyType, ct);
+        var stations = (await dbContext.WaterBodyHydroStations
+            .AsNoTracking()
+            .Where(h => waterBodyIds.Contains(h.WaterBodyId))
+            .ToListAsync(ct))
+            .ToLookup(h => h.WaterBodyId);
 
         return sites.ToDictionary(s => s.Id, s =>
         {
-            var waterBody = waterBodies[s.WaterBodyId];
-            var discharge = DischargeStations.For(s.Location, s.InflowStationOverride, waterBody);
+            var type = types[s.WaterBodyId];
+            var atWater = stations[s.WaterBodyId];
+            var discharge = DischargeStations.For(s.Location, s.InflowStationOverride, type, atWater);
             return new SiteStations(
                 discharge,
-                discharge is null ? null : waterBody.HydroStations.FirstOrDefault(h => h.StationId == discharge)?.Name ?? discharge,
+                discharge is null ? null : atWater.FirstOrDefault(h => h.StationId == discharge)?.Name ?? discharge,
                 s is { DischargeLowFrom: { } low, DischargeMediumFrom: { } medium, DischargeStrongFrom: { } strong } ? new DischargeThresholds(low, medium, strong) : null,
-                LakeLevelStations.For(s.Location, waterBody));
+                LakeLevelStations.For(s.Location, type, atWater));
         });
     }
 

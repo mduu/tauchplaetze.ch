@@ -46,26 +46,19 @@ internal sealed class PublicDataCache(IMemoryCache memory, IServiceScopeFactory 
     private Task<T> Entry<T>(string entryKey, DateTimeOffset now, IReadOnlyList<string> tagNames, Func<Task<T>> load)
     {
         Lazy<Task<T>>? cached;
-        var created = false;
         lock (gate)
         {
-            if (!memory.TryGetValue(entryKey, out cached) || cached is null)
+            if (!memory.TryGetValue(entryKey, out cached) || cached is null || Failed(cached))
             {
                 cached = new Lazy<Task<T>>(load);
                 memory.Set(entryKey, cached, Options(now, tagNames));
-                created = true;
             }
         }
 
-        var entry = cached;
-        if (created)
-        {
-            _ = entry.Value.ContinueWith(_ => Forget(entryKey, entry), CancellationToken.None,
-                TaskContinuationOptions.NotOnRanToCompletion | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
-        }
-
-        return entry.Value;
+        return cached.Value;
     }
+
+    private static bool Failed<T>(Lazy<Task<T>> entry) => entry.IsValueCreated && (entry.Value.IsFaulted || entry.Value.IsCanceled);
 
     private async Task<T> Load<T>(Func<TauchplaetzeDbContext, DateOnly, CancellationToken, Task<T>> load, DateOnly today, CancellationToken ct)
     {
@@ -85,16 +78,5 @@ internal sealed class PublicDataCache(IMemoryCache memory, IServiceScopeFactory 
         }
 
         return entryOptions;
-    }
-
-    private void Forget<T>(string entryKey, Lazy<Task<T>> entry)
-    {
-        lock (gate)
-        {
-            if (memory.TryGetValue(entryKey, out Lazy<Task<T>>? cached) && ReferenceEquals(cached, entry))
-            {
-                memory.Remove(entryKey);
-            }
-        }
     }
 }

@@ -12,9 +12,12 @@ internal static class DischargeStations
     /// <c>InflowStationOverride</c> des Platzes, sonst die nächste Station mit Lage und Rolle <c>River</c> am selben Fluss.
     /// <c>null</c> an einem See oder ohne Station.
     /// </summary>
-    public static string? For(Point site, string? stationOverride, WaterBody waterBody)
+    public static string? For(Point site, string? stationOverride, WaterBody waterBody) =>
+        For(site, stationOverride, waterBody.WaterBodyType, waterBody.HydroStations);
+
+    public static string? For(Point site, string? stationOverride, WaterBodyType type, IEnumerable<WaterBodyHydroStation> stations)
     {
-        if (waterBody.WaterBodyType != WaterBodyType.River)
+        if (type != WaterBodyType.River)
         {
             return null;
         }
@@ -24,7 +27,7 @@ internal static class DischargeStations
             return stationOverride.Trim();
         }
 
-        return waterBody.HydroStations
+        return stations
             .Where(s => s.Role == HydroStationRole.River && s.Location is not null)
             .MinBy(s => Distance.Km(site, s.Location!))
             ?.StationId;
