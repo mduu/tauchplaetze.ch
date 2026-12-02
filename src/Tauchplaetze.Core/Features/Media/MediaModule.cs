@@ -7,6 +7,7 @@ internal class MediaModule : ICoreModule
 {
     public void Register(IServiceCollection services)
     {
+        services.AddOptions<MediaOptions>().BindConfiguration(MediaOptions.Section);
         services.AddSingleton<IMediaStore, BlobMediaStore>();
         services.AddScoped<MediaPublisher>();
     }

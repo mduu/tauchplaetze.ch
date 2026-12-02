@@ -17,12 +17,12 @@ public class BafuForecastOptionsTests
         // Arrange
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["BaseUrl"] = baseUrl,
-            ["Username"] = username,
-            ["Password"] = username is null ? null : "secret",
+            [$"{BafuForecastOptions.Section}:BaseUrl"] = baseUrl,
+            [$"{BafuForecastOptions.Section}:Username"] = username,
+            [$"{BafuForecastOptions.Section}:Password"] = username is null ? null : "secret",
         }).Build();
-        var services = new ServiceCollection();
-        BafuForecastOptions.Register(services, configuration);
+        var services = new ServiceCollection().AddSingleton<IConfiguration>(configuration);
+        BafuForecastOptions.Register(services);
         using var provider = services.BuildServiceProvider();
 
         // Act

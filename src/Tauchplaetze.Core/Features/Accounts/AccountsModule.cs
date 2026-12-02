@@ -14,6 +14,7 @@ internal class AccountsModule : ICoreModule
     /// </remarks>
     public void Register(IServiceCollection services)
     {
+        services.AddOptions<AccountsOptions>().BindConfiguration(AccountsOptions.Section);
         services.AddDataProtection();
         services.AddIdentityCore<User>(options =>
             {

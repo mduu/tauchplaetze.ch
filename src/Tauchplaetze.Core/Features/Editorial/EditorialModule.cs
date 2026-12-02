@@ -7,6 +7,7 @@ internal class EditorialModule : ICoreModule
 {
     public void Register(IServiceCollection services)
     {
+        services.AddOptions<NotificationOptions>().BindConfiguration(NotificationOptions.Section);
         services.AddSingleton<IRevisionStore, BlobRevisionStore>();
         services.AddScoped<RevisionWriter>();
         services.AddScoped<EditorialNotifications>();
