@@ -89,7 +89,7 @@ public static class CommandCacheEviction
 
     /// <remarks>
     /// Die Caches leeren in der Reihenfolge der Anmeldung: zuerst der Daten-Cache (Core), dann der Output Cache (Web).
-    /// So rendert keine Seite nach dem Leeren aus alten Daten.
+    /// Eine Seite, die schon vorher Daten gelesen hat, kann noch alt im Output Cache landen (`architecture.md`, «Daten-Cache»).
     /// </remarks>
     private sealed class EvictingCommandHandler<TCommand, TResult>(ICommandHandler<TCommand, TResult> inner, string tag, IEnumerable<IPublicCache> caches)
         : ICommandHandler<TCommand, TResult>

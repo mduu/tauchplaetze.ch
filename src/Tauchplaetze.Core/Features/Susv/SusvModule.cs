@@ -13,5 +13,6 @@ internal class SusvModule : ICoreModule
         ForecastsModule.AddSourceClient<SusvClient>(services, (_, client) => client.BaseAddress = new Uri("https://susv.ch/"));
         services.AddScoped<SusvNotifications>();
         services.AddScoped<SusvEnglish>();
+        services.AddSingleton<PublicSusvData>();
     }
 }

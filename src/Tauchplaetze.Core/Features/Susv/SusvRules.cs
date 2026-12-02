@@ -46,6 +46,10 @@ internal static partial class SusvRules
     /// <summary>Unter so vielen bekannten Einträgen greift <see cref="SuspiciousMissingShare"/> nicht.</summary>
     public const int SuspiciousMinimumKnown = 4;
 
+    /// <summary>Was <see cref="ShownRestriction"/> und <see cref="ShownProject"/> gemeinsam verlangen: bestätigt, bei der Quelle nicht entfernt.</summary>
+    public static readonly Expression<Func<SusvEntry, bool>> Shown = e =>
+        e.ReviewStatus == SusvReviewStatus.Confirmed && e.RemovedAt == null;
+
     /// <summary>Auf den Platzseiten sichtbar: bestätigte Einschränkung mit Art, bei der Quelle nicht entfernt (Story 003).</summary>
     public static readonly Expression<Func<SusvEntry, bool>> ShownRestriction = e =>
         e.Topic == SusvTopic.Restriction && e.ReviewStatus == SusvReviewStatus.Confirmed && e.RemovedAt == null && e.NoticeKind != null;

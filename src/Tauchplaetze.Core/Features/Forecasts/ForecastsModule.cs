@@ -39,6 +39,7 @@ internal class ForecastsModule : ICoreModule
         services.AddScoped<ForecastSources>();
         services.AddScoped<WaterBodyIndexWriter>();
         services.AddSingleton<ForecastProgress>();
+        services.AddSingleton<PublicHydroData>();
     }
 
     /// <remarks>

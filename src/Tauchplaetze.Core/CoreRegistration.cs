@@ -48,8 +48,6 @@ public static class CoreRegistration
         builder.Services.AddMemoryCache();
         builder.Services.AddSingleton<PublicDataCache>();
         builder.Services.AddSingleton<IPublicCache>(provider => provider.GetRequiredService<PublicDataCache>());
-        builder.Services.AddSingleton<PublicHydroData>();
-        builder.Services.AddSingleton<PublicSusvData>();
         builder.Services.EvictPublicCachesAfterCommands();
 
         return builder;

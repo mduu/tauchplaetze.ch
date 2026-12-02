@@ -29,11 +29,16 @@ internal sealed class PublicHydroData(PublicDataCache cache)
 
     private static async Task<IReadOnlyDictionary<Guid, SiteStations>> LoadStations(TauchplaetzeDbContext dbContext, DateOnly today, CancellationToken ct)
     {
-        var waterBodies = await dbContext.WaterBodies.AsNoTracking().Include(w => w.HydroStations).ToDictionaryAsync(w => w.Id, ct);
         var sites = await dbContext.DiveSites
             .AsNoTracking()
             .Select(s => new { s.Id, s.Location, s.InflowStationOverride, s.WaterBodyId, s.DischargeLowFrom, s.DischargeMediumFrom, s.DischargeStrongFrom })
             .ToListAsync(ct);
+        var waterBodyIds = sites.Select(s => s.WaterBodyId).Distinct().ToList();
+        var waterBodies = await dbContext.WaterBodies
+            .AsNoTracking()
+            .Where(w => waterBodyIds.Contains(w.Id))
+            .Include(w => w.HydroStations)
+            .ToDictionaryAsync(w => w.Id, ct);
 
         return sites.ToDictionary(s => s.Id, s =>
         {

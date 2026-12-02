@@ -8,15 +8,10 @@ using Tauchplaetze.Core.Data;
 
 namespace Tauchplaetze.Core.CrossCutting.Caching;
 
-/// <summary>
-/// Daten-Cache der öffentlichen Seiten im Speicher der App (`architecture.md`, «Caching», «Daten-Cache»).
-/// Der Key hängt an der Quelle (Station, SUSV), nicht an Platz oder Sprache. Ein Eintrag gilt so lange wie eine Seite im Output Cache
-/// und nur am Kalendertag (Schweizer Zeit), an dem er entstand.
-/// </summary>
+/// <summary>Daten-Cache der öffentlichen Seiten (`architecture.md`, «Daten-Cache»).</summary>
 /// <remarks>
-/// Laden mehrere Anfragen denselben Eintrag, fragt nur eine die Datenbank. Sie lädt in einem eigenen Scope:
-/// Layout und Seite rendern gleichzeitig und teilen sich keinen <see cref="TauchplaetzeDbContext"/>.
-/// Ein Tag, der während des Ladens geleert wird, lässt den Eintrag sofort verfallen.
+/// Lädt in einem eigenen Scope: Layout und Seite rendern gleichzeitig und teilen sich keinen <see cref="TauchplaetzeDbContext"/>.
+/// Alle Anfragen teilen dieselben Objekte: nur lesen, nie ändern.
 /// </remarks>
 internal sealed class PublicDataCache(IMemoryCache memory, IServiceScopeFactory scopes, TimeProvider time, IOptions<PublicCacheOptions> options) : IPublicCache
 {
@@ -34,27 +29,7 @@ internal sealed class PublicDataCache(IMemoryCache memory, IServiceScopeFactory 
         }
 
         var entryKey = $"public-data:{key}:{today:yyyy-MM-dd}";
-        Lazy<Task<T>> entry;
-        lock (gate)
-        {
-            if (!memory.TryGetValue(entryKey, out Lazy<Task<T>>? cached) || cached is null)
-            {
-                cached = new Lazy<Task<T>>(() => Load(load, today, CancellationToken.None));
-                memory.Set(entryKey, cached, Options(now, tagNames));
-            }
-
-            entry = cached;
-        }
-
-        try
-        {
-            return await entry.Value.WaitAsync(ct);
-        }
-        catch (Exception) when (entry.Value.IsFaulted)
-        {
-            Forget(entryKey, entry);
-            throw;
-        }
+        return await Entry(entryKey, now, tagNames, () => Load(load, today, CancellationToken.None)).WaitAsync(ct);
     }
 
     /// <remarks>Die Quelle des Tokens bleibt ohne Dispose: Ein Eintrag, der gerade entsteht, kann ihr Token noch holen.</remarks>
@@ -66,6 +41,30 @@ internal sealed class PublicDataCache(IMemoryCache memory, IServiceScopeFactory 
         }
 
         return Task.CompletedTask;
+    }
+
+    private Task<T> Entry<T>(string entryKey, DateTimeOffset now, IReadOnlyList<string> tagNames, Func<Task<T>> load)
+    {
+        Lazy<Task<T>>? cached;
+        var created = false;
+        lock (gate)
+        {
+            if (!memory.TryGetValue(entryKey, out cached) || cached is null)
+            {
+                cached = new Lazy<Task<T>>(load);
+                memory.Set(entryKey, cached, Options(now, tagNames));
+                created = true;
+            }
+        }
+
+        var entry = cached;
+        if (created)
+        {
+            _ = entry.Value.ContinueWith(_ => Forget(entryKey, entry), CancellationToken.None,
+                TaskContinuationOptions.NotOnRanToCompletion | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        }
+
+        return entry.Value;
     }
 
     private async Task<T> Load<T>(Func<TauchplaetzeDbContext, DateOnly, CancellationToken, Task<T>> load, DateOnly today, CancellationToken ct)

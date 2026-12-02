@@ -21,7 +21,7 @@ internal sealed class PublicSusvData(PublicDataCache cache)
     private Task<List<SusvEntry>> Shown(CancellationToken ct) =>
         cache.Get("susv", [], (dbContext, _, c) => dbContext.SusvEntries
             .AsNoTracking()
-            .Where(e => e.ReviewStatus == SusvReviewStatus.Confirmed && e.RemovedAt == null)
+            .Where(SusvRules.Shown)
             .Include(e => e.Translations)
             .Include(e => e.Sites)
             .AsSplitQuery()
