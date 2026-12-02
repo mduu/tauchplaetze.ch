@@ -1,4 +1,5 @@
 using System.Reflection;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Mono.Cecil;
@@ -23,6 +24,11 @@ public class ArchitectureTests
     ];
 
     private static readonly string[] WritingMethods = ["SaveChanges", "SaveChangesAsync", "ExecuteUpdate", "ExecuteUpdateAsync", "ExecuteDelete", "ExecuteDeleteAsync"];
+
+    private const int MaxDocCommentLines = 6;
+
+    /// <summary>Dateien mit längerem XML-Kommentar: Pfad ab `src` und Grund in einer Zeile.</summary>
+    private static readonly Dictionary<string, string> LongDocCommentExceptions = [];
 
     private static Assembly CoreAssembly => typeof(CoreRegistration).Assembly;
 
@@ -147,6 +153,56 @@ public class ArchitectureTests
         Assert.NotNull(finding);
     }
 
+    [Fact]
+    public void Ein_XML_Kommentar_hat_hoechstens_sechs_Zeilen()
+    {
+        // Arrange
+        var src = Path.Combine(RepositorySources.Root(), "src");
+
+        // Act
+        var findings = RepositorySources.CSharpFiles()
+            .Where(IsProductionSource)
+            .Select(f => Path.GetRelativePath(src, f).Replace('\\', '/'))
+            .Where(f => !LongDocCommentExceptions.ContainsKey(f))
+            .SelectMany(f => LongDocComments(f, File.ReadAllText(Path.Combine(src, f))))
+            .ToList();
+
+        // Assert
+        Assert.True(findings.Count == 0,
+            $"XML-Kommentar mit mehr als {MaxDocCommentLines} Zeilen (architecture.md, Code-Dokumentation: kürzen, Design in die Spec):\n  "
+            + string.Join("\n  ", findings));
+    }
+
+    [Fact]
+    public void Ein_XML_Kommentar_mit_sieben_Zeilen_faellt_auf_einer_mit_sechs_nicht()
+    {
+        // Arrange
+        const string source = """
+            /// <summary>
+            /// 1
+            /// 2
+            /// 3
+            /// 4
+            /// </summary>
+            public class Six { }
+
+            /// <summary>
+            /// 1
+            /// 2
+            /// 3
+            /// 4
+            /// 5
+            /// </summary>
+            public class Seven { }
+            """;
+
+        // Act
+        var findings = LongDocComments("Probe.cs", source).ToList();
+
+        // Assert
+        Assert.Equal(["Probe.cs:9 (7 Zeilen)"], findings);
+    }
+
     private static IEnumerable<string> InfrastructureReferences(ModuleDefinition module) =>
         module.AssemblyReferences
             .Select(r => r.Name)
@@ -201,4 +257,21 @@ public class ArchitectureTests
 
         return handlers == 1 ? null : $"{Path.GetFileName(file)}: {handlers} × {contract}";
     }
+
+    private static bool IsProductionSource(string file)
+    {
+        var separator = Path.DirectorySeparatorChar;
+
+        return (file.Contains($"{separator}Tauchplaetze.Core{separator}", StringComparison.Ordinal)
+                || file.Contains($"{separator}Tauchplaetze.Web{separator}", StringComparison.Ordinal))
+               && !file.EndsWith(".g.cs", StringComparison.Ordinal);
+    }
+
+    private static IEnumerable<string> LongDocComments(string file, string source) =>
+        CSharpSyntaxTree.ParseText(source).GetRoot()
+            .DescendantTrivia(descendIntoTrivia: false)
+            .Where(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
+            .Select(t => (Line: t.GetLocation().GetLineSpan().StartLinePosition.Line + 1, Count: t.ToFullString().TrimEnd().Split('\n').Length))
+            .Where(c => c.Count > MaxDocCommentLines)
+            .Select(c => $"{file}:{c.Line} ({c.Count} Zeilen)");
 }
