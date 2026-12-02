@@ -247,8 +247,9 @@ gh run watch <id> --exit-status           # warten; rot → gh run view <id> --l
 Rot ist sofort zu beheben oder Marc vorzulegen – nie stehen lassen.
 
 Der Vermerk gilt nur für diesen Commit. Die Datei liegt im gemeinsamen Git-Verzeichnis und listet je
-Zeile einen geprüften Commit. So gelten Reviews in parallelen Worktrees nebeneinander. Der Hook prüft
-HEAD in dem Verzeichnis, in dem der Push läuft (`cwd`, `cd <dir> &&`, `git -C <dir>`). Der Hook `.claude/hooks/require-review.sh` **blockiert
+Zeile einen geprüften Commit. So gelten Reviews in parallelen Worktrees nebeneinander. Der Hook
+`.claude/hooks/require-review.sh` prüft HEAD in dem Verzeichnis, in dem der Push läuft (`cwd`,
+`cd <dir> &&`, `git -C <dir>`). Er **blockiert
 nicht**: Pusht Claude einen Stand ohne Vermerk, erscheint eine Erinnerung bei Marc und bei Claude.
 Claude weist Marc dann darauf hin und holt den Review nach. Will Marc trotz Blockern pushen,
 entscheidet er das ausdrücklich im Gespräch – Claude pusht nie still über Blocker hinweg.

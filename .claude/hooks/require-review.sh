@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 
 # Erinnert vor `git push` an einen fehlenden /review. Blockiert nie.
-# Geprüft wird HEAD im Verzeichnis, in dem der Push läuft (`cwd` des Hooks, `cd <dir> &&`,
-# `git -C <dir>`) – nicht der Checkout der Session. So stimmt die Prüfung auch in einem Worktree.
-# Der Vermerk listet je Zeile einen geprüften Commit; alle Worktrees teilen ihn.
+# Prüft HEAD im Verzeichnis des Push (nicht im Checkout der Session), damit Worktrees stimmen.
 
 set -uo pipefail
 
-push_dir=$(python3 -c '
+hook_input=$(cat)
+session_dir=$(printf '%s' "$hook_input" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("cwd") or "")' 2>/dev/null || true)
+
+push_dir=$(printf '%s' "$hook_input" | python3 -c '
 import json, os, shlex, sys
 
 data = json.load(sys.stdin)
@@ -18,15 +19,18 @@ def resolve(base, path):
     return os.path.normpath(os.path.join(base, os.path.expanduser(path)))
 
 try:
-    lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|()")
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|()\n")
+    lexer.whitespace = " \t\r"
     lexer.whitespace_split = True
     tokens = list(lexer)
 except ValueError:
+    if "git" in command and "push" in command:
+        print(directory)
     sys.exit(0)
 
 segments, current = [], []
 for token in tokens:
-    if token and all(c in ";&|()" for c in token):
+    if token and all(c in ";&|()\n" for c in token):
         segments.append(current)
         current = []
     else:
@@ -62,6 +66,11 @@ fi
 
 marker="$(git -C "$push_dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/tauchplaetze-review-ok"
 head=$(git -C "$push_dir" rev-parse HEAD 2>/dev/null || true)
+if [[ -z "$head" && -n "$session_dir" ]]; then
+  push_dir=$session_dir
+  marker="$(git -C "$push_dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/tauchplaetze-review-ok"
+  head=$(git -C "$push_dir" rev-parse HEAD 2>/dev/null || true)
+fi
 
 if [[ -n "$head" && -f "$marker" ]] && grep -Fxq "$head" "$marker"; then
   exit 0
