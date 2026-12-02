@@ -316,7 +316,7 @@
           '    col = ramp(depth);',
           '    col = mix(col, col * vec3(0.72, 0.78, 0.8), smoothstep(0.35, 0.8, steep));',
           '    col *= 0.5 + 0.7 * diff;',
-          '    if (depth < 30.0) { col += vec3(0.55, 0.95, 0.9) * caustic(vPos.xz * 0.15, uTime * 0.5) * exp(-depth / 9.0) * 0.6; }',
+          '    if (depth < 30.0) { col += vec3(0.55, 0.95, 0.9) * caustic(vPos.xz * 0.15, uTime * 0.5) * exp(-depth / 9.0) * 0.6 * (1.0 - smoothstep(22.0, 30.0, depth)); }',
           '    float f = depth / 5.0;',
           '    float w = fwidth(f);',
           '    float line = 1.0 - smoothstep(0.0, w * 1.4, abs(fract(f + 0.5) - 0.5));',
@@ -365,7 +365,7 @@
       scene.add(new THREE.Mesh(waterSideGeo, new THREE.ShaderMaterial({
         uniforms: uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
         vertexShader: 'varying float vY; void main(){ vY = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader: 'uniform float uDeep; varying float vY; void main(){ float t = clamp(-vY / uDeep, 0.0, 1.0); vec3 c = mix(vec3(0.30,0.78,0.76), vec3(0.02,0.10,0.14), pow(t,0.5)); gl_FragColor = vec4(c, mix(0.10, 0.34, t)); }'
+        fragmentShader: 'uniform float uDeep; varying float vY; void main(){ float t = clamp(-vY / uDeep, 0.0, 1.0); vec3 c = mix(vec3(0.10,0.40,0.44), vec3(0.02,0.10,0.14), pow(t,0.5)); gl_FragColor = vec4(c, mix(0.10, 0.34, t)); }'
       })));
     }
 
