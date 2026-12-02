@@ -263,6 +263,24 @@ public class DiveSitePageTests : IClassFixture<WebApp>
         Assert.Contains($"<a href=\"/de/tauchplaetze/{Slug}/bearbeiten\" rel=\"nofollow\" data-enhance-nav=\"false\"", html);
     }
 
+    [Theory]
+    [InlineData("/de/tauchplaetze/" + Slug, "/de/account/", "/versionen", "/bearbeiten", "/melden")]
+    [InlineData("/it/siti-di-immersione/" + Slug, "/it/account/", "/versioni", "/modifica", "/segnala")]
+    public async Task Links_auf_Seiten_die_robots_txt_sperrt_tragen_nofollow(string path, params string[] blocked)
+    {
+        // Arrange
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync(path, TestContext.Current.CancellationToken);
+
+        // Assert
+        var links = Regex.Matches(html, "<a [^>]*href=\"([^\"]*)\"[^>]*>").Where(m => blocked.Any(b => m.Groups[1].Value.Contains(b, StringComparison.Ordinal))).ToList();
+        Assert.Contains(links, m => m.Groups[1].Value.Contains("/account/", StringComparison.Ordinal));
+        Assert.Contains(links, m => m.Groups[1].Value.EndsWith(blocked[1], StringComparison.Ordinal));
+        Assert.All(links, m => Assert.Contains("rel=\"nofollow\"", m.Value));
+    }
+
     [Fact]
     public async Task Weitere_Namen_stehen_unter_dem_Namen_des_Platzes()
     {
