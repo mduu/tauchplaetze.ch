@@ -9,6 +9,10 @@ internal class IndexNowModule : ICoreModule
 
     public void Register(IServiceCollection services)
     {
+        services.AddOptions<IndexNowOptions>()
+            .BindConfiguration(IndexNowOptions.Section)
+            .Validate(o => o.HasValidKey, "IndexNow:Key must have 32-128 characters of letters, digits and '-'.")
+            .ValidateOnStart();
         services.AddSingleton<IndexNowOutbox>();
         services.AddHttpClient<IndexNowClient>(client => client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent));
     }

@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Tauchplaetze.Core.Features.Forecasts.Sources.Hydro;
@@ -20,9 +19,9 @@ public class BafuForecastOptions
     public bool IsValid => !HasCredentials || Uri.TryCreate(BaseUrl, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps;
 
     /// <summary>Bindet die Optionen und bricht den Start ab, wenn Zugangsdaten über eine Adresse ohne HTTPS gingen.</summary>
-    public static void Register(IServiceCollection services, IConfiguration section) =>
+    public static void Register(IServiceCollection services) =>
         services.AddOptions<BafuForecastOptions>()
-            .Bind(section)
+            .BindConfiguration(Section)
             .Validate(o => o.IsValid, $"{Section}:BaseUrl muss mit Zugangsdaten HTTPS sein.")
             .ValidateOnStart();
 }

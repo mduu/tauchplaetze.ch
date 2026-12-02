@@ -22,6 +22,7 @@ internal class ForecastsModule : ICoreModule
         AddSourceClient<OpenMeteoClient>(services, (_, client) => client.BaseAddress = new Uri("https://api.open-meteo.com/"), retryTooManyRequests: false);
         services.AddOptions<OpenMeteoOptions>().BindConfiguration(OpenMeteoOptions.Section);
         services.AddSingleton<OpenMeteoBudget>();
+        BafuForecastOptions.Register(services);
         AddSourceClient<HydroClient>(services, "https://api.existenz.ch/");
         AddSourceClient<BafuStatisticsClient>(services, "https://www.hydrodaten.admin.ch/");
         AddSourceClient<BafuForecastClient>(services, (provider, client) =>

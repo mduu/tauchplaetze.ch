@@ -205,6 +205,85 @@ public class ArchitectureTests
         Assert.Equal(["Probe.cs:9 Seven (7 Zeilen)"], findings);
     }
 
+    [Fact]
+    public void CoreRegistration_meldet_keine_Typen_eines_Slice_an()
+    {
+        // Arrange
+        var file = Path.Combine(RepositorySources.Root(), "src", "Tauchplaetze.Core", "CoreRegistration.cs");
+
+        // Act
+        var findings = SliceReferences(File.ReadAllText(file)).ToList();
+
+        // Assert
+        Assert.True(findings.Count == 0,
+            "CoreRegistration nennt Typen eines Slice. Sie gehören in `{Slice}Module.cs` (architecture.md, Ein Use Case):\n  " + string.Join("\n  ", findings));
+    }
+
+    [Theory]
+    [InlineData("""
+        using Tauchplaetze.Core.Features.Media;
+        public static class CoreRegistration
+        {
+            public static void Add(IServiceCollection services) => services.AddSingleton<MediaPublisher>();
+        }
+        """)]
+    [InlineData("""
+        namespace Tauchplaetze.Core;
+        public static class CoreRegistration
+        {
+            public static void Add(IServiceCollection services) => services.AddSingleton<Features.Media.MediaPublisher>();
+        }
+        """)]
+    [InlineData("""
+        public static class CoreRegistration
+        {
+            public static void Add(IServiceCollection services, IConfiguration configuration) =>
+                services.Configure<global::Tauchplaetze.Core.Features.Media.MediaOptions>(configuration.GetSection("Media"));
+        }
+        """)]
+    [InlineData("""
+        namespace Tauchplaetze.Core;
+        public static class CoreRegistration
+        {
+            public static void Add(IServiceCollection services, IConfiguration configuration) =>
+                services.Configure<MailOptions>(configuration.GetSection(Features.Media.MediaOptions.Section));
+        }
+        """)]
+    public void Eine_zentrale_Anmeldung_eines_Slice_Typs_faellt_auf(string source)
+    {
+        // Act
+        var findings = SliceReferences(source).ToList();
+
+        // Assert
+        Assert.Single(findings);
+    }
+
+    [Fact]
+    public void Der_Scan_nach_Handlern_und_Modulen_bleibt_zentral_erlaubt()
+    {
+        // Arrange
+        const string source = """
+            using Tauchplaetze.Core.CrossCutting.Mail;
+            using Tauchplaetze.Core.CrossCutting.Modules;
+            namespace Tauchplaetze.Core;
+            public static class CoreRegistration
+            {
+                public static void Add(IServiceCollection services, IConfiguration configuration)
+                {
+                    services.Configure<MailOptions>(configuration.GetSection(MailOptions.Section));
+                    services.AddHandlers(typeof(CoreRegistration).Assembly);
+                    services.AddCoreModules(typeof(CoreRegistration).Assembly);
+                }
+            }
+            """;
+
+        // Act
+        var findings = SliceReferences(source).ToList();
+
+        // Assert
+        Assert.Empty(findings);
+    }
+
     private static IEnumerable<string> InfrastructureReferences(ModuleDefinition module) =>
         module.AssemblyReferences
             .Select(r => r.Name)
@@ -246,6 +325,31 @@ public class ArchitectureTests
             .Select(i => ((MethodReference)i.Operand).Name)
             .Where(WritingMethods.Contains)
             .Concat(type.NestedTypes.SelectMany(WritingCalls));
+
+    /// <summary>Ohne Semantik: Ein Typ eines Slice erscheint nur über `using` oder einen qualifizierten Namen.</summary>
+    private static IEnumerable<string> SliceReferences(string source)
+    {
+        var nodes = CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().ToList();
+        var usings = nodes.OfType<UsingDirectiveSyntax>()
+            .Where(u => IsSliceName(u.NamespaceOrType.ToString()))
+            .Select(u => u.ToString());
+        var names = nodes
+            .Where(n => n is QualifiedNameSyntax or AliasQualifiedNameSyntax or MemberAccessExpressionSyntax)
+            .Where(n => n.FirstAncestorOrSelf<UsingDirectiveSyntax>() is null)
+            .Where(n => IsSliceName(n.ToString()) && !IsPartOfSliceName(n.Parent))
+            .Select(n => n.ToString());
+
+        return usings.Concat(names);
+    }
+
+    private static bool IsPartOfSliceName(SyntaxNode? parent) =>
+        parent is QualifiedNameSyntax or MemberAccessExpressionSyntax && IsSliceName(parent.ToString());
+
+    private static bool IsSliceName(string name)
+    {
+        var path = name.Replace("global::", "", StringComparison.Ordinal);
+        return path.StartsWith("Tauchplaetze.Core.Features.", StringComparison.Ordinal) || path.StartsWith("Features.", StringComparison.Ordinal);
+    }
 
     private static string FolderOf(string file) => Path.GetFileName(Path.GetDirectoryName(file)) ?? "";
 
