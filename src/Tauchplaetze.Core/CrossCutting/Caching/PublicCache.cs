@@ -5,13 +5,10 @@ namespace Tauchplaetze.Core.CrossCutting.Caching;
 /// <summary>Tags der Caches für öffentliche Seiten (`architecture.md`, «Caching»). Output Cache und Daten-Cache verwenden dieselben.</summary>
 public static class PublicCacheTags
 {
-    /// <summary>Alles im Cache.</summary>
     public const string All = "public";
 
-    /// <summary>Messwerte des Abfluss-Jobs.</summary>
     public const string Discharge = "discharge";
 
-    /// <summary>Pegel der Seestationen.</summary>
     public const string LakeLevel = "lake-level";
 }
 

@@ -439,6 +439,12 @@ internal sealed class QueryLog : DbCommandInterceptor
 
     public void Clear() => commands.Clear();
 
+    public override InterceptionResult<DbDataReader> ReaderExecuting(DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result)
+    {
+        commands.Enqueue(command.CommandText);
+        return base.ReaderExecuting(command, eventData, result);
+    }
+
     public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
         DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
     {

@@ -110,9 +110,9 @@ public class LakeLevelTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
-    public async Task Zwei_Plaetze_am_selben_See_in_zwei_Sprachen_lesen_Pegel_und_Stationen_je_nur_einmal_aus_der_Datenbank()
+    public async Task Zwei_Plaetze_am_selben_See_je_zweimal_abgerufen_lesen_Pegel_und_Stationen_je_nur_einmal_aus_der_Datenbank()
     {
-        // Arrange: Küsnacht liegt wie Erlenbach am nächsten bei 2209 Zürich. Jede Sprache rendert die Platzseite neu.
+        // Arrange: Küsnacht liegt wie Erlenbach am nächsten bei 2209 Zürich.
         var erlenbach = await PrepareErlenbach();
         var kuesnacht = await AddSite("Küsnacht", 47.3170, 8.5820);
         await Command<ImportLakeLevelsCommand, ImportLakeLevelsResult>(new ImportLakeLevelsCommand());
