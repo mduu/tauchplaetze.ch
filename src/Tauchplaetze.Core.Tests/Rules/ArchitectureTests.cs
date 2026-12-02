@@ -249,6 +249,13 @@ public class ArchitectureTests
                 services.Configure<MailOptions>(configuration.GetSection(Features.Media.MediaOptions.Section));
         }
         """)]
+    [InlineData("""
+        using Tauchplaetze.Core.Features;
+        public static class CoreRegistration
+        {
+            public static void Add(IServiceCollection services) => services.AddSingleton<Media.MediaPublisher>();
+        }
+        """)]
     public void Eine_zentrale_Anmeldung_eines_Slice_Typs_faellt_auf(string source)
     {
         // Act
@@ -348,7 +355,9 @@ public class ArchitectureTests
     private static bool IsSliceName(string name)
     {
         var path = name.Replace("global::", "", StringComparison.Ordinal);
-        return path.StartsWith("Tauchplaetze.Core.Features.", StringComparison.Ordinal) || path.StartsWith("Features.", StringComparison.Ordinal);
+        return path is "Tauchplaetze.Core.Features" or "Features"
+            || path.StartsWith("Tauchplaetze.Core.Features.", StringComparison.Ordinal)
+            || path.StartsWith("Features.", StringComparison.Ordinal);
     }
 
     private static string FolderOf(string file) => Path.GetFileName(Path.GetDirectoryName(file)) ?? "";
