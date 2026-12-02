@@ -300,7 +300,7 @@ public class ArchitectureTests
         type.Namespace?.EndsWith(".Migrations", StringComparison.Ordinal) == true;
 
     private static IEnumerable<Type> Handlers(Assembly assembly) =>
-        assembly.GetTypes().Where(t => t.GetInterfaces().Any(HandlerRegistration.IsHandlerContract));
+        assembly.GetTypes().Where(HandlerRegistration.IsUseCase);
 
     private static IEnumerable<string> HandlerViolations(Type handler)
     {

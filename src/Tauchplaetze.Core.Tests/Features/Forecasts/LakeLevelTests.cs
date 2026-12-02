@@ -109,16 +109,62 @@ public class LakeLevelTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal(shown, await LakeLevel(site) is not null);
     }
 
+    [SqlFact]
+    public async Task Zwei_Plaetze_am_selben_See_in_zwei_Sprachen_lesen_Pegel_und_Stationen_je_nur_einmal_aus_der_Datenbank()
+    {
+        // Arrange: Küsnacht liegt wie Erlenbach am nächsten bei 2209 Zürich. Jede Sprache rendert die Platzseite neu.
+        var erlenbach = await PrepareErlenbach();
+        var kuesnacht = await AddSite("Küsnacht", 47.3170, 8.5820);
+        await Command<ImportLakeLevelsCommand, ImportLakeLevelsResult>(new ImportLakeLevelsCommand());
+        Sql.Queries.Clear();
+
+        // Act
+        var levels = new List<SiteLakeLevel?>();
+        foreach (var site in new[] { erlenbach, kuesnacht, erlenbach, kuesnacht })
+        {
+            levels.Add(await LakeLevel(site));
+            await Query<GetSiteDischargeQuery, SiteDischarge?>(new GetSiteDischargeQuery(site));
+        }
+
+        // Assert
+        Assert.All(levels, level => Assert.Equal(405.55m, level!.Level));
+        Assert.Equal(1, Sql.Queries.From("LakeLevelReadings"));
+        Assert.Equal(1, Sql.Queries.From("DiveSites"));
+    }
+
+    [SqlFact]
+    public async Task Nach_dem_Lauf_des_Pegel_Jobs_zeigt_der_Platz_den_neuen_Pegel_und_nicht_den_aus_dem_Cache()
+    {
+        // Arrange
+        var site = await PrepareErlenbach();
+        await Command<ImportLakeLevelsCommand, ImportLakeLevelsResult>(new ImportLakeLevelsCommand());
+        var before = await LakeLevel(site);
+        Sql.Time.Now = Now.AddHours(1);
+        Sql.Sources.Overrides["parameters=height"] = Height(406.30, Sql.Time.Now);
+
+        // Act
+        await Command<ImportLakeLevelsCommand, ImportLakeLevelsResult>(new ImportLakeLevelsCommand());
+        var after = await LakeLevel(site);
+
+        // Assert
+        Assert.Equal((405.55m, 406.30m), (before!.Level, after!.Level));
+    }
+
     private async Task<Guid> PrepareErlenbach()
     {
         Sql.Time.Now = Now;
         Sql.Sources.Overrides["parameters=height"] = TestData.Read("hydro", "daterange-2014-2209-height.json");
         Sql.Sources.Overrides["p_annual/2209_"] = TestData.Read("hydro", "p_annual-2209-20261121.json");
         await Command<SeedWaterBodiesCommand, SeedWaterBodiesResult>(new SeedWaterBodiesCommand());
+        return await AddSite("Erlenbach", 47.2849, 8.6085);
+    }
+
+    private async Task<Guid> AddSite(string name, double latitude, double longitude)
+    {
         var moderator = (await Command<EnsureAdminsCommand, EnsureAdminsResult>(new EnsureAdminsCommand([new AdminAccount("admin@example.org", "Admin")]))).UserIds[0];
         var lake = (await Query<GetWaterBodiesQuery, IReadOnlyList<WaterBodySummary>>(new GetWaterBodiesQuery("de"))).Single(w => w.Slug == "zuerichsee").Id;
         var result = await Command<ProposeDiveSiteCommand, EditorialResult>(
-            new ProposeDiveSiteCommand(moderator, "Erlenbach", lake, 47.2849, 8.6085, "Erlenbach", "ZH", null));
+            new ProposeDiveSiteCommand(moderator, name, lake, latitude, longitude, name, "ZH", null));
         return result.DiveSiteId!.Value;
     }
 

@@ -26,7 +26,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.AddTauchplaetzeCore();
-builder.Services.EvictPublicPagesAfterCommands();
 
 builder.Services.AddPublicLocalization();
 builder.Services.AddAccountCookie();
@@ -54,7 +53,7 @@ builder.Services.AddHostedService<TerrainWorker>();
 builder.Services.Configure<OperatorOptions>(builder.Configuration.GetSection(OperatorOptions.Section));
 builder.Services.Configure<PartnerOptions>(builder.Configuration.GetSection(PartnerOptions.Section));
 builder.Services.AddRateLimits(builder.Configuration);
-builder.Services.AddPublicPageCache(builder.Configuration);
+builder.Services.AddPublicPageCache();
 builder.Services.AddSecurityHeaders();
 builder.Services.AddCompression();
 builder.Services.AddSingleton<FormBotTrap>();

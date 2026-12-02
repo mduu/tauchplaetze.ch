@@ -7,6 +7,7 @@ using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Forecasts.Calculation;
+using Tauchplaetze.Core.Features.Susv;
 using Tauchplaetze.Core.Features.WaterBodies;
 
 namespace Tauchplaetze.Core.Features.Forecasts.Queries;
@@ -74,7 +75,7 @@ public record RankedSite(
     public IReadOnlyList<RankedSite> MoreList => More ?? [];
 }
 
-internal class GetBestSitesHandler(TauchplaetzeDbContext dbContext, TimeProvider time) : IQueryHandler<GetBestSitesQuery, BestSites>
+internal class GetBestSitesHandler(TauchplaetzeDbContext dbContext, PublicSusvData susvData, TimeProvider time) : IQueryHandler<GetBestSitesQuery, BestSites>
 {
     internal const int UnrankedLimit = 10;
 
@@ -85,8 +86,8 @@ internal class GetBestSitesHandler(TauchplaetzeDbContext dbContext, TimeProvider
         var today = SwissTime.Today(time);
         var days = Enumerable.Range(0, ForecastSources.ForecastDays).Select(today.AddDays).ToList();
         var date = query.Date is { } wanted && days.Contains(wanted) ? wanted : today;
-        var restrictions = await SiteRestrictions.Load(dbContext, ct);
-        var sources = await SiteSymbolSources.Load(dbContext, ct);
+        var restrictions = await SiteRestrictions.Load(dbContext, susvData, ct);
+        var sources = await SiteSymbolSources.Load(dbContext, susvData, ct);
         var closed = restrictions.Where(r => r.IsClosedOn(date)).Select(r => r.Key).ToList();
         var origin = query.Area is { } area ? GeoPoints.Create(area.Latitude, area.Longitude) : null;
 

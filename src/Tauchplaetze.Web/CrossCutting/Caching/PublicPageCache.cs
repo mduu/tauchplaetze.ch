@@ -1,41 +1,31 @@
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Options;
+using Tauchplaetze.Core.CrossCutting.Caching;
 using Tauchplaetze.Web.Features.Forecasts;
 
 namespace Tauchplaetze.Web.CrossCutting.Caching;
 
-/// <summary>Einstellungen des Output Cache der öffentlichen Seiten (`OutputCache`, `architecture.md`, «Caching»).</summary>
-internal class PublicPageCacheOptions
-{
-    public const string Section = "OutputCache";
-
-    /// <summary>Wie lange eine Seite höchstens gilt. 0 schaltet den Cache aus.</summary>
-    public int Minutes { get; set; } = 60;
-}
-
 /// <summary>
-/// Output Cache der öffentlichen Seiten für Besucher ohne Anmeldung. Eine Seite gilt höchstens <see cref="PublicPageCacheOptions.Minutes"/>
+/// Output Cache der öffentlichen Seiten für Besucher ohne Anmeldung. Eine Seite gilt höchstens <see cref="PublicCacheOptions.Minutes"/>
 /// und nie über Mitternacht (Schweizer Zeit) hinaus, weil «heute» und die Linie «jetzt» sonst falsch wären.
-/// Commands leeren den Cache (<see cref="CommandCacheEviction"/>). Nur für Seiten ohne Formular mit POST.
+/// Commands leeren den Cache (<see cref="CommandCacheEviction"/>, über <see cref="OutputCacheEviction"/>). Nur für Seiten ohne Formular mit POST.
 /// </summary>
 internal static class PublicPageCache
 {
     public const string Policy = "public-page";
 
     /// <summary>Alle Seiten im Cache.</summary>
-    public const string AllPages = "public";
+    public const string AllPages = PublicCacheTags.All;
 
     /// <summary>Seiten mit Messwerten des Abfluss-Jobs.</summary>
-    public const string DischargePages = "discharge";
+    public const string DischargePages = PublicCacheTags.Discharge;
 
     /// <summary>Seiten mit dem Pegel einer Seestation.</summary>
-    public const string LakeLevelPages = "lake-level";
+    public const string LakeLevelPages = PublicCacheTags.LakeLevel;
 
-    private static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich");
-
-    public static IServiceCollection AddPublicPageCache(this IServiceCollection services, IConfiguration configuration) =>
-        services.Configure<PublicPageCacheOptions>(configuration.GetSection(PublicPageCacheOptions.Section))
+    public static IServiceCollection AddPublicPageCache(this IServiceCollection services) =>
+        services.AddSingleton<IPublicCache, OutputCacheEviction>()
             .AddOutputCache(options => options.AddPolicy(Policy, policy => policy
                 .AddPolicy<ExpireBeforeMidnight>()
                 .AddPolicy<WithoutAntiforgeryCookie>()
@@ -47,19 +37,10 @@ internal static class PublicPageCache
     public static void Tag(HttpContext? context, string tag) =>
         context?.Features.Get<IOutputCacheFeature>()?.Context.Tags.Add(tag);
 
-    /// <summary>Die Dauer bis zum Ablauf: die eingestellte Dauer, höchstens bis Mitternacht.</summary>
-    public static TimeSpan Lifetime(DateTimeOffset now, TimeSpan maximum)
-    {
-        var local = TimeZoneInfo.ConvertTime(now, Zone);
-        var midnight = new DateTimeOffset(local.Date.AddDays(1), Zone.GetUtcOffset(local.Date.AddDays(1)));
-        var untilMidnight = midnight - local;
-        return untilMidnight < maximum ? untilMidnight : maximum;
-    }
-
     private static bool IsEnhancedNavigation(HttpRequest request) =>
         request.Headers.Accept.Any(value => value?.Contains("blazor-enhanced-nav=on", StringComparison.Ordinal) == true);
 
-    private sealed class ExpireBeforeMidnight(IOptions<PublicPageCacheOptions> options, TimeProvider time) : IOutputCachePolicy
+    private sealed class ExpireBeforeMidnight(IOptions<PublicCacheOptions> options, TimeProvider time) : IOutputCachePolicy
     {
         public ValueTask CacheRequestAsync(OutputCacheContext context, CancellationToken cancellation)
         {
@@ -69,7 +50,7 @@ internal static class PublicPageCache
                 return ValueTask.CompletedTask;
             }
 
-            context.ResponseExpirationTimeSpan = Lifetime(time.GetUtcNow(), TimeSpan.FromMinutes(options.Value.Minutes));
+            context.ResponseExpirationTimeSpan = PublicCacheOptions.Lifetime(time.GetUtcNow(), TimeSpan.FromMinutes(options.Value.Minutes));
             return ValueTask.CompletedTask;
         }
 
@@ -107,4 +88,10 @@ internal static class PublicPageCache
         private static void RemoveCookie(HttpResponse response, string prefix) =>
             response.Headers.SetCookie = response.Headers.SetCookie.Where(cookie => cookie?.StartsWith(prefix, StringComparison.Ordinal) != true).ToArray();
     }
+}
+
+/// <summary>Leert den Output Cache, wenn ein Command öffentliche Seiten ändert. Der Core leert vorher den Daten-Cache.</summary>
+internal sealed class OutputCacheEviction(IOutputCacheStore store) : IPublicCache
+{
+    public Task Evict(string tag, CancellationToken ct) => store.EvictByTagAsync(tag, ct).AsTask();
 }

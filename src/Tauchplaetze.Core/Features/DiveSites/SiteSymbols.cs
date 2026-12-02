@@ -111,13 +111,9 @@ internal sealed class SiteSymbolSources(ILookup<Guid, SusvTopic> projects, ILook
 {
     private static readonly EntryPointKind[] PlaceKinds = [EntryPointKind.Toilet, EntryPointKind.Parking, EntryPointKind.FlagHolder];
 
-    public static async Task<SiteSymbolSources> Load(TauchplaetzeDbContext dbContext, CancellationToken ct)
+    public static async Task<SiteSymbolSources> Load(TauchplaetzeDbContext dbContext, PublicSusvData susvData, CancellationToken ct)
     {
-        var projects = await dbContext.SusvEntries
-            .AsNoTracking()
-            .Where(SusvRules.ShownProject)
-            .SelectMany(e => e.Sites.Select(s => new { s.DiveSiteId, e.Topic }))
-            .ToListAsync(ct);
+        var projects = (await susvData.Projects(ct)).SelectMany(e => e.Sites.Select(s => new { s.DiveSiteId, e.Topic }));
         var places = await dbContext.DiveSiteEntryPoints
             .AsNoTracking()
             .Where(p => PlaceKinds.Contains(p.Kind))

@@ -13,17 +13,14 @@ internal record SiteRestriction(Guid SiteId, NoticeKind Kind, NoticePeriod Perio
 /// </summary>
 internal static class SiteRestrictions
 {
-    public static async Task<ILookup<Guid, SiteRestriction>> Load(TauchplaetzeDbContext dbContext, CancellationToken ct)
+    public static async Task<ILookup<Guid, SiteRestriction>> Load(TauchplaetzeDbContext dbContext, PublicSusvData susvData, CancellationToken ct)
     {
         var notices = await dbContext.DiveSiteNotices
             .AsNoTracking()
             .Select(n => new { n.DiveSiteId, n.Kind, n.ValidFrom, n.ValidUntil, n.RecursYearly })
             .ToListAsync(ct);
-        var susv = await dbContext.SusvEntries
-            .AsNoTracking()
-            .Where(SusvRules.ShownRestriction)
-            .SelectMany(e => e.Sites.Select(s => new { s.DiveSiteId, Kind = e.NoticeKind!.Value, e.ValidFrom, e.ValidUntil, e.RecursYearly }))
-            .ToListAsync(ct);
+        var susv = (await susvData.Restrictions(ct))
+            .SelectMany(e => e.Sites.Select(s => new { s.DiveSiteId, Kind = e.NoticeKind!.Value, e.ValidFrom, e.ValidUntil, e.RecursYearly }));
 
         return notices
             .Select(n => new SiteRestriction(n.DiveSiteId, n.Kind, new NoticePeriod(n.ValidFrom, n.ValidUntil, n.RecursYearly)))

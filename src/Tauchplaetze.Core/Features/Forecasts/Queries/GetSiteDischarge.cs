@@ -1,7 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using Tauchplaetze.Core.CrossCutting.Time;
 using Tauchplaetze.Core.CrossCutting.UseCases;
-using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.Forecasts.Calculation;
 
@@ -13,52 +11,34 @@ namespace Tauchplaetze.Core.Features.Forecasts.Queries;
 /// </summary>
 public record GetSiteDischargeQuery(Guid DiveSiteId);
 
-internal class GetSiteDischargeHandler(TauchplaetzeDbContext dbContext, TimeProvider time) : IQueryHandler<GetSiteDischargeQuery, SiteDischarge?>
+internal class GetSiteDischargeHandler(PublicHydroData hydro, TimeProvider time) : IQueryHandler<GetSiteDischargeQuery, SiteDischarge?>
 {
     /// <summary>Ein älterer Messwert gilt als veraltet. Der Import läuft alle 30 Minuten, das BAFU liefert alle 10 Minuten.</summary>
     public static readonly TimeSpan StaleAfter = TimeSpan.FromHours(2);
 
     private const int CurveHours = 48;
 
-    private const int MeanDays = 7;
-
     public async Task<SiteDischarge?> Handle(GetSiteDischargeQuery query, CancellationToken ct = default)
     {
-        var site = await dbContext.DiveSites
-            .AsNoTracking()
-            .Include(s => s.WaterBody).ThenInclude(w => w!.HydroStations)
-            .SingleOrDefaultAsync(s => s.Id == query.DiveSiteId, ct);
-        if (site is null || DischargeStations.For(site.Location, site.InflowStationOverride, site.WaterBody!) is not { } stationId)
+        if (await hydro.StationsOf(query.DiveSiteId, ct) is not { DischargeStationId: { } stationId } stations
+            || await hydro.Discharge(stationId, ct) is not { } data)
         {
             return null;
         }
 
-        var reading = await dbContext.HydroReadings.AsNoTracking().SingleOrDefaultAsync(r => r.StationId == stationId, ct);
-        if (reading is null)
-        {
-            return null;
-        }
-
+        var reading = data.Reading;
         var now = time.GetUtcNow();
         var today = SwissTime.Today(time);
-        var since = SwissTime.ToUtc(today.AddDays(1 - MeanDays), 0);
-        var hours = await dbContext.HydroHours
-            .AsNoTracking()
-            .Where(h => h.StationId == stationId && h.Hour >= since)
-            .OrderBy(h => h.Hour)
-            .ToListAsync(ct);
-        var measured = hours.Where(h => h.Kind == HydroSeriesKind.Measured).ToList();
+        var measured = data.Hours.Where(h => h.Kind == HydroSeriesKind.Measured).ToList();
 
-        var siteThresholds = site is { DischargeLowFrom: { } low, DischargeMediumFrom: { } medium, DischargeStrongFrom: { } strong }
-            ? new DischargeThresholds(low, medium, strong)
-            : null;
+        var siteThresholds = stations.SiteThresholds;
         var thresholds = DischargeRules.ThresholdsFor(siteThresholds, reading.Median30Days);
         var curveStart = DischargeRules.StartOfHour(now).AddHours(1 - CurveHours);
-        var forecastHours = hours.Where(h => h.Kind == HydroSeriesKind.Forecast && h.Hour >= DischargeRules.StartOfHour(now)).ToList();
+        var forecastHours = data.Hours.Where(h => h.Kind == HydroSeriesKind.Forecast && h.Hour >= DischargeRules.StartOfHour(now)).ToList();
 
         return new SiteDischarge(
             stationId,
-            site.WaterBody!.HydroStations.FirstOrDefault(s => s.StationId == stationId)?.Name ?? stationId,
+            stations.DischargeStationName ?? stationId,
             reading.Discharge,
             reading.MeasuredAt,
             now - reading.MeasuredAt > StaleAfter,

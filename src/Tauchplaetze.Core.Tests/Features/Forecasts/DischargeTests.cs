@@ -351,6 +351,43 @@ public class DischargeTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal(valid ? [] : [EditorialError.InvalidStation], result.Errors);
     }
 
+    [SqlFact]
+    public async Task Nach_dem_Lauf_des_Abfluss_Jobs_zeigt_der_Platz_den_neuen_Messwert_und_nicht_den_aus_dem_Cache()
+    {
+        // Arrange
+        var (_, site) = await PrepareRheinfelden();
+        Sql.Sources.Overrides["locations=2091&"] = Flow(Now.AddDays(-1), Now, _ => 100);
+        await Command<ImportDischargeCommand, ImportDischargeResult>(new ImportDischargeCommand());
+        var before = await Discharge(site);
+        Sql.Time.Now = Now.AddMinutes(30);
+        Sql.Sources.Overrides["locations=2091&"] = Flow(Now.AddDays(-1), Sql.Time.Now, t => t > Now ? 120 : 100);
+
+        // Act
+        await Command<ImportDischargeCommand, ImportDischargeResult>(new ImportDischargeCommand());
+        var after = await Discharge(site);
+
+        // Assert
+        Assert.Equal((100m, 120m), (before!.Discharge, after!.Discharge));
+    }
+
+    [SqlFact]
+    public async Task Nach_Mitternacht_zeigt_der_Platz_die_7_Tage_ab_dem_neuen_Tag_auch_ohne_neuen_Lauf_des_Jobs()
+    {
+        // Arrange: Now ist 17:45 Schweizer Zeit am 19.10.2026. Die Messwerte reichen 10 Tage zurück.
+        var (_, site) = await PrepareRheinfelden();
+        Sql.Sources.Overrides["locations=2091&"] = Flow(Now.AddDays(-10), Now, _ => 100);
+        await Command<ImportDischargeCommand, ImportDischargeResult>(new ImportDischargeCommand());
+        var evening = await Discharge(site);
+
+        // Act
+        Sql.Time.Now = new DateTimeOffset(2026, 10, 19, 22, 30, 0, TimeSpan.Zero);
+        var afterMidnight = await Discharge(site);
+
+        // Assert
+        Assert.Equal(new DateOnly(2026, 10, 13), evening!.Days[0].Date);
+        Assert.Equal(new DateOnly(2026, 10, 14), afterMidnight!.Days[0].Date);
+    }
+
     private async Task<(string Moderator, Guid Site)> PrepareRheinfelden()
     {
         Sql.Time.Now = Now;

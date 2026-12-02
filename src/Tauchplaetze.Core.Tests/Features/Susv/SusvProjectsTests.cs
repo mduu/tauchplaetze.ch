@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Tauchplaetze.Core.CrossCutting.Geo;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
@@ -6,6 +5,7 @@ using Tauchplaetze.Core.Features.Accounts.Commands;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.DiveSites.Queries;
 using Tauchplaetze.Core.Features.Susv;
+using Tauchplaetze.Core.Features.Susv.Commands;
 using Tauchplaetze.Core.Features.WaterBodies.Commands;
 using Tauchplaetze.Core.Tests.Sql;
 
@@ -42,13 +42,14 @@ public class SusvProjectsTests(SqlServer sql) : SqlTest(sql)
     {
         // Arrange
         var site = await Prepare();
+        var entry = Guid.Empty;
         await Sql.Arrange(db =>
         {
-            Add(db, site, 3, SusvTopic.InclusiveSite, SusvReviewStatus.Pending);
+            entry = Add(db, site, 3, SusvTopic.InclusiveSite, SusvReviewStatus.Pending);
             return Task.CompletedTask;
         });
         var pending = await Query<FindDiveSitesQuery, FoundDiveSites>(new FindDiveSitesQuery("de", Traits: [SiteTrait.Inclusive]));
-        await Sql.Arrange(db => db.SusvEntries.Where(e => e.SourceId == 3).ExecuteUpdateAsync(e => e.SetProperty(x => x.ReviewStatus, SusvReviewStatus.Confirmed)));
+        await Command<ReviewSusvEntryCommand, ReviewSusvEntryResult>(new ReviewSusvEntryCommand(await Admin(), entry, SusvReviewAction.Confirm, [site]));
 
         // Act
         var confirmed = await Query<FindDiveSitesQuery, FoundDiveSites>(new FindDiveSitesQuery("de", Traits: [SiteTrait.Inclusive]));
@@ -82,14 +83,41 @@ public class SusvProjectsTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal([SiteSymbol.Defibrillator, SiteSymbol.Parking], Assert.Single(found.Sites).SymbolList.Items);
     }
 
+    [SqlFact]
+    public async Task Platzseite_in_zwei_Sprachen_und_Liste_lesen_die_Eintraege_des_SUSV_nur_beim_ersten_Mal_aus_der_Datenbank()
+    {
+        // Arrange
+        var site = await Prepare();
+        await Sql.Arrange(db =>
+        {
+            Add(db, site, 1, SusvTopic.Defibrillator, SusvReviewStatus.Confirmed);
+            return Task.CompletedTask;
+        });
+        Sql.Queries.Clear();
+        await Query<GetDiveSiteQuery, DiveSiteLookup>(new GetDiveSiteQuery("riff-williams-herrliberg", "de"));
+        var first = Sql.Queries.From("SusvEntries");
+
+        // Act
+        var french = ((DiveSiteLookup.Found)await Query<GetDiveSiteQuery, DiveSiteLookup>(new GetDiveSiteQuery("riff-williams-herrliberg", "fr"))).Site;
+        var list = await Query<GetDiveSitesQuery, IReadOnlyList<DiveSiteListItem>>(new GetDiveSitesQuery("it"));
+
+        // Assert
+        Assert.True(first > 0);
+        Assert.Equal(first, Sql.Queries.From("SusvEntries"));
+        Assert.Equal("https://susv.ch/fr/1/", french.SusvProject(SusvTopic.Defibrillator)!.DetailUrl);
+        Assert.Contains(SiteSymbol.Defibrillator, Assert.Single(list).SymbolList.Items);
+    }
+
     private async Task<Guid> Prepare()
     {
         await Command<SeedWaterBodiesCommand, SeedWaterBodiesResult>(new SeedWaterBodiesCommand());
-        var admin = (await Command<EnsureAdminsCommand, EnsureAdminsResult>(new EnsureAdminsCommand([new AdminAccount("admin@example.org", "Admin")]))).UserIds[0];
-        return await AddRiffWilliams(admin);
+        return await AddRiffWilliams(await Admin());
     }
 
-    private static void Add(TauchplaetzeDbContext db, Guid site, int sourceId, SusvTopic topic, SusvReviewStatus status, bool removed = false)
+    private async Task<string> Admin() =>
+        (await Command<EnsureAdminsCommand, EnsureAdminsResult>(new EnsureAdminsCommand([new AdminAccount("admin@example.org", "Admin")]))).UserIds[0];
+
+    private static Guid Add(TauchplaetzeDbContext db, Guid site, int sourceId, SusvTopic topic, SusvReviewStatus status, bool removed = false)
     {
         var id = Guid.CreateVersion7();
         db.SusvEntries.Add(new SusvEntry
@@ -108,5 +136,6 @@ public class SusvProjectsTests(SqlServer sql) : SqlTest(sql)
             ],
             Sites = [new() { EntryId = id, DiveSiteId = site }],
         });
+        return id;
     }
 }

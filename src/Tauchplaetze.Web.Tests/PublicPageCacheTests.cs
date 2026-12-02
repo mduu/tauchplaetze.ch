@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Tauchplaetze.Core.CrossCutting.Caching;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Editorial;
@@ -12,7 +13,6 @@ using Tauchplaetze.Core.Features.Forecasts.Commands;
 using Tauchplaetze.Core.Features.Terrain.Commands;
 using Tauchplaetze.Core.Features.WaterBodies;
 using Tauchplaetze.Core.Features.WaterBodies.Queries;
-using Tauchplaetze.Web.CrossCutting.Caching;
 
 namespace Tauchplaetze.Web.Tests;
 
@@ -106,7 +106,7 @@ public class PublicPageCacheTests(WebApp app) : IClassFixture<WebApp>
     public void Eine_Seite_gilt_hoechstens_bis_Mitternacht_Schweizer_Zeit(string now, int minutes)
     {
         // Act
-        var lifetime = PublicPageCache.Lifetime(DateTimeOffset.Parse(now, System.Globalization.CultureInfo.InvariantCulture), TimeSpan.FromMinutes(60));
+        var lifetime = PublicCacheOptions.Lifetime(DateTimeOffset.Parse(now, System.Globalization.CultureInfo.InvariantCulture), TimeSpan.FromMinutes(60));
 
         // Assert
         Assert.Equal(TimeSpan.FromMinutes(minutes), lifetime);
@@ -149,7 +149,7 @@ public class PublicPageCacheTests(WebApp app) : IClassFixture<WebApp>
             services.Replace(ServiceDescriptor.Singleton<ICommandHandler<ArchiveDiveSiteCommand, EditorialResult>>(archive));
             services.Replace(ServiceDescriptor.Singleton<ICommandHandler<ImportDischargeCommand, ImportDischargeResult>>(importDischarge));
             services.Replace(ServiceDescriptor.Singleton<ICommandHandler<GenerateTerrainsCommand, GenerateTerrainsResult>>(generateTerrains));
-            services.EvictPublicPagesAfterCommands();
+            services.EvictPublicCachesAfterCommands();
         });
     });
 

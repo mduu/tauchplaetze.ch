@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.OutputCaching;
+using Microsoft.Extensions.DependencyInjection;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.Accounts.Commands;
 using Tauchplaetze.Core.Features.Contact.Commands;
@@ -11,13 +11,13 @@ using Tauchplaetze.Core.Features.Operations.Commands;
 using Tauchplaetze.Core.Features.Terrain.Commands;
 using Tauchplaetze.Core.Features.Translations.Commands;
 
-namespace Tauchplaetze.Web.CrossCutting.Caching;
+namespace Tauchplaetze.Core.CrossCutting.Caching;
 
 /// <summary>
-/// Leert den Output Cache nach jedem Command, der öffentliche Seiten ändern kann. Standard: alle Seiten.
+/// Leert nach jedem Command, der öffentliche Seiten ändern kann, alle Caches für öffentliche Seiten (<see cref="IPublicCache"/>). Standard: alles.
 /// Ein vergessener Command leert so zu viel, nie zu wenig. Ausgenommen sind nur Commands, die keine öffentliche Seite ändern.
 /// </summary>
-internal static class CommandCacheEviction
+public static class CommandCacheEviction
 {
     private static readonly HashSet<Type> WithoutPublicChange =
     [
@@ -45,20 +45,20 @@ internal static class CommandCacheEviction
         typeof(EndJobRunCommand),
     ];
 
-    /// <summary>Der Tag, den ein Command aus dem Cache nimmt. Null: keiner.</summary>
+    /// <summary>Der Tag, den ein Command aus den Caches nimmt. Null: keiner.</summary>
     public static string? TagFor(Type command) => command switch
     {
-        _ when command == typeof(ImportDischargeCommand) => PublicPageCache.DischargePages,
-        _ when command == typeof(ImportLakeLevelsCommand) => PublicPageCache.LakeLevelPages,
+        _ when command == typeof(ImportDischargeCommand) => PublicCacheTags.Discharge,
+        _ when command == typeof(ImportLakeLevelsCommand) => PublicCacheTags.LakeLevel,
         _ when WithoutPublicChange.Contains(command) => null,
-        _ => PublicPageCache.AllPages,
+        _ => PublicCacheTags.All,
     };
 
     /// <summary>
-    /// Umhüllt jeden angemeldeten Command Handler. Nach dem Anmelden des Core aufrufen.
+    /// Umhüllt jeden angemeldeten Command Handler. Der Core ruft das beim Anmelden auf, Tests nach dem Ersetzen eines Handlers.
     /// Bereits umhüllte Handler (Factory) bleiben unverändert.
     /// </summary>
-    public static IServiceCollection EvictPublicPagesAfterCommands(this IServiceCollection services)
+    public static IServiceCollection EvictPublicCachesAfterCommands(this IServiceCollection services)
     {
         for (var i = 0; i < services.Count; i++)
         {
@@ -87,12 +87,16 @@ internal static class CommandCacheEviction
         }, descriptor.Lifetime);
     }
 
-    private sealed class EvictingCommandHandler<TCommand, TResult>(ICommandHandler<TCommand, TResult> inner, string tag, IOutputCacheStore store)
+    /// <remarks>
+    /// Die Caches leeren in der Reihenfolge der Anmeldung: zuerst der Daten-Cache (Core), dann der Output Cache (Web).
+    /// So rendert keine Seite nach dem Leeren aus alten Daten.
+    /// </remarks>
+    private sealed class EvictingCommandHandler<TCommand, TResult>(ICommandHandler<TCommand, TResult> inner, string tag, IEnumerable<IPublicCache> caches)
         : ICommandHandler<TCommand, TResult>
     {
         /// <remarks>
         /// Leert auch nach einer Exception: Der Command kann vorher schon einen Teil gespeichert haben.
-        /// Meldet das Ergebnis keine Änderung (<see cref="IPublicChange"/>), bleibt der Cache.
+        /// Meldet das Ergebnis keine Änderung (<see cref="IPublicChange"/>), bleiben die Caches.
         /// </remarks>
         public async Task<TResult> Handle(TCommand command, CancellationToken ct = default)
         {
@@ -117,9 +121,14 @@ internal static class CommandCacheEviction
 
         private async Task Evict()
         {
-            if (tag.Length > 0)
+            if (tag.Length == 0)
             {
-                await store.EvictByTagAsync(tag, CancellationToken.None);
+                return;
+            }
+
+            foreach (var cache in caches)
+            {
+                await cache.Evict(tag, CancellationToken.None);
             }
         }
     }

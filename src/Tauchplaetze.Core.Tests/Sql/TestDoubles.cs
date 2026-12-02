@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Data.Common;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using System.Net;
 using Tauchplaetze.Core.CrossCutting.Locks;
 using Tauchplaetze.Core.CrossCutting.Mail;
@@ -424,5 +426,23 @@ internal sealed class InMemoryTerrainStore : ITerrainStore
     {
         Files.TryRemove(file, out _);
         return Task.CompletedTask;
+    }
+}
+
+/// <summary>Merkt sich jeden SQL-Befehl, der Daten liest. Für Regeln zur Last auf der Datenbank.</summary>
+internal sealed class QueryLog : DbCommandInterceptor
+{
+    private readonly ConcurrentQueue<string> commands = new();
+
+    /// <summary>So viele Befehle lasen aus der Tabelle <paramref name="table"/>.</summary>
+    public int From(string table) => commands.Count(c => c.Contains($"FROM [{table}]", StringComparison.Ordinal));
+
+    public void Clear() => commands.Clear();
+
+    public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+        DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
+    {
+        commands.Enqueue(command.CommandText);
+        return base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
     }
 }

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Tauchplaetze.Core.CrossCutting.Caching;
 using Tauchplaetze.Core.CrossCutting.Hosting;
 using Tauchplaetze.Core.CrossCutting.Mail;
 using Tauchplaetze.Core.CrossCutting.Modules;
@@ -43,6 +44,13 @@ public static class CoreRegistration
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddHandlers(typeof(CoreRegistration).Assembly);
         builder.Services.AddCoreModules(typeof(CoreRegistration).Assembly);
+        builder.Services.Configure<PublicCacheOptions>(builder.Configuration.GetSection(PublicCacheOptions.Section));
+        builder.Services.AddMemoryCache();
+        builder.Services.AddSingleton<PublicDataCache>();
+        builder.Services.AddSingleton<IPublicCache>(provider => provider.GetRequiredService<PublicDataCache>());
+        builder.Services.AddSingleton<PublicHydroData>();
+        builder.Services.AddSingleton<PublicSusvData>();
+        builder.Services.EvictPublicCachesAfterCommands();
 
         return builder;
     }

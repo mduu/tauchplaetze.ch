@@ -7,6 +7,7 @@ using Tauchplaetze.Core.CrossCutting.Geo;
 using Tauchplaetze.Core.CrossCutting.Time;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
+using Tauchplaetze.Core.Features.Susv;
 using Tauchplaetze.Core.Features.WaterBodies;
 
 namespace Tauchplaetze.Core.Features.DiveSites.Queries;
@@ -103,13 +104,13 @@ public record FoundDiveSite(
     public IReadOnlyList<string> OtherNameList => OtherNames ?? [];
 }
 
-internal class FindDiveSitesHandler(TauchplaetzeDbContext dbContext, TimeProvider time, ILogger<FindDiveSitesHandler> logger) : IQueryHandler<FindDiveSitesQuery, FoundDiveSites>
+internal class FindDiveSitesHandler(TauchplaetzeDbContext dbContext, PublicSusvData susvData, TimeProvider time, ILogger<FindDiveSitesHandler> logger) : IQueryHandler<FindDiveSitesQuery, FoundDiveSites>
 {
     public async Task<FoundDiveSites> Handle(FindDiveSitesQuery query, CancellationToken ct = default)
     {
         var today = SwissTime.Today(time);
-        var restrictions = await SiteRestrictions.Load(dbContext, ct);
-        var sources = await SiteSymbolSources.Load(dbContext, ct);
+        var restrictions = await SiteRestrictions.Load(dbContext, susvData, ct);
+        var sources = await SiteSymbolSources.Load(dbContext, susvData, ct);
         var rows = await dbContext.DiveSites
             .AsNoTracking()
             .Where(d => d.Status == DiveSiteStatus.Published)

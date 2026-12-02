@@ -16,7 +16,7 @@ namespace Tauchplaetze.Core.Features.DiveSites.Queries;
 /// <summary>Ein öffentlicher Platz über seinen Slug, in der Sprache <paramref name="Culture"/>. Ein alter Slug ergibt eine Weiterleitung.</summary>
 public record GetDiveSiteQuery(string Slug, string Culture);
 
-internal class GetDiveSiteHandler(TauchplaetzeDbContext dbContext, IMediaStore media, TimeProvider time, ILogger<GetDiveSiteHandler> logger) : IQueryHandler<GetDiveSiteQuery, DiveSiteLookup>
+internal class GetDiveSiteHandler(TauchplaetzeDbContext dbContext, PublicSusvData susvData, IMediaStore media, TimeProvider time, ILogger<GetDiveSiteHandler> logger) : IQueryHandler<GetDiveSiteQuery, DiveSiteLookup>
 {
     public async Task<DiveSiteLookup> Handle(GetDiveSiteQuery query, CancellationToken ct = default)
     {
@@ -161,12 +161,7 @@ internal class GetDiveSiteHandler(TauchplaetzeDbContext dbContext, IMediaStore m
             .Where(n => n.DiveSiteId == siteId)
             .Include(n => n.Translations)
             .ToListAsync(ct);
-        var susv = await dbContext.SusvEntries
-            .AsNoTracking()
-            .Where(SusvRules.ShownRestriction)
-            .Where(e => e.Sites.Any(s => s.DiveSiteId == siteId))
-            .Include(e => e.Translations)
-            .ToListAsync(ct);
+        var susv = (await susvData.Restrictions(ct)).Where(e => e.Sites.Any(s => s.DiveSiteId == siteId));
 
         var editorial = notices.Select(n =>
         {
@@ -191,22 +186,14 @@ internal class GetDiveSiteHandler(TauchplaetzeDbContext dbContext, IMediaStore m
             .ToList();
     }
 
-    private async Task<IReadOnlyList<SiteSusvProject>> SusvProjects(Guid siteId, string culture, CancellationToken ct)
-    {
-        var entries = await dbContext.SusvEntries
-            .AsNoTracking()
-            .Where(SusvRules.ShownProject)
+    private async Task<IReadOnlyList<SiteSusvProject>> SusvProjects(Guid siteId, string culture, CancellationToken ct) =>
+        (await susvData.Projects(ct))
             .Where(e => e.Sites.Any(s => s.DiveSiteId == siteId))
-            .Select(e => new { e.Topic, e.SourceId, Urls = e.Translations.Select(t => new { t.Culture, t.DetailUrl }).ToList() })
-            .ToListAsync(ct);
-
-        return entries
             .OrderBy(e => e.Topic)
             .ThenBy(e => e.SourceId)
             .DistinctBy(e => e.Topic)
-            .Select(e => new SiteSusvProject(e.Topic, (e.Urls.FirstOrDefault(u => u.Culture == culture) ?? e.Urls.First(u => u.Culture == "de")).DetailUrl))
+            .Select(e => new SiteSusvProject(e.Topic, (e.Translations.FirstOrDefault(t => t.Culture == culture) ?? e.Translations.First(t => t.Culture == "de")).DetailUrl))
             .ToList();
-    }
 
     private static SiteNotice? Visible(NoticeKind kind, string text, bool germanOnly, NoticePeriod period, DateOnly today, SiteNoticeSusv? susv) =>
         period.Timing(today) is { } timing && period.Next(today) is { } next

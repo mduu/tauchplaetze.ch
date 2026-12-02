@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Tauchplaetze.Core.CrossCutting.Time;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
+using Tauchplaetze.Core.Features.Susv;
 using Tauchplaetze.Core.Features.WaterBodies;
 
 namespace Tauchplaetze.Core.Features.DiveSites.Queries;
@@ -28,13 +29,13 @@ public record DiveSiteListItem(
     public SiteSymbols SymbolList => Symbols ?? SiteSymbols.None;
 }
 
-internal class GetDiveSitesHandler(TauchplaetzeDbContext dbContext, TimeProvider time) : IQueryHandler<GetDiveSitesQuery, IReadOnlyList<DiveSiteListItem>>
+internal class GetDiveSitesHandler(TauchplaetzeDbContext dbContext, PublicSusvData susvData, TimeProvider time) : IQueryHandler<GetDiveSitesQuery, IReadOnlyList<DiveSiteListItem>>
 {
     public async Task<IReadOnlyList<DiveSiteListItem>> Handle(GetDiveSitesQuery query, CancellationToken ct = default)
     {
         var today = SwissTime.Today(time);
-        var restrictions = await SiteRestrictions.Load(dbContext, ct);
-        var sources = await SiteSymbolSources.Load(dbContext, ct);
+        var restrictions = await SiteRestrictions.Load(dbContext, susvData, ct);
+        var sources = await SiteSymbolSources.Load(dbContext, susvData, ct);
         var rows = await dbContext.DiveSites
             .AsNoTracking()
             .Where(d => d.Status == DiveSiteStatus.Published)
