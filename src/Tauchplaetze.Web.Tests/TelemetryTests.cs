@@ -18,7 +18,7 @@ public class TelemetryTests
             .AddSource(queue.Name, http.Name)
             .SetSampler(new AlwaysOnSampler())
             .AddProcessor(new WithoutStorageSpans())
-            .AddProcessor(new SimpleActivityExportProcessor(new Collecting(exported)))
+            .AddProcessor(new SimpleActivityExportProcessor(new Collecting(exported, queue, http)))
             .Build();
 
         // Act
@@ -50,7 +50,7 @@ public class TelemetryTests
             .AddSource(hub.Name, components.Name, web.Name, sql.Name)
             .SetSampler(new AlwaysOnSampler())
             .AddProcessor(new WithoutCircuitSpans())
-            .AddProcessor(new SimpleActivityExportProcessor(new Collecting(exported)))
+            .AddProcessor(new SimpleActivityExportProcessor(new Collecting(exported, hub, components, web, sql)))
             .Build();
 
         // Act
@@ -89,7 +89,7 @@ public class TelemetryTests
             .AddSource(web.Name, sql.Name)
             .SetSampler(new AlwaysOnSampler())
             .AddProcessor(new WithoutBotSubSpans())
-            .AddProcessor(new SimpleActivityExportProcessor(new Collecting(exported)))
+            .AddProcessor(new SimpleActivityExportProcessor(new Collecting(exported, web, sql)))
             .Build();
 
         // Act
@@ -125,7 +125,7 @@ public class TelemetryTests
             .AddSource(sql.Name)
             .SetSampler(new AlwaysOnSampler())
             .AddProcessor(new WithoutSqlText())
-            .AddProcessor(new SimpleActivityExportProcessor(new CollectingTags(tags)))
+            .AddProcessor(new SimpleActivityExportProcessor(new CollectingTags(tags, sql)))
             .Build();
 
         // Act
@@ -140,26 +140,36 @@ public class TelemetryTests
         Assert.Equal([new("db.query.summary", "SELECT [DiveSites]")], tags);
     }
 
-    private sealed class Collecting(List<string> names) : BaseExporter<Activity>
+    /// <remarks>
+    /// Nimmt nur Spans der eigenen Quellen. Die Namen der Quellen gelten im ganzen Prozess:
+    /// Parallel laufende Tests mit echten Requests erzeugen sonst Spans in derselben Liste.
+    /// </remarks>
+    private sealed class Collecting(List<string> names, params ActivitySource[] sources) : BaseExporter<Activity>
     {
         public override ExportResult Export(in Batch<Activity> batch)
         {
             foreach (var activity in batch)
             {
-                names.Add(activity.DisplayName);
+                if (sources.Contains(activity.Source))
+                {
+                    names.Add(activity.DisplayName);
+                }
             }
 
             return ExportResult.Success;
         }
     }
 
-    private sealed class CollectingTags(List<KeyValuePair<string, object?>> tags) : BaseExporter<Activity>
+    private sealed class CollectingTags(List<KeyValuePair<string, object?>> tags, ActivitySource source) : BaseExporter<Activity>
     {
         public override ExportResult Export(in Batch<Activity> batch)
         {
             foreach (var activity in batch)
             {
-                tags.AddRange(activity.TagObjects);
+                if (activity.Source == source)
+                {
+                    tags.AddRange(activity.TagObjects);
+                }
             }
 
             return ExportResult.Success;
