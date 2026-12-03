@@ -444,7 +444,7 @@ Zusätzliche Felder am Benutzer:
 |---|---|---|
 | `DisplayName` | string(60) | Pseudonym erlaubt, eindeutig |
 | `ShowNamePublicly` | bool | Einwilligung, den Anzeigenamen öffentlich in der History und bei Meldungen zu zeigen. Standard `false` |
-| `PreferredCulture` | string(2) | Sprache des CMS und der Mails |
+| `PreferredCulture` | string(2) | Sprache des CMS und der Mails, Ziel von `/`. Ändert sich im Profil und beim Sprachwechsel im Kopf der Seite |
 | `BlockedAt`, `BlockedBy` | optional | Konto gesperrt |
 | `CreatedAt` | DateTimeOffset, optional | Registrierung oder Anlage. Leer bei Konten vor dem 19.10.2026 |
 | `LastSignInAt` | DateTimeOffset, optional | Letzte erfolgreiche Anmeldung, gesetzt von `SignIn`. Ohne IP-Adresse und Gerät |

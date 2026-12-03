@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using System.Net;
+using System.Text.RegularExpressions;
 using Tauchplaetze.Core.Features.Accounts;
 using Tauchplaetze.Core.Features.Accounts.Commands;
 using Tauchplaetze.Core.Features.Accounts.Queries;
@@ -156,6 +157,42 @@ public class AccountPageTests : IClassFixture<WebApp>
 
         // Assert
         Assert.Equal(expected, target);
+    }
+
+    [Fact]
+    public async Task Die_gewaehlte_Sprache_gilt_beim_naechsten_Besuch_statt_der_Sprache_des_Browsers()
+    {
+        // Arrange
+        using var browser = app.Browser();
+        browser.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en-US");
+        using var _ = await SignIn(browser, "/en/account/sign-in", "richtiges-passwort");
+        app.SignedIn.Answer = query => new SignedInAccount(query.UserId, "Anna", app.SetCulture.LastQuery?.Culture ?? "en", ["Contributor"]);
+        var page = await browser.GetStringAsync("/en/dive-sites", TestContext.Current.CancellationToken);
+        var link = WebUtility.HtmlDecode(Regex.Match(page, "href=\"(/de/account/language[^\"]*)\"").Groups[1].Value);
+
+        // Act
+        using var switched = await browser.GetAsync(link, TestContext.Current.CancellationToken);
+        using var visit = await browser.GetAsync("/", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal("/de/tauchplaetze", switched.Headers.Location?.OriginalString);
+        Assert.Equal(new SetPreferredCultureCommand("user-1", "de"), app.SetCulture.LastQuery);
+        Assert.Equal("/de", visit.Headers.Location?.OriginalString);
+        app.MirrorSignIn();
+    }
+
+    [Fact]
+    public async Task Ohne_Anmeldung_fuehrt_der_Sprachwechsel_direkt_auf_die_Seite()
+    {
+        // Arrange
+        using var browser = app.Browser();
+
+        // Act
+        var page = await browser.GetStringAsync("/en/dive-sites", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Contains("href=\"/de/tauchplaetze\"", page);
+        Assert.DoesNotContain("/account/language", page);
     }
 
     private static Task<HttpResponseMessage> SignIn(HttpClient browser, string path, string password) =>

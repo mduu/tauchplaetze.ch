@@ -90,6 +90,8 @@ public sealed class WebApp : WebApplicationFactory<Program>
 
     public FakeQuery<RegisterCommand, AccountResult> Register { get; } = new(_ => new AccountResult([]));
 
+    public FakeQuery<SetPreferredCultureCommand, Unit> SetCulture { get; } = new(_ => Unit.Value);
+
     public FakeQuery<GetPersonalDataQuery, PersonalData?> PersonalData { get; } = new(_ => null);
 
     public FakeQuery<GetDiveSitesForEditingQuery, IReadOnlyList<EditableDiveSite>> SitesForEditing { get; } = new(_ => []);
@@ -185,6 +187,7 @@ public sealed class WebApp : WebApplicationFactory<Program>
             services.Replace(ServiceDescriptor.Singleton<ICommandHandler<SignInCommand, SignInOutcome>>(SignIn));
             services.Replace(ServiceDescriptor.Singleton<ICommandHandler<SendContactMessageCommand, ContactResult>>(Contact));
             services.Replace(ServiceDescriptor.Singleton<ICommandHandler<RegisterCommand, AccountResult>>(Register));
+            services.Replace(ServiceDescriptor.Singleton<ICommandHandler<SetPreferredCultureCommand, Unit>>(SetCulture));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetPersonalDataQuery, PersonalData?>>(PersonalData));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetMyProposalsQuery, IReadOnlyList<MyProposal>>>(MyProposals));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetDiveSitesForEditingQuery, IReadOnlyList<EditableDiveSite>>>(SitesForEditing));

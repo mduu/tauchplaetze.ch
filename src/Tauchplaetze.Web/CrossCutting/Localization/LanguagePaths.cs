@@ -1,7 +1,13 @@
+using Tauchplaetze.Web.Features.Accounts;
+
 namespace Tauchplaetze.Web.CrossCutting.Localization;
 
 internal static class LanguagePaths
 {
+    /// <summary>Link im Sprachwechsel. Bei einer angemeldeten Person führt er über das Profil, damit die Sprache beim nächsten Besuch gilt.</summary>
+    public static string Link(string relativePath, string language, bool signedIn) =>
+        signedIn ? AccountPaths.Language(language, Switch(relativePath, language)) : Switch(relativePath, language);
+
     /// <summary>Dieselbe Seite in einer anderen Sprache. Ohne Sprachpräfix führt der Link auf die Startseite der Sprache.</summary>
     /// <remarks>
     /// Das Segment nach der Sprache wird übersetzt (`/de/tauchplaetze/x` → `/fr/sites-de-plongee/x`). Der Slug bleibt.

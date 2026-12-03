@@ -1,5 +1,26 @@
 [
   {
+    "date": "2026-12-03",
+    "texts": {
+      "de": {
+        "title": "Gewählte Sprache bleibt",
+        "text": "Wer angemeldet ist und die Sprache wechselt, sieht die Seite beim nächsten Besuch wieder in dieser Sprache, auch wenn der Browser eine andere eingestellt hat."
+      },
+      "en": {
+        "title": "Chosen language stays",
+        "text": "Signed-in visitors who change the language see the site in that language on their next visit, even if their browser uses another one."
+      },
+      "fr": {
+        "title": "La langue choisie reste",
+        "text": "Les personnes connectées qui changent de langue retrouvent le site dans cette langue à la visite suivante, même si leur navigateur en utilise une autre."
+      },
+      "it": {
+        "title": "La lingua scelta resta",
+        "text": "Chi ha effettuato l'accesso e cambia lingua ritrova il sito in quella lingua alla visita successiva, anche se il browser ne usa un'altra."
+      }
+    }
+  },
+  {
     "date": "2026-12-02",
     "texts": {
       "de": {

@@ -27,6 +27,7 @@ public static class CommandCacheEviction
         typeof(RequestPasswordResetCommand),
         typeof(SendPasswordResetCommand),
         typeof(ResetPasswordCommand),
+        typeof(SetPreferredCultureCommand),
         typeof(DeleteUnconfirmedAccountsCommand),
         typeof(SendContactMessageCommand),
         typeof(StartForecastRunCommand),

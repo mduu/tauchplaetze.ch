@@ -91,6 +91,17 @@ internal static class AccountCookie
 
     public static string? UserId(ClaimsPrincipal user) => user.FindFirstValue(ClaimTypes.NameIdentifier);
 
+    /// <summary>Sprache aus dem Profil der angemeldeten Person. null: nicht angemeldet.</summary>
+    public static string? Culture(ClaimsPrincipal user) => user.FindFirstValue(CultureClaim);
+
+    /// <summary>Schreibt das Cookie mit einer anderen Sprache neu. Name und Rollen bleiben.</summary>
+    public static Task ChangeCulture(HttpContext context, string language) =>
+        SignIn(context, new SignedInAccount(
+            UserId(context.User)!,
+            context.User.FindFirstValue(ClaimTypes.Name) ?? "",
+            language,
+            [.. context.User.FindAll(ClaimTypes.Role).Select(role => role.Value)]));
+
     /// <summary>Nur lokale Pfade als Ziel nach der Anmeldung. Ein fremder Host wäre eine offene Weiterleitung.</summary>
     public static string SafeReturnUrl(string? returnUrl, string fallback) =>
         returnUrl is { Length: > 1 } && returnUrl[0] == '/' && returnUrl[1] != '/' && returnUrl[1] != '\\' ? returnUrl : fallback;
@@ -120,6 +131,9 @@ internal static class AccountPaths
     public static string Delete(string language) => $"/{language}/account/delete";
 
     public static string SignOut(string language) => $"/{language}/account/sign-out";
+
+    /// <summary>Wechselt auf die Sprache und merkt sie sich im Profil. Danach weiter auf <paramref name="returnUrl"/>.</summary>
+    public static string Language(string language, string returnUrl) => $"/{language}/account/language?returnUrl={Uri.EscapeDataString(returnUrl)}";
 
     public static string ConfirmTemplate(string language) => $"/{language}/account/confirm?user={{user}}&token={{token}}";
 
