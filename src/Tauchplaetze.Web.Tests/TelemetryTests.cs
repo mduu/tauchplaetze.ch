@@ -140,10 +140,7 @@ public class TelemetryTests
         Assert.Equal([new("db.query.summary", "SELECT [DiveSites]")], tags);
     }
 
-    /// <remarks>
-    /// Nimmt nur Spans der eigenen Quellen. Die Namen der Quellen gelten im ganzen Prozess:
-    /// Parallel laufende Tests mit echten Requests erzeugen sonst Spans in derselben Liste.
-    /// </remarks>
+    /// <remarks>Quellnamen gelten im ganzen Prozess: Ohne Filter landen Spans paralleler Tests in der Liste.</remarks>
     private sealed class Collecting(List<string> names, params ActivitySource[] sources) : BaseExporter<Activity>
     {
         public override ExportResult Export(in Batch<Activity> batch)

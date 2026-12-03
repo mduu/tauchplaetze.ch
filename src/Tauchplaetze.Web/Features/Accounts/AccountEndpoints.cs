@@ -14,8 +14,8 @@ internal static class AccountEndpoints
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     /// <remarks>
-    /// Der Sprachwechsel ist ein GET mit Seiteneffekt: Er ist ein Link im Kopf jeder Seite. Er ändert nur die Sprache der eigenen Person,
-    /// und das Cookie geht wegen SameSite=Lax bei fremden Seiten nur mit einem Klick mit.
+    /// Der Sprachwechsel ist ein GET mit Seiteneffekt, weil er ein Link im Kopf jeder Seite ist (Entscheid Marc, 03.12.2026).
+    /// Eine fremde Seite kann ihn auslösen, ändert damit aber nur die Sprache der eigenen Person.
     /// </remarks>
     public static IEndpointRouteBuilder MapAccountEndpoints(this IEndpointRouteBuilder endpoints)
     {

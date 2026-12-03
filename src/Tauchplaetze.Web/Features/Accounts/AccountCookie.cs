@@ -102,9 +102,12 @@ internal static class AccountCookie
             language,
             [.. context.User.FindAll(ClaimTypes.Role).Select(role => role.Value)]));
 
-    /// <summary>Nur lokale Pfade als Ziel nach der Anmeldung. Ein fremder Host wäre eine offene Weiterleitung.</summary>
+    /// <summary>
+    /// Nur lokale Pfade als Ziel nach der Anmeldung oder dem Sprachwechsel. Ein fremder Host wäre eine offene Weiterleitung.
+    /// Browser entfernen Steuerzeichen aus der Adresse: `/\t/host` würde zu `//host`.
+    /// </summary>
     public static string SafeReturnUrl(string? returnUrl, string fallback) =>
-        returnUrl is { Length: > 1 } && returnUrl[0] == '/' && returnUrl[1] != '/' && returnUrl[1] != '\\' ? returnUrl : fallback;
+        returnUrl is { Length: > 1 } && returnUrl[0] == '/' && returnUrl[1] != '/' && returnUrl[1] != '\\' && !returnUrl.Any(char.IsControl) ? returnUrl : fallback;
 
     private static string LanguageOf(HttpContext context)
     {

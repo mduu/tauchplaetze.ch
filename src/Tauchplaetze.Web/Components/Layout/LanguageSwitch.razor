@@ -11,7 +11,7 @@
         {
             <li>
                 <a href="@LinkFor(language)"
-                   data-enhance-nav="@(signedIn ? "false" : null)"
+                   data-enhance-nav="@(SignedIn ? "false" : null)"
                    hreflang="@language"
                    lang="@language"
                    aria-current="@(language == Current ? "true" : null)">
@@ -26,13 +26,9 @@
 @code {
     private static string Current => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
-    [CascadingParameter]
-    private Task<AuthenticationState>? Authentication { get; set; }
+    /// <summary>Angemeldet: Der Wechsel speichert die Sprache im Profil.</summary>
+    [Parameter]
+    public bool SignedIn { get; set; }
 
-    private bool signedIn;
-
-    protected override async Task OnParametersSetAsync() =>
-        signedIn = Authentication is not null && (await Authentication).User.Identity?.IsAuthenticated == true;
-
-    private string LinkFor(string language) => LanguagePaths.Link(Navigation.ToBaseRelativePath(Navigation.Uri), language, signedIn);
+    private string LinkFor(string language) => LanguagePaths.Link(Navigation.ToBaseRelativePath(Navigation.Uri), language, SignedIn);
 }

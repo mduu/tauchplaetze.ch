@@ -22,8 +22,8 @@
         <div class="site-menu-languages" role="group" aria-label="@L["Language_Choose"]">
             @foreach (var language in Languages.All)
             {
-                <a href="@LanguagePaths.Link(Navigation.ToBaseRelativePath(Navigation.Uri), language, signedIn)"
-                   data-enhance-nav="@(signedIn ? "false" : null)"
+                <a href="@LanguagePaths.Link(Navigation.ToBaseRelativePath(Navigation.Uri), language, SignedIn)"
+                   data-enhance-nav="@(SignedIn ? "false" : null)"
                    hreflang="@language"
                    lang="@language"
                    aria-current="@(language == Current ? "true" : null)">@language.ToUpperInvariant() <span class="visually-hidden">@L[$"Language_{language}"]</span></a>
@@ -36,13 +36,9 @@
     [Parameter]
     public DataHealth Health { get; set; } = DataHealth.Unknown;
 
-    [CascadingParameter]
-    private Task<AuthenticationState>? Authentication { get; set; }
-
-    private bool signedIn;
+    /// <summary>Angemeldet: Der Wechsel speichert die Sprache im Profil.</summary>
+    [Parameter]
+    public bool SignedIn { get; set; }
 
     private static string Current => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-
-    protected override async Task OnParametersSetAsync() =>
-        signedIn = Authentication is not null && (await Authentication).User.Identity?.IsAuthenticated == true;
 }

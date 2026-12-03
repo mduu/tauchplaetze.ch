@@ -30,12 +30,8 @@
     <Content Include="TestData/**/*.html" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!--
-    Altes Async-Verhalten von SqlClient. Lokal läuft SQL Server als amd64-Image emuliert auf arm64.
-    Unter Last nach einem sauberen Build meldete SqlClient sonst Timeouts nach unter 1 s («Unknown error 258»),
-    in 3 von 5 Läufen. Mit dem Schalter 0 von 4 (02.12.2026).
-  -->
-  <ItemGroup>
+  <!-- Altes Async-Verhalten von SqlClient, nur auf arm64: Der emulierte SQL Server (amd64-Image) löste sonst falsche Timeouts aus («Unknown error 258»). -->
+  <ItemGroup Condition="'$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">
     <RuntimeHostConfigurationOption Include="Switch.Microsoft.Data.SqlClient.UseCompatibilityAsyncBehaviour" Value="true" />
   </ItemGroup>
 

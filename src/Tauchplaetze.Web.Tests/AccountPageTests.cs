@@ -21,6 +21,7 @@ public class AccountPageTests : IClassFixture<WebApp>
             : new SignInOutcome(SignInStatus.Failed);
         app.PersonalData.Answer = _ => new PersonalData("anna@example.org", "Anna", false, "de", ["Contributor"], true, null, [], []);
         app.PersonalData.Yields = true;
+        app.MirrorSignIn();
     }
 
     [Fact]
@@ -149,8 +150,10 @@ public class AccountPageTests : IClassFixture<WebApp>
     [InlineData("https://boese.example/", "/de")]
     [InlineData("//boese.example/", "/de")]
     [InlineData("/\\boese.example", "/de")]
+    [InlineData("/\t/boese.example", "/de")]
+    [InlineData("/\n/boese.example", "/de")]
     [InlineData(null, "/de")]
-    public void Nach_der_Anmeldung_geht_es_nur_auf_lokale_Pfade(string? returnUrl, string expected)
+    public void Nach_der_Anmeldung_und_dem_Sprachwechsel_geht_es_nur_auf_lokale_Pfade(string? returnUrl, string expected)
     {
         // Act
         var target = AccountCookie.SafeReturnUrl(returnUrl, "/de");
@@ -178,7 +181,6 @@ public class AccountPageTests : IClassFixture<WebApp>
         Assert.Equal("/de/tauchplaetze", switched.Headers.Location?.OriginalString);
         Assert.Equal(new SetPreferredCultureCommand("user-1", "de"), app.SetCulture.LastQuery);
         Assert.Equal("/de", visit.Headers.Location?.OriginalString);
-        app.MirrorSignIn();
     }
 
     [Fact]

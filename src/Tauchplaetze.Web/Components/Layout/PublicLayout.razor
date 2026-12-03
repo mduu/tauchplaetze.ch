@@ -24,10 +24,10 @@
         <div class="tools-wide">
             <InfoMenu Health="health" />
             <UserMenu />
-            <LanguageSwitch />
+            <LanguageSwitch SignedIn="signedIn" />
         </div>
         <div class="tools-narrow">
-            <SiteMenu Health="health" />
+            <SiteMenu Health="health" SignedIn="signedIn" />
         </div>
     </div>
 </header>
@@ -60,8 +60,14 @@
 
     private DataHealth health = DataHealth.Unknown;
 
+    [CascadingParameter]
+    private Task<AuthenticationState>? Authentication { get; set; }
+
+    private bool signedIn;
+
     protected override async Task OnInitializedAsync()
     {
+        signedIn = Authentication is not null && (await Authentication).User.Identity?.IsAuthenticated == true;
         try
         {
             health = await Cache.GetOrCreateAsync(nameof(GetDataHealthQuery), async entry =>
