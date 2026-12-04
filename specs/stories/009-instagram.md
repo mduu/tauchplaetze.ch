@@ -1,6 +1,6 @@
 # Story 009: Instagram mit dem besten Platz des Tages
 
-**Status:** 🚧 umgesetzt. Konto, App im Meta-Entwicklerportal und Token im Key Vault bestehen (04.12.2026). Offen: Infra-Deploy mit `instagramEnabled=true`.
+**Status:** ✅ umgesetzt und in Betrieb. Die ersten Posts (Story und Ausblick) erschienen am 04.12.2026.
 
 ## Ziel
 
@@ -53,4 +53,4 @@ Nachgezogen: `specs/datastructure.md` (`SocialPosts`, `ChannelsAllowed`), `specs
 
 ## Neuigkeit
 
-Eintrag «tauchplaetze.ch auf Instagram» im Echolot mit dem Link im Fuss (04.12.2026). Mit dem ersten automatischen Post ein zweiter Eintrag.
+Eintrag «tauchplaetze.ch auf Instagram» im Echolot mit dem Link im Fuss, der täglichen Story und dem Ausblick am Freitag (04.12.2026).
