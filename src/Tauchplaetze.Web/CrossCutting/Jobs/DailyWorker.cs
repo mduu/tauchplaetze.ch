@@ -2,7 +2,7 @@ using Tauchplaetze.Core.Features.Jobs;
 
 namespace Tauchplaetze.Web.CrossCutting.Jobs;
 
-/// <summary>Startet täglich zu den Lokalzeiten <paramref name="runAt"/> (Schweiz) einen Command. Ein Fehler landet im Log, der nächste Tag läuft trotzdem.</summary>
+/// <summary>Startet täglich zu den Lokalzeiten <paramref name="runAt"/> (Schweiz) einen Command. Ein Fehler landet im Log, der nächste Termin läuft trotzdem.</summary>
 internal abstract class DailyWorker(JobName job, IReadOnlyList<TimeOnly> runAt, JobRunner runner, TimeProvider time, ILogger logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

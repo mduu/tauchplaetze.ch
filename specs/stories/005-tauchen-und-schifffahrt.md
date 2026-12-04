@@ -45,9 +45,9 @@ Daten und Import: `data-sources.md`, «Schifffahrt». Entität: `ShippingFeature
 | Punkt | Nächster Schritt |
 |---|---|
 | **Ort des Textes:** eigene Seite `/de/schifffahrt` (Entscheid Marc, 27.11.2026). | erledigt |
-| **Wortlaut** des Textes. Der SUSV begrüsst den Verweis auf die BSV und auf die Eigenverantwortung. Er ergänzt: Viele lokale Sonderregeln sind nirgends zusammengefasst. Wer zum ersten Mal an einem Platz taucht, fragt vorher bei einem Club oder Tauchgeschäft am Ort. | Diesen Punkt in den Text aufnehmen. Den übrigen Wortlaut ändert nur ein Vorschlag (Entscheid Marc, 04.12.2026). |
+| **Wortlaut** des Textes. Der SUSV begrüsst den Verweis auf die BSV und auf die Eigenverantwortung. Er ergänzt: Viele lokale Sonderregeln sind nirgends zusammengefasst. Wer zum ersten Mal an einem Platz taucht, fragt vorher bei einem Club oder Tauchgeschäft am Ort. | erledigt: Der Text nennt Club und Tauchgeschäft am Ort. Den übrigen Wortlaut ändert nur ein Vorschlag (Entscheid Marc, 04.12.2026). |
 | **BSV und BAV-Daten:** geprüft am 27.11.2026 (siehe oben und `data-sources.md`, «Schifffahrt»). | erledigt |
-| **Jede Schiffshaltestelle eine bewilligte Landungsstelle?** Der Datensatz des BAV kennt keine Saison und keine Bedarfshalte. Die Karte zeigt alle gültigen Schiffshaltestellen. | Mit dem SUSV klären, ob das passt. |
+| **Jede Schiffshaltestelle eine bewilligte Landungsstelle?** Der Datensatz des BAV kennt keine Saison und keine Bedarfshalte. Die Karte zeigt alle gültigen Schiffshaltestellen. | Offene Frage an den SUSV, ohne Einfluss auf den Abschluss der Story. |
 | **Grenzgewässer:** Landungsstellen im Ausland (Bodensee, Genfersee, Lago Maggiore, Luganersee) fehlen im Datensatz des BAV. | Offen. |
 
 Hängt von keiner anderen Story ab. Der Text verlinkt auf «Partner» (Story 001).

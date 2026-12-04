@@ -44,7 +44,7 @@ Farben und Schriften wie die App und die Widgets (Story 008): Fläche `--color-b
 - **Flüsse:** ohne Querschnitt und ohne Sprungschicht. Durchmischte Seen zeigen «durchmischt», fehlende Daten «nicht bestimmt».
 - **Nie doppelt** (Entscheid Marc, 04.12.2026): Der Job reserviert den Post in `SocialPosts`, bevor er sendet. Scheitert ein Schritt vor dem Veröffentlichen (Bild speichern, Container anlegen), gibt er die Reservierung frei, und der Termin um 13:30 holt den Post nach. Scheitert `media_publish` selbst, ist offen, ob der Post erschien. Die Reservierung bleibt, der Post fällt dann lieber aus. Kein Retry innerhalb eines Laufs. Die übrigen Posts des Laufs versucht der Job trotzdem. Ein Fehler blockiert nie die Prognose.
 - **Grenzen der API:** einige Dutzend Posts pro Tag. Mit höchstens zwei Posts pro Tag kein Thema.
-- **Kosten:** ein Bild pro Tag in Blob Storage, ein bis zwei Aufrufe pro Tag bei Instagram. Praktisch keine.
+- **Kosten:** ein bis zwei Bilder pro Tag in Blob Storage (nach 14 Tagen gelöscht), pro Post rund vier Calls bei Instagram plus Abfragen des Status. Praktisch keine.
 - **Datenquellen:** Die Werte stammen aus unserer Prognose. Wo eine Quelle eine Angabe verlangt (etwa Alplakes), gehört sie in den Bildtext.
 
 ## Specs

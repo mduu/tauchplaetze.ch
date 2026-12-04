@@ -432,7 +432,6 @@ public class ArchitectureTests
             null => "?",
         };
 
-    /// <summary>Flags, die über die Veröffentlichung von Inhalten Dritter entscheiden (Rechte, Zustimmung). Jedes braucht einen Test.</summary>
     private static readonly string[] ConsentFlags = ["RightsConfirmed", "ChannelsAllowed"];
 
     private static List<string> UntestedFlags(IEnumerable<string> sources, IReadOnlyList<string> flags)

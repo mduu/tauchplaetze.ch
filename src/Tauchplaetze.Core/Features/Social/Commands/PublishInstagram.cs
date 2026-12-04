@@ -268,8 +268,7 @@ internal class PublishInstagramHandler(
                 visibility is null ? null : string.Format(culture, texts.VisibilityValue, visibility),
                 !pick.Site.HasDepthProfile ? null
                     : Thermocline(pick.Site) is { } range ? string.Format(culture, texts.ThermoclineValue, range)
-                    : pick.Site.ThermoclineUndetermined ? texts.ThermoclineUndetermined
-                    : texts.ShortReasons.GetValueOrDefault(ReasonCode.MixedLake, texts.Mixed),
+                    : NoThermocline(pick.Site, texts),
             };
             rows.Add(new WeekendRow(pick.Site.DiveIndex, pick.Site.Name, Place(pick.Site), string.Join(" · ", details.OfType<string>()), Weekday(pick.Date, culture)));
         }
@@ -322,8 +321,9 @@ internal class PublishInstagramHandler(
             ? new ImageThermocline(true, string.Format(culture, texts.Thermocline, Metres(top), Metres(bottom)), texts.BelowClearer)
             : new ImageThermocline(false, NoThermocline(site, texts), null);
 
-    /// <summary>Ohne Band: nicht bestimmt (Daten fehlen) oder durchmischt (keine Schichtung).</summary>
-    private static string NoThermocline(RankedSite site, SocialTexts texts) => site.ThermoclineUndetermined ? texts.ThermoclineUndetermined : texts.Mixed;
+    /// <summary>Ohne Band: nicht bestimmt (Daten fehlen) oder durchmischt (keine Schichtung), kurz wie im Ausblick.</summary>
+    private static string NoThermocline(RankedSite site, SocialTexts texts) =>
+        site.ThermoclineUndetermined ? texts.ThermoclineUndetermined : texts.ShortReasons.GetValueOrDefault(ReasonCode.MixedLake, texts.Mixed);
 
     private static string? Thermocline(RankedSite site) =>
         site is { ThermoclineTop: { } top, ThermoclineBottom: { } bottom } ? $"{Metres(top)}–{Metres(bottom)} m" : null;

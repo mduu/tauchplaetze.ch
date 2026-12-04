@@ -5,7 +5,6 @@ namespace Tauchplaetze.Web.CrossCutting.Localization;
 /// <summary>Übersetzte Pfadsegmente der öffentlichen Seiten (`i18n.md`, «URLs und Kultur»).</summary>
 internal static class PublicRoutes
 {
-    /// <summary>Das Konto von tauchplaetze.ch auf Instagram (Story 009).</summary>
     public const string Instagram = "https://www.instagram.com/tauchplaetze.ch/";
 
     public static readonly IReadOnlyDictionary<string, string> DiveSites = PublicPaths.DiveSites;

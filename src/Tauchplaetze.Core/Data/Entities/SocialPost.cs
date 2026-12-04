@@ -19,7 +19,7 @@ internal class SocialPost
     /// <summary>ID des Posts bei Instagram. <c>null</c>: reserviert, aber nicht sicher erschienen. Der Job versucht ihn nie ein zweites Mal.</summary>
     public string? ExternalId { get; set; }
 
-    /// <summary>Zeitpunkt der Reservierung vor dem Senden.</summary>
+    /// <summary>Zeitpunkt der Reservierung, kurz vor dem Senden. Der Name bleibt, die Abweichung beträgt Sekunden.</summary>
     public DateTimeOffset PostedAt { get; set; }
 }
 

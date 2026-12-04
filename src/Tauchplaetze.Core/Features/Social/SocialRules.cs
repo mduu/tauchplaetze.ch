@@ -14,7 +14,6 @@ public static class SocialRules
     public static RankedSite? StoryPick(BestSites day) =>
         day.Ranking.FirstOrDefault() is { } best && best.DiveIndex >= MinIndex ? best : null;
 
-    /// <summary>Am Freitag gibt es den Ausblick auf Samstag und Sonntag.</summary>
     public static bool IsWeekendPostDay(DateOnly today) => today.DayOfWeek == DayOfWeek.Friday;
 
     /// <summary>

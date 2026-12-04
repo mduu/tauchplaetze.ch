@@ -319,14 +319,32 @@ internal class SocialImageRenderer(SocialFonts fonts)
         }
 
         lines.Add(line);
+        if (lines.Count > maxLines)
+        {
+            lines = [.. lines.Take(maxLines - 1), Ellipsis(lines[maxLines - 1], font, width)];
+        }
+
         var y = baseline;
-        foreach (var l in lines.Take(maxLines))
+        foreach (var l in lines)
         {
             DrawText(canvas, l, x, y, typeface, size, color);
             y += size * 1.05f;
         }
 
         return y;
+    }
+
+    /// <summary>Kürzt die letzte sichtbare Zeile so, dass «…» noch Platz hat.</summary>
+    private static string Ellipsis(string line, SKFont font, float width)
+    {
+        var text = line;
+        while (text.Length > 0 && font.MeasureText(text + " …") > width)
+        {
+            var space = text.LastIndexOf(' ');
+            text = space > 0 ? text[..space] : "";
+        }
+
+        return text.Length == 0 ? "…" : text + " …";
     }
 
     /// <summary>Verkleinert die Schrift, bis der Text in die Breite passt.</summary>
