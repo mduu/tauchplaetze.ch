@@ -13,16 +13,17 @@ internal record StoryImage(
     IReadOnlyList<ImageValue> Values,
     ImageThermocline Thermocline,
     string Reasons,
+    string Sources,
     string Footer);
 
 /// <summary>Ein Wert neben dem Index. <paramref name="Signal"/>: in der Farbe der Sprungschicht.</summary>
 internal record ImageValue(string Label, string Value, bool Signal = false);
 
-/// <summary>Querschnitt: das Band der Sprungschicht (in Metern) oder nur ein Text.</summary>
-internal record ImageThermocline(decimal? Top, decimal? Bottom, string Text, string? Below);
+/// <summary>Querschnitt: mit oder ohne Band der Sprungschicht, dazu die Beschriftung.</summary>
+internal record ImageThermocline(bool HasBand, string Text, string? Below);
 
 /// <summary>Inhalt des Feed-Posts «Ausblick aufs Wochenende».</summary>
-internal record WeekendImage(string Label, string Title, IReadOnlyList<WeekendRow> Rows, string Disclaimer);
+internal record WeekendImage(string Label, string Title, IReadOnlyList<WeekendRow> Rows, string Disclaimer, string Sources);
 
 /// <summary>Eine Karte im Ausblick.</summary>
 internal record WeekendRow(decimal Index, string Name, string Water, string Details, string Day);
@@ -71,8 +72,9 @@ internal class SocialImageRenderer(SocialFonts fonts)
         DrawHero(canvas, story);
         DrawIndexCard(canvas, story, top: 870);
         DrawCrossSection(canvas, story.Thermocline, new SKRect(Margin, 1250, Width - Margin, 1550));
-        DrawWrapped(canvas, story.Reasons, Margin, 1630, Width - 2 * Margin, fonts.Sans, 38, TextSoft, maxLines: 2);
-        DrawFooter(canvas, StoryHeight - 200, story.Footer);
+        DrawWrapped(canvas, story.Reasons, Margin, 1630, Width - 2 * Margin, fonts.Sans, 38, TextSoft, maxLines: 1);
+        DrawFooter(canvas, StoryHeight - 220, story.Footer);
+        DrawText(canvas, story.Sources, Margin, StoryHeight - 150, fonts.Sans, 24, Muted);
         return Encode(surface);
     }
 
@@ -91,8 +93,9 @@ internal class SocialImageRenderer(SocialFonts fonts)
             y += 230;
         }
 
-        DrawText(canvas, "tauchplaetze.ch", Margin, FeedHeight - 90, fonts.Display, 44, Text);
-        DrawText(canvas, weekend.Disclaimer, Width - Margin, FeedHeight - 90, fonts.Sans, 28, Muted, SKTextAlign.Right);
+        DrawText(canvas, "tauchplaetze.ch", Margin, FeedHeight - 110, fonts.Display, 44, Text);
+        DrawText(canvas, weekend.Disclaimer, Width - Margin, FeedHeight - 110, fonts.Sans, 28, Muted, SKTextAlign.Right);
+        DrawText(canvas, weekend.Sources, Margin, FeedHeight - 60, fonts.Sans, 24, Muted);
         return Encode(surface);
     }
 
@@ -171,7 +174,7 @@ internal class SocialImageRenderer(SocialFonts fonts)
         Band(Hypolimnion, 58, 140);
 
         var rockStart = area.Right - area.Width * 0.22f;
-        var hasBand = thermocline.Top is not null && thermocline.Bottom is not null;
+        var hasBand = thermocline.HasBand;
         if (hasBand)
         {
             paint.Color = Signal.WithAlpha(36);

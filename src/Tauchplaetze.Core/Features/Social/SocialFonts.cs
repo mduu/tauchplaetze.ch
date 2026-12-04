@@ -9,13 +9,19 @@ namespace Tauchplaetze.Core.Features.Social;
 /// </summary>
 internal sealed class SocialFonts : IDisposable
 {
+    /// <summary>Die Dateien in <c>Fonts/</c>: Display, Mono, Sans, Sans SemiBold.</summary>
+    public static readonly string[] Files = ["BricolageGrotesque-ExtraBold.ttf", "IBMPlexMono-Regular.ttf", "IBMPlexSans-Regular.ttf", "IBMPlexSans-SemiBold.ttf"];
+
     public SocialFonts(ILogger<SocialFonts> logger)
     {
-        Display = Load("BricolageGrotesque-ExtraBold.ttf", logger);
-        Mono = Load("IBMPlexMono-Regular.ttf", logger);
-        Sans = Load("IBMPlexSans-Regular.ttf", logger);
-        SansBold = Load("IBMPlexSans-SemiBold.ttf", logger);
+        Display = Load(Files[0], logger);
+        Mono = Load(Files[1], logger);
+        Sans = Load(Files[2], logger);
+        SansBold = Load(Files[3], logger);
     }
+
+    /// <summary>Name der eingebetteten Ressource (<c>LogicalName</c> in der <c>.csproj</c>).</summary>
+    public static string ResourceName(string file) => $"Social.Fonts.{file}";
 
     /// <summary>Bricolage Grotesque ExtraBold: Namen und Zahlen.</summary>
     public SKTypeface Display { get; }
@@ -31,15 +37,15 @@ internal sealed class SocialFonts : IDisposable
 
     public void Dispose()
     {
-        Display.Dispose();
-        Mono.Dispose();
-        Sans.Dispose();
-        SansBold.Dispose();
+        foreach (var typeface in new[] { Display, Mono, Sans, SansBold }.Where(t => t != SKTypeface.Default).Distinct())
+        {
+            typeface.Dispose();
+        }
     }
 
     private static SKTypeface Load(string file, ILogger logger)
     {
-        using var stream = typeof(SocialFonts).Assembly.GetManifestResourceStream($"Social.Fonts.{file}");
+        using var stream = typeof(SocialFonts).Assembly.GetManifestResourceStream(ResourceName(file));
         if (stream is not null && SKTypeface.FromStream(stream) is { } typeface)
         {
             return typeface;

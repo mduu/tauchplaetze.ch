@@ -221,6 +221,7 @@ Ein Post auf Instagram (Story 009). Ein zweiter Lauf am selben Tag postet nichts
 | `Date` | date | Tag des Posts (Schweiz). Unique mit `Kind` |
 | `Kind` | enum (string(20)) | `Story` (täglich), `Weekend` (Freitag) |
 | `DiveSiteSlugs` | string(400) | Slugs der gezeigten Plätze, mit Komma |
+| `MediaId` | Guid, optional | gezeigtes Titelbild. Belegt, welches Foto mit welcher Erlaubnis erschien |
 | `ExternalId` | string(100) | ID des Posts bei Instagram |
 | `PostedAt` | datetimeoffset | |
 

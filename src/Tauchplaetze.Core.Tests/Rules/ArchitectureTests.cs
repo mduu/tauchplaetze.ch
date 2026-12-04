@@ -121,6 +121,34 @@ public class ArchitectureTests
     }
 
     [Fact]
+    public void Rechtlich_wirksame_Flags_haben_einen_Test()
+    {
+        // Arrange
+        var tests = Path.Combine(RepositorySources.Root(), "src", "Tauchplaetze.Core.Tests", "Features");
+        var sources = Directory.EnumerateFiles(tests, "*.cs", SearchOption.AllDirectories).Select(File.ReadAllText);
+
+        // Act
+        var untested = UntestedFlags(sources, ConsentFlags);
+
+        // Assert
+        Assert.True(untested.Count == 0, "Flag ohne Test (architecture.md, Testing): Ein Test muss es lesen, prüfen oder als benanntes Argument setzen, nicht nur im Seed:\n  " + string.Join("\n  ", untested));
+    }
+
+    [Fact]
+    public void Ein_Flag_nur_im_Seed_gilt_als_ungetestet()
+    {
+        // Arrange
+        const string seedOnly = "var item = new MediaItem { ChannelsAllowed = true };";
+        const string checkedFlag = "Assert.True(item.RightsConfirmed);";
+
+        // Act
+        var untested = UntestedFlags([seedOnly, checkedFlag], ["ChannelsAllowed", "RightsConfirmed"]);
+
+        // Assert
+        Assert.Equal(["ChannelsAllowed"], untested);
+    }
+
+    [Fact]
     public void Jede_Datei_in_Commands_und_Queries_enthaelt_genau_einen_passenden_Handler()
     {
         // Arrange
@@ -402,4 +430,20 @@ public class ArchitectureTests
             { } other => other.Kind().ToString(),
             null => "?",
         };
+
+    /// <summary>Flags, die über die Veröffentlichung von Inhalten Dritter entscheiden (Rechte, Zustimmung). Jedes braucht einen Test.</summary>
+    private static readonly string[] ConsentFlags = ["RightsConfirmed", "ChannelsAllowed"];
+
+    private static List<string> UntestedFlags(IEnumerable<string> sources, IReadOnlyList<string> flags)
+    {
+        var used = sources
+            .SelectMany(source => CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<IdentifierNameSyntax>())
+            .Where(id => !IsInitializerTarget(id))
+            .Select(id => id.Identifier.Text)
+            .ToHashSet(StringComparer.Ordinal);
+        return [.. flags.Where(flag => !used.Contains(flag))];
+    }
+
+    private static bool IsInitializerTarget(IdentifierNameSyntax id) =>
+        id.Parent is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } assignment && assignment.Left == id;
 }

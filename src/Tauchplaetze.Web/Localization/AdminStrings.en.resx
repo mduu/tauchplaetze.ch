@@ -204,7 +204,7 @@
   <data name="Media_Choose" xml:space="preserve"><value>Choose photos</value></data>
   <data name="Media_Uploading" xml:space="preserve"><value>Uploading …</value></data>
   <data name="Media_Uploaded" xml:space="preserve"><value>{0} photo(s) uploaded. Save the site to add them to the version.</value></data>
-  <data name="Media_Rights" xml:space="preserve"><value>I took these photos myself or own the rights to them and allow tauchplaetze.ch to show them with attribution, also in the own channels of tauchplaetze.ch such as Instagram.</value></data>
+  <data name="Media_Rights" xml:space="preserve"><value>I took these photos myself or own the rights to them and allow tauchplaetze.ch to show them with attribution, including on tauchplaetze.ch’s own channels such as Instagram.</value></data>
   <data name="Media_Photographer" xml:space="preserve"><value>Photographer</value></data>
   <data name="Media_PhotographerUrl" xml:space="preserve"><value>Photographer link</value></data>
   <data name="Media_Section" xml:space="preserve"><value>Section</value></data>
@@ -567,5 +567,5 @@
   <data name="Job_Instagram" xml:space="preserve"><value>Post to Instagram</value></data>
   <data name="Media_ChannelsAllowed" xml:space="preserve"><value>May also appear in the channels of tauchplaetze.ch (Instagram). Only with the consent of the person who took the photo.</value></data>
   <data name="JobCounter_posted" xml:space="preserve"><value>{0} posted</value></data>
-  <data name="JobCounter_skipped" xml:space="preserve"><value>{0} without post (index below 7)</value></data>
+  <data name="JobCounter_skipped" xml:space="preserve"><value>{0} without post (index too low)</value></data>
 </root>

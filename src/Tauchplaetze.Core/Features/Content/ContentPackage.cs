@@ -130,7 +130,8 @@ internal record PackagePhoto(
     string? PhotographerUrl,
     string? SourceUrl,
     int? SortOrder,
-    IReadOnlyList<PackagePhotoText> Texts);
+    IReadOnlyList<PackagePhotoText> Texts,
+    bool ChannelsAllowed = false);
 
 /// <summary>Legende und Alternativtext in einer Sprache.</summary>
 internal record PackagePhotoText(string Culture, string? Caption, string? AltText);

@@ -14,35 +14,65 @@ namespace Tauchplaetze.Core.Features.Social.Commands;
 
 /// <summary>
 /// Postet die Story «Bester Platz heute» und am Freitag den Ausblick aufs Wochenende (Story 009).
-/// Pro Tag und Art höchstens ein Post: Ein zweiter Lauf am selben Tag postet nichts mehr.
+/// Pro Tag und Art höchstens ein Post: Ein zweiter Lauf am selben Tag holt nur nach, was noch fehlt.
 /// </summary>
 public record PublishInstagramCommand(SocialTexts Texts);
 
 /// <summary>Die Texte aus den Ressourcen (Keys <c>Social_*</c> in `ForecastStrings`) in der Sprache des Kontos, mit den Platzhaltern der <c>.resx</c>.</summary>
-/// <param name="ShortReasons">Kurze Gründe nach Code, etwa «ruhig».</param>
-public record SocialTexts(
-    string Culture,
-    string StoryLabel,
-    string WeekendLabel,
-    string WeekendDays,
-    string WeekendTitle,
-    string Water,
-    string ThermoclineLabel,
-    string Wind,
-    string WindValue,
-    string Thermocline,
-    string ThermoclineUndetermined,
-    string Mixed,
-    string BelowClearer,
-    string WeekendDetails,
-    string Photo,
-    string AllSites,
-    string Disclaimer,
-    string Caption,
-    string CaptionLine,
-    IReadOnlyDictionary<ReasonCode, string> ShortReasons);
+public record SocialTexts
+{
+    public required string Culture { get; init; }
 
-/// <summary>Was der Lauf gepostet hat.</summary>
+    public required string StoryLabel { get; init; }
+
+    public required string WeekendLabel { get; init; }
+
+    public required string WeekendDays { get; init; }
+
+    public required string WeekendTitle { get; init; }
+
+    public required string WaterLabel { get; init; }
+
+    public required string VisibilityLabel { get; init; }
+
+    public required string ThermoclineLabel { get; init; }
+
+    public required string WindLabel { get; init; }
+
+    public required string WindValue { get; init; }
+
+    public required string VisibilityValue { get; init; }
+
+    public required string ThermoclineValue { get; init; }
+
+    public required string Thermocline { get; init; }
+
+    public required string ThermoclineUndetermined { get; init; }
+
+    public required string Mixed { get; init; }
+
+    public required string BelowClearer { get; init; }
+
+    public required string Photo { get; init; }
+
+    public required string AllSites { get; init; }
+
+    public required string Disclaimer { get; init; }
+
+    public required string Sources { get; init; }
+
+    public required string Caption { get; init; }
+
+    public required string CaptionLine { get; init; }
+
+    /// <summary>Meterbereich je Stufe, etwa «6–10 m». Ohne Eintrag (unbekannt) fehlt die Sicht.</summary>
+    public required IReadOnlyDictionary<VisibilityIndicator, string> Visibility { get; init; }
+
+    /// <summary>Kurze Gründe nach Code, etwa «ruhig».</summary>
+    public required IReadOnlyDictionary<ReasonCode, string> ShortReasons { get; init; }
+}
+
+/// <param name="Error">Der erste Fehler bei Instagram. Die übrigen Posts versucht der Lauf trotzdem.</param>
 public record PublishInstagramResult(int Posted, int Skipped, string? Error = null);
 
 internal class PublishInstagramHandler(
@@ -74,35 +104,48 @@ internal class PublishInstagramHandler(
         }
 
         var token = await tokens.Current(ct);
-        var posted = 0;
-        var skipped = 0;
+        var (posted, skipped) = (0, 0);
+        string? error = null;
         foreach (var kind in due)
         {
             var post = kind == SocialPostKind.Story ? await Story(command.Texts, today, ct) : await Weekend(command.Texts, today, ct);
             if (post is null)
             {
                 skipped++;
-                continue;
             }
-
-            try
+            else if (await Publish(post, kind, today, token!, ct) is { } failure)
             {
-                var url = await images.Save(today, kind, post.Jpeg, ct);
-                var id = await instagram.Publish(token!, url, kind, post.Caption, ct);
-                dbContext.SocialPosts.Add(new SocialPost { Date = today, Kind = kind, DiveSiteSlugs = string.Join(',', post.Slugs), ExternalId = id, PostedAt = time.GetUtcNow() });
-                await dbContext.SaveChangesAsync(ct);
+                error ??= failure;
+            }
+            else
+            {
                 posted++;
-                logger.LogInformation("Instagram {Kind} posted for {Sites}", kind, string.Join(',', post.Slugs));
-            }
-            catch (Exception ex) when (ex is InstagramException or HttpRequestException)
-            {
-                logger.LogWarning(ex, "Instagram {Kind} failed, next run retries", kind);
-                return new PublishInstagramResult(posted, skipped, ex.Message);
             }
         }
 
         await images.DeleteOlderThan(time.GetUtcNow(), ct);
-        return new PublishInstagramResult(posted, skipped);
+        return new PublishInstagramResult(posted, skipped, error);
+    }
+
+    private async Task<string?> Publish(RenderedPost post, SocialPostKind kind, DateOnly today, string token, CancellationToken ct)
+    {
+        try
+        {
+            var url = await images.Save(today, kind, post.Jpeg, ct);
+            var id = await instagram.Publish(token, url, kind, post.Caption, ct);
+            dbContext.SocialPosts.Add(new SocialPost
+            {
+                Date = today, Kind = kind, DiveSiteSlugs = string.Join(',', post.Slugs), MediaId = post.MediaId, ExternalId = id, PostedAt = time.GetUtcNow(),
+            });
+            await dbContext.SaveChangesAsync(ct);
+            logger.LogInformation("Instagram {Kind} posted for {Sites}", kind, string.Join(',', post.Slugs));
+            return null;
+        }
+        catch (Exception ex) when (InstagramClient.IsFailure(ex, ct))
+        {
+            logger.LogWarning(ex, "Instagram {Kind} failed, the next run time today retries", kind);
+            return ex.Message;
+        }
     }
 
     private async Task<List<SocialPostKind>> Due(DateOnly today, CancellationToken ct)
@@ -123,10 +166,16 @@ internal class PublishInstagramHandler(
 
         var culture = CultureInfo.GetCultureInfo(texts.Culture);
         var photo = await LoadHeroPhoto(site.Slug, ct);
+        var visibility = await Visibility(texts, site.Slug, today, ct);
         var values = new List<ImageValue>();
         if (site.SurfaceTemperature is { } surface)
         {
-            values.Add(new ImageValue(texts.Water, $"{surface.ToString("0.0", CultureInfo.InvariantCulture)} °C"));
+            values.Add(new ImageValue(texts.WaterLabel, $"{Number(surface)} °C"));
+        }
+
+        if (visibility is not null)
+        {
+            values.Add(new ImageValue(texts.VisibilityLabel, visibility));
         }
 
         if (Thermocline(site) is { } thermocline)
@@ -134,9 +183,9 @@ internal class PublishInstagramHandler(
             values.Add(new ImageValue(texts.ThermoclineLabel, thermocline, Signal: true));
         }
 
-        if (site.WindBeaufort is { } wind)
+        if (visibility is null && site.WindBeaufort is { } wind)
         {
-            values.Add(new ImageValue(texts.Wind, string.Format(culture, texts.WindValue, wind)));
+            values.Add(new ImageValue(texts.WindLabel, string.Format(culture, texts.WindValue, wind)));
         }
 
         var image = new StoryImage(
@@ -149,15 +198,17 @@ internal class PublishInstagramHandler(
             values,
             CrossSection(site, texts, culture),
             string.Join(" · ", site.Reasons.Select(r => texts.ShortReasons.GetValueOrDefault(r)).OfType<string>().Distinct()),
+            texts.Sources,
             texts.AllSites);
-        return new RenderedPost(renderer.Story(image), null, [site.Slug]);
+        return new RenderedPost(renderer.Story(image), null, [site.Slug], photo?.Id);
     }
 
     private async Task<RenderedPost?> Weekend(SocialTexts texts, DateOnly today, CancellationToken ct)
     {
         var saturday = today.AddDays(1);
+        var sunday = saturday.AddDays(1);
         var days = new List<BestSites>();
-        foreach (var date in new[] { saturday, saturday.AddDays(1) })
+        foreach (var date in new[] { saturday, sunday })
         {
             var day = await bestSites.Handle(new GetBestSitesQuery(texts.Culture, date), ct);
             if (day.Date == date)
@@ -174,18 +225,23 @@ internal class PublishInstagramHandler(
         }
 
         var culture = CultureInfo.GetCultureInfo(texts.Culture);
-        var sunday = saturday.AddDays(1);
+        var rows = new List<WeekendRow>();
+        foreach (var pick in picks)
+        {
+            var visibility = await Visibility(texts, pick.Site.Slug, pick.Date, ct);
+            var details = new[]
+            {
+                visibility is null ? null : string.Format(culture, texts.VisibilityValue, visibility),
+                string.Format(culture, texts.ThermoclineValue, Thermocline(pick.Site) ?? texts.ThermoclineUndetermined),
+            };
+            rows.Add(new WeekendRow(pick.Site.DiveIndex, pick.Site.Name, Place(pick.Site), string.Join(" · ", details.OfType<string>()), Weekday(pick.Date, culture)));
+        }
+
         var daysText = string.Format(culture, texts.WeekendDays, $"{Weekday(saturday, culture)} {saturday:dd.}", $"{Weekday(sunday, culture)} {sunday:dd.MM.}");
-        var rows = picks.Select(p => new WeekendRow(
-            p.Site.DiveIndex,
-            p.Site.Name,
-            Place(p.Site),
-            string.Format(culture, texts.WeekendDetails, Temperature(p.Site), Thermocline(p.Site) ?? texts.ThermoclineUndetermined),
-            Weekday(p.Date, culture))).ToList();
-        var image = new WeekendImage(string.Format(culture, texts.WeekendLabel, daysText), texts.WeekendTitle, rows, texts.Disclaimer);
-        var lines = picks.Select(p => string.Format(culture, texts.CaptionLine, Weekday(p.Date, culture), p.Site.Name, p.Site.WaterBodyName, p.Site.DiveIndex.ToString("0.0", CultureInfo.InvariantCulture)));
+        var image = new WeekendImage(string.Format(culture, texts.WeekendLabel, daysText), texts.WeekendTitle, rows, texts.Disclaimer, texts.Sources);
+        var lines = picks.Select(p => string.Format(culture, texts.CaptionLine, Weekday(p.Date, culture), p.Site.Name, p.Site.WaterBodyName, Number(p.Site.DiveIndex)));
         var caption = string.Format(culture, texts.Caption, string.Join("\n", lines));
-        return new RenderedPost(renderer.Weekend(image), caption, [.. picks.Select(p => p.Site.Slug)]);
+        return new RenderedPost(renderer.Weekend(image), caption, [.. picks.Select(p => p.Site.Slug)], null);
     }
 
     /// <summary>Das Titelbild, wenn es öffentlich ist und in den Kanälen erscheinen darf (`cms.md`, «Medien»).</summary>
@@ -200,21 +256,31 @@ internal class PublishInstagramHandler(
             return null;
         }
 
-        var width = MediaFiles.WidthsFor(hero.Width).LastOrDefault(w => w <= PhotoWidth, MediaFiles.WidthsFor(hero.Width)[0]);
+        var widths = MediaFiles.WidthsFor(hero.Width);
+        var width = widths.LastOrDefault(w => w <= PhotoWidth, widths[0]);
         var content = await media.LoadPublic(hero.Id, MediaFiles.Rendition(width), ct);
-        return content is null ? null : new HeroPhoto(content, hero.Photographer);
+        return content is null ? null : new HeroPhoto(hero.Id, content, hero.Photographer);
+    }
+
+    /// <summary>Die Stufe des Sicht-Indikators als Meterbereich, <c>null</c> wenn sie unbekannt ist.</summary>
+    private async Task<string?> Visibility(SocialTexts texts, string slug, DateOnly date, CancellationToken ct)
+    {
+        var indicator = await dbContext.DailyForecasts.AsNoTracking()
+            .Where(f => f.Date == date && dbContext.DiveSites.Any(d => d.Id == f.DiveSiteId && d.Slug == slug))
+            .Select(f => (VisibilityIndicator?)f.VisibilityIndicator)
+            .FirstOrDefaultAsync(ct);
+        return indicator is { } level ? texts.Visibility.GetValueOrDefault(level) : null;
     }
 
     private static ImageThermocline CrossSection(RankedSite site, SocialTexts texts, CultureInfo culture) =>
-        Thermocline(site) is { } range
-            ? new ImageThermocline(site.ThermoclineTop, site.ThermoclineBottom, string.Format(culture, texts.Thermocline, Metres(site.ThermoclineTop!.Value), Metres(site.ThermoclineBottom!.Value)), texts.BelowClearer)
-            : new ImageThermocline(null, null, site.ThermoclineUndetermined ? texts.ThermoclineUndetermined : texts.Mixed, null);
+        site is { ThermoclineTop: { } top, ThermoclineBottom: { } bottom }
+            ? new ImageThermocline(true, string.Format(culture, texts.Thermocline, Metres(top), Metres(bottom)), texts.BelowClearer)
+            : new ImageThermocline(false, site.ThermoclineUndetermined ? texts.ThermoclineUndetermined : texts.Mixed, null);
 
     private static string? Thermocline(RankedSite site) =>
-        site.ThermoclineTop is { } top && site.ThermoclineBottom is { } bottom ? $"{Metres(top)}–{Metres(bottom)} m" : null;
+        site is { ThermoclineTop: { } top, ThermoclineBottom: { } bottom } ? $"{Metres(top)}–{Metres(bottom)} m" : null;
 
-    private static string Temperature(RankedSite site) =>
-        site.SurfaceTemperature is { } t ? $"{t.ToString("0.0", CultureInfo.InvariantCulture)} °C" : "–";
+    private static string Number(decimal value) => value.ToString("0.0", CultureInfo.InvariantCulture);
 
     private static string Metres(decimal value) => Math.Round(value).ToString("0", CultureInfo.InvariantCulture);
 
@@ -222,7 +288,7 @@ internal class PublishInstagramHandler(
 
     private static string Weekday(DateOnly date, CultureInfo culture) => culture.DateTimeFormat.GetAbbreviatedDayName(date.DayOfWeek).TrimEnd('.');
 
-    private record RenderedPost(byte[] Jpeg, string? Caption, IReadOnlyList<string> Slugs);
+    private record RenderedPost(byte[] Jpeg, string? Caption, IReadOnlyList<string> Slugs, Guid? MediaId);
 
-    private record HeroPhoto(byte[] Content, string Photographer);
+    private record HeroPhoto(Guid Id, byte[] Content, string Photographer);
 }

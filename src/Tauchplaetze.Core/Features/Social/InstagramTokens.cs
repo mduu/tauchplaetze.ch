@@ -42,7 +42,7 @@ internal class InstagramTokens(
             logger.LogInformation("Instagram token refreshed");
             return refreshed;
         }
-        catch (Exception ex) when (ex is InstagramException or HttpRequestException)
+        catch (Exception ex) when (InstagramClient.IsFailure(ex, ct))
         {
             logger.LogWarning(ex, "Instagram token refresh failed, using the current token");
             return token;

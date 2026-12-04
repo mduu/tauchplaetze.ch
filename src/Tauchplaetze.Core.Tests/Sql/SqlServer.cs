@@ -156,6 +156,12 @@ public sealed class SqlServer : IAsyncLifetime
         }
     }
 
+    internal async Task<T> Read<T>(Func<TauchplaetzeDbContext, Task<T>> read)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        return await read(scope.ServiceProvider.GetRequiredService<TauchplaetzeDbContext>());
+    }
+
     internal async Task Arrange(Func<TauchplaetzeDbContext, Task> arrange)
     {
         await using var scope = Services.CreateAsyncScope();

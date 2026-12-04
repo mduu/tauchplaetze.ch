@@ -1278,6 +1278,9 @@ namespace Tauchplaetze.Core.Data.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(20)");
 
+                    b.Property<Guid?>("MediaId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTimeOffset>("PostedAt")
                         .HasColumnType("datetimeoffset");
 

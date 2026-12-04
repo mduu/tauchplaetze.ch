@@ -211,7 +211,6 @@
   <data name="Social_Water" xml:space="preserve"><value>Water</value></data>
   <data name="Social_Thermocline" xml:space="preserve"><value>{0}–{1} m thermocline</value></data>
   <data name="Social_BelowClearer" xml:space="preserve"><value>often clearer below</value></data>
-  <data name="Social_WeekendDetails" xml:space="preserve"><value>Water {0} · Thermocline {1}</value></data>
   <data name="Social_Photo" xml:space="preserve"><value>Photo: {0}</value></data>
   <data name="Social_AllSites" xml:space="preserve"><value>All sites · Link in bio</value></data>
   <data name="Social_Disclaimer" xml:space="preserve"><value>Forecasts are indicators, no guarantee.</value></data>
@@ -219,8 +218,16 @@
 
 {0}
 
-All sites and details: link in bio. Forecasts are indicators, no guarantee.
+All sites and details: link in bio. Forecasts are indicators, no guarantee. Data: Eawag Alplakes, Copernicus Sentinel, Open-Meteo, FOEN.
 
 #diving #divingswitzerland #scubadiving #switzerland</value></data>
   <data name="Social_CaptionLine" xml:space="preserve"><value>{0}: {1}, {2} – index {3}</value></data>
+  <data name="Social_Visibility" xml:space="preserve"><value>Visibility</value></data>
+  <data name="Social_VisibilityValue" xml:space="preserve"><value>Visibility {0}</value></data>
+  <data name="Social_ThermoclineValue" xml:space="preserve"><value>Thermocline {0}</value></data>
+  <data name="Social_Visibility_Poor" xml:space="preserve"><value>below 3 m</value></data>
+  <data name="Social_Visibility_Moderate" xml:space="preserve"><value>3 to 6 m</value></data>
+  <data name="Social_Visibility_Good" xml:space="preserve"><value>6 to 10 m</value></data>
+  <data name="Social_Visibility_VeryGood" xml:space="preserve"><value>over 10 m</value></data>
+  <data name="Social_Sources" xml:space="preserve"><value>Data: Eawag Alplakes, Copernicus Sentinel, Open-Meteo, FOEN</value></data>
 </root>

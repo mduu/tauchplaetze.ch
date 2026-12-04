@@ -7,7 +7,7 @@ namespace Tauchplaetze.Web.Features.Susv;
 
 /// <summary>Startet täglich zur Zeit aus <see cref="JobSchedules.Susv"/> den Command `ImportSusvEntries`. Enthält keine Fachlogik (ADR-006).</summary>
 internal class SusvWorker(JobRunner runner, TimeProvider time, ILogger<SusvWorker> logger)
-    : DailyWorker(JobName.Susv, JobSchedules.Susv, runner, time, logger)
+    : DailyWorker(JobName.Susv, [JobSchedules.Susv], runner, time, logger)
 {
     protected override async Task<JobResult> Run(IServiceProvider services, CancellationToken ct)
     {

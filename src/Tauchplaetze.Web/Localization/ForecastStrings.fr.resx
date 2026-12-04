@@ -211,7 +211,6 @@
   <data name="Social_Water" xml:space="preserve"><value>Eau</value></data>
   <data name="Social_Thermocline" xml:space="preserve"><value>Thermocline à {0}–{1} m</value></data>
   <data name="Social_BelowClearer" xml:space="preserve"><value>souvent plus clair en dessous</value></data>
-  <data name="Social_WeekendDetails" xml:space="preserve"><value>Eau {0} · Thermocline {1}</value></data>
   <data name="Social_Photo" xml:space="preserve"><value>Photo : {0}</value></data>
   <data name="Social_AllSites" xml:space="preserve"><value>Tous les sites · Lien dans la bio</value></data>
   <data name="Social_Disclaimer" xml:space="preserve"><value>Les prévisions sont des indicateurs, sans garantie.</value></data>
@@ -219,8 +218,16 @@
 
 {0}
 
-Tous les sites et les détails : lien dans la bio. Les prévisions sont des indicateurs, sans garantie.
+Tous les sites et les détails : lien dans la bio. Les prévisions sont des indicateurs, sans garantie. Données : Eawag Alplakes, Copernicus Sentinel, Open-Meteo, OFEV.
 
 #plongée #plongéesuisse #scubadiving #suisse</value></data>
   <data name="Social_CaptionLine" xml:space="preserve"><value>{0} : {1}, {2} – indice {3}</value></data>
+  <data name="Social_Visibility" xml:space="preserve"><value>Visibilité</value></data>
+  <data name="Social_VisibilityValue" xml:space="preserve"><value>Visibilité {0}</value></data>
+  <data name="Social_ThermoclineValue" xml:space="preserve"><value>Thermocline {0}</value></data>
+  <data name="Social_Visibility_Poor" xml:space="preserve"><value>moins de 3 m</value></data>
+  <data name="Social_Visibility_Moderate" xml:space="preserve"><value>3 à 6 m</value></data>
+  <data name="Social_Visibility_Good" xml:space="preserve"><value>6 à 10 m</value></data>
+  <data name="Social_Visibility_VeryGood" xml:space="preserve"><value>plus de 10 m</value></data>
+  <data name="Social_Sources" xml:space="preserve"><value>Données : Eawag Alplakes, Copernicus Sentinel, Open-Meteo, OFEV</value></data>
 </root>

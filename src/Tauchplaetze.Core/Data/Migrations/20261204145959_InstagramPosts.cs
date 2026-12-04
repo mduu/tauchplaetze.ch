@@ -39,6 +39,7 @@ namespace Tauchplaetze.Core.Data.Migrations
                     Date = table.Column<DateOnly>(type: "date", nullable: false),
                     Kind = table.Column<string>(type: "varchar(20)", unicode: false, maxLength: 20, nullable: false),
                     DiveSiteSlugs = table.Column<string>(type: "varchar(400)", unicode: false, maxLength: 400, nullable: false),
+                    MediaId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     ExternalId = table.Column<string>(type: "varchar(100)", unicode: false, maxLength: 100, nullable: false),
                     PostedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false)
                 },

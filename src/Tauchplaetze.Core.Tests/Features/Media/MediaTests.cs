@@ -45,7 +45,7 @@ public class MediaTests(SqlServer sql) : SqlTest(sql)
 
         // Act
         var result = await Command<UploadMediaCommand, UploadMediaResult>(new UploadMediaCommand(
-            anna, site, content, contentType, photographer, url, MediaSection.Underwater, null, rightsConfirmed, []));
+            anna, site, content, contentType, photographer, url, MediaSection.Underwater, null, RightsConfirmed: rightsConfirmed, []));
 
         // Assert
         Assert.Equal([expected], result.Errors);
@@ -408,6 +408,28 @@ public class MediaTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal($"/admin/medien/{added}/480.webp", photos[2].ThumbnailUrl);
         Assert.All(photos, p => Assert.Equal("Anna Muster", p.Photographer));
     }
+
+    [SqlFact]
+    public async Task Ein_Upload_erlaubt_die_Kanaele_und_nur_die_Moderation_nimmt_die_Erlaubnis_zurueck()
+    {
+        // Arrange
+        var (moderator, anna, site) = await Prepare();
+        var photo = (await Upload(anna, site)).MediaId!.Value;
+        var texts = new[] { new MediaText("de", "Hecht", "Hecht") };
+
+        // Act
+        var uploaded = await ChannelsAllowed(anna, site);
+        await Command<UpdateMediaCommand, UploadMediaResult>(new UpdateMediaCommand(anna, photo, "Anna Muster", null, 18, texts, ChannelsAllowed: false));
+        var afterAnna = await ChannelsAllowed(anna, site);
+        await Command<UpdateMediaCommand, UploadMediaResult>(new UpdateMediaCommand(moderator, photo, "Anna Muster", null, 18, texts, ChannelsAllowed: false));
+        var afterModerator = await ChannelsAllowed(anna, site);
+
+        // Assert
+        Assert.Equal((true, true, false), (uploaded, afterAnna, afterModerator));
+    }
+
+    private async Task<bool> ChannelsAllowed(string requester, Guid site) =>
+        Assert.Single(await Query<GetSiteMediaQuery, IReadOnlyList<SiteMediaItem>>(new GetSiteMediaQuery(requester, site, Pending))).ChannelsAllowed;
 
     private Task<UploadMediaResult> Upload(string uploader, Guid site) =>
         Command<UploadMediaCommand, UploadMediaResult>(new UploadMediaCommand(

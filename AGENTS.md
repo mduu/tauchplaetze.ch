@@ -33,6 +33,8 @@ The handler tests with a database need Docker (Testcontainers). Run the app with
 
 Use the `review` skill (`.claude/skills/review/`) before each push.
 
+Before you add an Azure resource, a container or a secret, read the checklist in `specs/infrastructure.md`, section "Neue Ressource oder neues Secret".
+
 ## Key Principles
 
 - **Vertical slices and CQS**: one use case is one file in `Features/{Slice}/Commands/` or `Features/{Slice}/Queries/`. The file has a record and a handler with the method `Handle`. A query never has side effects. Use `Unit` when a command has no return value.

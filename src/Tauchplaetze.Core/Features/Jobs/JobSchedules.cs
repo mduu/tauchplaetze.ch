@@ -21,8 +21,8 @@ public static class JobSchedules
 
     public static readonly TimeOnly UnconfirmedAccounts = new(3, 45);
 
-    /// <summary>Nach dem Prognose-Lauf am Morgen (Story 009).</summary>
-    public static readonly TimeOnly Instagram = new(7, 0);
+    /// <summary>Nach den Prognose-Läufen (Story 009). Der zweite Termin holt nach, was am Morgen scheiterte.</summary>
+    public static readonly TimeOnly[] Instagram = [new(7, 0), new(13, 30)];
 
     /// <summary>Der nächste Termin nach <paramref name="now"/> zu einer der Lokalzeiten <paramref name="times"/> (Schweiz).</summary>
     public static DateTimeOffset NextDaily(DateTimeOffset now, IReadOnlyList<TimeOnly> times) => SwissTime.NextAt(now, times);
@@ -38,7 +38,7 @@ public static class JobSchedules
         JobName.Susv => new JobSchedule(JobScheduleKind.Daily, Times: [Susv]),
         JobName.MediaPurge => new JobSchedule(JobScheduleKind.Daily, Times: [MediaPurge]),
         JobName.UnconfirmedAccounts => new JobSchedule(JobScheduleKind.Daily, Times: [UnconfirmedAccounts]),
-        JobName.Instagram => new JobSchedule(JobScheduleKind.Daily, Times: [Instagram]),
+        JobName.Instagram => new JobSchedule(JobScheduleKind.Daily, Times: Instagram),
         JobName.MailQueue => new JobSchedule(JobScheduleKind.Continuous),
         JobName.SusvTranslation => new JobSchedule(JobScheduleKind.OnDemand),
         _ => throw new ArgumentOutOfRangeException(nameof(job), job, "Job without schedule"),

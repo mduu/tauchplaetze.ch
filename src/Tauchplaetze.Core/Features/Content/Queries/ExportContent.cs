@@ -149,5 +149,6 @@ internal class ExportContentHandler(
                 m.PhotographerUrl,
                 m.SourceUrl,
                 m.SortOrder,
-                [.. m.Translations.OrderBy(t => t.Culture, StringComparer.Ordinal).Select(t => new PackagePhotoText(t.Culture.Trim(), t.Caption, t.AltText))]))];
+                [.. m.Translations.OrderBy(t => t.Culture, StringComparer.Ordinal).Select(t => new PackagePhotoText(t.Culture.Trim(), t.Caption, t.AltText))],
+                m.ChannelsAllowed))];
 }

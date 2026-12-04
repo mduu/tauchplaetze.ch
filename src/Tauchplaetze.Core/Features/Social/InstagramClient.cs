@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 
@@ -14,6 +15,10 @@ internal class InstagramClient(HttpClient http, IOptions<InstagramOptions> optio
     private const int StatusChecks = 10;
 
     private static readonly TimeSpan StatusInterval = TimeSpan.FromSeconds(3);
+
+    /// <summary>Ein Fehler bei Instagram, nach dem der Job weiterläuft: Ablehnung, Netz, Timeout, unerwartete Antwort. Kein Abbruch des Jobs.</summary>
+    public static bool IsFailure(Exception ex, CancellationToken ct) =>
+        ex is InstagramException or HttpRequestException or JsonException || ex is TaskCanceledException && !ct.IsCancellationRequested;
 
     /// <summary>Veröffentlicht ein Bild als Story oder im Feed und gibt die ID des Posts zurück.</summary>
     public async Task<string> Publish(string token, Uri imageUrl, SocialPostKind kind, string? caption, CancellationToken ct)

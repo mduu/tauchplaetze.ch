@@ -48,6 +48,9 @@ param adminDisplayName string = 'Marc'
 @description('Nur Cloudflare darf die App erreichen (Access Restrictions). Erst auf true, wenn DNS und Proxy bei Cloudflare laufen (doc/go-live.md). Setzt auch Contact__TrustCloudflareHeader.')
 param restrictToCloudflare bool = false
 
+@description('Instagram (Story 009). Erst auf true, wenn das Secret Instagram--AccessToken im Key Vault liegt.')
+param instagramEnabled bool = false
+
 var names = {
   plan: 'asp-tauchplaetze-prod'
   webApp: 'app-tauchplaetze-prod'
@@ -116,6 +119,7 @@ module webApp 'modules/webApp.bicep' = {
     mediaPublicBaseUri: mediaPublicBaseUri
     adminDisplayName: adminDisplayName
     restrictToCloudflare: restrictToCloudflare
+    instagramEnabled: instagramEnabled
   }
 }
 

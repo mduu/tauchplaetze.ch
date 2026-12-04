@@ -1,3 +1,4 @@
+using Tauchplaetze.Core.Features.Social.Commands;
 using Microsoft.Extensions.DependencyInjection;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.Accounts.Commands;
@@ -22,6 +23,7 @@ public static class CommandCacheEviction
     private static readonly HashSet<Type> WithoutPublicChange =
     [
         typeof(SignInCommand),
+        typeof(PublishInstagramCommand),
         typeof(RegisterCommand),
         typeof(ConfirmEmailCommand),
         typeof(RequestPasswordResetCommand),

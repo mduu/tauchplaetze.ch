@@ -59,6 +59,15 @@ resource media 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-0
   }
 }
 
+// Bilder für Instagram (Story 009). Instagram lädt sie über die öffentliche URL.
+resource social 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = {
+  parent: blobService
+  name: 'social'
+  properties: {
+    publicAccess: 'Blob'
+  }
+}
+
 resource containers 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = [for container in privateContainers: {
   parent: blobService
   name: container

@@ -253,6 +253,7 @@ internal class ContentImporter(
                 SortOrder = photo.SortOrder,
                 UploadedAt = time.GetUtcNow(),
                 RightsConfirmed = true,
+                ChannelsAllowed = photo.ChannelsAllowed,
                 IsPublic = true,
                 Translations = [.. photo.Texts.Select(t => new MediaItemTranslation { MediaItemId = photo.Id, Culture = t.Culture, Caption = t.Caption, AltText = t.AltText })],
             });

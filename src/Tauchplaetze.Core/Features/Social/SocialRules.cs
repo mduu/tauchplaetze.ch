@@ -10,7 +10,7 @@ public static class SocialRules
 
     public const int WeekendSites = 3;
 
-    /// <summary>Der beste Platz des Tages, wenn er gut genug ist. Bergseen zählen nicht, sie sind ein Ausflug.</summary>
+    /// <summary>Der beste Platz der Rangliste, wenn er gut genug ist. Die Rangliste enthält keine Bergseen.</summary>
     public static RankedSite? StoryPick(BestSites day) =>
         day.Ranking.FirstOrDefault() is { } best && best.DiveIndex >= MinIndex ? best : null;
 

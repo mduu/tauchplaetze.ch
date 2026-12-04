@@ -22,6 +22,9 @@ param adminDisplayName string
 @description('Nur die IP-Bereiche von Cloudflare erreichen die App. Die SCM-Site (Deploy über OIDC) bleibt offen.')
 param restrictToCloudflare bool
 
+@description('Instagram (Story 009). Erst auf true, wenn das Secret Instagram--AccessToken im Key Vault liegt: Ohne Secret startet die App nicht.')
+param instagramEnabled bool = false
+
 @description('IP-Bereiche von Cloudflare, Quelle https://www.cloudflare.com/ips (Stand 20.10.2026). Bei Änderungen bei Cloudflare nachführen.')
 param cloudflareIpRanges array = [
   '173.245.48.0/20'
@@ -62,7 +65,7 @@ resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
   }
 }
 
-var secretNames = [
+var baseSecretNames = [
   'Accounts--Admins--0--Email'
   'Operator--Email'
   'Contact--BlockedDomains'
@@ -73,8 +76,9 @@ var secretNames = [
   'Content--ExportKey'
   'Translation--ApiKey'
   'IndexNow--Key'
-  'Instagram--AccessToken'
 ]
+
+var secretNames = concat(baseSecretNames, instagramEnabled ? ['Instagram--AccessToken'] : [])
 
 var secretSettings = toObject(secretNames, name => replace(name, '--', '__'), name => '@Microsoft.KeyVault(VaultName=${keyVaultName};SecretName=${name})')
 
@@ -100,7 +104,7 @@ var settings = union(secretSettings, {
   // Meldet freigegebene Inhalte an Bing und die anderen Teilnehmer von IndexNow (seo.md). Der Schlüssel kommt aus dem Key Vault.
   IndexNow__Enabled: 'true'
   // Story und Wochenend-Post auf Instagram (Story 009). Der Token kommt aus dem Key Vault.
-  Instagram__Enabled: 'true'
+  Instagram__Enabled: string(instagramEnabled)
   Accounts__Admins__0__DisplayName: adminDisplayName
   // Selbstregistrierung offen (Entscheid Marc, 23.10.2026). Schutz: Honeypot, Zeitfalle, Rate Limit, Bestätigung per Mail.
   Accounts__RegistrationOpen: 'true'

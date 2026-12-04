@@ -7,7 +7,7 @@ namespace Tauchplaetze.Web.Features.Accounts;
 
 /// <summary>Startet täglich zur Zeit aus <see cref="JobSchedules.UnconfirmedAccounts"/> den Command `DeleteUnconfirmedAccounts`. Enthält keine Fachlogik (ADR-006).</summary>
 internal class UnconfirmedAccountsWorker(JobRunner runner, TimeProvider time, ILogger<UnconfirmedAccountsWorker> logger)
-    : DailyWorker(JobName.UnconfirmedAccounts, JobSchedules.UnconfirmedAccounts, runner, time, logger)
+    : DailyWorker(JobName.UnconfirmedAccounts, [JobSchedules.UnconfirmedAccounts], runner, time, logger)
 {
     protected override async Task<JobResult> Run(IServiceProvider services, CancellationToken ct)
     {

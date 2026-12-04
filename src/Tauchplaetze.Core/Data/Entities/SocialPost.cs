@@ -2,7 +2,7 @@ using Tauchplaetze.Core.Features.Social;
 
 namespace Tauchplaetze.Core.Data.Entities;
 
-/// <summary>Ein veröffentlichter Post auf Instagram (`datastructure.md`, «SocialPosts»). Pro Tag und Art höchstens einer.</summary>
+/// <summary>Ein veröffentlichter Post auf Instagram (`datastructure.md`, «SocialPost»).</summary>
 internal class SocialPost
 {
     public long Id { get; set; }
@@ -12,6 +12,9 @@ internal class SocialPost
     public SocialPostKind Kind { get; set; }
 
     public required string DiveSiteSlugs { get; set; }
+
+    /// <summary>Das gezeigte Titelbild. So lässt sich nachweisen, welches Foto mit welcher Erlaubnis erschien.</summary>
+    public Guid? MediaId { get; set; }
 
     public required string ExternalId { get; set; }
 

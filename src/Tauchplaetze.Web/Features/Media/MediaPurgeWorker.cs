@@ -7,7 +7,7 @@ namespace Tauchplaetze.Web.Features.Media;
 
 /// <summary>Startet täglich zur Zeit aus <see cref="JobSchedules.MediaPurge"/> den Command `PurgeUnusedMedia`. Enthält keine Fachlogik (ADR-006).</summary>
 internal class MediaPurgeWorker(JobRunner runner, TimeProvider time, ILogger<MediaPurgeWorker> logger)
-    : DailyWorker(JobName.MediaPurge, JobSchedules.MediaPurge, runner, time, logger)
+    : DailyWorker(JobName.MediaPurge, [JobSchedules.MediaPurge], runner, time, logger)
 {
     protected override async Task<JobResult> Run(IServiceProvider services, CancellationToken ct)
     {

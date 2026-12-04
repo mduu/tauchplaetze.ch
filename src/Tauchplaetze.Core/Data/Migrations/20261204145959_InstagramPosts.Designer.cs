@@ -13,7 +13,7 @@ using Tauchplaetze.Core.Data;
 namespace Tauchplaetze.Core.Data.Migrations
 {
     [DbContext(typeof(TauchplaetzeDbContext))]
-    [Migration("20261204135132_InstagramPosts")]
+    [Migration("20261204145959_InstagramPosts")]
     partial class InstagramPosts
     {
         /// <inheritdoc />
@@ -1280,6 +1280,9 @@ namespace Tauchplaetze.Core.Data.Migrations
                         .HasMaxLength(20)
                         .IsUnicode(false)
                         .HasColumnType("varchar(20)");
+
+                    b.Property<Guid?>("MediaId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset>("PostedAt")
                         .HasColumnType("datetimeoffset");

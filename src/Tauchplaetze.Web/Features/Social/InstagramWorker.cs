@@ -9,7 +9,7 @@ using Tauchplaetze.Web.Localization;
 
 namespace Tauchplaetze.Web.Features.Social;
 
-/// <summary>Startet täglich zur Zeit aus <see cref="JobSchedules.Instagram"/> den Command `PublishInstagram` mit den deutschen Texten. Enthält keine Fachlogik (ADR-006).</summary>
+/// <summary>Startet täglich zu den Zeiten aus <see cref="JobSchedules.Instagram"/> den Command `PublishInstagram` mit den deutschen Texten. Enthält keine Fachlogik (ADR-006).</summary>
 internal class InstagramWorker(JobRunner runner, TimeProvider time, ILogger<InstagramWorker> logger)
     : DailyWorker(JobName.Instagram, JobSchedules.Instagram, runner, time, logger)
 {
@@ -34,30 +34,38 @@ internal class InstagramWorker(JobRunner runner, TimeProvider time, ILogger<Inst
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(Culture);
         try
         {
-            return new SocialTexts(
-                Culture,
-                strings["Social_StoryLabel"],
-                strings["Social_WeekendLabel"],
-                strings["Social_WeekendDays"],
-                strings["Social_WeekendTitle"],
-                strings["Social_Water"],
-                strings["Profile_Thermocline_Short"],
-                strings["Tile_Wind"],
-                strings["Wind_Value"],
-                strings["Social_Thermocline"],
-                strings["Profile_Undetermined"],
-                strings["Profile_Mixed"],
-                strings["Social_BelowClearer"],
-                strings["Social_WeekendDetails"],
-                strings["Social_Photo"],
-                strings["Social_AllSites"],
-                strings["Social_Disclaimer"],
-                strings["Social_Caption"],
-                strings["Social_CaptionLine"],
-                Enum.GetValues<ReasonCode>()
+            return new SocialTexts
+            {
+                Culture = Culture,
+                StoryLabel = strings["Social_StoryLabel"],
+                WeekendLabel = strings["Social_WeekendLabel"],
+                WeekendDays = strings["Social_WeekendDays"],
+                WeekendTitle = strings["Social_WeekendTitle"],
+                WaterLabel = strings["Social_Water"],
+                VisibilityLabel = strings["Social_Visibility"],
+                ThermoclineLabel = strings["Profile_Thermocline_Short"],
+                WindLabel = strings["Tile_Wind"],
+                WindValue = strings["Wind_Value"],
+                VisibilityValue = strings["Social_VisibilityValue"],
+                ThermoclineValue = strings["Social_ThermoclineValue"],
+                Thermocline = strings["Social_Thermocline"],
+                ThermoclineUndetermined = strings["Profile_Undetermined"],
+                Mixed = strings["Profile_Mixed"],
+                BelowClearer = strings["Social_BelowClearer"],
+                Photo = strings["Social_Photo"],
+                AllSites = strings["Social_AllSites"],
+                Disclaimer = strings["Social_Disclaimer"],
+                Sources = strings["Social_Sources"],
+                Caption = strings["Social_Caption"],
+                CaptionLine = strings["Social_CaptionLine"],
+                Visibility = Enum.GetValues<VisibilityIndicator>()
+                    .Where(level => level != VisibilityIndicator.Unknown)
+                    .ToDictionary(level => level, level => strings[$"Social_Visibility_{level}"].Value),
+                ShortReasons = Enum.GetValues<ReasonCode>()
                     .Select(code => (Code: code, Text: strings[$"Reason_{code}_Short"]))
                     .Where(r => !r.Text.ResourceNotFound)
-                    .ToDictionary(r => r.Code, r => r.Text.Value));
+                    .ToDictionary(r => r.Code, r => r.Text.Value),
+            };
         }
         finally
         {

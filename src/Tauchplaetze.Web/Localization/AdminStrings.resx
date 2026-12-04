@@ -567,5 +567,5 @@
   <data name="Job_Instagram" xml:space="preserve"><value>Instagram posten</value></data>
   <data name="Media_ChannelsAllowed" xml:space="preserve"><value>Darf auch in den Kanälen von tauchplaetze.ch erscheinen (Instagram). Nur mit Zustimmung der Person, die das Foto gemacht hat.</value></data>
   <data name="JobCounter_posted" xml:space="preserve"><value>{0} gepostet</value></data>
-  <data name="JobCounter_skipped" xml:space="preserve"><value>{0} ohne Post (Index unter 7)</value></data>
+  <data name="JobCounter_skipped" xml:space="preserve"><value>{0} ohne Post (Index zu tief)</value></data>
 </root>

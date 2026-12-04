@@ -211,7 +211,6 @@
   <data name="Social_Water" xml:space="preserve"><value>Wasser</value></data>
   <data name="Social_Thermocline" xml:space="preserve"><value>{0}–{1} m Sprungschicht</value></data>
   <data name="Social_BelowClearer" xml:space="preserve"><value>darunter oft klarer</value></data>
-  <data name="Social_WeekendDetails" xml:space="preserve"><value>Wasser {0} · Sprungschicht {1}</value></data>
   <data name="Social_Photo" xml:space="preserve"><value>Foto: {0}</value></data>
   <data name="Social_AllSites" xml:space="preserve"><value>Alle Plätze · Link im Profil</value></data>
   <data name="Social_Disclaimer" xml:space="preserve"><value>Prognosen sind Indikatoren, ohne Gewähr.</value></data>
@@ -219,8 +218,16 @@
 
 {0}
 
-Alle Plätze und Details: Link im Profil. Prognosen sind Indikatoren, ohne Gewähr.
+Alle Plätze und Details: Link im Profil. Prognosen sind Indikatoren, ohne Gewähr. Daten: Eawag Alplakes, Copernicus Sentinel, Open-Meteo, BAFU.
 
 #tauchen #tauchenschweiz #scubadiving #schweiz</value></data>
   <data name="Social_CaptionLine" xml:space="preserve"><value>{0}: {1}, {2} – Index {3}</value></data>
+  <data name="Social_Visibility" xml:space="preserve"><value>Sicht</value></data>
+  <data name="Social_VisibilityValue" xml:space="preserve"><value>Sicht {0}</value></data>
+  <data name="Social_ThermoclineValue" xml:space="preserve"><value>Sprungschicht {0}</value></data>
+  <data name="Social_Visibility_Poor" xml:space="preserve"><value>unter 3 m</value></data>
+  <data name="Social_Visibility_Moderate" xml:space="preserve"><value>3–6 m</value></data>
+  <data name="Social_Visibility_Good" xml:space="preserve"><value>6–10 m</value></data>
+  <data name="Social_Visibility_VeryGood" xml:space="preserve"><value>über 10 m</value></data>
+  <data name="Social_Sources" xml:space="preserve"><value>Daten: Eawag Alplakes, Copernicus Sentinel, Open-Meteo, BAFU</value></data>
 </root>

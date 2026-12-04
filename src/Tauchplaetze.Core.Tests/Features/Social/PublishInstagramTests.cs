@@ -1,9 +1,13 @@
+using Microsoft.EntityFrameworkCore;
 using Tauchplaetze.Core.CrossCutting.Geo;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.DiveSites;
+using Tauchplaetze.Core.Features.Forecasts;
+using Tauchplaetze.Core.Features.Media;
 using Tauchplaetze.Core.Features.Social.Commands;
 using Tauchplaetze.Core.Features.WaterBodies;
+using Tauchplaetze.Core.Tests.Features.Media;
 using Tauchplaetze.Core.Tests.Sql;
 
 namespace Tauchplaetze.Core.Tests.Features.Social;
@@ -12,21 +16,29 @@ public class PublishInstagramTests(SqlServer sql) : SqlTest(sql)
 {
     private const string Instagram = "graph.instagram.com";
 
-    private static readonly SocialTexts Texts = new(
-        "de", "Bester Platz heute · {0}", "Ausblick · {0}", "{0} und {1}", "Wo tauchen wir?", "Wasser", "Sprungschicht", "Wind", "{0} Bft",
-        "{0}–{1} m Sprungschicht", "nicht bestimmt", "durchmischt", "darunter oft klarer", "Wasser {0} · Sprungschicht {1}", "Foto: {0}",
-        "Alle Plätze", "Ohne Gewähr", "{0}", "{0}: {1}, {2} – {3}", new Dictionary<Tauchplaetze.Core.Features.Forecasts.ReasonCode, string>());
+    private const string Answer = """{"id":"17890","user_id":"42","status_code":"FINISHED","access_token":"neu"}""";
+
+    private static readonly SocialTexts Texts = new()
+    {
+        Culture = "de", StoryLabel = "Bester Platz heute · {0}", WeekendLabel = "Ausblick · {0}", WeekendDays = "{0} und {1}", WeekendTitle = "Wo tauchen wir?",
+        WaterLabel = "Wasser", VisibilityLabel = "Sicht", ThermoclineLabel = "Sprungschicht", WindLabel = "Wind", WindValue = "{0} Bft",
+        VisibilityValue = "Sicht {0}", ThermoclineValue = "Sprungschicht {0}", Thermocline = "{0}–{1} m Sprungschicht", ThermoclineUndetermined = "nicht bestimmt",
+        Mixed = "durchmischt", BelowClearer = "darunter oft klarer", Photo = "Foto: {0}", AllSites = "Alle Plätze", Disclaimer = "Ohne Gewähr",
+        Sources = "Daten: Eawag Alplakes", Caption = "{0}", CaptionLine = "{0}: {1}, {2} – {3}",
+        Visibility = new Dictionary<VisibilityIndicator, string> { [VisibilityIndicator.Good] = "6–10 m" },
+        ShortReasons = new Dictionary<ReasonCode, string>(),
+    };
 
     [SqlFact]
     public async Task Ein_zweiter_Lauf_am_selben_Tag_postet_die_Story_nicht_noch_einmal()
     {
         // Arrange
         await Sql.Arrange(db => Seed(db, 8.1m));
-        Sql.Sources.Overrides[Instagram] = """{"id":"17890","user_id":"42","status_code":"FINISHED","access_token":"neu"}""";
+        Sql.Sources.Overrides[Instagram] = Answer;
 
         // Act
-        var first = await Command<PublishInstagramCommand, PublishInstagramResult>(new PublishInstagramCommand(Texts));
-        var second = await Command<PublishInstagramCommand, PublishInstagramResult>(new PublishInstagramCommand(Texts));
+        var first = await Publish();
+        var second = await Publish();
 
         // Assert
         Assert.Equal((1, 0), (first.Posted, second.Posted));
@@ -40,25 +52,58 @@ public class PublishInstagramTests(SqlServer sql) : SqlTest(sql)
     {
         // Arrange
         await Sql.Arrange(db => Seed(db, 6.9m));
-        Sql.Sources.Overrides[Instagram] = """{"id":"17890","user_id":"42","status_code":"FINISHED"}""";
+        Sql.Sources.Overrides[Instagram] = Answer;
 
         // Act
-        var result = await Command<PublishInstagramCommand, PublishInstagramResult>(new PublishInstagramCommand(Texts));
+        var result = await Publish();
 
         // Assert
         Assert.Equal((0, 1), (result.Posted, result.Skipped));
         Assert.DoesNotContain(Sql.Sources.Posts, p => p.Url.Contains(Instagram, StringComparison.Ordinal));
     }
 
-    private static Task Seed(TauchplaetzeDbContext db, decimal index)
+    [SqlTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Das_Titelbild_erscheint_auf_Instagram_nur_mit_Erlaubnis_fuer_die_Kanaele(bool channelsAllowed)
+    {
+        // Arrange
+        var photo = Guid.CreateVersion7();
+        await Sql.Arrange(db => Seed(db, 8.1m, new MediaItem
+        {
+            Id = photo, BlobPath = photo.ToString(), Photographer = "Anna Muster", Width = 480, Height = 320, IsPublic = true, RightsConfirmed = true,
+            ChannelsAllowed = channelsAllowed,
+        }));
+        Sql.Media.Public[$"{photo}/{MediaFiles.Rendition(480)}"] = TestImages.Jpeg();
+        Sql.Sources.Overrides[Instagram] = Answer;
+
+        // Act
+        await Publish();
+
+        // Assert
+        var shown = await Sql.Read(db => db.SocialPosts.Select(p => p.MediaId).SingleAsync());
+        Assert.Equal(channelsAllowed ? photo : null, shown);
+    }
+
+    private Task<PublishInstagramResult> Publish() =>
+        Command<PublishInstagramCommand, PublishInstagramResult>(new PublishInstagramCommand(Texts));
+
+    private static Task Seed(TauchplaetzeDbContext db, decimal index, MediaItem? hero = null)
     {
         var lake = new WaterBody { Slug = "zuerichsee", NameDe = "Zürichsee", WaterBodyType = WaterBodyType.Lake, Centroid = GeoPoints.Create(47.26, 8.68), IsActive = true };
         var site = new DiveSite { Id = Guid.CreateVersion7(), Slug = "riff-williams", Name = "Riff Williams", WaterBody = lake, Location = GeoPoints.Create(47.3, 8.6), Status = DiveSiteStatus.Published };
         db.DiveSites.Add(site);
+        if (hero is not null)
+        {
+            hero.DiveSiteId = site.Id;
+            db.MediaItems.Add(hero);
+            site.HeroMediaId = hero.Id;
+        }
+
         db.DailyForecasts.Add(new DailyForecast
         {
             DiveSiteId = site.Id, Date = new DateOnly(2026, 10, 17), DataLevel = 3, DiveIndex = index, ModelVersion = "rules-1.0",
-            SurfaceTemperature = 12.4m, ThermoclineTop = 11m, ThermoclineBottom = 14m, WindBeaufort = 2,
+            SurfaceTemperature = 12.4m, ThermoclineTop = 11m, ThermoclineBottom = 14m, WindBeaufort = 2, VisibilityIndicator = VisibilityIndicator.Good,
         });
         return Task.CompletedTask;
     }
