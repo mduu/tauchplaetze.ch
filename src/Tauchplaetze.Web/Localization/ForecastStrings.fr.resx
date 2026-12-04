@@ -204,4 +204,23 @@
   <data name="Profile_Undetermined" xml:space="preserve"><value>Thermocline non déterminée</value></data>
   <data name="Day_Forecast_Unchecked" xml:space="preserve"><value>non vérifié</value></data>
   <data name="Day_Closed" xml:space="preserve"><value>Fermé</value></data>
+  <data name="Social_StoryLabel" xml:space="preserve"><value>Meilleur site aujourd'hui · {0}</value></data>
+  <data name="Social_WeekendLabel" xml:space="preserve"><value>Aperçu · {0}</value></data>
+  <data name="Social_WeekendDays" xml:space="preserve"><value>{0} et {1}</value></data>
+  <data name="Social_WeekendTitle" xml:space="preserve"><value>Où plonger ce week-end ?</value></data>
+  <data name="Social_Water" xml:space="preserve"><value>Eau</value></data>
+  <data name="Social_Thermocline" xml:space="preserve"><value>Thermocline à {0}–{1} m</value></data>
+  <data name="Social_BelowClearer" xml:space="preserve"><value>souvent plus clair en dessous</value></data>
+  <data name="Social_WeekendDetails" xml:space="preserve"><value>Eau {0} · Thermocline {1}</value></data>
+  <data name="Social_Photo" xml:space="preserve"><value>Photo : {0}</value></data>
+  <data name="Social_AllSites" xml:space="preserve"><value>Tous les sites · Lien dans la bio</value></data>
+  <data name="Social_Disclaimer" xml:space="preserve"><value>Les prévisions sont des indicateurs, sans garantie.</value></data>
+  <data name="Social_Caption" xml:space="preserve"><value>Où plonger ce week-end ? Les meilleurs sites selon la prévision de plongée :
+
+{0}
+
+Tous les sites et les détails : lien dans la bio. Les prévisions sont des indicateurs, sans garantie.
+
+#plongée #plongéesuisse #scubadiving #suisse</value></data>
+  <data name="Social_CaptionLine" xml:space="preserve"><value>{0} : {1}, {2} – indice {3}</value></data>
 </root>

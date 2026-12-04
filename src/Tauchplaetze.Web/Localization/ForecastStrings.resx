@@ -204,4 +204,23 @@
   <data name="Profile_Undetermined" xml:space="preserve"><value>Sprungschicht nicht bestimmt</value></data>
   <data name="Day_Forecast_Unchecked" xml:space="preserve"><value>ungeprüft</value></data>
   <data name="Day_Closed" xml:space="preserve"><value>Gesperrt</value></data>
+  <data name="Social_StoryLabel" xml:space="preserve"><value>Bester Platz heute · {0}</value></data>
+  <data name="Social_WeekendLabel" xml:space="preserve"><value>Ausblick · {0}</value></data>
+  <data name="Social_WeekendDays" xml:space="preserve"><value>{0} und {1}</value></data>
+  <data name="Social_WeekendTitle" xml:space="preserve"><value>Wo tauchen wir am Wochenende?</value></data>
+  <data name="Social_Water" xml:space="preserve"><value>Wasser</value></data>
+  <data name="Social_Thermocline" xml:space="preserve"><value>{0}–{1} m Sprungschicht</value></data>
+  <data name="Social_BelowClearer" xml:space="preserve"><value>darunter oft klarer</value></data>
+  <data name="Social_WeekendDetails" xml:space="preserve"><value>Wasser {0} · Sprungschicht {1}</value></data>
+  <data name="Social_Photo" xml:space="preserve"><value>Foto: {0}</value></data>
+  <data name="Social_AllSites" xml:space="preserve"><value>Alle Plätze · Link im Profil</value></data>
+  <data name="Social_Disclaimer" xml:space="preserve"><value>Prognosen sind Indikatoren, ohne Gewähr.</value></data>
+  <data name="Social_Caption" xml:space="preserve"><value>Wo tauchen wir am Wochenende? Die besten Plätze laut Tauchprognose:
+
+{0}
+
+Alle Plätze und Details: Link im Profil. Prognosen sind Indikatoren, ohne Gewähr.
+
+#tauchen #tauchenschweiz #scubadiving #schweiz</value></data>
+  <data name="Social_CaptionLine" xml:space="preserve"><value>{0}: {1}, {2} – Index {3}</value></data>
 </root>

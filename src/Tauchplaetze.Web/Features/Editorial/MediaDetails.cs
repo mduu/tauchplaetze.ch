@@ -14,13 +14,15 @@ public class MediaDetails
 
     public int? Depth { get; set; }
 
+    public bool ChannelsAllowed { get; set; }
+
     public Dictionary<string, (string? Caption, string? AltText)> Texts { get; } = Languages.All.ToDictionary(l => l, _ => ((string?)null, (string?)null));
 
     public List<string> Errors { get; set; } = [];
 
     public static MediaDetails From(SiteMediaItem item)
     {
-        var details = new MediaDetails { Id = item.Id, Photographer = item.Photographer, PhotographerUrl = item.PhotographerUrl, Depth = item.Depth };
+        var details = new MediaDetails { Id = item.Id, Photographer = item.Photographer, PhotographerUrl = item.PhotographerUrl, Depth = item.Depth, ChannelsAllowed = item.ChannelsAllowed };
         foreach (var text in item.Texts.Where(t => details.Texts.ContainsKey(t.Culture)))
         {
             details.Texts[text.Culture] = (text.Caption, text.AltText);

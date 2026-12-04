@@ -73,6 +73,7 @@ var secretNames = [
   'Content--ExportKey'
   'Translation--ApiKey'
   'IndexNow--Key'
+  'Instagram--AccessToken'
 ]
 
 var secretSettings = toObject(secretNames, name => replace(name, '--', '__'), name => '@Microsoft.KeyVault(VaultName=${keyVaultName};SecretName=${name})')
@@ -98,6 +99,8 @@ var settings = union(secretSettings, {
   Database__PrepareOnStartup: 'true'
   // Meldet freigegebene Inhalte an Bing und die anderen Teilnehmer von IndexNow (seo.md). Der Schlüssel kommt aus dem Key Vault.
   IndexNow__Enabled: 'true'
+  // Story und Wochenend-Post auf Instagram (Story 009). Der Token kommt aus dem Key Vault.
+  Instagram__Enabled: 'true'
   Accounts__Admins__0__DisplayName: adminDisplayName
   // Selbstregistrierung offen (Entscheid Marc, 23.10.2026). Schutz: Honeypot, Zeitfalle, Rate Limit, Bestätigung per Mail.
   Accounts__RegistrationOpen: 'true'

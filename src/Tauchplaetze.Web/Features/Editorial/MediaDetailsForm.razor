@@ -17,6 +17,10 @@
                           Label="@($"{L["Media_AltText"]} ({key.ToUpperInvariant()})")" MaxLength="300" Style="min-width: 220px" />
         </MudStack>
     }
+    @if (ShowChannels)
+    {
+        <MudCheckBox T="bool" @bind-Value="Details.ChannelsAllowed" Label="@L["Media_ChannelsAllowed"]" />
+    }
     @foreach (var error in Details.Errors)
     {
         <MudAlert Severity="Severity.Error" Dense="true">@error</MudAlert>
@@ -32,4 +36,8 @@
 
     [Parameter]
     public EventCallback Saved { get; set; }
+
+    /// <summary>Nur die Moderation sieht und setzt die Erlaubnis für die Kanäle von tauchplaetze.ch.</summary>
+    [Parameter]
+    public bool ShowChannels { get; set; }
 }

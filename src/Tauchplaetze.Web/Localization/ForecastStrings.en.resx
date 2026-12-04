@@ -204,4 +204,23 @@
   <data name="Profile_Undetermined" xml:space="preserve"><value>Thermocline not determined</value></data>
   <data name="Day_Forecast_Unchecked" xml:space="preserve"><value>unchecked</value></data>
   <data name="Day_Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Social_StoryLabel" xml:space="preserve"><value>Best site today · {0}</value></data>
+  <data name="Social_WeekendLabel" xml:space="preserve"><value>Outlook · {0}</value></data>
+  <data name="Social_WeekendDays" xml:space="preserve"><value>{0} and {1}</value></data>
+  <data name="Social_WeekendTitle" xml:space="preserve"><value>Where do we dive this weekend?</value></data>
+  <data name="Social_Water" xml:space="preserve"><value>Water</value></data>
+  <data name="Social_Thermocline" xml:space="preserve"><value>{0}–{1} m thermocline</value></data>
+  <data name="Social_BelowClearer" xml:space="preserve"><value>often clearer below</value></data>
+  <data name="Social_WeekendDetails" xml:space="preserve"><value>Water {0} · Thermocline {1}</value></data>
+  <data name="Social_Photo" xml:space="preserve"><value>Photo: {0}</value></data>
+  <data name="Social_AllSites" xml:space="preserve"><value>All sites · Link in bio</value></data>
+  <data name="Social_Disclaimer" xml:space="preserve"><value>Forecasts are indicators, no guarantee.</value></data>
+  <data name="Social_Caption" xml:space="preserve"><value>Where do we dive this weekend? The best sites according to the dive forecast:
+
+{0}
+
+All sites and details: link in bio. Forecasts are indicators, no guarantee.
+
+#diving #divingswitzerland #scubadiving #switzerland</value></data>
+  <data name="Social_CaptionLine" xml:space="preserve"><value>{0}: {1}, {2} – index {3}</value></data>
 </root>

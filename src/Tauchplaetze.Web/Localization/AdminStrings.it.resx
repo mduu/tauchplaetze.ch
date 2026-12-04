@@ -204,7 +204,7 @@
   <data name="Media_Choose" xml:space="preserve"><value>Scegli foto</value></data>
   <data name="Media_Uploading" xml:space="preserve"><value>Caricamento …</value></data>
   <data name="Media_Uploaded" xml:space="preserve"><value>{0} foto caricate. Salva il sito per aggiungerle alla versione.</value></data>
-  <data name="Media_Rights" xml:space="preserve"><value>Ho scattato io queste foto o ne possiedo i diritti e autorizzo tauchplaetze.ch a mostrarle citando l'autore.</value></data>
+  <data name="Media_Rights" xml:space="preserve"><value>Ho scattato io queste foto o ne possiedo i diritti e autorizzo tauchplaetze.ch a mostrarle citando l'autore, anche sui canali propri di tauchplaetze.ch come Instagram.</value></data>
   <data name="Media_Photographer" xml:space="preserve"><value>Fotografo</value></data>
   <data name="Media_PhotographerUrl" xml:space="preserve"><value>Link del fotografo</value></data>
   <data name="Media_Section" xml:space="preserve"><value>Sezione</value></data>
@@ -564,4 +564,8 @@
   <data name="JobCounter_urls" xml:space="preserve"><value>{0} URL</value></data>
   <data name="JobCounter_deleted" xml:space="preserve"><value>{0} eliminati</value></data>
   <data name="JobCounter_translated" xml:space="preserve"><value>{0} tradotte</value></data>
+  <data name="Job_Instagram" xml:space="preserve"><value>Pubblicare su Instagram</value></data>
+  <data name="Media_ChannelsAllowed" xml:space="preserve"><value>Può apparire anche sui canali di tauchplaetze.ch (Instagram). Solo con il consenso della persona che ha scattato la foto.</value></data>
+  <data name="JobCounter_posted" xml:space="preserve"><value>{0} pubblicati</value></data>
+  <data name="JobCounter_skipped" xml:space="preserve"><value>{0} senza post (indice sotto 7)</value></data>
 </root>

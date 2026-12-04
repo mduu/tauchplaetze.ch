@@ -58,6 +58,10 @@ internal class TauchplaetzeDbContext(DbContextOptions<TauchplaetzeDbContext> opt
 
     public DbSet<JobRun> JobRuns => Set<JobRun>();
 
+    public DbSet<SocialPost> SocialPosts => Set<SocialPost>();
+
+    public DbSet<SocialToken> SocialTokens => Set<SocialToken>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

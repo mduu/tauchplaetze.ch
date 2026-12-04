@@ -97,6 +97,7 @@ internal class UploadMediaHandler(TauchplaetzeDbContext dbContext, IMediaStore s
         UploadedBy = command.UploaderId,
         UploadedAt = time.GetUtcNow(),
         RightsConfirmed = true,
+        ChannelsAllowed = true,
         Translations = MediaTexts.ToEntities(id, command.Texts),
     };
 

@@ -1,6 +1,6 @@
 # Story 009: Instagram mit dem besten Platz des Tages
 
-**Status:** 📝 geplant. Voraussetzung: Marc legt das Konto an.
+**Status:** 🚧 umgesetzt, wartet auf den Token. Das Konto besteht (04.12.2026). Offen: App im Meta-Entwicklerportal, Token als Secret `Instagram--AccessToken`, Infra-Deploy, Schriften als TTF (siehe «Schriften»).
 
 ## Ziel
 
@@ -21,25 +21,26 @@ Farben und Schriften wie die App und die Widgets (Story 008): Fläche `--color-b
 
 - **Story** (1080 × 1920), oben und unten Rand für die Bedienelemente von Instagram:
   - Oben das Titelbild des Platzes (`HeroMediaId`) über die ganze Breite, gut 40 % der Höhe, mit «Foto: {Fotograf}». Unten im Bild, auf einem Verlauf ins Dunkle für die Lesbarkeit: Label «Bester Platz heute · Do 03.12.», Name des Platzes gross, Ort und See. Ohne Titelbild (oder ohne Erlaubnis, siehe unten) eine Fläche in `--color-lake-epilimnion` mit derselben Schrift.
-  - Karte mit dem Index sehr gross, daneben Wasser (Temperatur an der Oberfläche), Sicht, Sprungschicht von–bis.
+  - Karte mit dem Index sehr gross, daneben Wasser (Temperatur an der Oberfläche), Sprungschicht von–bis und Wind. Die Sicht fehlt: Die Rangliste (`GetBestSites`) liefert sie nicht.
   - Querschnitt wie `LakeCrossSection` mit Band der Sprungschicht und «darunter oft klarer».
-  - Ein Satz aus den Gründen der Prognose, etwa «Ruhiger See, gute Sicht.»
+  - Die kurzen Gründe der Prognose (`Reason_*_Short`), etwa «ruhig · klar · unten klarer».
   - Unten «tauchplaetze.ch» und die Pille «Alle Plätze · Link im Profil».
 - **Feed** (1080 × 1350, Format 4:5):
   - Label «Ausblick · Sa 05. und So 06.12.», Titel «Wo tauchen wir am Wochenende?».
-  - Drei Karten: Index gross, Name, See, Sicht und Sprungschicht, rechts der Tag (SA/SO).
+  - Drei Karten: Index gross, Name, Ort und See, Wasser und Sprungschicht, rechts der Tag (SA/SO).
   - Unten «tauchplaetze.ch» und «Prognosen sind Indikatoren, ohne Gewähr.»
-- **Titelbild und Rechte (offen):** Beim Hochladen erlauben die Fotografen, dass tauchplaetze.ch das Foto mit Namensnennung *zeigt*. Ob das Instagram einschliesst, ist nicht klar. Bis Marc entscheidet: nur Titelbilder von Marc selbst. Möglich später: eine eigene Zustimmung beim Hochladen («auch in den Kanälen von tauchplaetze.ch, etwa Instagram») und ein Flag am Foto. Bestehende Fotos nur mit nachträglicher Zustimmung.
-- Sprache: Deutsch. Die Texte kommen aus den Ressourcen (`ForecastStrings`, `SharedStrings`), damit später weitere Sprachen möglich sind.
-- **Bildtext:** Platz, See, Index, Sicht, Sprungschicht, «Link im Profil» und wenige Hashtags (etwa `#tauchen #tauchenschweiz #scubadiving` und der See). Links sind im Bildtext nicht klickbar.
+- **Titelbild und Rechte** (Entscheid Marc, 04.12.2026): Die Bestätigung beim Hochladen schliesst neu die eigenen Kanäle von tauchplaetze.ch ein, etwa Instagram (Flag `ChannelsAllowed`). Bestehende Fotos: Die Migration setzt das Flag nur bei eigenen Fotos der Admins (Name beim Foto gleich Anzeigename, keine Quelle). Fotos anderer Personen erst nach ihrer Zustimmung, dann setzt die Moderation das Häkchen im CMS. Ohne Flag zeigt die Story die Fläche ohne Foto.
+- Sprache: Deutsch. Die Texte kommen aus den Ressourcen (`ForecastStrings`, Keys `Social_*`) in vier Sprachen, damit später weitere Sprachen möglich sind.
+- **Schriften:** SkiaSharp liest kein WOFF2. Die TTF-Dateien gehören nach `src/Tauchplaetze.Core/Features/Social/Fonts/` (mit `OFL.txt`): `BricolageGrotesque-ExtraBold.ttf`, `IBMPlexMono-Regular.ttf`, `IBMPlexSans-Regular.ttf`, `IBMPlexSans-SemiBold.ttf`. Fehlen sie, zeichnet der Job mit der Standardschrift und loggt eine Warnung.
+- **Bildtext** (nur Feed, Stories haben keinen): Tag, Platz, See und Index pro Zeile, «Link im Profil» und wenige Hashtags (etwa `#tauchen #tauchenschweiz #scubadiving` und der See). Links sind im Bildtext nicht klickbar.
 
 ## Technik
 
 - **Konto:** Instagram als Business- oder Creator-Konto. Marc legt es selbst an und verbindet es mit einer App im Meta-Entwicklerportal (Instagram API mit Instagram Login, Berechtigung zum Veröffentlichen). Für das eigene Konto reicht der Zugang ohne Prüfung durch Meta.
-- **Token:** lange gültiger Token (60 Tage) im Key Vault (`Instagram--AccessToken`). Der Job erneuert ihn vor Ablauf. Ohne Token oder mit `Instagram:Enabled = false` (lokal) postet die App nichts.
-- **Ablauf:** Ein Command im Core (`PublishInstagramStory`, `PublishInstagramWeekend`) liest den besten Platz wie die Startseite (`GetBestSites`), zeichnet das Bild, legt es in Blob Storage (öffentlich lesbar, `social/{datum}-story.jpg`) und veröffentlicht es über die Content Publishing API. Der Worker ruft den Command nach dem Prognose-Lauf auf.
+- **Token:** lange gültiger Token (60 Tage) im Key Vault (`Instagram--AccessToken`). Der Job erneuert ihn nach 7 Tagen und speichert ihn geschützt in `SocialTokens`. Ohne Token oder mit `Instagram:Enabled = false` (lokal) postet die App nichts.
+- **Ablauf:** Der Command `PublishInstagram` liest den besten Platz wie die Startseite (`GetBestSites`), zeichnet das Bild, legt es in Blob Storage (Container `social`, öffentlich lesbar, `{datum}-story.jpg`) und veröffentlicht es über die Content Publishing API. Am Freitag folgt der Ausblick. Der `InstagramWorker` startet ihn täglich um 07:00, nach dem Prognose-Lauf um 04:30 (Job `Instagram` auf der Plattform).
 - **Bild:** JPEG, serverseitig gezeichnet (etwa mit SkiaSharp) mit den Schriften der App. Kein Browser auf dem Server.
-- **Idempotenz:** Pro Tag höchstens eine Story, pro Woche höchstens ein Ausblick. Der Command merkt sich den letzten Post (`JobRuns` oder eigene Zeile) und postet bei einem zweiten Lauf am selben Tag nicht noch einmal.
+- **Idempotenz:** Pro Tag höchstens eine Story, pro Woche höchstens ein Ausblick. Der Command merkt sich jeden Post in `SocialPosts` (unique `Date`, `Kind`) und postet bei einem zweiten Lauf am selben Tag nicht noch einmal.
 - **Fehler:** Scheitert Instagram, loggt der Job und versucht es im nächsten Lauf. Kein Retry in einer Schleife. Ein Fehler blockiert nie die Prognose.
 - **Grenzen der API:** einige Dutzend Posts pro Tag. Mit höchstens zwei Posts pro Tag kein Thema.
 - **Kosten:** ein Bild pro Tag in Blob Storage, ein bis zwei Aufrufe pro Tag bei Instagram. Praktisch keine.
@@ -47,4 +48,8 @@ Farben und Schriften wie die App und die Widgets (Story 008): Fläche `--color-b
 
 ## Specs
 
-Mit der Umsetzung nachziehen: `specs/forecast.md` (Job), `specs/infrastructure.md` (Key Vault, Blob-Pfad), `specs/data-sources.md` (Instagram als Ziel, Bedingungen von Meta).
+Nachgezogen: `specs/datastructure.md` (`SocialPosts`, `SocialTokens`, `ChannelsAllowed`), `specs/infrastructure.md` (Container `social`, Secret, Job), `specs/cms.md` (Bestätigung beim Hochladen).
+
+## Neuigkeit
+
+Mit dem ersten Post ein Eintrag im Echolot in vier Sprachen, etwa «tauchplaetze.ch auf Instagram».

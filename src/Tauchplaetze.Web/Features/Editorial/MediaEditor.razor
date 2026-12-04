@@ -101,7 +101,7 @@
                     </div>
                     @if (item is not null && details?.Id == item.Id)
                     {
-                        <MediaDetailsForm Details="details" Saved="@(() => SaveDetails(item.Id))" />
+                        <MediaDetailsForm Details="details" ShowChannels="IsModerator" Saved="@(() => SaveDetails(item.Id))" />
                     }
                 </MudStack>
             </div>
@@ -254,7 +254,7 @@
     private async Task SaveDetails(Guid id)
     {
         var result = await Command<UpdateMediaCommand, UploadMediaResult>(new UpdateMediaCommand(
-            UserId, id, details!.Photographer, details.PhotographerUrl, details.Depth, details.ToTexts()));
+            UserId, id, details!.Photographer, details.PhotographerUrl, details.Depth, details.ToTexts(), IsModerator ? details.ChannelsAllowed : null));
         details.Errors = [.. result.Errors.Select(e => L[$"Error_{e}"].Value)];
         if (result.Succeeded)
         {

@@ -204,4 +204,23 @@
   <data name="Profile_Undetermined" xml:space="preserve"><value>Termoclino non determinato</value></data>
   <data name="Day_Forecast_Unchecked" xml:space="preserve"><value>non verificato</value></data>
   <data name="Day_Closed" xml:space="preserve"><value>Chiuso</value></data>
+  <data name="Social_StoryLabel" xml:space="preserve"><value>Miglior sito oggi · {0}</value></data>
+  <data name="Social_WeekendLabel" xml:space="preserve"><value>Previsione · {0}</value></data>
+  <data name="Social_WeekendDays" xml:space="preserve"><value>{0} e {1}</value></data>
+  <data name="Social_WeekendTitle" xml:space="preserve"><value>Dove immergersi questo fine settimana?</value></data>
+  <data name="Social_Water" xml:space="preserve"><value>Acqua</value></data>
+  <data name="Social_Thermocline" xml:space="preserve"><value>Termoclino a {0}–{1} m</value></data>
+  <data name="Social_BelowClearer" xml:space="preserve"><value>spesso più limpido sotto</value></data>
+  <data name="Social_WeekendDetails" xml:space="preserve"><value>Acqua {0} · Termoclino {1}</value></data>
+  <data name="Social_Photo" xml:space="preserve"><value>Foto: {0}</value></data>
+  <data name="Social_AllSites" xml:space="preserve"><value>Tutti i siti · Link nella bio</value></data>
+  <data name="Social_Disclaimer" xml:space="preserve"><value>Le previsioni sono indicatori, senza garanzia.</value></data>
+  <data name="Social_Caption" xml:space="preserve"><value>Dove immergersi questo fine settimana? I migliori siti secondo la previsione d'immersione:
+
+{0}
+
+Tutti i siti e i dettagli: link nella bio. Le previsioni sono indicatori, senza garanzia.
+
+#immersioni #immersionisvizzera #scubadiving #svizzera</value></data>
+  <data name="Social_CaptionLine" xml:space="preserve"><value>{0}: {1}, {2} – indice {3}</value></data>
 </root>

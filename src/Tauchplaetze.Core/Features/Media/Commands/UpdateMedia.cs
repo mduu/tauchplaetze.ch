@@ -9,8 +9,9 @@ namespace Tauchplaetze.Core.Features.Media.Commands;
 /// <summary>
 /// Ändert Fotograf, Tiefe, Legende und Alternativtext eines Fotos. Wer hochgeladen hat, darf das, solange das Foto privat ist.
 /// Ein öffentliches Foto ändert nur die Moderation. Diese Angaben sind nicht Teil der Version.
+/// <paramref name="ChannelsAllowed"/> setzt nur die Moderation, etwa nach der nachträglichen Zustimmung der Person (Story 009). <c>null</c>: unverändert.
 /// </summary>
-public record UpdateMediaCommand(string EditorId, Guid MediaId, string Photographer, string? PhotographerUrl, int? Depth, IReadOnlyList<MediaText> Texts);
+public record UpdateMediaCommand(string EditorId, Guid MediaId, string Photographer, string? PhotographerUrl, int? Depth, IReadOnlyList<MediaText> Texts, bool? ChannelsAllowed = null);
 
 internal class UpdateMediaHandler(TauchplaetzeDbContext dbContext, AccountRoles roles) : ICommandHandler<UpdateMediaCommand, UploadMediaResult>
 {
@@ -47,6 +48,11 @@ internal class UpdateMediaHandler(TauchplaetzeDbContext dbContext, AccountRoles 
         item.Photographer = command.Photographer.Trim();
         item.PhotographerUrl = string.IsNullOrWhiteSpace(command.PhotographerUrl) ? null : command.PhotographerUrl.Trim();
         item.Depth = command.Depth;
+        if (rights.IsModerator && command.ChannelsAllowed is { } allowed)
+        {
+            item.ChannelsAllowed = allowed;
+        }
+
         item.Translations.Clear();
         item.Translations.AddRange(MediaTexts.ToEntities(item.Id, command.Texts));
         await dbContext.SaveChangesAsync(ct);

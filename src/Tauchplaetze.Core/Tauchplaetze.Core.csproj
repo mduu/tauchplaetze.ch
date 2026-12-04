@@ -35,4 +35,7 @@
     <AdditionalFiles Include="../BannedSymbols.txt" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Features/Social/Fonts/*.ttf" LogicalName="Social.Fonts.%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

@@ -211,6 +211,27 @@ Ein Lauf eines Jobs mit Arbeit (`cms.md`, «Jobs», seit 30.11.2026). Läufe ohn
 | `Counters` | string(500) | Zähler als JSON, z.B. `{"checked":5,"ready":2}`. Die Plattform übersetzt die Namen |
 | `Error` | string(1000), optional | Fehlertext, gekürzt |
 
+### SocialPost
+
+Ein Post auf Instagram (Story 009). Ein zweiter Lauf am selben Tag postet nichts, was hier schon steht.
+
+| Feld | Typ | Bemerkung |
+|---|---|---|
+| `Id` | long | Schlüssel (Identity) |
+| `Date` | date | Tag des Posts (Schweiz). Unique mit `Kind` |
+| `Kind` | enum (string(20)) | `Story` (täglich), `Weekend` (Freitag) |
+| `DiveSiteSlugs` | string(400) | Slugs der gezeigten Plätze, mit Komma |
+| `ExternalId` | string(100) | ID des Posts bei Instagram |
+| `PostedAt` | datetimeoffset | |
+
+### SocialToken
+
+| Feld | Typ | Bemerkung |
+|---|---|---|
+| `Channel` | string(20), PK | `Instagram` |
+| `ProtectedToken` | string(2000) | erneuerter Token, geschützt mit Data Protection. Ohne Zeile gilt `Instagram:AccessToken` |
+| `RefreshedAt` | datetimeoffset | Der Job erneuert den Token nach 7 Tagen. Instagram-Tokens gelten 60 Tage |
+
 ### DiveSiteRevision
 
 Eine Version eines Platzes. Jede Speicherung im CMS erzeugt eine. Ablauf und Datenschutz in `cms.md`, Entscheid in ADR-008.
@@ -267,6 +288,7 @@ Die Row in SQL enthält nur die Metadaten. Der Inhalt liegt als JSON in Blob Sto
 | `UploadedBy` | string, optional | Konto. `null` nach Löschung |
 | `UploadedAt` | DateTimeOffset | |
 | `RightsConfirmed` | bool | Person hat die Rechte und die Nutzung mit Namensnennung bestätigt |
+| `ChannelsAllowed` | bool | Das Foto darf auch in den Kanälen von tauchplaetze.ch erscheinen (Instagram, Story 009). Neue Uploads: ja, die Bestätigung schliesst es ein. Bestehende Fotos: nur eigene Fotos der Admins, sonst setzt die Moderation es nach der Zustimmung der Person |
 | `IsPublic` | bool | `true`, sobald eine freigegebene Version das Bild verwendet. Vorher liegt das Bild im privaten Container `media-pending`. |
 
 Bildlegende und Alternativtext pro Sprache in `MediaItemTranslation` (`Caption`, `AltText`, je string(300)). Die Zuordnung der Fotos einer Version steht in ihrem Snapshot (`media`: `mediaId`, `section`, `entryPointId`; `heroMediaId`). Leere Liste und leeres Titelbild fehlen im JSON, so bleibt der Hash alter Versionen gleich. Indizes: (`DiveSiteId`, `Section`, `SortOrder`), (`UploadedBy`, `UploadedAt`) für das Rate Limit. Konto löschen: private Fotos samt Dateien weg, öffentliche bleiben mit `UploadedBy = null` und dem Namen des Fotografen.

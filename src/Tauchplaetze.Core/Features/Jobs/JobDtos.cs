@@ -14,6 +14,7 @@ public enum JobName
     Terrain,
     MediaPurge,
     UnconfirmedAccounts,
+    Instagram,
 }
 
 /// <summary>Ergebnis eines Laufs. <see cref="Idle"/> wird nicht gespeichert.</summary>

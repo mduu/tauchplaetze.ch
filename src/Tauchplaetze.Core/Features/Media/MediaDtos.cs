@@ -26,7 +26,8 @@ public record SiteMediaItem(
     bool IsOwn,
     DateTimeOffset UploadedAt,
     IReadOnlyList<MediaRendition> Renditions,
-    IReadOnlyList<MediaText> Texts);
+    IReadOnlyList<MediaText> Texts,
+    bool ChannelsAllowed = false);
 
 /// <summary>Ein öffentliches Foto in der Sprache der Seite (Fallback Deutsch).</summary>
 public record PublicPhoto(

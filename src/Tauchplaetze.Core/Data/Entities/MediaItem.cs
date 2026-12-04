@@ -41,6 +41,9 @@ internal class MediaItem
 
     public bool RightsConfirmed { get; set; }
 
+    /// <summary>Das Foto darf auch in den Kanälen von tauchplaetze.ch erscheinen, etwa auf Instagram (`cms.md`, «Medien»).</summary>
+    public bool ChannelsAllowed { get; set; }
+
     public bool IsPublic { get; set; }
 
     public List<MediaItemTranslation> Translations { get; set; } = [];

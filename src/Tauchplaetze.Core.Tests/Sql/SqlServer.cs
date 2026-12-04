@@ -23,6 +23,7 @@ using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Features.Editorial;
 using Tauchplaetze.Core.Features.Media;
+using Tauchplaetze.Core.Features.Social;
 using Tauchplaetze.Core.Features.Operations.Commands;
 using Tauchplaetze.Core.Features.Translations;
 using Tauchplaetze.Core.Features.IndexNow;
@@ -68,6 +69,8 @@ public sealed class SqlServer : IAsyncLifetime
     /// <summary>Kein Test ruft eine echte Quelle auf (architecture.md, Testing).</summary>
     internal FakeSources Sources { get; } = new();
 
+    internal InMemorySocialImageStore SocialImages { get; } = new();
+
     internal FakeTranslator Translator { get; } = new();
 
     internal FakeTerrainSource Terrain { get; } = new();
@@ -103,12 +106,15 @@ public sealed class SqlServer : IAsyncLifetime
             ["IndexNow:Enabled"] = "true",
             ["IndexNow:Key"] = IndexNowKey,
             ["Susv:CallInterval"] = "00:00:00",
+            ["Instagram:Enabled"] = "true",
+            ["Instagram:AccessToken"] = "test-token",
         });
         builder.AddTauchplaetzeCore();
         builder.Logging.AddProvider(Logs);
         builder.Services.Replace(ServiceDescriptor.Singleton<IRevisionStore>(Revisions));
         builder.Services.Replace(ServiceDescriptor.Singleton<IRawDataStore>(RawData));
         builder.Services.Replace(ServiceDescriptor.Singleton<IMediaStore>(Media));
+        builder.Services.Replace(ServiceDescriptor.Singleton<ISocialImageStore>(SocialImages));
         builder.Services.Replace(ServiceDescriptor.Singleton<IRunLock>(RunLock));
         builder.Services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Time));
         builder.Services.Replace(ServiceDescriptor.Singleton<IMailSender>(Mail));
@@ -185,6 +191,7 @@ public sealed class SqlServer : IAsyncLifetime
         Sources.Requests.Clear();
         Sources.Posts.Clear();
         Sources.Statuses.Clear();
+        SocialImages.Saved.Clear();
         Services.GetRequiredService<IndexNowOutbox>().Take();
         Sources.OnRequest = null;
         Translator.Reset();

@@ -43,6 +43,7 @@ internal class GetSiteMediaHandler(TauchplaetzeDbContext dbContext, IMediaStore 
             [.. MediaFiles.WidthsFor(m.Width).Select(w => new MediaRendition(w, m.IsPublic
                 ? store.PublicUri(m.Id, MediaFiles.Rendition(w)).ToString()
                 : query.PendingPathTemplate.Replace("{id}", m.Id.ToString()).Replace("{file}", MediaFiles.Rendition(w))))],
-            [.. m.Translations.OrderBy(t => t.Culture, StringComparer.Ordinal).Select(t => new MediaText(t.Culture.Trim(), t.Caption, t.AltText))]))];
+            [.. m.Translations.OrderBy(t => t.Culture, StringComparer.Ordinal).Select(t => new MediaText(t.Culture.Trim(), t.Caption, t.AltText))],
+            m.ChannelsAllowed))];
     }
 }
