@@ -60,7 +60,6 @@ internal class TauchplaetzeDbContext(DbContextOptions<TauchplaetzeDbContext> opt
 
     public DbSet<SocialPost> SocialPosts => Set<SocialPost>();
 
-    public DbSet<SocialToken> SocialTokens => Set<SocialToken>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

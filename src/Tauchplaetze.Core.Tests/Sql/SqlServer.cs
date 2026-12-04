@@ -108,6 +108,7 @@ public sealed class SqlServer : IAsyncLifetime
             ["Susv:CallInterval"] = "00:00:00",
             ["Instagram:Enabled"] = "true",
             ["Instagram:AccessToken"] = "test-token",
+            ["Instagram:AccountId"] = "42",
         });
         builder.AddTauchplaetzeCore();
         builder.Logging.AddProvider(Logs);

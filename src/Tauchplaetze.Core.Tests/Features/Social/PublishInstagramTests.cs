@@ -14,9 +14,9 @@ namespace Tauchplaetze.Core.Tests.Features.Social;
 
 public class PublishInstagramTests(SqlServer sql) : SqlTest(sql)
 {
-    private const string Instagram = "graph.instagram.com";
+    private const string Instagram = "graph.facebook.com";
 
-    private const string Answer = """{"id":"17890","user_id":"42","status_code":"FINISHED","access_token":"neu"}""";
+    private const string Answer = """{"id":"17890","status_code":"FINISHED"}""";
 
     private static readonly SocialTexts Texts = new()
     {
@@ -110,7 +110,7 @@ public class PublishInstagramTests(SqlServer sql) : SqlTest(sql)
         // Arrange
         await Sql.Arrange(db => Seed(db, 8.1m));
         Sql.Sources.Overrides[Instagram] = Answer;
-        Sql.Sources.Statuses["me?fields"] = System.Net.HttpStatusCode.ServiceUnavailable;
+        Sql.Sources.Statuses["fields=status_code"] = System.Net.HttpStatusCode.ServiceUnavailable;
 
         // Act
         var failed = await Publish();

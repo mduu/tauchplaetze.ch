@@ -1,6 +1,6 @@
 # Story 009: Instagram mit dem besten Platz des Tages
 
-**Status:** 🚧 umgesetzt, wartet auf den Token. Das Konto besteht (04.12.2026). Offen: App im Meta-Entwicklerportal, Token als Secret `Instagram--AccessToken`, Infra-Deploy mit `instagramEnabled=true`.
+**Status:** 🚧 umgesetzt. Konto, App im Meta-Entwicklerportal und Token im Key Vault bestehen (04.12.2026). Offen: Infra-Deploy mit `instagramEnabled=true`.
 
 ## Ziel
 
@@ -36,20 +36,20 @@ Farben und Schriften wie die App und die Widgets (Story 008): Fläche `--color-b
 
 ## Technik
 
-- **Konto:** Instagram als Business- oder Creator-Konto. Marc legt es selbst an und verbindet es mit einer App im Meta-Entwicklerportal (Instagram API mit Instagram Login, Berechtigung zum Veröffentlichen). Für das eigene Konto reicht der Zugang ohne Prüfung durch Meta.
-- **Token:** lange gültiger Token (60 Tage) im Key Vault (`Instagram--AccessToken`). Der Job erneuert ihn nach 7 Tagen und speichert ihn geschützt in `SocialTokens`. Ohne Token oder mit `Instagram:Enabled = false` (lokal) postet die App nichts.
+- **Konto:** Instagram als Business- oder Creator-Konto. Marc legt es selbst an und verbindet es mit einer App im Meta-Entwicklerportal. Neue Apps bekommen nur noch die Instagram API mit Unified Login (Facebook Login for Business, Business-Portfolio, Konto als Instagram-Tester). Meta verlangt dabei auch den Zugriff auf Nachrichten. Der Code nutzt nur `instagram_content_publish`. Für das eigene Konto reicht der Zugang ohne Prüfung durch Meta.
+- **Token:** Systemnutzer-Token im Key Vault (`Instagram--AccessToken`), läuft nie ab. Die Calls gehen an `graph.facebook.com` mit der ID des Kontos (`Instagram:AccountId`). Ohne Token, ohne ID oder mit `Instagram:Enabled = false` (lokal) postet die App nichts.
 - **Ablauf:** Der Command `PublishInstagram` liest den besten Platz wie die Startseite (`GetBestSites`), zeichnet das Bild, legt es in Blob Storage (Container `social`, öffentlich lesbar, `{datum}-story.jpg`) und veröffentlicht es über die Content Publishing API. Am Freitag folgt der Ausblick. Der `InstagramWorker` startet ihn täglich um 07:00 und 13:30, nach den Prognose-Läufen (Job `Instagram` auf der Plattform). Der zweite Termin holt nach, was am Morgen scheiterte, auch den Ausblick am Freitag.
 - **Bild:** JPEG, serverseitig gezeichnet (etwa mit SkiaSharp) mit den Schriften der App. Kein Browser auf dem Server.
 - **Idempotenz:** Pro Tag höchstens eine Story, pro Woche höchstens ein Ausblick (unique `Date`, `Kind` in `SocialPosts`).
 - **Flüsse:** ohne Querschnitt und ohne Sprungschicht. Durchmischte Seen zeigen «durchmischt», fehlende Daten «nicht bestimmt».
 - **Nie doppelt** (Entscheid Marc, 04.12.2026): Der Job reserviert den Post in `SocialPosts`, bevor er sendet. Scheitert ein Schritt vor dem Veröffentlichen (Bild speichern, Container anlegen), gibt er die Reservierung frei, und der Termin um 13:30 holt den Post nach. Scheitert `media_publish` selbst, ist offen, ob der Post erschien. Die Reservierung bleibt, der Post fällt dann lieber aus. Kein Retry innerhalb eines Laufs. Die übrigen Posts des Laufs versucht der Job trotzdem. Ein Fehler blockiert nie die Prognose.
 - **Grenzen der API:** einige Dutzend Posts pro Tag. Mit höchstens zwei Posts pro Tag kein Thema.
-- **Kosten:** ein bis zwei Bilder pro Tag in Blob Storage (nach 14 Tagen gelöscht), pro Post rund vier Calls bei Instagram plus Abfragen des Status. Praktisch keine.
+- **Kosten:** ein bis zwei Bilder pro Tag in Blob Storage (nach 14 Tagen gelöscht), pro Post rund drei Calls bei Instagram plus Abfragen des Status. Praktisch keine.
 - **Datenquellen:** Die Werte stammen aus unserer Prognose. Wo eine Quelle eine Angabe verlangt (etwa Alplakes), gehört sie in den Bildtext.
 
 ## Specs
 
-Nachgezogen: `specs/datastructure.md` (`SocialPosts`, `SocialTokens`, `ChannelsAllowed`), `specs/infrastructure.md` (Container `social`, Secret, Job), `specs/cms.md` (Bestätigung beim Hochladen).
+Nachgezogen: `specs/datastructure.md` (`SocialPosts`, `ChannelsAllowed`), `specs/infrastructure.md` (Container `social`, Secret, Job), `specs/cms.md` (Bestätigung beim Hochladen).
 
 ## Neuigkeit
 

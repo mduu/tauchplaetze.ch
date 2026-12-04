@@ -16,3 +16,4 @@ param publicSiteBaseUri = 'https://tauchplaetze.ch'
 param mediaPublicBaseUri = ''
 param adminDisplayName = 'Marc'
 param restrictToCloudflare = false
+param instagramEnabled = true

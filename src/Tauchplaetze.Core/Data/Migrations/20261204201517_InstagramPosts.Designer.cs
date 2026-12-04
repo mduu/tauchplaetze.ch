@@ -13,7 +13,7 @@ using Tauchplaetze.Core.Data;
 namespace Tauchplaetze.Core.Data.Migrations
 {
     [DbContext(typeof(TauchplaetzeDbContext))]
-    [Migration("20261204151752_InstagramPosts")]
+    [Migration("20261204201517_InstagramPosts")]
     partial class InstagramPosts
     {
         /// <inheritdoc />
@@ -1292,27 +1292,6 @@ namespace Tauchplaetze.Core.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("SocialPosts", (string)null);
-                });
-
-            modelBuilder.Entity("Tauchplaetze.Core.Data.Entities.SocialToken", b =>
-                {
-                    b.Property<string>("Channel")
-                        .HasMaxLength(20)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(20)");
-
-                    b.Property<string>("ProtectedToken")
-                        .IsRequired()
-                        .HasMaxLength(2000)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(2000)");
-
-                    b.Property<DateTimeOffset>("RefreshedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.HasKey("Channel");
-
-                    b.ToTable("SocialTokens", (string)null);
                 });
 
             modelBuilder.Entity("Tauchplaetze.Core.Data.Entities.SusvEntry", b =>

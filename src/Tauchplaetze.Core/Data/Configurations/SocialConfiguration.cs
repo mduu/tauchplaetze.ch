@@ -16,14 +16,3 @@ internal class SocialPostConfiguration : IEntityTypeConfiguration<SocialPost>
         builder.HasIndex(p => new { p.Date, p.Kind }).IsUnique();
     }
 }
-
-internal class SocialTokenConfiguration : IEntityTypeConfiguration<SocialToken>
-{
-    public void Configure(EntityTypeBuilder<SocialToken> builder)
-    {
-        builder.ToTable("SocialTokens");
-        builder.HasKey(t => t.Channel);
-        builder.Property(t => t.Channel).HasMaxLength(20).IsUnicode(false);
-        builder.Property(t => t.ProtectedToken).HasMaxLength(2000).IsUnicode(false);
-    }
-}

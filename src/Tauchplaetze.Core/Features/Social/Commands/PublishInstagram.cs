@@ -81,7 +81,6 @@ internal class PublishInstagramHandler(
     IMediaStore media,
     SocialImageRenderer renderer,
     ISocialImageStore images,
-    InstagramTokens tokens,
     InstagramClient instagram,
     IOptions<InstagramOptions> options,
     TimeProvider time,
@@ -103,7 +102,7 @@ internal class PublishInstagramHandler(
             return new PublishInstagramResult(0, 0);
         }
 
-        var token = await tokens.Current(ct);
+        var token = options.Value.AccessToken!;
         var (posted, skipped) = (0, 0);
         string? error = null;
         foreach (var kind in due)
@@ -113,7 +112,7 @@ internal class PublishInstagramHandler(
             {
                 skipped++;
             }
-            else if (await Send(post, kind, today, token!, ct) is { } failure)
+            else if (await Send(post, kind, today, token, ct) is { } failure)
             {
                 error ??= failure;
             }

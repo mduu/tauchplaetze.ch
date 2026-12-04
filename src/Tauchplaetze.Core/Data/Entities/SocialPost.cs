@@ -22,13 +22,3 @@ internal class SocialPost
     /// <summary>Zeitpunkt der Reservierung, kurz vor dem Senden. Der Name bleibt, die Abweichung beträgt Sekunden.</summary>
     public DateTimeOffset PostedAt { get; set; }
 }
-
-/// <summary>Der aktuelle Token eines Kanals, geschützt mit Data Protection. Er ersetzt den Token aus der Konfiguration nach der ersten Erneuerung.</summary>
-internal class SocialToken
-{
-    public required string Channel { get; set; }
-
-    public required string ProtectedToken { get; set; }
-
-    public DateTimeOffset RefreshedAt { get; set; }
-}

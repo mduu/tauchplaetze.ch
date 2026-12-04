@@ -7,15 +7,13 @@ public class InstagramOptions
 
     public bool Enabled { get; set; }
 
-    /// <summary>Lange gültiger Token aus dem Key Vault (<c>Instagram--AccessToken</c>). Nach der ersten Erneuerung gilt der Token in der Datenbank.</summary>
+    /// <summary>Systemnutzer-Token aus dem Key Vault (<c>Instagram--AccessToken</c>). Er läuft nie ab.</summary>
     public string? AccessToken { get; set; }
 
-    public string ApiBase { get; set; } = "https://graph.instagram.com/v23.0";
+    /// <summary>ID des Instagram-Kontos in der Graph API.</summary>
+    public string? AccountId { get; set; }
 
-    public string RefreshEndpoint { get; set; } = "https://graph.instagram.com/refresh_access_token";
+    public string ApiBase { get; set; } = "https://graph.facebook.com/v23.0";
 
-    /// <summary>So alt darf der Token werden, bevor der Job ihn erneuert. Instagram-Tokens gelten 60 Tage.</summary>
-    public TimeSpan RefreshAfter { get; set; } = TimeSpan.FromDays(7);
-
-    public bool IsActive => Enabled && !string.IsNullOrEmpty(AccessToken);
+    public bool IsActive => Enabled && !string.IsNullOrEmpty(AccessToken) && !string.IsNullOrEmpty(AccountId);
 }

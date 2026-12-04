@@ -225,14 +225,6 @@ Ein Post auf Instagram (Story 009). Der Job reserviert die Zeile vor dem Senden.
 | `ExternalId` | string(100), optional | ID des Posts bei Instagram. Leer: Das Veröffentlichen scheiterte oder läuft gerade, der Post ist vielleicht erschienen. Kein zweiter Versuch, damit nie ein Post doppelt erscheint |
 | `PostedAt` | datetimeoffset | Zeitpunkt der Reservierung |
 
-### SocialToken
-
-| Feld | Typ | Bemerkung |
-|---|---|---|
-| `Channel` | string(20), PK | `Instagram` |
-| `ProtectedToken` | string(2000) | erneuerter Token, geschützt mit Data Protection. Ohne Zeile gilt `Instagram:AccessToken` |
-| `RefreshedAt` | datetimeoffset | Der Job erneuert den Token nach 7 Tagen. Instagram-Tokens gelten 60 Tage |
-
 ### DiveSiteRevision
 
 Eine Version eines Platzes. Jede Speicherung im CMS erzeugt eine. Ablauf und Datenschutz in `cms.md`, Entscheid in ADR-008.

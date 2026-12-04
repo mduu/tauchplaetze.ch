@@ -48,19 +48,6 @@ namespace Tauchplaetze.Core.Data.Migrations
                     table.PrimaryKey("PK_SocialPosts", x => x.Id);
                 });
 
-            migrationBuilder.CreateTable(
-                name: "SocialTokens",
-                columns: table => new
-                {
-                    Channel = table.Column<string>(type: "varchar(20)", unicode: false, maxLength: 20, nullable: false),
-                    ProtectedToken = table.Column<string>(type: "varchar(2000)", unicode: false, maxLength: 2000, nullable: false),
-                    RefreshedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SocialTokens", x => x.Channel);
-                });
-
             migrationBuilder.CreateIndex(
                 name: "IX_SocialPosts_Date_Kind",
                 table: "SocialPosts",
@@ -73,9 +60,6 @@ namespace Tauchplaetze.Core.Data.Migrations
         {
             migrationBuilder.DropTable(
                 name: "SocialPosts");
-
-            migrationBuilder.DropTable(
-                name: "SocialTokens");
 
             migrationBuilder.DropColumn(
                 name: "ChannelsAllowed",

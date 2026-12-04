@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace Tauchplaetze.Core.Features.Social;
 
 /// <summary>
-/// Instagram API mit Instagram Login (Content Publishing). Ein Post entsteht in drei Schritten:
+/// Instagram API über Facebook Login for Business (Content Publishing) mit einem Systemnutzer-Token. Ein Post entsteht in drei Schritten:
 /// Container mit der Bild-URL anlegen, warten bis Instagram das Bild geladen hat, veröffentlichen.
 /// </summary>
 internal class InstagramClient(HttpClient http, IOptions<InstagramOptions> options, TimeProvider time)
@@ -25,7 +25,7 @@ internal class InstagramClient(HttpClient http, IOptions<InstagramOptions> optio
     /// </summary>
     public async Task<PreparedPost> Prepare(string token, Uri imageUrl, SocialPostKind kind, string? caption, CancellationToken ct)
     {
-        var userId = await UserId(token, ct);
+        var accountId = options.Value.AccountId ?? throw new InstagramException("No account id");
         var fields = new Dictionary<string, string> { ["image_url"] = imageUrl.ToString() };
         if (kind == SocialPostKind.Story)
         {
@@ -36,32 +36,16 @@ internal class InstagramClient(HttpClient http, IOptions<InstagramOptions> optio
             fields["caption"] = caption;
         }
 
-        var container = await Post<IdResponse>(token, $"{userId}/media", fields, ct);
+        var container = await Post<IdResponse>(token, $"{accountId}/media", fields, ct);
         await WaitUntilFinished(token, container.Id, ct);
-        return new PreparedPost(userId, container.Id);
+        return new PreparedPost(accountId, container.Id);
     }
 
     /// <summary>Veröffentlicht den Container und gibt die ID des Posts zurück. Nach einem Fehler ist offen, ob der Post erschien.</summary>
     public async Task<string> Publish(string token, PreparedPost prepared, CancellationToken ct)
     {
-        var post = await Post<IdResponse>(token, $"{prepared.UserId}/media_publish", new() { ["creation_id"] = prepared.ContainerId }, ct);
+        var post = await Post<IdResponse>(token, $"{prepared.AccountId}/media_publish", new() { ["creation_id"] = prepared.ContainerId }, ct);
         return post.Id;
-    }
-
-    /// <summary>Erneuert einen lange gültigen Token um 60 Tage. Er muss mindestens 24 Stunden alt sein.</summary>
-    public async Task<string> Refresh(string token, CancellationToken ct)
-    {
-        var url = $"{options.Value.RefreshEndpoint}?grant_type=ig_refresh_token&access_token={Uri.EscapeDataString(token)}";
-        using var response = await http.GetAsync(url, ct);
-        await EnsureSuccess(response, ct);
-        var refreshed = await response.Content.ReadFromJsonAsync<TokenResponse>(ct);
-        return refreshed?.AccessToken ?? throw new InstagramException("Refresh without token");
-    }
-
-    private async Task<string> UserId(string token, CancellationToken ct)
-    {
-        var me = await Get<UserResponse>(token, "me?fields=user_id", ct);
-        return me.UserId ?? throw new InstagramException("No user_id");
     }
 
     private async Task WaitUntilFinished(string token, string containerId, CancellationToken ct)
@@ -114,15 +98,11 @@ internal class InstagramClient(HttpClient http, IOptions<InstagramOptions> optio
 
     private record IdResponse([property: JsonPropertyName("id")] string Id);
 
-    private record UserResponse([property: JsonPropertyName("user_id")] string? UserId);
-
     private record StatusResponse([property: JsonPropertyName("status_code")] string? StatusCode);
-
-    private record TokenResponse([property: JsonPropertyName("access_token")] string? AccessToken);
 }
 
 /// <summary>Ein Container, den Instagram geladen hat und der bereit zum Veröffentlichen ist.</summary>
-internal record PreparedPost(string UserId, string ContainerId);
+internal record PreparedPost(string AccountId, string ContainerId);
 
 /// <summary>Instagram hat eine Anfrage abgelehnt oder nicht beantwortet.</summary>
 internal class InstagramException(string message) : Exception(message);
