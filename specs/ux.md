@@ -116,7 +116,7 @@ Pfad `/de/schifffahrt`, `/en/shipping`, `/fr/navigation`, `/it/navigazione` (Ent
 5. **Der SUSV:** Er spricht mit Seepolizei und Schifffahrtsgesellschaften. Link auf «Partner».
 6. **Quelle:** Link auf die BSV bei Fedlex mit dem Stand der gelesenen Fassung.
 
-Den Wortlaut stimmt Marc mit dem SUSV ab.
+Der Wortlaut bleibt, wie er ist. Wer eine Änderung will, schlägt sie vor (Entscheid Marc, 04.12.2026).
 
 ### Tauchplatzseite
 
