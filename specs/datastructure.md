@@ -222,7 +222,7 @@ Ein Post auf Instagram (Story 009). Der Job reserviert die Zeile vor dem Senden.
 | `Kind` | enum (string(20)) | `Story` (täglich), `Weekend` (Freitag) |
 | `DiveSiteSlugs` | string(400) | Slugs der gezeigten Plätze, mit Komma |
 | `MediaId` | Guid, optional | gezeigtes Titelbild. Belegt, welches Foto mit welcher Erlaubnis erschien |
-| `ExternalId` | string(100), optional | ID des Posts bei Instagram. Leer: Das Veröffentlichen scheiterte, der Post ist vielleicht erschienen. Kein zweiter Versuch, damit nie ein Post doppelt erscheint |
+| `ExternalId` | string(100), optional | ID des Posts bei Instagram. Leer: Das Veröffentlichen scheiterte oder läuft gerade, der Post ist vielleicht erschienen. Kein zweiter Versuch, damit nie ein Post doppelt erscheint |
 | `PostedAt` | datetimeoffset | Zeitpunkt der Reservierung |
 
 ### SocialToken

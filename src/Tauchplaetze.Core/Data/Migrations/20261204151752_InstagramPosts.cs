@@ -30,7 +30,6 @@ namespace Tauchplaetze.Core.Data.Migrations
                   AND EXISTS (SELECT 1 FROM AspNetUserRoles ur JOIN AspNetRoles r ON r.Id = ur.RoleId WHERE ur.UserId = u.Id AND r.Name = 'Admin')
                 """);
 
-
             migrationBuilder.CreateTable(
                 name: "SocialPosts",
                 columns: table => new

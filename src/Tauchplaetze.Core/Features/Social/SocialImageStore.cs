@@ -36,7 +36,7 @@ internal class SocialImageStore(BlobServiceClient blobs) : ISocialImageStore
 }
 
 /// <summary>Speicher der Bilder für Instagram mit öffentlicher URL.</summary>
-public interface ISocialImageStore
+internal interface ISocialImageStore
 {
     /// <summary>Speichert das Bild eines Tages und gibt seine öffentliche URL zurück. Ein zweiter Aufruf überschreibt es.</summary>
     Task<Uri> Save(DateOnly date, SocialPostKind kind, byte[] jpeg, CancellationToken ct);

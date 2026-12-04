@@ -73,4 +73,7 @@
   <data name="Reconnect_Reload" xml:space="preserve"><value>Reload page</value></data>
   <data name="Og_DefaultImageAlt" xml:space="preserve"><value>tauchplaetze.ch logo: Where shall we dive today?</value></data>
   <data name="Start_SeoTitle" xml:space="preserve"><value>Dive forecast Switzerland: where to dive today?</value></data>
+  <data name="Footer_Social" xml:space="preserve"><value>Social media</value></data>
+  <data name="Footer_Instagram" xml:space="preserve"><value>Instagram</value></data>
+  <data name="Footer_Instagram_Label" xml:space="preserve"><value>tauchplaetze.ch on Instagram</value></data>
 </root>

@@ -14,7 +14,7 @@ namespace Tauchplaetze.Core.Features.Social.Commands;
 
 /// <summary>
 /// Postet die Story «Bester Platz heute» und am Freitag den Ausblick aufs Wochenende (Story 009).
-/// Pro Tag und Art höchstens ein Post: Ein zweiter Lauf am selben Tag holt nur nach, was noch fehlt.
+/// Pro Tag und Art höchstens ein Post: Der zweite Termin holt nur nach, was vor dem Veröffentlichen scheiterte.
 /// </summary>
 public record PublishInstagramCommand(SocialTexts Texts);
 
@@ -123,8 +123,20 @@ internal class PublishInstagramHandler(
             }
         }
 
-        await images.DeleteOlderThan(time.GetUtcNow(), ct);
+        await DeleteOldImages(ct);
         return new PublishInstagramResult(posted, skipped, error);
+    }
+
+    private async Task DeleteOldImages(CancellationToken ct)
+    {
+        try
+        {
+            await images.DeleteOlderThan(time.GetUtcNow(), ct);
+        }
+        catch (Exception ex) when (InstagramClient.IsFailure(ex, ct))
+        {
+            logger.LogWarning(ex, "Old Instagram images not deleted, the next run retries");
+        }
     }
 
     /// <summary>
@@ -143,10 +155,15 @@ internal class PublishInstagramHandler(
             var url = await images.Save(today, kind, post.Jpeg, ct);
             prepared = await instagram.Prepare(token, url, kind, post.Caption, ct);
         }
-        catch (Exception ex) when (InstagramClient.IsFailure(ex, ct))
+        catch (Exception ex)
         {
             dbContext.SocialPosts.Remove(reservation);
             await dbContext.SaveChangesAsync(CancellationToken.None);
+            if (!InstagramClient.IsFailure(ex, ct))
+            {
+                throw;
+            }
+
             logger.LogWarning(ex, "Instagram {Kind} not prepared, the next run time today retries", kind);
             return ex.Message;
         }
@@ -249,7 +266,10 @@ internal class PublishInstagramHandler(
             var details = new[]
             {
                 visibility is null ? null : string.Format(culture, texts.VisibilityValue, visibility),
-                pick.Site.HasDepthProfile ? string.Format(culture, texts.ThermoclineValue, Thermocline(pick.Site) ?? NoThermocline(pick.Site, texts)) : null,
+                !pick.Site.HasDepthProfile ? null
+                    : Thermocline(pick.Site) is { } range ? string.Format(culture, texts.ThermoclineValue, range)
+                    : pick.Site.ThermoclineUndetermined ? texts.ThermoclineUndetermined
+                    : texts.ShortReasons.GetValueOrDefault(ReasonCode.MixedLake, texts.Mixed),
             };
             rows.Add(new WeekendRow(pick.Site.DiveIndex, pick.Site.Name, Place(pick.Site), string.Join(" · ", details.OfType<string>()), Weekday(pick.Date, culture)));
         }
@@ -275,8 +295,16 @@ internal class PublishInstagramHandler(
 
         var widths = MediaFiles.WidthsFor(hero.Width);
         var width = widths.LastOrDefault(w => w <= PhotoWidth, widths[0]);
-        var content = await media.LoadPublic(hero.Id, MediaFiles.Rendition(width), ct);
-        return content is null ? null : new HeroPhoto(hero.Id, content, hero.Photographer);
+        try
+        {
+            var content = await media.LoadPublic(hero.Id, MediaFiles.Rendition(width), ct);
+            return content is null ? null : new HeroPhoto(hero.Id, content, hero.Photographer);
+        }
+        catch (Exception ex) when (InstagramClient.IsFailure(ex, ct))
+        {
+            logger.LogWarning(ex, "Hero photo {MediaId} not loaded, the story shows no photo", hero.Id);
+            return null;
+        }
     }
 
     /// <summary>Die Stufe des Sicht-Indikators als Meterbereich, <c>null</c> wenn sie unbekannt ist.</summary>

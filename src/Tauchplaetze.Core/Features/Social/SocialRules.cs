@@ -30,5 +30,4 @@ public static class SocialRules
             .Take(WeekendSites)];
 }
 
-/// <summary>Ein Platz im Ausblick mit seinem Tag.</summary>
 public record WeekendPick(DateOnly Date, RankedSite Site);

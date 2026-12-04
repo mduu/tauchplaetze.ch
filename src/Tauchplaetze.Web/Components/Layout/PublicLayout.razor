@@ -51,6 +51,16 @@
             <a href="@PublicRoutes.AboutPage(CurrentLanguage, "impressum")">@L["Footer_Imprint"]</a>
             <a href="@PublicRoutes.AboutPage(CurrentLanguage, "datenschutz")">@L["Footer_Privacy"]</a>
         </nav>
+        <nav class="footer-social" aria-label="@L["Footer_Social"]">
+            <a href="@PublicRoutes.Instagram" rel="me noopener" target="_blank" aria-label="@L["Footer_Instagram_Label"]">
+                <svg class="social-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                    <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                    <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+                    <circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" />
+                </svg>
+                <span>@L["Footer_Instagram"]</span>
+            </a>
+        </nav>
     </div>
 </footer>
 

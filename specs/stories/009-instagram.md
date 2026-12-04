@@ -1,6 +1,6 @@
 # Story 009: Instagram mit dem besten Platz des Tages
 
-**Status:** 🚧 umgesetzt, wartet auf den Token. Das Konto besteht (04.12.2026). Offen: App im Meta-Entwicklerportal, Token als Secret `Instagram--AccessToken`, Infra-Deploy mit `instagramEnabled=true`, Schriften als TTF (siehe «Schriften»).
+**Status:** 🚧 umgesetzt, wartet auf den Token. Das Konto besteht (04.12.2026). Offen: App im Meta-Entwicklerportal, Token als Secret `Instagram--AccessToken`, Infra-Deploy mit `instagramEnabled=true`.
 
 ## Ziel
 
@@ -31,7 +31,7 @@ Farben und Schriften wie die App und die Widgets (Story 008): Fläche `--color-b
   - Unten «tauchplaetze.ch» und «Prognosen sind Indikatoren, ohne Gewähr.», darunter die Quellen.
 - **Titelbild und Rechte** (Entscheid Marc, 04.12.2026): Die Bestätigung beim Hochladen schliesst neu die eigenen Kanäle von tauchplaetze.ch ein, etwa Instagram (Flag `ChannelsAllowed`). Bestehende Fotos: Die Migration setzt das Flag nur bei eigenen Fotos der Admins (Name beim Foto gleich Anzeigename, keine Quelle). Fotos anderer Personen erst nach ihrer Zustimmung, dann setzt die Moderation das Häkchen im CMS. Ohne Flag zeigt die Story die Fläche ohne Foto.
 - Sprache: Deutsch. Die Texte kommen aus den Ressourcen (`ForecastStrings`, Keys `Social_*`) in vier Sprachen, damit später weitere Sprachen möglich sind.
-- **Schriften:** SkiaSharp liest kein WOFF2. Die TTF-Dateien gehören nach `src/Tauchplaetze.Core/Features/Social/Fonts/` (mit `OFL.txt`): `BricolageGrotesque-ExtraBold.ttf`, `IBMPlexMono-Regular.ttf`, `IBMPlexSans-Regular.ttf`, `IBMPlexSans-SemiBold.ttf`. Fehlen sie, zeichnet der Job mit der Standardschrift und loggt eine Warnung.
+- **Schriften:** SkiaSharp liest kein WOFF2. Die statischen TTF-Schnitte von Google Fonts liegen in `src/Tauchplaetze.Core/Features/Social/Fonts/` mit den Lizenzen (`OFL-*.txt`): `BricolageGrotesque-ExtraBold.ttf` (optische Grösse 72pt), `IBMPlexMono-Regular.ttf`, `IBMPlexSans-Regular.ttf`, `IBMPlexSans-SemiBold.ttf`. Ein Regeltest (`EmbeddedResourceTests`) verlangt sie. Fehlt eine Datei trotzdem zur Laufzeit, zeichnet der Job mit der Standardschrift und loggt eine Warnung.
 - **Bildtext** (nur Feed, Stories haben keinen): Tag, Platz, See und Index pro Zeile, «Link im Profil» und wenige Hashtags (etwa `#tauchen #tauchenschweiz #scubadiving` und der See). Links sind im Bildtext nicht klickbar.
 
 ## Technik
@@ -53,4 +53,4 @@ Nachgezogen: `specs/datastructure.md` (`SocialPosts`, `SocialTokens`, `ChannelsA
 
 ## Neuigkeit
 
-Mit dem ersten Post ein Eintrag im Echolot in vier Sprachen, etwa «tauchplaetze.ch auf Instagram».
+Eintrag «tauchplaetze.ch auf Instagram» im Echolot mit dem Link im Fuss (04.12.2026). Mit dem ersten automatischen Post ein zweiter Eintrag.

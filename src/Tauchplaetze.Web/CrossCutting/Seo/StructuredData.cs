@@ -33,6 +33,7 @@ internal static class StructuredData
                 ["name"] = "tauchplaetze.ch",
                 ["url"] = site.Link("/"),
                 ["logo"] = logoUrl,
+                ["sameAs"] = new[] { PublicRoutes.Instagram },
             },
         },
     });

@@ -61,6 +61,22 @@
     gap: 6px 16px;
 }
 
+.footer-social a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+}
+
+.footer-social a:hover span,
+.footer-social a:focus-visible span {
+    text-decoration: underline;
+}
+
+.social-icon {
+    flex: none;
+}
+
 .header-tools {
     display: flex;
     align-items: center;

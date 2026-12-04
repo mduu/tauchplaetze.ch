@@ -25,7 +25,6 @@ internal record ImageThermocline(bool HasBand, string Text, string? Below);
 /// <summary>Inhalt des Feed-Posts «Ausblick aufs Wochenende».</summary>
 internal record WeekendImage(string Label, string Title, IReadOnlyList<WeekendRow> Rows, string Disclaimer, string Sources);
 
-/// <summary>Eine Karte im Ausblick.</summary>
 internal record WeekendRow(decimal Index, string Name, string Water, string Details, string Day);
 
 /// <summary>Zeichnet die Bilder für Instagram in den Farben und Schriften der App (`design-system.md`). JPEG, weil Instagram nur JPEG annimmt.</summary>
@@ -71,16 +70,16 @@ internal class SocialImageRenderer(SocialFonts fonts)
 
         DrawHero(canvas, story);
         DrawIndexCard(canvas, story, top: 870);
-        var reasonsAt = 1300f;
+        var reasonsAt = 1290f;
         if (story.Thermocline is { } thermocline)
         {
-            DrawCrossSection(canvas, thermocline, new SKRect(Margin, 1250, Width - Margin, 1550));
-            reasonsAt = 1630;
+            DrawCrossSection(canvas, thermocline, new SKRect(Margin, 1235, Width - Margin, 1495));
+            reasonsAt = 1565;
         }
 
         DrawWrapped(canvas, story.Reasons, Margin, reasonsAt, Width - 2 * Margin, fonts.Sans, 38, TextSoft, maxLines: 1);
-        DrawFooter(canvas, StoryHeight - 220, story.Footer);
-        DrawText(canvas, story.Sources, Margin, StoryHeight - 150, fonts.Sans, 24, Muted);
+        DrawFooter(canvas, 1665, story.Footer);
+        DrawText(canvas, story.Sources, Margin, 1730, fonts.Sans, 24, Muted);
         return Encode(surface);
     }
 

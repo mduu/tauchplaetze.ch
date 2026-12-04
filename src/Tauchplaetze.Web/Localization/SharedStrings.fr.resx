@@ -73,4 +73,7 @@
   <data name="Reconnect_Reload" xml:space="preserve"><value>Recharger la page</value></data>
   <data name="Og_DefaultImageAlt" xml:space="preserve"><value>Logo de tauchplaetze.ch : Où plonger aujourd'hui ?</value></data>
   <data name="Start_SeoTitle" xml:space="preserve"><value>Prévision de plongée en Suisse : où plonger ?</value></data>
+  <data name="Footer_Social" xml:space="preserve"><value>Réseaux sociaux</value></data>
+  <data name="Footer_Instagram" xml:space="preserve"><value>Instagram</value></data>
+  <data name="Footer_Instagram_Label" xml:space="preserve"><value>tauchplaetze.ch sur Instagram</value></data>
 </root>

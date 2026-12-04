@@ -1,5 +1,26 @@
 [
   {
+    "date": "2026-12-04",
+    "texts": {
+      "de": {
+        "title": "tauchplaetze.ch auf Instagram",
+        "text": "Unten auf jeder Seite führt ein Link zu unserem Konto auf Instagram. Dort erscheint bald jeden Morgen der beste Tauchplatz des Tages."
+      },
+      "en": {
+        "title": "tauchplaetze.ch on Instagram",
+        "text": "A link at the bottom of every page leads to our Instagram account. Soon it will show the best dive site of the day every morning."
+      },
+      "fr": {
+        "title": "tauchplaetze.ch sur Instagram",
+        "text": "Un lien en bas de chaque page mène à notre compte Instagram. Bientôt, il montrera chaque matin le meilleur site de plongée du jour."
+      },
+      "it": {
+        "title": "tauchplaetze.ch su Instagram",
+        "text": "Un link in fondo a ogni pagina porta al nostro account Instagram. Presto mostrerà ogni mattina il miglior sito d'immersione del giorno."
+      }
+    }
+  },
+  {
     "date": "2026-12-03",
     "texts": {
       "de": {

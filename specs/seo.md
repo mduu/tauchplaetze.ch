@@ -46,7 +46,7 @@ Umgesetzt am 24.10.2026 (`StructuredData`, Komponente `JsonLd`), als `<script ty
 - Tauchplatz: `TouristAttraction` mit `name`, `description` (= Meta-Description), `url`, `geo` (`GeoCoordinates`, 5 Dezimalen), `address` (`addressLocality` = Gemeinde, `addressRegion` = Kanton, `addressCountry` = `CH`), `containedInPlace` (das Gewässer mit Typ und URL), `image` (Titelbild, falls vorhanden).
 - Gewässer: `LakeBodyOfWater` (See) bzw. `RiverBodyOfWater` (Fluss) mit `geo`.
 - Breadcrumbs: `BreadcrumbList` – Platz: tauchplaetze.ch › Gewässer › Platz; Gewässer: tauchplaetze.ch › Gewässer.
-- Startseite: `WebSite` (Name, URL der Sprache, `inLanguage`, Beschreibung) und `Organization` (Name, URL, Logo, keine Personendaten).
+- Startseite: `WebSite` (Name, URL der Sprache, `inLanguage`, Beschreibung) und `Organization` (Name, URL, Logo, `sameAs` mit dem Konto auf Instagram, keine Personendaten).
 - Sicherheit: `System.Text.Json` mit dem Standard-Encoder maskiert `<`, `>` und `&`; ein Name kann das `<script>` nicht schliessen (Test). Razor rendert kein `<script>` aus dem Markup einer Komponente, darum gibt `JsonLd` das ganze Element als Fragment aus.
 
 ## Sitemap und Robots

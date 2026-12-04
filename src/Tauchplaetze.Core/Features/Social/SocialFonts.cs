@@ -4,8 +4,8 @@ using SkiaSharp;
 namespace Tauchplaetze.Core.Features.Social;
 
 /// <summary>
-/// Die Schriften der App als TTF für SkiaSharp (OFL, `Fonts/OFL.txt`). SkiaSharp liest kein WOFF2 und keine variablen Achsen,
-/// darum liegen statische Schnitte neben den Webschriften. Fehlt eine Datei, zeichnet der Job mit der Standardschrift und loggt eine Warnung.
+/// Die Schriften der App als TTF für SkiaSharp (OFL, Lizenzen in `Fonts/OFL-*.txt`). SkiaSharp liest kein WOFF2 und keine variablen Achsen,
+/// darum liegen statische Schnitte neben den Webschriften. Bricolage im Schnitt 72pt, wie der Browser ihn für grosse Titel wählt.
 /// </summary>
 internal sealed class SocialFonts : IDisposable
 {

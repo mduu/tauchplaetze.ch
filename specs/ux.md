@@ -65,7 +65,7 @@ Mockup: `design/start.dc.html`.
 7. Hinweis: «Der Index ist ein Indikator …».
 8. Seen im Überblick (geplant): Kachel pro See mit Temperatur, Mini-Verlauf der Klarheit und Trendtext.
 8. Buddy-Block (geplant, Phase 1): Links zu den WhatsApp-Gruppen.
-10. Fuss: Datenquellen, Hinweis «Tauche nie allein», Notfallnummern, Links «Über · Echolot · Partner · Impressum · Datenschutz».
+10. Fuss: Datenquellen, Hinweis «Tauche nie allein», Notfallnummern, Links «Über · Echolot · Partner · Impressum · Datenschutz», daneben das Symbol von Instagram mit «Instagram» als Link auf das Konto von tauchplaetze.ch (neuer Tab, `rel="me"`, Story 009).
 
 Die vier Schritte «Keine Meldungen nötig. Der See verrät es selbst.» stehen seit dem 18.10.2026 auf der Seite «Über» (Entscheid Marc): Die Startseite gibt zuerst die Antwort, die Erklärung ist für Neue.
 

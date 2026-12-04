@@ -2,7 +2,7 @@ using Tauchplaetze.Core.Features.Social;
 
 namespace Tauchplaetze.Core.Data.Entities;
 
-/// <summary>Ein veröffentlichter Post auf Instagram (`datastructure.md`, «SocialPost»).</summary>
+/// <summary>Ein reservierter oder veröffentlichter Post auf Instagram (`datastructure.md`, «SocialPost»).</summary>
 internal class SocialPost
 {
     public long Id { get; set; }

@@ -28,7 +28,7 @@ internal class InstagramWorker(JobRunner runner, TimeProvider time, ILogger<Inst
         };
     }
 
-    internal static SocialTexts Texts(IStringLocalizer<ForecastStrings> strings)
+    private static SocialTexts Texts(IStringLocalizer<ForecastStrings> strings)
     {
         var previous = CultureInfo.CurrentUICulture;
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(Culture);
