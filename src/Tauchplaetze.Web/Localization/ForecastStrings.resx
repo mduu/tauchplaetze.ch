@@ -218,7 +218,7 @@
 
 {0}
 
-Alle Plätze und Details: Link im Profil. Prognosen sind Indikatoren, ohne Gewähr. Daten: Eawag Alplakes, Copernicus Sentinel, Open-Meteo, BAFU.
+Alle Plätze und Details: Link im Profil. Prognosen sind Indikatoren, ohne Gewähr. {1}.
 
 #tauchen #tauchenschweiz #scubadiving #schweiz</value></data>
   <data name="Social_CaptionLine" xml:space="preserve"><value>{0}: {1}, {2} – Index {3}</value></data>

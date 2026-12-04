@@ -1267,7 +1267,6 @@ namespace Tauchplaetze.Core.Data.Migrations
                         .HasColumnType("varchar(400)");
 
                     b.Property<string>("ExternalId")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .IsUnicode(false)
                         .HasColumnType("varchar(100)");

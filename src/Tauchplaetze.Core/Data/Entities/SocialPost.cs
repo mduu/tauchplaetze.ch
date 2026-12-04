@@ -16,8 +16,10 @@ internal class SocialPost
     /// <summary>Das gezeigte Titelbild. So lässt sich nachweisen, welches Foto mit welcher Erlaubnis erschien.</summary>
     public Guid? MediaId { get; set; }
 
-    public required string ExternalId { get; set; }
+    /// <summary>ID des Posts bei Instagram. <c>null</c>: reserviert, aber nicht sicher erschienen. Der Job versucht ihn nie ein zweites Mal.</summary>
+    public string? ExternalId { get; set; }
 
+    /// <summary>Zeitpunkt der Reservierung vor dem Senden.</summary>
     public DateTimeOffset PostedAt { get; set; }
 }
 

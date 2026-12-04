@@ -24,7 +24,7 @@ public class PublishInstagramTests(SqlServer sql) : SqlTest(sql)
         WaterLabel = "Wasser", VisibilityLabel = "Sicht", ThermoclineLabel = "Sprungschicht", WindLabel = "Wind", WindValue = "{0} Bft",
         VisibilityValue = "Sicht {0}", ThermoclineValue = "Sprungschicht {0}", Thermocline = "{0}–{1} m Sprungschicht", ThermoclineUndetermined = "nicht bestimmt",
         Mixed = "durchmischt", BelowClearer = "darunter oft klarer", Photo = "Foto: {0}", AllSites = "Alle Plätze", Disclaimer = "Ohne Gewähr",
-        Sources = "Daten: Eawag Alplakes", Caption = "{0}", CaptionLine = "{0}: {1}, {2} – {3}",
+        Sources = "Daten: Eawag Alplakes", Caption = "{0}\n{1}", CaptionLine = "{0}: {1}, {2} – {3}",
         Visibility = new Dictionary<VisibilityIndicator, string> { [VisibilityIndicator.Good] = "6–10 m" },
         ShortReasons = new Dictionary<ReasonCode, string>(),
     };
@@ -85,10 +85,67 @@ public class PublishInstagramTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal(channelsAllowed ? photo : null, shown);
     }
 
+    [SqlFact]
+    public async Task Scheitert_das_Veroeffentlichen_versucht_der_Job_es_nie_ein_zweites_Mal()
+    {
+        // Arrange
+        await Sql.Arrange(db => Seed(db, 8.1m));
+        Sql.Sources.Overrides[Instagram] = Answer;
+        Sql.Sources.Statuses["media_publish"] = System.Net.HttpStatusCode.GatewayTimeout;
+
+        // Act
+        var failed = await Publish();
+        Sql.Sources.Statuses.Clear();
+        var later = await Publish();
+
+        // Assert
+        Assert.NotNull(failed.Error);
+        Assert.Equal((0, null), (later.Posted, later.Error));
+        Assert.Single(Sql.Sources.Posts, p => p.Url.EndsWith("/media_publish", StringComparison.Ordinal));
+    }
+
+    [SqlFact]
+    public async Task Scheitert_die_Vorbereitung_holt_der_naechste_Termin_den_Post_nach()
+    {
+        // Arrange
+        await Sql.Arrange(db => Seed(db, 8.1m));
+        Sql.Sources.Overrides[Instagram] = Answer;
+        Sql.Sources.Statuses["me?fields"] = System.Net.HttpStatusCode.ServiceUnavailable;
+
+        // Act
+        var failed = await Publish();
+        Sql.Sources.Statuses.Clear();
+        var later = await Publish();
+
+        // Assert
+        Assert.Equal((0, 1), (failed.Posted, later.Posted));
+        Assert.Single(Sql.Sources.Posts, p => p.Url.EndsWith("/media_publish", StringComparison.Ordinal));
+    }
+
+    [SqlFact]
+    public async Task Am_Freitag_postet_der_Job_den_Ausblick_mit_Bildtext_auch_ohne_guten_Platz_am_Freitag()
+    {
+        // Arrange
+        Sql.Time.Now = new DateTimeOffset(2026, 10, 16, 10, 0, 0, TimeSpan.Zero);
+        await Sql.Arrange(db => Seed(db, 8.1m, day: new DateOnly(2026, 10, 18)));
+        Sql.Sources.Overrides[Instagram] = Answer;
+
+        // Act
+        var result = await Publish();
+
+        // Assert
+        Assert.Equal((1, 1), (result.Posted, result.Skipped));
+        var container = Assert.Single(Sql.Sources.Posts, p => p.Url.EndsWith("/42/media", StringComparison.Ordinal));
+        var body = Uri.UnescapeDataString(container.Body.Replace('+', ' '));
+        Assert.Contains("caption=So: Riff Williams, Zürichsee – 8.1", body, StringComparison.Ordinal);
+        Assert.Contains("Daten: Eawag Alplakes", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("STORIES", body, StringComparison.Ordinal);
+    }
+
     private Task<PublishInstagramResult> Publish() =>
         Command<PublishInstagramCommand, PublishInstagramResult>(new PublishInstagramCommand(Texts));
 
-    private static Task Seed(TauchplaetzeDbContext db, decimal index, MediaItem? hero = null)
+    private static Task Seed(TauchplaetzeDbContext db, decimal index, MediaItem? hero = null, DateOnly? day = null)
     {
         var lake = new WaterBody { Slug = "zuerichsee", NameDe = "Zürichsee", WaterBodyType = WaterBodyType.Lake, Centroid = GeoPoints.Create(47.26, 8.68), IsActive = true };
         var site = new DiveSite { Id = Guid.CreateVersion7(), Slug = "riff-williams", Name = "Riff Williams", WaterBody = lake, Location = GeoPoints.Create(47.3, 8.6), Status = DiveSiteStatus.Published };
@@ -102,7 +159,7 @@ public class PublishInstagramTests(SqlServer sql) : SqlTest(sql)
 
         db.DailyForecasts.Add(new DailyForecast
         {
-            DiveSiteId = site.Id, Date = new DateOnly(2026, 10, 17), DataLevel = 3, DiveIndex = index, ModelVersion = "rules-1.0",
+            DiveSiteId = site.Id, Date = day ?? new DateOnly(2026, 10, 17), DataLevel = 3, DiveIndex = index, ModelVersion = "rules-1.0",
             SurfaceTemperature = 12.4m, ThermoclineTop = 11m, ThermoclineBottom = 14m, WindBeaufort = 2, VisibilityIndicator = VisibilityIndicator.Good,
         });
         return Task.CompletedTask;

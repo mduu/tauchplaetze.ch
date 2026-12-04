@@ -30,6 +30,7 @@ namespace Tauchplaetze.Core.Data.Migrations
                   AND EXISTS (SELECT 1 FROM AspNetUserRoles ur JOIN AspNetRoles r ON r.Id = ur.RoleId WHERE ur.UserId = u.Id AND r.Name = 'Admin')
                 """);
 
+
             migrationBuilder.CreateTable(
                 name: "SocialPosts",
                 columns: table => new
@@ -40,7 +41,7 @@ namespace Tauchplaetze.Core.Data.Migrations
                     Kind = table.Column<string>(type: "varchar(20)", unicode: false, maxLength: 20, nullable: false),
                     DiveSiteSlugs = table.Column<string>(type: "varchar(400)", unicode: false, maxLength: 400, nullable: false),
                     MediaId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                    ExternalId = table.Column<string>(type: "varchar(100)", unicode: false, maxLength: 100, nullable: false),
+                    ExternalId = table.Column<string>(type: "varchar(100)", unicode: false, maxLength: 100, nullable: true),
                     PostedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false)
                 },
                 constraints: table =>

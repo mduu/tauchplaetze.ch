@@ -16,12 +16,14 @@ internal class InstagramClient(HttpClient http, IOptions<InstagramOptions> optio
 
     private static readonly TimeSpan StatusInterval = TimeSpan.FromSeconds(3);
 
-    /// <summary>Ein Fehler bei Instagram, nach dem der Job weiterläuft: Ablehnung, Netz, Timeout, unerwartete Antwort. Kein Abbruch des Jobs.</summary>
+    /// <summary>Ein Fehler bei Instagram oder beim Speichern des Bilds, nach dem der Job weiterläuft: Ablehnung, Netz, Timeout, unerwartete Antwort.</summary>
     public static bool IsFailure(Exception ex, CancellationToken ct) =>
-        ex is InstagramException or HttpRequestException or JsonException || ex is TaskCanceledException && !ct.IsCancellationRequested;
+        ex is InstagramException or HttpRequestException or JsonException or Azure.RequestFailedException || ex is TaskCanceledException && !ct.IsCancellationRequested;
 
-    /// <summary>Veröffentlicht ein Bild als Story oder im Feed und gibt die ID des Posts zurück.</summary>
-    public async Task<string> Publish(string token, Uri imageUrl, SocialPostKind kind, string? caption, CancellationToken ct)
+    /// <summary>
+    /// Legt den Container an und wartet, bis Instagram das Bild geladen hat. Noch kein Post: Scheitert dieser Schritt, darf ein späterer Lauf es erneut versuchen.
+    /// </summary>
+    public async Task<PreparedPost> Prepare(string token, Uri imageUrl, SocialPostKind kind, string? caption, CancellationToken ct)
     {
         var userId = await UserId(token, ct);
         var fields = new Dictionary<string, string> { ["image_url"] = imageUrl.ToString() };
@@ -36,7 +38,13 @@ internal class InstagramClient(HttpClient http, IOptions<InstagramOptions> optio
 
         var container = await Post<IdResponse>(token, $"{userId}/media", fields, ct);
         await WaitUntilFinished(token, container.Id, ct);
-        var post = await Post<IdResponse>(token, $"{userId}/media_publish", new() { ["creation_id"] = container.Id }, ct);
+        return new PreparedPost(userId, container.Id);
+    }
+
+    /// <summary>Veröffentlicht den Container und gibt die ID des Posts zurück. Nach einem Fehler ist offen, ob der Post erschien.</summary>
+    public async Task<string> Publish(string token, PreparedPost prepared, CancellationToken ct)
+    {
+        var post = await Post<IdResponse>(token, $"{prepared.UserId}/media_publish", new() { ["creation_id"] = prepared.ContainerId }, ct);
         return post.Id;
     }
 
@@ -112,6 +120,9 @@ internal class InstagramClient(HttpClient http, IOptions<InstagramOptions> optio
 
     private record TokenResponse([property: JsonPropertyName("access_token")] string? AccessToken);
 }
+
+/// <summary>Ein Container, den Instagram geladen hat und der bereit zum Veröffentlichen ist.</summary>
+internal record PreparedPost(string UserId, string ContainerId);
 
 /// <summary>Instagram hat eine Anfrage abgelehnt oder nicht beantwortet.</summary>
 internal class InstagramException(string message) : Exception(message);

@@ -1,4 +1,3 @@
-using Tauchplaetze.Core.Features.Social.Commands;
 using Microsoft.Extensions.DependencyInjection;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.Accounts.Commands;
@@ -9,6 +8,7 @@ using Tauchplaetze.Core.Features.Jobs.Commands;
 using Tauchplaetze.Core.Features.Mail.Commands;
 using Tauchplaetze.Core.Features.Media.Commands;
 using Tauchplaetze.Core.Features.Operations.Commands;
+using Tauchplaetze.Core.Features.Social.Commands;
 using Tauchplaetze.Core.Features.Terrain.Commands;
 using Tauchplaetze.Core.Features.Translations.Commands;
 

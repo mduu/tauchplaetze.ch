@@ -113,7 +113,7 @@ internal class PublishInstagramHandler(
             {
                 skipped++;
             }
-            else if (await Publish(post, kind, today, token!, ct) is { } failure)
+            else if (await Send(post, kind, today, token!, ct) is { } failure)
             {
                 error ??= failure;
             }
@@ -127,23 +127,40 @@ internal class PublishInstagramHandler(
         return new PublishInstagramResult(posted, skipped, error);
     }
 
-    private async Task<string?> Publish(RenderedPost post, SocialPostKind kind, DateOnly today, string token, CancellationToken ct)
+    /// <summary>
+    /// Reserviert den Post vor dem Senden, damit nie ein Post doppelt erscheint. Scheitert ein Schritt vor dem Veröffentlichen,
+    /// gibt der Job die Reservierung frei, und der nächste Termin versucht es erneut. Scheitert das Veröffentlichen selbst, bleibt sie stehen.
+    /// </summary>
+    private async Task<string?> Send(RenderedPost post, SocialPostKind kind, DateOnly today, string token, CancellationToken ct)
     {
+        var reservation = new SocialPost { Date = today, Kind = kind, DiveSiteSlugs = string.Join(',', post.Slugs), MediaId = post.MediaId, PostedAt = time.GetUtcNow() };
+        dbContext.SocialPosts.Add(reservation);
+        await dbContext.SaveChangesAsync(ct);
+
+        PreparedPost prepared;
         try
         {
             var url = await images.Save(today, kind, post.Jpeg, ct);
-            var id = await instagram.Publish(token, url, kind, post.Caption, ct);
-            dbContext.SocialPosts.Add(new SocialPost
-            {
-                Date = today, Kind = kind, DiveSiteSlugs = string.Join(',', post.Slugs), MediaId = post.MediaId, ExternalId = id, PostedAt = time.GetUtcNow(),
-            });
+            prepared = await instagram.Prepare(token, url, kind, post.Caption, ct);
+        }
+        catch (Exception ex) when (InstagramClient.IsFailure(ex, ct))
+        {
+            dbContext.SocialPosts.Remove(reservation);
+            await dbContext.SaveChangesAsync(CancellationToken.None);
+            logger.LogWarning(ex, "Instagram {Kind} not prepared, the next run time today retries", kind);
+            return ex.Message;
+        }
+
+        try
+        {
+            reservation.ExternalId = await instagram.Publish(token, prepared, ct);
             await dbContext.SaveChangesAsync(ct);
-            logger.LogInformation("Instagram {Kind} posted for {Sites}", kind, string.Join(',', post.Slugs));
+            logger.LogInformation("Instagram {Kind} posted for {Sites}", kind, reservation.DiveSiteSlugs);
             return null;
         }
         catch (Exception ex) when (InstagramClient.IsFailure(ex, ct))
         {
-            logger.LogWarning(ex, "Instagram {Kind} failed, the next run time today retries", kind);
+            logger.LogError(ex, "Instagram {Kind} publish failed, the post may exist. No retry, to avoid a double post", kind);
             return ex.Message;
         }
     }
@@ -178,7 +195,7 @@ internal class PublishInstagramHandler(
             values.Add(new ImageValue(texts.VisibilityLabel, visibility));
         }
 
-        if (Thermocline(site) is { } thermocline)
+        if (site.HasDepthProfile && Thermocline(site) is { } thermocline)
         {
             values.Add(new ImageValue(texts.ThermoclineLabel, thermocline, Signal: true));
         }
@@ -196,7 +213,7 @@ internal class PublishInstagramHandler(
             photo?.Content,
             photo is null ? null : string.Format(culture, texts.Photo, photo.Photographer),
             values,
-            CrossSection(site, texts, culture),
+            site.HasDepthProfile ? CrossSection(site, texts, culture) : null,
             string.Join(" · ", site.Reasons.Select(r => texts.ShortReasons.GetValueOrDefault(r)).OfType<string>().Distinct()),
             texts.Sources,
             texts.AllSites);
@@ -232,7 +249,7 @@ internal class PublishInstagramHandler(
             var details = new[]
             {
                 visibility is null ? null : string.Format(culture, texts.VisibilityValue, visibility),
-                string.Format(culture, texts.ThermoclineValue, Thermocline(pick.Site) ?? texts.ThermoclineUndetermined),
+                pick.Site.HasDepthProfile ? string.Format(culture, texts.ThermoclineValue, Thermocline(pick.Site) ?? NoThermocline(pick.Site, texts)) : null,
             };
             rows.Add(new WeekendRow(pick.Site.DiveIndex, pick.Site.Name, Place(pick.Site), string.Join(" · ", details.OfType<string>()), Weekday(pick.Date, culture)));
         }
@@ -240,7 +257,7 @@ internal class PublishInstagramHandler(
         var daysText = string.Format(culture, texts.WeekendDays, $"{Weekday(saturday, culture)} {saturday:dd.}", $"{Weekday(sunday, culture)} {sunday:dd.MM.}");
         var image = new WeekendImage(string.Format(culture, texts.WeekendLabel, daysText), texts.WeekendTitle, rows, texts.Disclaimer, texts.Sources);
         var lines = picks.Select(p => string.Format(culture, texts.CaptionLine, Weekday(p.Date, culture), p.Site.Name, p.Site.WaterBodyName, Number(p.Site.DiveIndex)));
-        var caption = string.Format(culture, texts.Caption, string.Join("\n", lines));
+        var caption = string.Format(culture, texts.Caption, string.Join("\n", lines), texts.Sources);
         return new RenderedPost(renderer.Weekend(image), caption, [.. picks.Select(p => p.Site.Slug)], null);
     }
 
@@ -275,7 +292,10 @@ internal class PublishInstagramHandler(
     private static ImageThermocline CrossSection(RankedSite site, SocialTexts texts, CultureInfo culture) =>
         site is { ThermoclineTop: { } top, ThermoclineBottom: { } bottom }
             ? new ImageThermocline(true, string.Format(culture, texts.Thermocline, Metres(top), Metres(bottom)), texts.BelowClearer)
-            : new ImageThermocline(false, site.ThermoclineUndetermined ? texts.ThermoclineUndetermined : texts.Mixed, null);
+            : new ImageThermocline(false, NoThermocline(site, texts), null);
+
+    /// <summary>Ohne Band: nicht bestimmt (Daten fehlen) oder durchmischt (keine Schichtung).</summary>
+    private static string NoThermocline(RankedSite site, SocialTexts texts) => site.ThermoclineUndetermined ? texts.ThermoclineUndetermined : texts.Mixed;
 
     private static string? Thermocline(RankedSite site) =>
         site is { ThermoclineTop: { } top, ThermoclineBottom: { } bottom } ? $"{Metres(top)}–{Metres(bottom)} m" : null;

@@ -11,7 +11,7 @@ internal record StoryImage(
     byte[]? Photo,
     string? PhotoCredit,
     IReadOnlyList<ImageValue> Values,
-    ImageThermocline Thermocline,
+    ImageThermocline? Thermocline,
     string Reasons,
     string Sources,
     string Footer);
@@ -55,7 +55,7 @@ internal class SocialImageRenderer(SocialFonts fonts)
     private static readonly SKColor Rock = SKColor.Parse("#05161A");
     private static readonly SKColor Bubbles = SKColor.Parse("#9FE9DF");
 
-    /// <summary>Die Indexskala des Design-Systems: ab 8 hoch, ab 7 mittel, sonst tief.</summary>
+    /// <summary>Die Farben <c>--color-index-*</c> aus `design-system.md`.</summary>
     public static SKColor IndexColor(decimal index) => index switch
     {
         >= 8 => Accent,
@@ -71,8 +71,14 @@ internal class SocialImageRenderer(SocialFonts fonts)
 
         DrawHero(canvas, story);
         DrawIndexCard(canvas, story, top: 870);
-        DrawCrossSection(canvas, story.Thermocline, new SKRect(Margin, 1250, Width - Margin, 1550));
-        DrawWrapped(canvas, story.Reasons, Margin, 1630, Width - 2 * Margin, fonts.Sans, 38, TextSoft, maxLines: 1);
+        var reasonsAt = 1300f;
+        if (story.Thermocline is { } thermocline)
+        {
+            DrawCrossSection(canvas, thermocline, new SKRect(Margin, 1250, Width - Margin, 1550));
+            reasonsAt = 1630;
+        }
+
+        DrawWrapped(canvas, story.Reasons, Margin, reasonsAt, Width - 2 * Margin, fonts.Sans, 38, TextSoft, maxLines: 1);
         DrawFooter(canvas, StoryHeight - 220, story.Footer);
         DrawText(canvas, story.Sources, Margin, StoryHeight - 150, fonts.Sans, 24, Muted);
         return Encode(surface);

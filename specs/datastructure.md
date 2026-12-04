@@ -213,7 +213,7 @@ Ein Lauf eines Jobs mit Arbeit (`cms.md`, «Jobs», seit 30.11.2026). Läufe ohn
 
 ### SocialPost
 
-Ein Post auf Instagram (Story 009). Ein zweiter Lauf am selben Tag postet nichts, was hier schon steht.
+Ein Post auf Instagram (Story 009). Der Job reserviert die Zeile vor dem Senden. Was hier steht, postet er nie ein zweites Mal.
 
 | Feld | Typ | Bemerkung |
 |---|---|---|
@@ -222,8 +222,8 @@ Ein Post auf Instagram (Story 009). Ein zweiter Lauf am selben Tag postet nichts
 | `Kind` | enum (string(20)) | `Story` (täglich), `Weekend` (Freitag) |
 | `DiveSiteSlugs` | string(400) | Slugs der gezeigten Plätze, mit Komma |
 | `MediaId` | Guid, optional | gezeigtes Titelbild. Belegt, welches Foto mit welcher Erlaubnis erschien |
-| `ExternalId` | string(100) | ID des Posts bei Instagram |
-| `PostedAt` | datetimeoffset | |
+| `ExternalId` | string(100), optional | ID des Posts bei Instagram. Leer: Das Veröffentlichen scheiterte, der Post ist vielleicht erschienen. Kein zweiter Versuch, damit nie ein Post doppelt erscheint |
+| `PostedAt` | datetimeoffset | Zeitpunkt der Reservierung |
 
 ### SocialToken
 

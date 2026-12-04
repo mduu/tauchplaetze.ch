@@ -13,7 +13,7 @@ using Tauchplaetze.Core.Data;
 namespace Tauchplaetze.Core.Data.Migrations
 {
     [DbContext(typeof(TauchplaetzeDbContext))]
-    [Migration("20261204145959_InstagramPosts")]
+    [Migration("20261204151752_InstagramPosts")]
     partial class InstagramPosts
     {
         /// <inheritdoc />
@@ -1270,7 +1270,6 @@ namespace Tauchplaetze.Core.Data.Migrations
                         .HasColumnType("varchar(400)");
 
                     b.Property<string>("ExternalId")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .IsUnicode(false)
                         .HasColumnType("varchar(100)");

@@ -131,18 +131,19 @@ public class ArchitectureTests
         var untested = UntestedFlags(sources, ConsentFlags);
 
         // Assert
-        Assert.True(untested.Count == 0, "Flag ohne Test (architecture.md, Testing): Ein Test muss es lesen, prüfen oder als benanntes Argument setzen, nicht nur im Seed:\n  " + string.Join("\n  ", untested));
+        Assert.True(untested.Count == 0, "Flag ohne Test (architecture.md, Testing): Ein Test muss es in einem Assert prüfen oder als benanntes Argument setzen, Seed und Namen von Hilfsmethoden zählen nicht:\n  " + string.Join("\n  ", untested));
     }
 
     [Fact]
-    public void Ein_Flag_nur_im_Seed_gilt_als_ungetestet()
+    public void Ein_Flag_nur_im_Seed_oder_als_Name_einer_Hilfsmethode_gilt_als_ungetestet()
     {
         // Arrange
-        const string seedOnly = "var item = new MediaItem { ChannelsAllowed = true };";
-        const string checkedFlag = "Assert.True(item.RightsConfirmed);";
+        const string seedAndHelper = "var item = new MediaItem { ChannelsAllowed = true }; var allowed = await ChannelsAllowed(anna); Assert.True(allowed);";
+        const string asserted = "Assert.True(item.RightsConfirmed);";
+        const string namedArgument = "await Command(new UpdateMediaCommand(anna, photo, ShowChannels: false));";
 
         // Act
-        var untested = UntestedFlags([seedOnly, checkedFlag], ["ChannelsAllowed", "RightsConfirmed"]);
+        var untested = UntestedFlags([seedAndHelper, asserted, namedArgument], ["ChannelsAllowed", "RightsConfirmed", "ShowChannels"]);
 
         // Assert
         Assert.Equal(["ChannelsAllowed"], untested);
@@ -438,12 +439,13 @@ public class ArchitectureTests
     {
         var used = sources
             .SelectMany(source => CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<IdentifierNameSyntax>())
-            .Where(id => !IsInitializerTarget(id))
+            .Where(id => id.Parent is NameColonSyntax || IsInAssert(id))
             .Select(id => id.Identifier.Text)
             .ToHashSet(StringComparer.Ordinal);
         return [.. flags.Where(flag => !used.Contains(flag))];
     }
 
-    private static bool IsInitializerTarget(IdentifierNameSyntax id) =>
-        id.Parent is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } assignment && assignment.Left == id;
+    private static bool IsInAssert(IdentifierNameSyntax id) =>
+        id.Parent is MemberAccessExpressionSyntax { Name: var name } && name == id
+        && id.Ancestors().OfType<InvocationExpressionSyntax>().Any(call => call.Expression.ToString().StartsWith("Assert.", StringComparison.Ordinal));
 }
