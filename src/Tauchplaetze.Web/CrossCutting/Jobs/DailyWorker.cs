@@ -5,20 +5,42 @@ namespace Tauchplaetze.Web.CrossCutting.Jobs;
 /// <summary>Startet täglich zu den Lokalzeiten <paramref name="runAt"/> (Schweiz) einen Command. Ein Fehler landet im Log, der nächste Termin läuft trotzdem.</summary>
 internal abstract class DailyWorker(JobName job, IReadOnlyList<TimeOnly> runAt, JobRunner runner, TimeProvider time, ILogger logger) : BackgroundService
 {
+    private int running;
+
+    private CancellationToken stopping;
+
+    /// <summary>Startet einen Lauf ausserhalb der Termine im Hintergrund. <c>false</c>, wenn gerade ein Lauf aktiv ist.</summary>
+    public bool StartNow()
+    {
+        if (!TryEnter())
+        {
+            return false;
+        }
+
+        _ = Task.Run(() => RunEntered(stopping));
+        return true;
+    }
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        stopping = stoppingToken;
         while (!stoppingToken.IsCancellationRequested)
         {
             var next = JobSchedules.NextDaily(time.GetUtcNow(), runAt);
             await Task.Delay(next - time.GetUtcNow(), time, stoppingToken);
-            await RunGuarded(stoppingToken);
+            if (TryEnter())
+            {
+                await RunEntered(stoppingToken);
+            }
         }
     }
 
     /// <summary>Ruft den Command auf, schreibt das Ergebnis ins Log und gibt es für die Plattform zurück.</summary>
     protected abstract Task<JobResult> Run(IServiceProvider services, CancellationToken ct);
 
-    private async Task RunGuarded(CancellationToken ct)
+    private bool TryEnter() => Interlocked.CompareExchange(ref running, 1, 0) == 0;
+
+    private async Task RunEntered(CancellationToken ct)
     {
         try
         {
@@ -27,6 +49,10 @@ internal abstract class DailyWorker(JobName job, IReadOnlyList<TimeOnly> runAt, 
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             logger.LogError(ex, "{Job} failed", GetType().Name);
+        }
+        finally
+        {
+            Volatile.Write(ref running, 0);
         }
     }
 }

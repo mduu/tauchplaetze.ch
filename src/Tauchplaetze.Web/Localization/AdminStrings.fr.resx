@@ -565,6 +565,8 @@
   <data name="JobCounter_deleted" xml:space="preserve"><value>{0} supprimés</value></data>
   <data name="JobCounter_translated" xml:space="preserve"><value>{0} traduits</value></data>
   <data name="Job_Instagram" xml:space="preserve"><value>Publier sur Instagram</value></data>
+  <data name="Jobs_PostNow" xml:space="preserve"><value>Publier maintenant</value></data>
+  <data name="Jobs_AlreadyRunning" xml:space="preserve"><value>Une exécution est encore en cours.</value></data>
   <data name="Media_ChannelsAllowed" xml:space="preserve"><value>Peut aussi paraître sur les canaux de tauchplaetze.ch (Instagram). Seulement avec l'accord de la personne qui a pris la photo.</value></data>
   <data name="JobCounter_posted" xml:space="preserve"><value>{0} publiés</value></data>
   <data name="JobCounter_skipped" xml:space="preserve"><value>{0} sans publication (indice trop bas)</value></data>

@@ -10,6 +10,7 @@ using Tauchplaetze.Core.Features.Accounts;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.Forecasts.Queries;
 using Tauchplaetze.Core.Features.IndexNow;
+using Tauchplaetze.Core.Features.Social;
 using Tauchplaetze.Core.Features.Terrain;
 
 namespace Tauchplaetze.Core.Features.Jobs.Queries;
@@ -24,6 +25,7 @@ internal class GetJobsHandler(
     ForecastProgress forecastProgress,
     IOptions<ForecastSchedule> forecastSchedule,
     IOptions<IndexNowOptions> indexNow,
+    IOptions<InstagramOptions> instagram,
     IMailQueue mailQueue,
     TerrainBacklog terrainBacklog,
     TimeProvider time,
@@ -58,7 +60,12 @@ internal class GetJobsHandler(
             var state = activity.Of(job);
             var last = lastRuns.FirstOrDefault(r => r.Job == job);
             var day = lastDay.GetValueOrDefault(job);
-            var enabled = job != JobName.IndexNow || indexNow.Value.IsActive;
+            var enabled = job switch
+            {
+                JobName.IndexNow => indexNow.Value.IsActive,
+                JobName.Instagram => instagram.Value.IsActive,
+                _ => true,
+            };
             var entry = last is null ? null : Entry(last);
             jobs.Add(new JobStatus(
                 job,

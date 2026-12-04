@@ -8,9 +8,11 @@
 @using Tauchplaetze.Core.Features.Jobs
 @using Tauchplaetze.Core.Features.Jobs.Queries
 @using Tauchplaetze.Web.Features.Editorial
+@using Tauchplaetze.Web.Features.Social
 @using Tauchplaetze.Web.Features.Susv
 @inject SusvTranslationQueue Translations
 @inject ILogger<PlatformJobs> Logger
+@inject InstagramWorker Instagram
 
 <MudText Typo="Typo.h4" GutterBottom="true">@L["Jobs_Title"]</MudText>
 <MudText Typo="Typo.body2" Class="mb-4">@L["Jobs_Lead"]</MudText>
@@ -35,6 +37,14 @@ else
                 <div class="job-cell">
                     <MudLink OnClick="() => Toggle(context.Job)" Typo="Typo.body2">@L[$"Job_{context.Job}"]</MudLink>
                     <MudText Typo="Typo.caption" Class="d-block">@Schedule(context.Schedule)</MudText>
+                    @if (context.Job == JobName.Instagram && context.Enabled)
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" Class="mt-1" OnClick="PostNow" data-post-now>@L["Jobs_PostNow"]</MudButton>
+                        @if (postBusy)
+                        {
+                            <MudText Typo="Typo.caption" Class="d-block">@L["Jobs_AlreadyRunning"]</MudText>
+                        }
+                    }
                 </div>
             </MudTd>
             <MudTd DataLabel="@L["Jobs_Column_State"]">
@@ -122,6 +132,8 @@ else
 
     private Timer? refresh;
 
+    private bool postBusy;
+
     protected override async Task Load()
     {
         jobs = await Query<GetJobsQuery, IReadOnlyList<JobStatus>?>(new GetJobsQuery(UserId));
@@ -145,6 +157,13 @@ else
         {
             Logger.LogWarning(ex, "Refreshing the jobs page failed");
         }
+    }
+
+    private async Task PostNow()
+    {
+        postBusy = !Instagram.StartNow();
+        await Task.Delay(TimeSpan.FromSeconds(1));
+        await Load();
     }
 
     private async Task Toggle(JobName job)
