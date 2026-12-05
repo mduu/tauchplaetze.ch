@@ -44,11 +44,16 @@ Farben und Schriften wie Story 009. Oben rechts Bögen wie die Pings eines Sonar
 
 Auf dem Server läuft kein Browser (Story 009). Den Screenshot macht die CI nach dem Deployment:
 
-- Ein Eintrag in `news.json` nennt optional `screenshot` mit `path` (Seite ohne Host, etwa `/de/tauchplaetze/…`) und `selector` (Bereich, optional).
+- Ein Eintrag in `news.json` nennt optional `screenshot` mit `path` (Seite ohne Host, etwa `/de/tauchplaetze/…`), `selector` (Bereich), `click` (vorher anklicken) und `ready` (erst aufnehmen, wenn dieses Element da ist). Alles ausser `path` ist optional.
+- Für die 3D-Ansicht: `click` auf den Sticker (`[data-3d-open]`), `ready` auf die versteckte Ladeanzeige (`[data-3d-status][hidden]`), `selector` auf den Block (`[data-3d-stage]`). Chromium zeichnet WebGL dabei mit SwiftShader, ohne Grafikkarte. Scheitert die 3D-Ansicht, bleibt der Sticker verborgen oder die Ladeanzeige sichtbar: Dann gibt es kein Bild statt eines leeren.
 - Nach dem Rauchtest öffnet `deploy.yml` mit Playwright (Version mit Lockfile in `.github/scripts/screenshots`) jede solche Seite in Handybreite und legt das Bild als `social/news/{id}.png` ab. Ein vorhandenes Bild bleibt.
 - Der Schritt bricht den Deploy nie ab und dauert höchstens 10 Minuten. Scheitert ein Screenshot, versucht er die übrigen trotzdem. Fehlt das Bild, nimmt der Job die Variante ohne Screenshot.
 - Rechte: Der GitHub-Service-Principal braucht «Storage Blob Data Contributor» auf dem Container `social` (von Hand, `doc/go-live.md`).
 - Die Bilder unter `news/` löscht der Job nicht nach 14 Tagen wie die übrigen Bilder.
+
+## Nachgeholt (Entscheid Marc, 05.12.2026)
+
+Die vier Einträge zur 3D-Ansicht vom 28.11. bis 02.12.2026 bekamen nachträglich eine `id` und einen Screenshot, je mit einem anderen Platz. Sie erscheinen an vier Abenden, der älteste zuerst.
 
 ## Specs
 

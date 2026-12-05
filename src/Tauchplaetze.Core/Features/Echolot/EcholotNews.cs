@@ -16,7 +16,9 @@ internal record NewsText(string Title, string Text);
 
 /// <param name="Path">Seite ohne Host, etwa <c>/de/tauchplaetze/…</c>.</param>
 /// <param name="Selector">CSS-Selektor des Bereichs, ohne: die sichtbare Seite.</param>
-internal record NewsScreenshot(string Path, string? Selector = null);
+/// <param name="Click">Vorher anklicken, etwa den Sticker «3D».</param>
+/// <param name="Ready">Erst aufnehmen, wenn dieses Element da ist, etwa die versteckte Ladeanzeige.</param>
+internal record NewsScreenshot(string Path, string? Selector = null, string? Click = null, string? Ready = null);
 
 /// <summary>Die Neuigkeiten für die Seite Echolot und für Instagram. Tests setzen eigene ein.</summary>
 internal interface IEcholotNews

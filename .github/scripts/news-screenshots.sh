@@ -32,8 +32,10 @@ work=$(mktemp -d)
 for id in "${missing[@]}"; do
   path=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .screenshot.path' "$NEWS")
   selector=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .screenshot.selector // ""' "$NEWS")
+  click=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .screenshot.click // ""' "$NEWS")
+  ready=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .screenshot.ready // ""' "$NEWS")
   file="$work/$id.png"
-  if ! URL="$APP_URL$path" SELECTOR="$selector" FILE="$file" node "$TOOL/news-screenshot.mjs"; then
+  if ! URL="$APP_URL$path" SELECTOR="$selector" CLICK="$click" READY="$ready" FILE="$file" node "$TOOL/news-screenshot.mjs"; then
     echo "::warning::Screenshot für $id gescheitert, der Post erscheint ohne Bild."
     continue
   fi

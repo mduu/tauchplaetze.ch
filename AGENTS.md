@@ -65,7 +65,7 @@ The public page «Echolot» (`/de/echolot`) shows the data status and the latest
 - For each commit, examine if the change is a news item. A news item is a new function or a change that visitors can see and use. Examples: a new hint on the dive site page, a new data source, a new filter. Not a news item: a fix, a refactoring, a change to tests, specs or CI, and a change to the text of a dive site.
 - If it is a news item, add an entry to the news file in the same commit. Write the title and the text in German, English, French and Italian. Write for all persons, also for persons who do not dive. Use one or two short sentences.
 - Dive sites that get a description for the first time come from the database automatically. Do not add an entry for them.
-- Give each new entry a short, unique `id` (for example `"id": "waves-3d"`). The Instagram job posts entries with an `id` in the evening (`specs/stories/010-echolot-auf-instagram.md`). To show a screenshot, add `"screenshot": { "path": "/de/…", "selector": "#…" }`. The deployment makes the screenshot. To keep an entry off Instagram, add `"instagram": false`.
+- Give each new entry a short, unique `id` (for example `"id": "waves-3d"`). The Instagram job posts entries with an `id` in the evening (`specs/stories/010-echolot-auf-instagram.md`). To show a screenshot, add `"screenshot": { "path": "/de/…", "selector": "#…" }`. Optional: `click` (a selector to click first) and `ready` (a selector to wait for). The deployment makes the screenshot. To keep an entry off Instagram, add `"instagram": false`.
 
 ## Coding
 
