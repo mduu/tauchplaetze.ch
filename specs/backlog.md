@@ -2,6 +2,20 @@
 
 Ideen, die noch nicht eingeplant sind. Neue Einträge oben. Geplante Arbeit steht in [stories/](stories/).
 
+## iOS-App mit erweitertem watchOS-Support
+
+**Stand:** Idee, 05.12.2026 (Marc). Android später, das Konto ist noch nicht freigeschaltet.
+
+**Anlass:** Die Roadmap sagt: zuerst PWA, native Apps nur, wenn die Web-App trägt. Eine App lohnt sich nur mit dem, was das Web nicht kann.
+
+- **Watch Ultra als Sensor:** Die Uhr misst beim Tauchen Wassertemperatur und Tiefe. Nach dem Tauchgang geht das Profil als Meldung an den Platz: Temperatur je Tiefe, also die gemessene Sprungschicht. Das verbessert die Prognose ohne Tipparbeit.
+  - Abgrenzung: kein Logbuch und kein Tauchcomputer. Die App zeigt unter Wasser nichts Sicherheitsrelevantes an.
+  - Abklären: Für Tiefen über 6 m braucht die Submersion API eine Berechtigung von Apple.
+- **Complication und Widget:** Index des Tages für die Lieblingsplätze, direkt auf Zifferblatt und Homescreen.
+- **Push:** „Am Samstag Index 8 am Walensee“. Das deckt auch Web Push der PWA ab (iOS ab 16.4).
+- **Offline am Platz:** Einstieg, Parkierung, Notfallnummern ohne Empfang. Das deckt auch die PWA ab.
+- **Entscheid:** Nur der Sensor-Teil ist ohne App nicht möglich. Erst bauen, wenn die PWA trägt und Taucher mit Watch Ultra mitmachen wollen. Aufwand deutlich grösser als bei der PWA, dazu die Prüfung durch Apple.
+
 ## Read-only MCP Server
 
 **Stand:** Idee, 05.12.2026 (Marc).
