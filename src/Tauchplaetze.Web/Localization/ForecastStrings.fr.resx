@@ -230,4 +230,27 @@ Tous les sites et les détails : lien dans la bio. Les prévisions sont des indi
   <data name="Social_Visibility_Good" xml:space="preserve"><value>6 à 10 m</value></data>
   <data name="Social_Visibility_VeryGood" xml:space="preserve"><value>plus de 10 m</value></data>
   <data name="Social_Sources" xml:space="preserve"><value>Données : Eawag Alplakes, Copernicus Sentinel, Open-Meteo, OFEV</value></data>
+  <data name="Social_FeatureLabel" xml:space="preserve"><value>Sondeur · Nouveau sur tauchplaetze.ch · {0}</value></data>
+  <data name="Social_FeatureFooter" xml:space="preserve"><value>À essayer · lien dans la bio</value></data>
+  <data name="Social_FeatureCaption" xml:space="preserve"><value>Nouveau sur tauchplaetze.ch : {0}
+
+{1}
+
+À essayer : lien dans la bio.
+
+#plongée #plongéesuisse #scubadiving #suisse</value></data>
+  <data name="Social_NewSiteBadge" xml:space="preserve"><value>Nouveau site décrit</value></data>
+  <data name="Social_NewSiteLabel" xml:space="preserve"><value>Sondeur · {0}</value></data>
+  <data name="Social_NewSiteFooter" xml:space="preserve"><value>Vers le site · lien dans la bio</value></data>
+  <data name="Social_NewSiteCaption" xml:space="preserve"><value>Nouvellement décrit : {0}, {1}
+
+{2}
+
+Description, point d'entrée et prévision de plongée : lien dans la bio.
+
+#plongée #plongéesuisse #scubadiving #suisse</value></data>
+  <data name="Social_ChipDepth" xml:space="preserve"><value>jusqu'à {0} m</value></data>
+  <data name="Social_ChipEntryPoints" xml:space="preserve"><value>Point d'entrée</value></data>
+  <data name="Social_ChipSketch" xml:space="preserve"><value>Croquis du site</value></data>
+  <data name="Social_ChipApproach" xml:space="preserve"><value>Accès</value></data>
 </root>

@@ -230,4 +230,27 @@ Tutti i siti e i dettagli: link nella bio. Le previsioni sono indicatori, senza 
   <data name="Social_Visibility_Good" xml:space="preserve"><value>da 6 a 10 m</value></data>
   <data name="Social_Visibility_VeryGood" xml:space="preserve"><value>oltre 10 m</value></data>
   <data name="Social_Sources" xml:space="preserve"><value>Dati: Eawag Alplakes, Copernicus Sentinel, Open-Meteo, UFAM</value></data>
+  <data name="Social_FeatureLabel" xml:space="preserve"><value>Ecoscandaglio · Novità su tauchplaetze.ch · {0}</value></data>
+  <data name="Social_FeatureFooter" xml:space="preserve"><value>Da provare · link nella bio</value></data>
+  <data name="Social_FeatureCaption" xml:space="preserve"><value>Novità su tauchplaetze.ch: {0}
+
+{1}
+
+Da provare: link nella bio.
+
+#immersioni #immersionisvizzera #scubadiving #svizzera</value></data>
+  <data name="Social_NewSiteBadge" xml:space="preserve"><value>Nuovo sito descritto</value></data>
+  <data name="Social_NewSiteLabel" xml:space="preserve"><value>Ecoscandaglio · {0}</value></data>
+  <data name="Social_NewSiteFooter" xml:space="preserve"><value>Al sito · link nella bio</value></data>
+  <data name="Social_NewSiteCaption" xml:space="preserve"><value>Descritto ora: {0}, {1}
+
+{2}
+
+Descrizione, punto d'entrata e previsione d'immersione: link nella bio.
+
+#immersioni #immersionisvizzera #scubadiving #svizzera</value></data>
+  <data name="Social_ChipDepth" xml:space="preserve"><value>fino a {0} m</value></data>
+  <data name="Social_ChipEntryPoints" xml:space="preserve"><value>Punto d'entrata</value></data>
+  <data name="Social_ChipSketch" xml:space="preserve"><value>Schizzo del sito</value></data>
+  <data name="Social_ChipApproach" xml:space="preserve"><value>Come arrivare</value></data>
 </root>

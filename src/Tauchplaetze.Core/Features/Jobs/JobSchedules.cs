@@ -21,8 +21,11 @@ public static class JobSchedules
 
     public static readonly TimeOnly UnconfirmedAccounts = new(3, 45);
 
-    /// <summary>Nach den Prognose-Läufen (Story 009). Der zweite Termin holt nach, was am Morgen scheiterte.</summary>
-    public static readonly TimeOnly[] Instagram = [new(7, 0), new(13, 30)];
+    /// <summary>
+    /// Nach den Prognose-Läufen (Story 009). Der zweite Termin holt nach, was am Morgen scheiterte.
+    /// Der Abend gehört dem Echolot (Story 010).
+    /// </summary>
+    public static readonly TimeOnly[] Instagram = [new(7, 0), new(13, 30), new(19, 0)];
 
     /// <summary>Der nächste Termin nach <paramref name="now"/> zu einer der Lokalzeiten <paramref name="times"/> (Schweiz).</summary>
     public static DateTimeOffset NextDaily(DateTimeOffset now, IReadOnlyList<TimeOnly> times) => SwissTime.NextAt(now, times);

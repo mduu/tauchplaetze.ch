@@ -1,3 +1,4 @@
+using Tauchplaetze.Core.Features.Echolot;
 using Tauchplaetze.Core.Features.Forecasts.Queries;
 using Tauchplaetze.Core.Features.Social;
 
@@ -5,6 +6,79 @@ namespace Tauchplaetze.Core.Tests.Features.Social;
 
 public class SocialRulesTests
 {
+    [Fact]
+    public void Das_Echolot_nimmt_zuerst_Funktionen_dann_Plaetze_je_die_aeltesten_und_nichts_Gepostetes()
+    {
+        // Arrange
+        var today = new DateOnly(2026, 12, 20);
+        var news = new[] { News("b", new DateOnly(2026, 12, 18)), News("a", new DateOnly(2026, 12, 10)) };
+        var early = Guid.NewGuid();
+        var late = Guid.NewGuid();
+        var sites = new[] { new DescribedSiteRef(late, new DateTimeOffset(2026, 12, 12, 8, 0, 0, TimeSpan.Zero)), new DescribedSiteRef(early, new DateTimeOffset(2026, 12, 6, 8, 0, 0, TimeSpan.Zero)) };
+        var posted = new HashSet<string>();
+
+        // Act
+        var order = new List<string>();
+        while (SocialRules.EcholotNext(news, sites, posted, today) is { } next)
+        {
+            order.Add(next.Subject);
+            posted.Add(next.Subject);
+        }
+
+        // Assert
+        Assert.Equal(["news:a", "news:b", $"site:{early}", $"site:{late}"], order);
+    }
+
+    [Fact]
+    public void Das_Echolot_laesst_Eintraege_ohne_id_ausgeschlossene_zukuenftige_zu_alte_und_Plaetze_vor_dem_Start_weg()
+    {
+        // Arrange
+        var today = new DateOnly(2027, 1, 10);
+        var news = new[]
+        {
+            News(null, new DateOnly(2027, 1, 5)),
+            News("aus", new DateOnly(2027, 1, 5)) with { Instagram = false },
+            News("morgen", new DateOnly(2027, 1, 11)),
+            News("alt", new DateOnly(2026, 11, 10)),
+        };
+        var sites = new[] { new DescribedSiteRef(Guid.NewGuid(), new DateTimeOffset(2026, 12, 4, 22, 0, 0, TimeSpan.Zero)) };
+
+        // Act
+        var next = SocialRules.EcholotNext(news, sites, new HashSet<string>(), today);
+
+        // Assert
+        Assert.Null(next);
+    }
+
+    [Theory]
+    [InlineData("Steile Wand mit Blöcken. Einstieg beim Hafen.", "Steile Wand mit Blöcken.")]
+    [InlineData("# Unter Wasser\n\n- Punkt\n\n**Steile** Wand ab _5 m_! Dann mehr.", "Steile Wand ab 5 m!")]
+    [InlineData("Ohne Punkt am Ende", "Ohne Punkt am Ende")]
+    [InlineData("# Nur Titel", null)]
+    public void Der_Teaser_ist_der_erste_Satz_des_ersten_Absatzes_ohne_Markdown(string markdown, string? expected)
+    {
+        // Act
+        var teaser = SocialRules.Teaser(markdown);
+
+        // Assert
+        Assert.Equal(expected, teaser);
+    }
+
+    [Theory]
+    [InlineData(16, 59, false)]
+    [InlineData(17, 0, true)]
+    public void Ab_18_Uhr_Schweizer_Zeit_ist_Abend(int hourUtc, int minute, bool evening)
+    {
+        // Act
+        var result = SocialRules.IsEvening(new DateTimeOffset(2026, 12, 8, hourUtc, minute, 0, TimeSpan.Zero));
+
+        // Assert
+        Assert.Equal(evening, result);
+    }
+
+    private static NewsItem News(string? id, DateOnly date) =>
+        new(date, new Dictionary<string, NewsText> { ["de"] = new("Titel", "Text") }, id);
+
     private static readonly DateOnly Saturday = new(2026, 10, 17);
     private static readonly DateOnly Sunday = new(2026, 10, 18);
 

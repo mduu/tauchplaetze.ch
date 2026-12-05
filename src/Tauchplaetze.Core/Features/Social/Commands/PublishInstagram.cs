@@ -6,15 +6,19 @@ using Tauchplaetze.Core.CrossCutting.Time;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
+using Tauchplaetze.Core.Features.DiveSites;
+using Tauchplaetze.Core.Features.Echolot;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.Forecasts.Queries;
 using Tauchplaetze.Core.Features.Media;
+using Tauchplaetze.Core.Features.WaterBodies;
 
 namespace Tauchplaetze.Core.Features.Social.Commands;
 
 /// <summary>
-/// Postet die Story «Bester Platz heute» und am Freitag den Ausblick aufs Wochenende (Story 009).
-/// Pro Tag und Art höchstens ein Post: Der zweite Termin holt nur nach, was vor dem Veröffentlichen scheiterte.
+/// Postet tagsüber die Story «Bester Platz heute» und am Freitag den Ausblick aufs Wochenende (Story 009),
+/// am Abend den nächsten Eintrag aus dem Echolot (Story 010).
+/// Pro Tag und Art höchstens ein Post: Ein späterer Termin holt nur nach, was vor dem Veröffentlichen scheiterte.
 /// </summary>
 public record PublishInstagramCommand(SocialTexts Texts);
 
@@ -65,6 +69,28 @@ public record SocialTexts
 
     public required string CaptionLine { get; init; }
 
+    public required string FeatureLabel { get; init; }
+
+    public required string FeatureFooter { get; init; }
+
+    public required string FeatureCaption { get; init; }
+
+    public required string NewSiteBadge { get; init; }
+
+    public required string NewSiteLabel { get; init; }
+
+    public required string NewSiteFooter { get; init; }
+
+    public required string NewSiteCaption { get; init; }
+
+    public required string ChipDepth { get; init; }
+
+    public required string ChipEntryPoints { get; init; }
+
+    public required string ChipSketch { get; init; }
+
+    public required string ChipApproach { get; init; }
+
     /// <summary>Meterbereich je Stufe, etwa «6–10 m». Ohne Eintrag (unbekannt) fehlt die Sicht.</summary>
     public required IReadOnlyDictionary<VisibilityIndicator, string> Visibility { get; init; }
 
@@ -78,6 +104,7 @@ public record PublishInstagramResult(int Posted, int Skipped, string? Error = nu
 internal class PublishInstagramHandler(
     IQueryHandler<GetBestSitesQuery, BestSites> bestSites,
     TauchplaetzeDbContext dbContext,
+    IEcholotNews news,
     IMediaStore media,
     SocialImageRenderer renderer,
     ISocialImageStore images,
@@ -107,7 +134,12 @@ internal class PublishInstagramHandler(
         string? error = null;
         foreach (var kind in due)
         {
-            var post = kind == SocialPostKind.Story ? await Story(command.Texts, today, ct) : await Weekend(command.Texts, today, ct);
+            var post = kind switch
+            {
+                SocialPostKind.Story => await Story(command.Texts, today, ct),
+                SocialPostKind.Weekend => await Weekend(command.Texts, today, ct),
+                _ => await Echolot(command.Texts, today, ct),
+            };
             if (post is null)
             {
                 skipped++;
@@ -144,7 +176,10 @@ internal class PublishInstagramHandler(
     /// </summary>
     private async Task<string?> Send(RenderedPost post, SocialPostKind kind, DateOnly today, string token, CancellationToken ct)
     {
-        var reservation = new SocialPost { Date = today, Kind = kind, DiveSiteSlugs = string.Join(',', post.Slugs), MediaId = post.MediaId, PostedAt = time.GetUtcNow() };
+        var reservation = new SocialPost
+        {
+            Date = today, Kind = kind, Subject = post.Subject, DiveSiteSlugs = string.Join(',', post.Slugs), MediaId = post.MediaId, PostedAt = time.GetUtcNow(),
+        };
         dbContext.SocialPosts.Add(reservation);
         await dbContext.SaveChangesAsync(ct);
 
@@ -184,7 +219,9 @@ internal class PublishInstagramHandler(
     private async Task<List<SocialPostKind>> Due(DateOnly today, CancellationToken ct)
     {
         var done = await dbContext.SocialPosts.AsNoTracking().Where(p => p.Date == today).Select(p => p.Kind).ToListAsync(ct);
-        var kinds = SocialRules.IsWeekendPostDay(today) ? new[] { SocialPostKind.Story, SocialPostKind.Weekend } : [SocialPostKind.Story];
+        SocialPostKind[] kinds = SocialRules.IsEvening(time.GetUtcNow()) ? [SocialPostKind.Echolot]
+            : SocialRules.IsWeekendPostDay(today) ? [SocialPostKind.Story, SocialPostKind.Weekend]
+            : [SocialPostKind.Story];
         return [.. kinds.Except(done)];
     }
 
@@ -233,7 +270,7 @@ internal class PublishInstagramHandler(
             string.Join(" · ", site.Reasons.Select(r => texts.ShortReasons.GetValueOrDefault(r)).OfType<string>().Distinct()),
             texts.Sources,
             texts.AllSites);
-        return new RenderedPost(renderer.Story(image), null, [site.Slug], photo?.Id);
+        return new RenderedPost(renderer.Story(image), null, [site.Slug], photo?.Id, null);
     }
 
     private async Task<RenderedPost?> Weekend(SocialTexts texts, DateOnly today, CancellationToken ct)
@@ -276,7 +313,86 @@ internal class PublishInstagramHandler(
         var image = new WeekendImage(string.Format(culture, texts.WeekendLabel, daysText), texts.WeekendTitle, rows, texts.Disclaimer, texts.Sources);
         var lines = picks.Select(p => string.Format(culture, texts.CaptionLine, Weekday(p.Date, culture), p.Site.Name, p.Site.WaterBodyName, Number(p.Site.DiveIndex)));
         var caption = string.Format(culture, texts.Caption, string.Join("\n", lines), texts.Sources);
-        return new RenderedPost(renderer.Weekend(image), caption, [.. picks.Select(p => p.Site.Slug)], null);
+        return new RenderedPost(renderer.Weekend(image), caption, [.. picks.Select(p => p.Site.Slug)], null, null);
+    }
+
+    private async Task<RenderedPost?> Echolot(SocialTexts texts, DateOnly today, CancellationToken ct)
+    {
+        var posted = await dbContext.SocialPosts.AsNoTracking().Where(p => p.Subject != null).Select(p => p.Subject!).ToListAsync(ct);
+        var from = SwissTime.ToUtc(SocialRules.EcholotSitesFrom, 0);
+        var sites = await dbContext.DiveSites.AsNoTracking()
+            .Where(s => s.Status == DiveSiteStatus.Published && s.FirstDescribedAt >= from)
+            .Select(s => new DescribedSiteRef(s.Id, s.FirstDescribedAt!.Value))
+            .ToListAsync(ct);
+        var next = SocialRules.EcholotNext(news.All, sites, posted.ToHashSet(), today);
+        if (next is null)
+        {
+            logger.LogInformation("Nothing new in the Echolot, no Instagram post");
+            return null;
+        }
+
+        return next.News is { } item ? await Feature(texts, item, next.Subject, ct) : await NewSite(texts, next.SiteId!.Value, next.Subject, ct);
+    }
+
+    private async Task<RenderedPost> Feature(SocialTexts texts, NewsItem item, string subject, CancellationToken ct)
+    {
+        var culture = CultureInfo.GetCultureInfo(texts.Culture);
+        var text = item.In(texts.Culture);
+        var screenshot = item.Screenshot is null ? null : await LoadScreenshot(item.Id!, ct);
+        var image = new FeatureImage(string.Format(culture, texts.FeatureLabel, $"{item.Date:dd.MM.}"), text.Title, text.Text, screenshot, texts.FeatureFooter);
+        var caption = string.Format(culture, texts.FeatureCaption, text.Title, text.Text);
+        return new RenderedPost(renderer.Feature(image), caption, [], null, subject);
+    }
+
+    private async Task<RenderedPost> NewSite(SocialTexts texts, Guid id, string subject, CancellationToken ct)
+    {
+        var site = await dbContext.DiveSites.AsNoTracking()
+            .Where(s => s.Id == id)
+            .Select(s => new
+            {
+                s.Slug, s.Name, s.Municipality, s.MaxDepth, s.FirstDescribedAt, HasSketch = s.Sketch != null, EntryPoints = s.EntryPoints.Count,
+                s.WaterBody!.NameDe, s.WaterBody.NameEn, s.WaterBody.NameFr, s.WaterBody.NameIt,
+                Text = s.Translations.Where(t => t.Culture == texts.Culture).Select(t => new { t.UnderwaterDescription, t.ApproachInfo }).FirstOrDefault(),
+            })
+            .SingleAsync(ct);
+        var culture = CultureInfo.GetCultureInfo(texts.Culture);
+        var water = WaterBodyNames.In(texts.Culture, site.NameDe, site.NameEn, site.NameFr, site.NameIt);
+        var place = site.Municipality is { Length: > 0 } m ? $"{m} · {water}" : water;
+        var chips = new[]
+        {
+            site.MaxDepth is { } depth ? string.Format(culture, texts.ChipDepth, depth) : null,
+            site.EntryPoints > 0 ? texts.ChipEntryPoints : null,
+            site.HasSketch ? texts.ChipSketch : null,
+            string.IsNullOrWhiteSpace(site.Text?.ApproachInfo) ? null : texts.ChipApproach,
+        };
+        var photo = await LoadHeroPhoto(site.Slug, ct);
+        var teaser = SocialRules.Teaser(site.Text?.UnderwaterDescription);
+        var described = SwissTime.DayOf(site.FirstDescribedAt!.Value);
+        var image = new NewSiteImage(
+            texts.NewSiteBadge,
+            string.Format(culture, texts.NewSiteLabel, $"{described:dd.MM.}"),
+            site.Name,
+            place,
+            photo?.Content,
+            photo is null ? null : string.Format(culture, texts.Photo, photo.Photographer),
+            teaser,
+            [.. chips.OfType<string>()],
+            texts.NewSiteFooter);
+        var caption = string.Format(culture, texts.NewSiteCaption, site.Name, place.Replace(" · ", ", ", StringComparison.Ordinal), teaser ?? "");
+        return new RenderedPost(renderer.NewSite(image), caption, [site.Slug], photo?.Id, subject);
+    }
+
+    private async Task<byte[]?> LoadScreenshot(string newsId, CancellationToken ct)
+    {
+        try
+        {
+            return await images.LoadScreenshot(newsId, ct);
+        }
+        catch (Exception ex) when (InstagramClient.IsFailure(ex, ct))
+        {
+            logger.LogWarning(ex, "Screenshot for news {NewsId} not loaded, the post shows no screenshot", newsId);
+            return null;
+        }
     }
 
     /// <summary>Das Titelbild, wenn es öffentlich ist und in den Kanälen erscheinen darf (`cms.md`, «Medien»).</summary>
@@ -335,7 +451,7 @@ internal class PublishInstagramHandler(
 
     private static string Weekday(DateOnly date, CultureInfo culture) => culture.DateTimeFormat.GetAbbreviatedDayName(date.DayOfWeek).TrimEnd('.');
 
-    private record RenderedPost(byte[] Jpeg, string? Caption, IReadOnlyList<string> Slugs, Guid? MediaId);
+    private record RenderedPost(byte[] Jpeg, string? Caption, IReadOnlyList<string> Slugs, Guid? MediaId, string? Subject);
 
     private record HeroPhoto(Guid Id, byte[] Content, string Photographer);
 }

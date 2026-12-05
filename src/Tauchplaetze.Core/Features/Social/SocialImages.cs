@@ -27,6 +27,12 @@ internal record WeekendImage(string Label, string Title, IReadOnlyList<WeekendRo
 
 internal record WeekendRow(decimal Index, string Name, string Water, string Details, string Day);
 
+/// <summary>Feed-Post zu einer neuen Funktion (Story 010), mit oder ohne Screenshot der CI.</summary>
+internal record FeatureImage(string Label, string Title, string Text, byte[]? Screenshot, string Footer);
+
+/// <summary>Feed-Post zu einem neu beschriebenen Platz (Story 010).</summary>
+internal record NewSiteImage(string Badge, string Label, string Name, string Place, byte[]? Photo, string? PhotoCredit, string? Teaser, IReadOnlyList<string> Chips, string Footer);
+
 /// <summary>Zeichnet die Bilder für Instagram in den Farben und Schriften der App (`design-system.md`). JPEG, weil Instagram nur JPEG annimmt.</summary>
 internal class SocialImageRenderer(SocialFonts fonts)
 {
@@ -36,6 +42,7 @@ internal class SocialImageRenderer(SocialFonts fonts)
 
     private const int Margin = 90;
     private const int HeroHeight = 820;
+    private const int SiteHeroHeight = 760;
     private const int JpegQuality = 90;
 
     private static readonly SKColor Background = SKColor.Parse("#071417");
@@ -104,28 +111,72 @@ internal class SocialImageRenderer(SocialFonts fonts)
         return Encode(surface);
     }
 
-    private void DrawHero(SKCanvas canvas, StoryImage story)
+    public byte[] Feature(FeatureImage feature)
     {
-        var hero = new SKRect(0, 0, Width, HeroHeight);
-        using (var fill = new SKPaint { Color = Epilimnion })
-        {
-            canvas.DrawRect(hero, fill);
-        }
+        using var surface = SKSurface.Create(new SKImageInfo(Width, FeedHeight));
+        var canvas = surface.Canvas;
+        canvas.Clear(Background);
+        DrawSonar(canvas);
 
-        if (story.Photo is not null && SKBitmap.Decode(story.Photo) is { } photo)
+        if (feature.Screenshot is not null && SKBitmap.Decode(feature.Screenshot) is { } screenshot)
         {
-            using (photo)
-            using (var image = SKImage.FromBitmap(photo))
+            using (screenshot)
             {
-                canvas.DrawImage(image, Cover(photo.Width, photo.Height, hero), hero, new SKSamplingOptions(SKCubicResampler.Mitchell));
+                DrawText(canvas, feature.Label.ToUpperInvariant(), Margin, 170, fonts.Mono, 30, Accent);
+                var top = DrawWrapped(canvas, feature.Title, Margin, 270, 800, fonts.Display, 96, Text, maxLines: 2) - 40;
+                var box = new SKRect(Margin, top, Width - Margin, FeedHeight - 320);
+                DrawScreenshot(canvas, screenshot, box);
+                DrawWrapped(canvas, feature.Text, Margin, FeedHeight - 250, Width - 2 * Margin, fonts.Sans, 36, TextSoft, maxLines: 2, lineHeight: 1.3f);
             }
         }
-
-        using (var shade = new SKPaint())
+        else
         {
-            shade.Shader = SKShader.CreateLinearGradient(new SKPoint(0, 380), new SKPoint(0, HeroHeight), [Background.WithAlpha(0), Background.WithAlpha(235)], SKShaderTileMode.Clamp);
-            canvas.DrawRect(new SKRect(0, 380, Width, HeroHeight), shade);
+            DrawText(canvas, feature.Label.ToUpperInvariant(), Margin, 330, fonts.Mono, 30, Accent);
+            var y = DrawWrapped(canvas, feature.Title, Margin, 470, Width - 2 * Margin, fonts.Display, 120, Text, maxLines: 3);
+            const float textSize = 44;
+            const float lineHeight = 1.32f;
+            var textWidth = Width - 2 * Margin - 112;
+            var lines = Math.Min(Wrap(feature.Text, fonts.Sans, textSize, textWidth).Count, 6);
+            var card = new SKRect(Margin, y - 40, Width - Margin, y - 40 + lines * textSize * lineHeight + 84);
+            DrawCard(canvas, card, Surface, 36);
+            DrawWrapped(canvas, feature.Text, card.Left + 56, card.Top + 88, textWidth, fonts.Sans, textSize, TextSoft, maxLines: 6, lineHeight);
         }
+
+        DrawFeedFooter(canvas, feature.Footer);
+        return Encode(surface);
+    }
+
+    public byte[] NewSite(NewSiteImage site)
+    {
+        using var surface = SKSurface.Create(new SKImageInfo(Width, FeedHeight));
+        var canvas = surface.Canvas;
+        canvas.Clear(Background);
+
+        DrawPhoto(canvas, site.Photo, SiteHeroHeight, shadeFrom: 360, shadeTo: 255);
+        DrawPill(canvas, site.Badge.ToUpperInvariant(), 40, 100, fonts.Mono, 30, Background, Accent, null, alignRight: false);
+        if (site.PhotoCredit is not null)
+        {
+            DrawPill(canvas, site.PhotoCredit, Width - 40, 190, fonts.Mono, 22, Text, Background.WithAlpha(180), null, alignRight: true);
+        }
+
+        DrawText(canvas, site.Label.ToUpperInvariant(), Margin, 590, fonts.Mono, 30, Accent);
+        DrawText(canvas, site.Name, Margin, 695, fonts.Display, Fit(site.Name, fonts.Display, 112, Width - 2 * Margin), Text);
+        DrawText(canvas, site.Place, Margin, 752, fonts.Sans, 38, TextSoft);
+
+        var y = 860f;
+        if (site.Teaser is not null)
+        {
+            y = DrawWrapped(canvas, site.Teaser, Margin, y, Width - 2 * Margin, fonts.Sans, 38, TextSoft, maxLines: 3, lineHeight: 1.3f) + 30;
+        }
+
+        DrawChips(canvas, site.Chips, y);
+        DrawFeedFooter(canvas, site.Footer);
+        return Encode(surface);
+    }
+
+    private void DrawHero(SKCanvas canvas, StoryImage story)
+    {
+        DrawPhoto(canvas, story.Photo, HeroHeight, shadeFrom: 380, shadeTo: 235);
 
         if (story.PhotoCredit is not null)
         {
@@ -135,6 +186,85 @@ internal class SocialImageRenderer(SocialFonts fonts)
         DrawText(canvas, story.Label.ToUpperInvariant(), Margin, 600, fonts.Mono, 34, TextSoft);
         DrawText(canvas, story.Name, Margin, 720, fonts.Display, Fit(story.Name, fonts.Display, 120, Width - 2 * Margin), Text);
         DrawText(canvas, story.Place, Margin, 785, fonts.Sans, 40, TextSoft);
+    }
+
+    /// <summary>Foto über die ganze Breite (ohne Foto die Fläche), unten mit Verlauf ins Dunkle für die Schrift.</summary>
+    private static void DrawPhoto(SKCanvas canvas, byte[]? content, float height, float shadeFrom, byte shadeTo)
+    {
+        var area = new SKRect(0, 0, Width, height);
+        using (var fill = new SKPaint { Color = Epilimnion })
+        {
+            canvas.DrawRect(area, fill);
+        }
+
+        if (content is not null && SKBitmap.Decode(content) is { } photo)
+        {
+            using (photo)
+            using (var image = SKImage.FromBitmap(photo))
+            {
+                canvas.DrawImage(image, Cover(photo.Width, photo.Height, area), area, new SKSamplingOptions(SKCubicResampler.Mitchell));
+            }
+        }
+
+        using var shade = new SKPaint();
+        shade.Shader = SKShader.CreateLinearGradient(new SKPoint(0, shadeFrom), new SKPoint(0, height), [Background.WithAlpha(0), Background.WithAlpha(shadeTo)], SKShaderTileMode.Clamp);
+        canvas.DrawRect(new SKRect(0, shadeFrom, Width, height), shade);
+    }
+
+    /// <summary>Bögen wie die Pings eines Sonars oben rechts, das Zeichen fürs Echolot.</summary>
+    private static void DrawSonar(SKCanvas canvas)
+    {
+        using var paint = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, Color = Accent };
+        foreach (var (radius, alpha, stroke) in new[] { (120f, 140, 3f), (240f, 82, 2.5f), (360f, 46, 2f), (480f, 23, 1.5f) })
+        {
+            paint.Color = Accent.WithAlpha((byte)alpha);
+            paint.StrokeWidth = stroke;
+            canvas.DrawCircle(Width + 40, -40, radius, paint);
+        }
+
+        paint.Style = SKPaintStyle.Fill;
+        paint.Color = Accent;
+        canvas.DrawCircle(Width - 50, 50, 9, paint);
+    }
+
+    /// <summary>Der Screenshot füllt die Breite, oben bündig. Was unten nicht Platz hat, fällt weg.</summary>
+    private static void DrawScreenshot(SKCanvas canvas, SKBitmap screenshot, SKRect box)
+    {
+        var scale = box.Width / screenshot.Width;
+        var source = SKRect.Create(0, 0, screenshot.Width, Math.Min(screenshot.Height, box.Height / scale));
+        var target = new SKRect(box.Left, box.Top, box.Right, box.Top + source.Height * scale);
+        canvas.Save();
+        using (var clip = new SKRoundRect(target, 36))
+        {
+            canvas.ClipRoundRect(clip, antialias: true);
+        }
+
+        using (var image = SKImage.FromBitmap(screenshot))
+        {
+            canvas.DrawImage(image, source, target, new SKSamplingOptions(SKCubicResampler.Mitchell));
+        }
+
+        canvas.Restore();
+        using var border = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 2, Color = Border };
+        canvas.DrawRoundRect(target, 36, 36, border);
+    }
+
+    private void DrawChips(SKCanvas canvas, IReadOnlyList<string> chips, float baseline)
+    {
+        using var font = new SKFont(fonts.Mono, 24);
+        var x = (float)Margin;
+        foreach (var chip in chips.Select(c => c.ToUpperInvariant()))
+        {
+            var width = font.MeasureText(chip) + 56;
+            if (x + width > Width - Margin)
+            {
+                x = Margin;
+                baseline += 70;
+            }
+
+            DrawPill(canvas, chip, x, baseline, fonts.Mono, 24, TextSoft, null, Pill, alignRight: false);
+            x += width + 14;
+        }
     }
 
     private void DrawIndexCard(SKCanvas canvas, StoryImage story, float top)
@@ -257,6 +387,13 @@ internal class SocialImageRenderer(SocialFonts fonts)
         DrawPill(canvas, pill.ToUpperInvariant(), Width - Margin, y, fonts.Mono, 28, Accent, null, Pill, alignRight: true);
     }
 
+    /// <summary>Fuss der Feed-Posts: etwas kleiner als in der Story, damit Logo und Pille nebeneinander Platz haben.</summary>
+    private void DrawFeedFooter(SKCanvas canvas, string pill)
+    {
+        DrawText(canvas, "tauchplaetze.ch", Margin, FeedHeight - 90, fonts.Display, 44, Text);
+        DrawPill(canvas, pill.ToUpperInvariant(), Width - Margin, FeedHeight - 90, fonts.Mono, 24, Accent, null, Pill, alignRight: true);
+    }
+
     private static void DrawCard(SKCanvas canvas, SKRect rect, SKColor fill, float radius)
     {
         using var paint = new SKPaint { IsAntialias = true, Color = fill };
@@ -299,7 +436,26 @@ internal class SocialImageRenderer(SocialFonts fonts)
     }
 
     /// <summary>Bricht Text an Wörtern um und gibt die Grundlinie unter der letzten Zeile zurück.</summary>
-    private static float DrawWrapped(SKCanvas canvas, string text, float x, float baseline, float width, SKTypeface typeface, float size, SKColor color, int maxLines)
+    private static float DrawWrapped(SKCanvas canvas, string text, float x, float baseline, float width, SKTypeface typeface, float size, SKColor color, int maxLines, float lineHeight = 1.05f)
+    {
+        using var font = new SKFont(typeface, size);
+        var lines = Wrap(text, typeface, size, width);
+        if (lines.Count > maxLines)
+        {
+            lines = [.. lines.Take(maxLines - 1), Ellipsis(lines[maxLines - 1], font, width)];
+        }
+
+        var y = baseline;
+        foreach (var l in lines)
+        {
+            DrawText(canvas, l, x, y, typeface, size, color);
+            y += size * lineHeight;
+        }
+
+        return y;
+    }
+
+    private static List<string> Wrap(string text, SKTypeface typeface, float size, float width)
     {
         using var font = new SKFont(typeface, size);
         var lines = new List<string>();
@@ -319,19 +475,7 @@ internal class SocialImageRenderer(SocialFonts fonts)
         }
 
         lines.Add(line);
-        if (lines.Count > maxLines)
-        {
-            lines = [.. lines.Take(maxLines - 1), Ellipsis(lines[maxLines - 1], font, width)];
-        }
-
-        var y = baseline;
-        foreach (var l in lines)
-        {
-            DrawText(canvas, l, x, y, typeface, size, color);
-            y += size * 1.05f;
-        }
-
-        return y;
+        return lines;
     }
 
     /// <summary>Kürzt die letzte sichtbare Zeile so, dass «…» noch Platz hat.</summary>

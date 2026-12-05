@@ -71,6 +71,9 @@ public sealed class SqlServer : IAsyncLifetime
 
     internal InMemorySocialImageStore SocialImages { get; } = new();
 
+    /// <summary>Die Neuigkeiten statt `news.json`. Leer, bis ein Test welche einsetzt.</summary>
+    internal TestEcholotNews News { get; } = new();
+
     internal FakeTranslator Translator { get; } = new();
 
     internal FakeTerrainSource Terrain { get; } = new();
@@ -116,6 +119,7 @@ public sealed class SqlServer : IAsyncLifetime
         builder.Services.Replace(ServiceDescriptor.Singleton<IRawDataStore>(RawData));
         builder.Services.Replace(ServiceDescriptor.Singleton<IMediaStore>(Media));
         builder.Services.Replace(ServiceDescriptor.Singleton<ISocialImageStore>(SocialImages));
+        builder.Services.Replace(ServiceDescriptor.Singleton<Tauchplaetze.Core.Features.Echolot.IEcholotNews>(News));
         builder.Services.Replace(ServiceDescriptor.Singleton<IRunLock>(RunLock));
         builder.Services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Time));
         builder.Services.Replace(ServiceDescriptor.Singleton<IMailSender>(Mail));
@@ -199,6 +203,8 @@ public sealed class SqlServer : IAsyncLifetime
         Sources.Posts.Clear();
         Sources.Statuses.Clear();
         SocialImages.Saved.Clear();
+        SocialImages.Screenshots.Clear();
+        News.Items.Clear();
         Services.GetRequiredService<IndexNowOutbox>().Take();
         Sources.OnRequest = null;
         Translator.Reset();

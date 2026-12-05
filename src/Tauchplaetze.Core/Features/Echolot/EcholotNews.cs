@@ -3,13 +3,31 @@ using System.Text.Json;
 namespace Tauchplaetze.Core.Features.Echolot;
 
 /// <summary>Eine neue Funktion aus `news.json`: Tag und Titel mit Text pro Sprache (AGENTS.md, «News on the Echolot Page»).</summary>
-internal record NewsItem(DateOnly Date, IReadOnlyDictionary<string, NewsText> Texts)
+/// <param name="Id">Kurzer Schlüssel für Instagram (Story 010). Nur Einträge mit <c>id</c> erscheinen dort.</param>
+/// <param name="Instagram"><c>false</c>: Der Eintrag erscheint nicht auf Instagram.</param>
+/// <param name="Screenshot">Seite für den Screenshot, den die CI nach dem Deployment macht.</param>
+internal record NewsItem(DateOnly Date, IReadOnlyDictionary<string, NewsText> Texts, string? Id = null, bool Instagram = true, NewsScreenshot? Screenshot = null)
 {
     /// <summary>Der Text in der Sprache, sonst auf Deutsch.</summary>
     public NewsText In(string culture) => Texts.TryGetValue(culture, out var text) ? text : Texts["de"];
 }
 
 internal record NewsText(string Title, string Text);
+
+/// <param name="Path">Seite ohne Host, etwa <c>/de/tauchplaetze/…</c>.</param>
+/// <param name="Selector">CSS-Selektor des Bereichs, ohne: die sichtbare Seite.</param>
+internal record NewsScreenshot(string Path, string? Selector = null);
+
+/// <summary>Die Neuigkeiten aus `news.json`. Tests setzen eigene ein.</summary>
+internal interface IEcholotNews
+{
+    IReadOnlyList<NewsItem> All { get; }
+}
+
+internal class EmbeddedEcholotNews : IEcholotNews
+{
+    public IReadOnlyList<NewsItem> All => EcholotNews.All;
+}
 
 /// <summary>Liest die Neuigkeiten aus der eingebetteten Datei `Features/Echolot/news.json`.</summary>
 internal static class EcholotNews

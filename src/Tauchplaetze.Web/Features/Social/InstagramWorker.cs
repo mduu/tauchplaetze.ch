@@ -58,6 +58,17 @@ internal class InstagramWorker(JobRunner runner, TimeProvider time, ILogger<Inst
                 Sources = strings["Social_Sources"],
                 Caption = strings["Social_Caption"],
                 CaptionLine = strings["Social_CaptionLine"],
+                FeatureLabel = strings["Social_FeatureLabel"],
+                FeatureFooter = strings["Social_FeatureFooter"],
+                FeatureCaption = strings["Social_FeatureCaption"],
+                NewSiteBadge = strings["Social_NewSiteBadge"],
+                NewSiteLabel = strings["Social_NewSiteLabel"],
+                NewSiteFooter = strings["Social_NewSiteFooter"],
+                NewSiteCaption = strings["Social_NewSiteCaption"],
+                ChipDepth = strings["Social_ChipDepth"],
+                ChipEntryPoints = strings["Social_ChipEntryPoints"],
+                ChipSketch = strings["Social_ChipSketch"],
+                ChipApproach = strings["Social_ChipApproach"],
                 Visibility = Enum.GetValues<VisibilityIndicator>()
                     .Where(level => level != VisibilityIndicator.Unknown)
                     .ToDictionary(level => level, level => strings[$"Social_Visibility_{level}"].Value),

@@ -230,4 +230,27 @@ Alle Plätze und Details: Link im Profil. Prognosen sind Indikatoren, ohne Gewä
   <data name="Social_Visibility_Good" xml:space="preserve"><value>6–10 m</value></data>
   <data name="Social_Visibility_VeryGood" xml:space="preserve"><value>über 10 m</value></data>
   <data name="Social_Sources" xml:space="preserve"><value>Daten: Eawag Alplakes, Copernicus Sentinel, Open-Meteo, BAFU</value></data>
+  <data name="Social_FeatureLabel" xml:space="preserve"><value>Echolot · Neu auf tauchplaetze.ch · {0}</value></data>
+  <data name="Social_FeatureFooter" xml:space="preserve"><value>Ausprobieren · Link im Profil</value></data>
+  <data name="Social_FeatureCaption" xml:space="preserve"><value>Neu auf tauchplaetze.ch: {0}
+
+{1}
+
+Ausprobieren: Link im Profil.
+
+#tauchen #tauchenschweiz #scubadiving #schweiz</value></data>
+  <data name="Social_NewSiteBadge" xml:space="preserve"><value>Neuer Tauchplatz beschrieben</value></data>
+  <data name="Social_NewSiteLabel" xml:space="preserve"><value>Echolot · {0}</value></data>
+  <data name="Social_NewSiteFooter" xml:space="preserve"><value>Zum Platz · Link im Profil</value></data>
+  <data name="Social_NewSiteCaption" xml:space="preserve"><value>Neu beschrieben: {0}, {1}
+
+{2}
+
+Beschreibung, Einstieg und Tauchprognose: Link im Profil.
+
+#tauchen #tauchenschweiz #scubadiving #schweiz</value></data>
+  <data name="Social_ChipDepth" xml:space="preserve"><value>bis {0} m</value></data>
+  <data name="Social_ChipEntryPoints" xml:space="preserve"><value>Einstieg</value></data>
+  <data name="Social_ChipSketch" xml:space="preserve"><value>Tauchskizze</value></data>
+  <data name="Social_ChipApproach" xml:space="preserve"><value>Anfahrt</value></data>
 </root>

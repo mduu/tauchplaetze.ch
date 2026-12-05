@@ -293,7 +293,7 @@ Die Moderation bestätigt jeden Eintrag des SUSV einmal: Plätze, bei einer Eins
 ### Jobs (Admin)
 
 - `/platform/jobs`, nur Admin, Navigation der Plattform (Entscheid Marc, 30.11.2026).
-- «Jetzt posten» beim Job Instagram (nur wenn eingeschaltet) startet denselben Lauf wie ein Termin im Hintergrund. Läuft schon einer, startet kein zweiter. Was heute schon reserviert ist, sendet auch der Knopf nicht noch einmal.
+- «Jetzt posten» beim Job Instagram (nur wenn eingeschaltet) startet denselben Lauf wie ein Termin im Hintergrund. Vor 18:00 postet er Story und Ausblick, ab 18:00 den nächsten Echolot-Post (Story 010). Läuft schon einer, startet kein zweiter. Was heute schon reserviert ist, sendet auch der Knopf nicht noch einmal.
 - Eine Zeile pro Job: Name mit Zeitplan («alle 5 min», «täglich 04:30», «laufend», «bei Bedarf»), Zustand (läuft seit, ok, teilweise, Fehler, übersprungen wegen Lock, aus, nichts zu tun, noch kein Lauf; fand eine Prüfung nach einem Fehler nichts zu tun, gilt der Job als «nichts zu tun» und nicht mehr als Fehler), letzter Lauf mit Dauer und Zahl der Läufe und Fehler in 24 h, Ergebnis (Zähler wie «5 gerechnet · 2 mit Raster» oder der Fehlertext), nächster Lauf, offene Arbeit.
 - Offene Arbeit: 3D-Raster «offen von Plätzen an Seen», Mail-Versand «wartend», Dead-Letter-Prüfung die Dead Letters, Übersetzung SUSV die Queue im Speicher, laufende Prognose «Plätze fertig von».
 - Ein Klick auf den Namen zeigt die letzten 20 Läufe. Prognose und Mail-Queue verweisen auf ihre eigenen Seiten.

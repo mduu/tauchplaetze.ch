@@ -158,6 +158,14 @@ jobs:
         if: steps.app.outputs.exists == 'true'
         run: .github/scripts/smoke.sh
 
+      # Screenshots neuer Funktionen für Instagram (Story 010). Ein Fehler bricht den Deploy nie ab: Der Post erscheint dann ohne Bild.
+      - name: Screenshots für Instagram
+        if: steps.app.outputs.exists == 'true'
+        continue-on-error: true
+        env:
+          STORAGE_ACCOUNT: sttauchplaetzeprod
+        run: .github/scripts/news-screenshots.sh
+
       - name: Logout
         if: always() && steps.order.outputs.stale != 'true'
         run: az logout

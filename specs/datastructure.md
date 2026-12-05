@@ -213,13 +213,14 @@ Ein Lauf eines Jobs mit Arbeit (`cms.md`, «Jobs», seit 30.11.2026). Läufe ohn
 
 ### SocialPost
 
-Ein Post auf Instagram (Story 009). Der Job reserviert die Zeile vor dem Senden. Was hier steht, postet er nie ein zweites Mal.
+Ein Post auf Instagram (Story 009, Story 010). Der Job reserviert die Zeile vor dem Senden. Was hier steht, postet er nie ein zweites Mal.
 
 | Feld | Typ | Bemerkung |
 |---|---|---|
 | `Id` | long | Schlüssel (Identity) |
 | `Date` | date | Tag des Posts (Schweiz). Unique mit `Kind` |
-| `Kind` | enum (string(20)) | `Story` (täglich), `Weekend` (Freitag) |
+| `Kind` | enum (string(20)) | `Story` (täglich), `Weekend` (Freitag), `Echolot` (am Abend: neue Funktion oder neu beschriebener Platz) |
+| `Subject` | string(100), optional | Gegenstand eines Echolot-Posts: `news:{id}` (Eintrag in `news.json`) oder `site:{id}` (Platz). Unique (gefiltert): Nichts aus dem Echolot erscheint zweimal. Leer bei `Story` und `Weekend` |
 | `DiveSiteSlugs` | string(400) | Slugs der gezeigten Plätze, mit Komma |
 | `MediaId` | Guid, optional | gezeigtes Titelbild. Belegt, welches Foto mit welcher Erlaubnis erschien |
 | `ExternalId` | string(100), optional | ID des Posts bei Instagram. Leer: Das Veröffentlichen scheiterte oder läuft gerade, der Post ist vielleicht erschienen. Kein zweiter Versuch, damit nie ein Post doppelt erscheint |

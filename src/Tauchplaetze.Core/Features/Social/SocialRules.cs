@@ -1,9 +1,12 @@
+using System.Text.RegularExpressions;
+using Tauchplaetze.Core.CrossCutting.Time;
+using Tauchplaetze.Core.Features.Echolot;
 using Tauchplaetze.Core.Features.Forecasts.Queries;
 
 namespace Tauchplaetze.Core.Features.Social;
 
-/// <summary>Welche Plätze auf Instagram erscheinen (Story 009, «Inhalte»).</summary>
-public static class SocialRules
+/// <summary>Was auf Instagram erscheint (Story 009, «Inhalte», und Story 010, «Termin und Reihenfolge»).</summary>
+public static partial class SocialRules
 {
     /// <summary>Darunter postet der Job nichts: Ein mittelmässiger Tag ist keine Empfehlung.</summary>
     public const decimal MinIndex = 7.0m;
@@ -27,6 +30,77 @@ public static class SocialRules
             .ThenBy(p => p.Date)
             .DistinctBy(p => p.Site.Slug)
             .Take(WeekendSites)];
+
+    /// <summary>Ab dieser Lokalzeit postet der Job nur noch das Echolot, davor Story und Ausblick.</summary>
+    public static readonly TimeOnly EveningFrom = new(18, 0);
+
+    /// <summary>Start von Story 010: Plätze mit erster Beschreibung davor erscheinen nicht.</summary>
+    public static readonly DateOnly EcholotSitesFrom = new(2026, 12, 5);
+
+    /// <summary>Ältere Einträge fallen aus der Warteschlange.</summary>
+    public const int EcholotMaxAgeDays = 60;
+
+    private const int TeaserLength = 220;
+
+    public static bool IsEvening(DateTimeOffset now) => now >= SwissTime.ToUtc(SwissTime.DayOf(now), EveningFrom.Hour);
+
+    /// <summary>
+    /// Der nächste Eintrag der Warteschlange: zuerst neue Funktionen mit <c>id</c>, dann neu beschriebene Plätze, je die ältesten zuerst.
+    /// Ohne Bereits-Gepostetes, ohne Einträge aus der Zukunft und ohne solche älter als <see cref="EcholotMaxAgeDays"/>.
+    /// </summary>
+    internal static EcholotSubject? EcholotNext(IEnumerable<NewsItem> news, IEnumerable<DescribedSiteRef> sites, IReadOnlySet<string> posted, DateOnly today)
+    {
+        var oldest = today.AddDays(-EcholotMaxAgeDays);
+        bool Fresh(DateOnly day) => day >= oldest && day <= today;
+        var features = news
+            .Where(n => n is { Id: not null, Instagram: true } && Fresh(n.Date))
+            .OrderBy(n => n.Date)
+            .Select(n => new EcholotSubject($"news:{n.Id}", n, null));
+        var described = sites
+            .Select(s => (s.Id, Day: SwissTime.DayOf(s.DescribedAt), s.DescribedAt))
+            .Where(s => s.Day >= EcholotSitesFrom && Fresh(s.Day))
+            .OrderBy(s => s.DescribedAt)
+            .Select(s => new EcholotSubject($"site:{s.Id}", null, s.Id));
+        return features.Concat(described).FirstOrDefault(s => !posted.Contains(s.Subject));
+    }
+
+    /// <summary>Der erste Satz des ersten Absatzes, ohne Markdown, etwa für den Post eines neu beschriebenen Platzes.</summary>
+    public static string? Teaser(string? markdown)
+    {
+        var paragraph = markdown?.Replace("\r\n", "\n").Split('\n')
+            .Select(l => l.Trim())
+            .FirstOrDefault(l => l.Length > 0 && !Structure().IsMatch(l));
+        if (paragraph is null)
+        {
+            return null;
+        }
+
+        var plain = Emphasis().Replace(paragraph, "");
+        var end = SentenceEnd().Match(plain);
+        var sentence = end.Success ? plain[..(end.Index + 1)] : plain;
+        if (sentence.Length <= TeaserLength)
+        {
+            return sentence;
+        }
+
+        var cut = sentence.LastIndexOf(' ', TeaserLength);
+        return sentence[..(cut > 0 ? cut : TeaserLength)] + " …";
+    }
+
+    [GeneratedRegex(@"^(#{1,3}\s|[-*]\s|\d+\.\s)")]
+    private static partial Regex Structure();
+
+    [GeneratedRegex(@"\*\*|\*|(?<!\w)_|_(?!\w)")]
+    private static partial Regex Emphasis();
+
+    [GeneratedRegex(@"[.!?](?=\s)")]
+    private static partial Regex SentenceEnd();
 }
 
 public record WeekendPick(DateOnly Date, RankedSite Site);
+
+/// <summary>Ein Platz mit erster Beschreibung.</summary>
+internal record DescribedSiteRef(Guid Id, DateTimeOffset DescribedAt);
+
+/// <summary>Der Gegenstand eines Echolot-Posts: eine neue Funktion oder ein neu beschriebener Platz.</summary>
+internal record EcholotSubject(string Subject, NewsItem? News, Guid? SiteId);

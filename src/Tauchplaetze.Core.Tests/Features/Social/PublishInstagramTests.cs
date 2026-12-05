@@ -3,8 +3,10 @@ using Tauchplaetze.Core.CrossCutting.Geo;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.DiveSites;
+using Tauchplaetze.Core.Features.Echolot;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.Media;
+using Tauchplaetze.Core.Features.Social;
 using Tauchplaetze.Core.Features.Social.Commands;
 using Tauchplaetze.Core.Features.WaterBodies;
 using Tauchplaetze.Core.Tests.Features.Media;
@@ -25,6 +27,9 @@ public class PublishInstagramTests(SqlServer sql) : SqlTest(sql)
         VisibilityValue = "Sicht {0}", ThermoclineValue = "Sprungschicht {0}", Thermocline = "{0}–{1} m Sprungschicht", ThermoclineUndetermined = "nicht bestimmt",
         Mixed = "durchmischt", BelowClearer = "darunter oft klarer", Photo = "Foto: {0}", AllSites = "Alle Plätze", Disclaimer = "Ohne Gewähr",
         Sources = "Daten: Eawag Alplakes", Caption = "{0}\n{1}", CaptionLine = "{0}: {1}, {2} – {3}",
+        FeatureLabel = "Echolot · {0}", FeatureFooter = "Ausprobieren", FeatureCaption = "Neu: {0}\n{1}", NewSiteBadge = "Neuer Platz", NewSiteLabel = "Echolot · {0}",
+        NewSiteFooter = "Zum Platz", NewSiteCaption = "Neu beschrieben: {0}, {1}\n{2}", ChipDepth = "bis {0} m", ChipEntryPoints = "Einstieg", ChipSketch = "Skizze",
+        ChipApproach = "Anfahrt",
         Visibility = new Dictionary<VisibilityIndicator, string> { [VisibilityIndicator.Good] = "6–10 m" },
         ShortReasons = new Dictionary<ReasonCode, string>(),
     };
@@ -141,6 +146,68 @@ public class PublishInstagramTests(SqlServer sql) : SqlTest(sql)
         Assert.Contains("Daten: Eawag Alplakes", body, StringComparison.Ordinal);
         Assert.DoesNotContain("STORIES", body, StringComparison.Ordinal);
     }
+
+    [SqlFact]
+    public async Task Am_Abend_postet_der_Job_zuerst_die_neue_Funktion_dann_pro_Abend_einen_neu_beschriebenen_Platz_und_keinen_zweimal()
+    {
+        // Arrange: Funktion und zwei Plätze, der Platz vom 06.12. vor dem vom 07.12.
+        Sql.Time.Now = new DateTimeOffset(2026, 12, 8, 18, 0, 0, TimeSpan.Zero);
+        Sql.News.Items.Add(new NewsItem(new DateOnly(2026, 12, 7), new Dictionary<string, NewsText> { ["de"] = new("Gezeiten", "Neu mit Wellen.") }, Id: "wellen"));
+        await Sql.Arrange(db =>
+        {
+            var lake = new WaterBody { Slug = "walensee", NameDe = "Walensee", WaterBodyType = WaterBodyType.Lake, Centroid = GeoPoints.Create(47.12, 9.2), IsActive = true };
+            db.DiveSites.AddRange(
+                Described(lake, "spaeter", new DateTimeOffset(2026, 12, 7, 9, 0, 0, TimeSpan.Zero)),
+                Described(lake, "frueher", new DateTimeOffset(2026, 12, 6, 9, 0, 0, TimeSpan.Zero)),
+                Described(lake, "vor-dem-start", new DateTimeOffset(2026, 12, 4, 9, 0, 0, TimeSpan.Zero)));
+            return Task.CompletedTask;
+        });
+        Sql.Sources.Overrides[Instagram] = Answer;
+
+        // Act: vier Abende, am ersten Abend zwei Läufe.
+        var results = new List<PublishInstagramResult> { await Publish(), await Publish() };
+        for (var day = 1; day <= 3; day++)
+        {
+            Sql.Time.Now = Sql.Time.Now.AddDays(1);
+            results.Add(await Publish());
+        }
+
+        // Assert
+        Assert.Equal([1, 0, 1, 1, 0], results.Select(r => r.Posted));
+        var subjects = await Sql.Read(db => db.SocialPosts.OrderBy(p => p.Date).Select(p => p.Subject!).ToListAsync());
+        Assert.Equal("news:wellen", subjects[0]);
+        Assert.Equal(["frueher", "spaeter"], await Sql.Read(db => db.SocialPosts.Where(p => p.Subject!.StartsWith("site:")).OrderBy(p => p.Date).Select(p => p.DiveSiteSlugs).ToListAsync()));
+        var first = Uri.UnescapeDataString(Sql.Sources.Posts.Single(p => p.Url.EndsWith("/42/media", StringComparison.Ordinal) && p.Body.Contains("2026-12-08", StringComparison.Ordinal)).Body.Replace('+', ' '));
+        Assert.Contains("caption=Neu: Gezeiten", first, StringComparison.Ordinal);
+        Assert.DoesNotContain("STORIES", first, StringComparison.Ordinal);
+    }
+
+    [SqlFact]
+    public async Task Am_Abend_postet_der_Job_keine_Story_und_am_Morgen_kein_Echolot()
+    {
+        // Arrange
+        Sql.Time.Now = new DateTimeOffset(2026, 10, 17, 17, 0, 0, TimeSpan.Zero);
+        await Sql.Arrange(db => Seed(db, 8.1m, day: new DateOnly(2026, 10, 18)));
+        Sql.News.Items.Add(new NewsItem(new DateOnly(2026, 10, 18), new Dictionary<string, NewsText> { ["de"] = new("Morgen", "Erst morgen.") }, Id: "morgen"));
+        Sql.News.Items.Add(new NewsItem(new DateOnly(2026, 10, 16), new Dictionary<string, NewsText> { ["de"] = new("Neu", "Text.") }, Id: "neu"));
+        Sql.Sources.Overrides[Instagram] = Answer;
+
+        // Act
+        var evening = await Publish();
+        Sql.Time.Now = new DateTimeOffset(2026, 10, 18, 5, 0, 0, TimeSpan.Zero);
+        var morning = await Publish();
+
+        // Assert
+        Assert.Equal((1, 1), (evening.Posted, morning.Posted));
+        var kinds = await Sql.Read(db => db.SocialPosts.OrderBy(p => p.Date).Select(p => new { p.Kind, p.Subject }).ToListAsync());
+        Assert.Equal([(SocialPostKind.Echolot, "news:neu"), (SocialPostKind.Story, null)], kinds.Select(k => (k.Kind, k.Subject)));
+    }
+
+    private static DiveSite Described(WaterBody lake, string slug, DateTimeOffset describedAt) => new()
+    {
+        Id = Guid.CreateVersion7(), Slug = slug, Name = slug, WaterBody = lake, Location = GeoPoints.Create(47.12, 9.2), Status = DiveSiteStatus.Published,
+        FirstDescribedAt = describedAt, MaxDepth = 40,
+    };
 
     private Task<PublishInstagramResult> Publish() =>
         Command<PublishInstagramCommand, PublishInstagramResult>(new PublishInstagramCommand(Texts));

@@ -41,6 +41,13 @@ RG_ID=$(az group show -n rg-tauchplaetze-prod --query id -o tsv)
 az role assignment create --assignee-object-id "$SP_ID" --assignee-principal-type ServicePrincipal --role Contributor --scope "$RG_ID"
 ```
 
+Für die Screenshots neuer Funktionen (Story 010) schreibt der Deploy in den Container `social`. Dafür braucht der Service Principal dort eine Datenrolle, nur auf diesem Container:
+
+```bash
+SOCIAL_ID="$(az storage account show -g rg-tauchplaetze-prod -n sttauchplaetzeprod --query id -o tsv)/blobServices/default/containers/social"
+az role assignment create --assignee-object-id "$SP_ID" --assignee-principal-type ServicePrincipal --role "Storage Blob Data Contributor" --scope "$SOCIAL_ID"
+```
+
 In GitHub (Settings → Environments) zwei Environments anlegen:
 
 | Environment | Required reviewers | Deployment branches | Wofür |

@@ -230,4 +230,27 @@ All sites and details: link in bio. Forecasts are indicators, no guarantee. {1}.
   <data name="Social_Visibility_Good" xml:space="preserve"><value>6 to 10 m</value></data>
   <data name="Social_Visibility_VeryGood" xml:space="preserve"><value>over 10 m</value></data>
   <data name="Social_Sources" xml:space="preserve"><value>Data: Eawag Alplakes, Copernicus Sentinel, Open-Meteo, FOEN</value></data>
+  <data name="Social_FeatureLabel" xml:space="preserve"><value>Sonar · New on tauchplaetze.ch · {0}</value></data>
+  <data name="Social_FeatureFooter" xml:space="preserve"><value>Try it · link in bio</value></data>
+  <data name="Social_FeatureCaption" xml:space="preserve"><value>New on tauchplaetze.ch: {0}
+
+{1}
+
+Try it: link in bio.
+
+#diving #divingswitzerland #scubadiving #switzerland</value></data>
+  <data name="Social_NewSiteBadge" xml:space="preserve"><value>New dive site described</value></data>
+  <data name="Social_NewSiteLabel" xml:space="preserve"><value>Sonar · {0}</value></data>
+  <data name="Social_NewSiteFooter" xml:space="preserve"><value>To the site · link in bio</value></data>
+  <data name="Social_NewSiteCaption" xml:space="preserve"><value>Newly described: {0}, {1}
+
+{2}
+
+Description, entry point and dive forecast: link in bio.
+
+#diving #divingswitzerland #scubadiving #switzerland</value></data>
+  <data name="Social_ChipDepth" xml:space="preserve"><value>down to {0} m</value></data>
+  <data name="Social_ChipEntryPoints" xml:space="preserve"><value>Entry point</value></data>
+  <data name="Social_ChipSketch" xml:space="preserve"><value>Site sketch</value></data>
+  <data name="Social_ChipApproach" xml:space="preserve"><value>Getting there</value></data>
 </root>

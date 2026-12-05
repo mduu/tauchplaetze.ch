@@ -13,6 +13,9 @@ internal class SocialPost
 
     public required string DiveSiteSlugs { get; set; }
 
+    /// <summary>Gegenstand eines Echolot-Posts: <c>news:{id}</c> oder <c>site:{id}</c>. Unique, damit nichts zweimal erscheint. <c>null</c> bei Story und Ausblick.</summary>
+    public string? Subject { get; set; }
+
     /// <summary>Das gezeigte Titelbild. So lässt sich nachweisen, welches Foto mit welcher Erlaubnis erschien.</summary>
     public Guid? MediaId { get; set; }
 
