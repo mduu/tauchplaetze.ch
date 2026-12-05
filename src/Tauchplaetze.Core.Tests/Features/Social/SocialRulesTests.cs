@@ -56,6 +56,7 @@ public class SocialRulesTests
     [InlineData("Ohne Punkt am Ende", "Ohne Punkt am Ende")]
     [InlineData("# Nur Titel", null)]
     [InlineData("Ab ca. 12 m eine Steilwand mit Blöcken. Dann mehr.", "Ab ca. 12 m eine Steilwand mit Blöcken.")]
+    [InlineData("Ab dem 5. Mai bei St. Gallen ein [Riff](https://x.ch) mit Hechten. Dann.", "Ab dem 5. Mai bei St. Gallen ein Riff mit Hechten.")]
     [InlineData("Viele Fische, z. B. Hechte und Felchen am Hang. Dann mehr.", "Viele Fische, z. B. Hechte und Felchen am Hang.")]
     public void Der_Teaser_ist_der_erste_Satz_des_ersten_Absatzes_ohne_Markdown(string markdown, string? expected)
     {

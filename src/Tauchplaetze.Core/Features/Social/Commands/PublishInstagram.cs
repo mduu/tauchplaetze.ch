@@ -380,7 +380,7 @@ internal class PublishInstagramHandler(
             teaser,
             [.. chips.OfType<string>()],
             texts.NewSiteFooter);
-        var caption = string.Format(culture, texts.NewSiteCaption, site.Name, place.Replace(" · ", ", ", StringComparison.Ordinal), teaser ?? "");
+        var caption = string.Format(culture, texts.NewSiteCaption, site.Name, place.Replace(" · ", ", ", StringComparison.Ordinal), teaser ?? "").Replace("\n\n\n\n", "\n\n", StringComparison.Ordinal);
         return new RenderedPost(renderer.NewSite(image), caption, [site.Slug], photo?.Id, subject);
     }
 

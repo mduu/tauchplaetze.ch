@@ -78,7 +78,7 @@ public static partial class SocialRules
             return null;
         }
 
-        var plain = Emphasis().Replace(paragraph, "");
+        var plain = Emphasis().Replace(Link().Replace(paragraph, "$1"), "");
         var end = SentenceEnd().Match(plain);
         var sentence = end.Success ? plain[..(end.Index + 1)] : plain;
         if (sentence.Length <= TeaserLength)
@@ -90,14 +90,17 @@ public static partial class SocialRules
         return sentence[..(cut > 0 ? cut : TeaserLength)] + " …";
     }
 
+    [GeneratedRegex(@"\[([^\]]*)\]\([^)]*\)")]
+    private static partial Regex Link();
+
     [GeneratedRegex(@"^(#{1,3}\s|[-*]\s|\d+\.\s)")]
     private static partial Regex Structure();
 
     [GeneratedRegex(@"\*\*|\*|(?<!\w)_|_(?!\w)")]
     private static partial Regex Emphasis();
 
-    /// <summary>Satzende vor einem Grossbuchstaben. Ein Punkt nach einem einzelnen Buchstaben oder einer Abkürzung wie «ca.» zählt nicht («z. B.»).</summary>
-    [GeneratedRegex(@"(?:(?<!\b(?:\p{L}|ca|bzw|evtl|inkl|max|min|Nr|Std|usw|vgl))\.|[!?])(?=\s+\p{Lu})")]
+    /// <summary>Satzende vor einem Grossbuchstaben. Ein Punkt nach einem einzelnen Buchstaben, einer Zahl oder einer Abkürzung zählt nicht («z. B.», «am 5. Mai», «St. Gallen»).</summary>
+    [GeneratedRegex(@"(?:(?<!\b(?:\p{L}|\d+|ca|bzw|evtl|inkl|max|min|Nr|St|Std|usw|vgl))\.|[!?])(?=\s+\p{Lu})")]
     private static partial Regex SentenceEnd();
 }
 

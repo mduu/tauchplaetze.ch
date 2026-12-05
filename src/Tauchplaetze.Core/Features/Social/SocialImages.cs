@@ -136,10 +136,11 @@ internal class SocialImageRenderer(SocialFonts fonts)
             const float textSize = 44;
             const float lineHeight = 1.32f;
             var textWidth = Width - 2 * Margin - 112;
-            var lines = Math.Min(Wrap(feature.Text, fonts.Sans, textSize, textWidth).Count, 6);
+            var room = (int)((FeedHeight - 200 - (y - 40) - 84) / (textSize * lineHeight));
+            var lines = Math.Min(Wrap(feature.Text, fonts.Sans, textSize, textWidth).Count, Math.Max(room, 1));
             var card = new SKRect(Margin, y - 40, Width - Margin, y - 40 + lines * textSize * lineHeight + 84);
             DrawCard(canvas, card, Surface, 36);
-            DrawWrapped(canvas, feature.Text, card.Left + 56, card.Top + 88, textWidth, fonts.Sans, textSize, TextSoft, maxLines: 6, lineHeight);
+            DrawWrapped(canvas, feature.Text, card.Left + 56, card.Top + 88, textWidth, fonts.Sans, textSize, TextSoft, maxLines: lines, lineHeight);
         }
 
         DrawFeedFooter(canvas, feature.Footer);

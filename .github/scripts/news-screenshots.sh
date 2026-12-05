@@ -12,7 +12,10 @@ since=$(date -u -d '60 days ago' +%F)
 
 missing=()
 while IFS= read -r id; do
-  exists=$(az storage blob exists --account-name "$STORAGE_ACCOUNT" --container-name "$CONTAINER" --name "news/$id.png" --auth-mode login --query exists -o tsv)
+  if ! exists=$(az storage blob exists --account-name "$STORAGE_ACCOUNT" --container-name "$CONTAINER" --name "news/$id.png" --auth-mode login --query exists -o tsv); then
+    echo "::warning::Kein Zugriff auf news/$id.png (Rolle der CI auf dem Container social, doc/go-live.md)."
+    continue
+  fi
   [ "$exists" = "true" ] || missing+=("$id")
 done < <(jq -r --arg since "$since" '.[] | select(.id and .screenshot and .instagram != false and .date >= $since) | .id' "$NEWS")
 

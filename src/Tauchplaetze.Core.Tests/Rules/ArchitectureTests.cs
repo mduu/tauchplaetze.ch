@@ -397,7 +397,6 @@ public class ArchitectureTests
             .Where(WritingMethods.Contains)
             .Concat(type.NestedTypes.SelectMany(WritingCalls));
 
-    /// <summary>Ohne Semantik: Ein Typ eines Slice erscheint nur über `using` oder einen qualifizierten Namen.</summary>
     private static IServiceCollection Registrations(ICoreModule module)
     {
         var services = new ServiceCollection();
@@ -418,6 +417,7 @@ public class ArchitectureTests
             .Select(t => $"{slice}: {t.FullName}")
             .Distinct();
 
+    /// <summary>Ohne Semantik: Ein Typ eines Slice erscheint nur über `using` oder einen qualifizierten Namen.</summary>
     private static IEnumerable<string> SliceReferences(string source)
     {
         var nodes = CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().ToList();
