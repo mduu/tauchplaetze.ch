@@ -62,6 +62,7 @@ public class EcholotTests(SqlServer sql) : SqlTest(sql)
     public async Task Es_erscheinen_die_letzten_20_Neuigkeiten_Plaetze_eines_Tages_als_ein_Eintrag()
     {
         // Arrange: die Funktionen aus news.json, dazu 20 Tage mit je einem Platz und ein Tag mit zwei Plätzen.
+        Sql.News.Items.AddRange(EcholotNews.All);
         var (moderator, first) = await Prepare("Platz 0");
         var sites = new List<Guid> { first };
         for (var i = 1; i <= 21; i++)

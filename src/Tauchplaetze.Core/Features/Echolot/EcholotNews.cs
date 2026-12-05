@@ -18,7 +18,7 @@ internal record NewsText(string Title, string Text);
 /// <param name="Selector">CSS-Selektor des Bereichs, ohne: die sichtbare Seite.</param>
 internal record NewsScreenshot(string Path, string? Selector = null);
 
-/// <summary>Die Neuigkeiten aus `news.json`. Tests setzen eigene ein.</summary>
+/// <summary>Die Neuigkeiten für die Seite Echolot und für Instagram. Tests setzen eigene ein.</summary>
 internal interface IEcholotNews
 {
     IReadOnlyList<NewsItem> All { get; }

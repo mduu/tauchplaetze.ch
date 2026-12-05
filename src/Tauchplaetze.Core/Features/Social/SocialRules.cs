@@ -34,15 +34,18 @@ public static partial class SocialRules
     /// <summary>Ab dieser Lokalzeit postet der Job nur noch das Echolot, davor Story und Ausblick.</summary>
     public static readonly TimeOnly EveningFrom = new(18, 0);
 
-    /// <summary>Start von Story 010: Plätze mit erster Beschreibung davor erscheinen nicht.</summary>
-    public static readonly DateOnly EcholotSitesFrom = new(2026, 12, 5);
+    /// <summary>Start von Story 010: Plätze mit erster Beschreibung davor erscheinen nicht. Neuigkeiten ab diesem Tag brauchen eine <c>id</c>.</summary>
+    public static readonly DateOnly EcholotStart = new(2026, 12, 5);
 
     /// <summary>Ältere Einträge fallen aus der Warteschlange.</summary>
     public const int EcholotMaxAgeDays = 60;
 
     private const int TeaserLength = 220;
 
-    public static bool IsEvening(DateTimeOffset now) => now >= SwissTime.ToUtc(SwissTime.DayOf(now), EveningFrom.Hour);
+    public static bool IsEvening(DateTimeOffset now) => SwissTime.TimeOf(now) >= EveningFrom;
+
+    /// <summary>Der älteste Tag, der noch in der Warteschlange steht.</summary>
+    public static DateOnly EcholotOldest(DateOnly today) => today.AddDays(-EcholotMaxAgeDays);
 
     /// <summary>
     /// Der nächste Eintrag der Warteschlange: zuerst neue Funktionen mit <c>id</c>, dann neu beschriebene Plätze, je die ältesten zuerst.
@@ -50,7 +53,7 @@ public static partial class SocialRules
     /// </summary>
     internal static EcholotSubject? EcholotNext(IEnumerable<NewsItem> news, IEnumerable<DescribedSiteRef> sites, IReadOnlySet<string> posted, DateOnly today)
     {
-        var oldest = today.AddDays(-EcholotMaxAgeDays);
+        var oldest = EcholotOldest(today);
         bool Fresh(DateOnly day) => day >= oldest && day <= today;
         var features = news
             .Where(n => n is { Id: not null, Instagram: true } && Fresh(n.Date))
@@ -58,7 +61,7 @@ public static partial class SocialRules
             .Select(n => new EcholotSubject($"news:{n.Id}", n, null));
         var described = sites
             .Select(s => (s.Id, Day: SwissTime.DayOf(s.DescribedAt), s.DescribedAt))
-            .Where(s => s.Day >= EcholotSitesFrom && Fresh(s.Day))
+            .Where(s => s.Day >= EcholotStart && Fresh(s.Day))
             .OrderBy(s => s.DescribedAt)
             .Select(s => new EcholotSubject($"site:{s.Id}", null, s.Id));
         return features.Concat(described).FirstOrDefault(s => !posted.Contains(s.Subject));
@@ -93,13 +96,13 @@ public static partial class SocialRules
     [GeneratedRegex(@"\*\*|\*|(?<!\w)_|_(?!\w)")]
     private static partial Regex Emphasis();
 
-    [GeneratedRegex(@"[.!?](?=\s)")]
+    /// <summary>Satzende vor einem Grossbuchstaben. Ein Punkt nach einem einzelnen Buchstaben oder einer Abkürzung wie «ca.» zählt nicht («z. B.»).</summary>
+    [GeneratedRegex(@"(?:(?<!\b(?:\p{L}|ca|bzw|evtl|inkl|max|min|Nr|Std|usw|vgl))\.|[!?])(?=\s+\p{Lu})")]
     private static partial Regex SentenceEnd();
 }
 
 public record WeekendPick(DateOnly Date, RankedSite Site);
 
-/// <summary>Ein Platz mit erster Beschreibung.</summary>
 internal record DescribedSiteRef(Guid Id, DateTimeOffset DescribedAt);
 
 /// <summary>Der Gegenstand eines Echolot-Posts: eine neue Funktion oder ein neu beschriebener Platz.</summary>

@@ -29,6 +29,7 @@ permissions:
 env:
   APP_NAME: app-tauchplaetze-prod
   RESOURCE_GROUP: rg-tauchplaetze-prod
+  STORAGE_ACCOUNT: sttauchplaetzeprod
   # Nach restrictToCloudflare erreicht nur Cloudflare die App: dann die Variable PUBLIC_BASE_URL setzen (doc/go-live.md).
   APP_URL: ${{ vars.PUBLIC_BASE_URL || 'https://app-tauchplaetze-prod.azurewebsites.net' }}
   DOTNET_NOLOGO: true
@@ -158,12 +159,11 @@ jobs:
         if: steps.app.outputs.exists == 'true'
         run: .github/scripts/smoke.sh
 
-      # Screenshots neuer Funktionen für Instagram (Story 010). Ein Fehler bricht den Deploy nie ab: Der Post erscheint dann ohne Bild.
+      # Story 010. Ein Fehler bricht den Deploy nie ab: Der Post erscheint dann ohne Bild.
       - name: Screenshots für Instagram
         if: steps.app.outputs.exists == 'true'
         continue-on-error: true
-        env:
-          STORAGE_ACCOUNT: sttauchplaetzeprod
+        timeout-minutes: 10
         run: .github/scripts/news-screenshots.sh
 
       - name: Logout

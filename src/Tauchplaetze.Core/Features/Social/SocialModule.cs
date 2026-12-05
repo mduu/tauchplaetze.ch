@@ -16,7 +16,6 @@ internal class SocialModule : ICoreModule
         services.AddSingleton<SocialFonts>();
         services.AddSingleton<SocialImageRenderer>();
         services.AddSingleton<ISocialImageStore, SocialImageStore>();
-        services.AddSingleton<Echolot.IEcholotNews, Echolot.EmbeddedEcholotNews>();
         services.AddHttpClient<InstagramClient>(client => client.Timeout = TimeSpan.FromSeconds(60))
             .RedactLoggedHeaders(_ => true)
             .RemoveAllResilienceHandlers();

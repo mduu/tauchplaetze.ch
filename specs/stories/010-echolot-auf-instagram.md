@@ -45,8 +45,8 @@ Farben und Schriften wie Story 009. Oben rechts Bögen wie die Pings eines Sonar
 Auf dem Server läuft kein Browser (Story 009). Den Screenshot macht die CI nach dem Deployment:
 
 - Ein Eintrag in `news.json` nennt optional `screenshot` mit `path` (Seite ohne Host, etwa `/de/tauchplaetze/…`) und `selector` (Bereich, optional).
-- Nach dem Rauchtest öffnet `deploy.yml` mit Playwright jede solche Seite in Handybreite und legt das Bild als `social/news/{id}.png` ab. Ein vorhandenes Bild bleibt.
-- Der Schritt bricht den Deploy nie ab. Fehlt das Bild, nimmt der Job die Variante ohne Screenshot.
+- Nach dem Rauchtest öffnet `deploy.yml` mit Playwright (Version mit Lockfile in `.github/scripts/screenshots`) jede solche Seite in Handybreite und legt das Bild als `social/news/{id}.png` ab. Ein vorhandenes Bild bleibt.
+- Der Schritt bricht den Deploy nie ab und dauert höchstens 10 Minuten. Scheitert ein Screenshot, versucht er die übrigen trotzdem. Fehlt das Bild, nimmt der Job die Variante ohne Screenshot.
 - Rechte: Der GitHub-Service-Principal braucht «Storage Blob Data Contributor» auf dem Container `social` (von Hand, `doc/go-live.md`).
 - Die Bilder unter `news/` löscht der Job nicht nach 14 Tagen wie die übrigen Bilder.
 

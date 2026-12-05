@@ -180,7 +180,7 @@ Regeln:
 - **Handler sind `internal`.** Die Fassade injiziert den Contract (`IQueryHandler<GetDiveSitesNearbyQuery, IReadOnlyList<DiveSiteRankingDto>>`).
 - Commands tragen die Benutzer-ID als Wert (`string EditorId`), nicht den `ClaimsPrincipal`.
 - Ein fachlich erwarteter Fehler ist ein Ergebnis (z.B. `NotFound`, `Conflict`), keine Exception.
-- `AddHandlers()` registriert alle Handler des Core per Assembly-Scan. Jeder Slice registriert seine übrigen Dienste in `{Slice}Module.cs` (`ICoreModule`). Ein neuer Slice ändert keine zentrale Datei. `ArchitectureTests` prüft, dass `CoreRegistration.cs` keinen Typ aus `Tauchplaetze.Core.Features` nennt.
+- `AddHandlers()` registriert alle Handler des Core per Assembly-Scan. Jeder Slice registriert seine übrigen Dienste in `{Slice}Module.cs` (`ICoreModule`). Ein neuer Slice ändert keine zentrale Datei. `ArchitectureTests` prüft, dass `CoreRegistration.cs` keinen Typ aus `Tauchplaetze.Core.Features` nennt. Ebenso prüft es, dass ein `{Slice}Module` nur Typen des eigenen Slice anmeldet. Querschnitt-Module wie Mail dürfen Typen der Slices per Scan anmelden.
 
 ### Geteilte Logik
 

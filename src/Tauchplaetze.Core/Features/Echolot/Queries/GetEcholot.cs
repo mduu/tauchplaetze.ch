@@ -13,7 +13,7 @@ namespace Tauchplaetze.Core.Features.Echolot.Queries;
 /// </summary>
 public record GetEcholotQuery(string Culture);
 
-internal class GetEcholotHandler(TauchplaetzeDbContext dbContext, TimeProvider time) : IQueryHandler<GetEcholotQuery, EcholotReport>
+internal class GetEcholotHandler(TauchplaetzeDbContext dbContext, IEcholotNews news, TimeProvider time) : IQueryHandler<GetEcholotQuery, EcholotReport>
 {
     /// <summary>So viele Plätze liest die Query höchstens für die Neuigkeiten. Reicht für <see cref="EcholotRules.MaxEntries"/> Tage.</summary>
     private const int DescribedSitesLimit = 500;
@@ -63,7 +63,7 @@ internal class GetEcholotHandler(TauchplaetzeDbContext dbContext, TimeProvider t
     /// <summary>Am selben Tag steht eine neue Funktion vor den Plätzen.</summary>
     private async Task<List<EcholotEntry>> Entries(string culture, CancellationToken ct)
     {
-        var features = EcholotNews.All.Select(n => Feature(n.Date, n.In(culture)));
+        var features = news.All.Select(n => Feature(n.Date, n.In(culture)));
         var described = await DescribedSites(culture, ct);
         return [.. features.Concat(described).OrderByDescending(e => e.Date).ThenBy(e => e.Kind)];
     }

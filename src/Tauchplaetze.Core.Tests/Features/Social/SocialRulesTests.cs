@@ -55,6 +55,8 @@ public class SocialRulesTests
     [InlineData("# Unter Wasser\n\n- Punkt\n\n**Steile** Wand ab _5 m_! Dann mehr.", "Steile Wand ab 5 m!")]
     [InlineData("Ohne Punkt am Ende", "Ohne Punkt am Ende")]
     [InlineData("# Nur Titel", null)]
+    [InlineData("Ab ca. 12 m eine Steilwand mit Blöcken. Dann mehr.", "Ab ca. 12 m eine Steilwand mit Blöcken.")]
+    [InlineData("Viele Fische, z. B. Hechte und Felchen am Hang. Dann mehr.", "Viele Fische, z. B. Hechte und Felchen am Hang.")]
     public void Der_Teaser_ist_der_erste_Satz_des_ersten_Absatzes_ohne_Markdown(string markdown, string? expected)
     {
         // Act
@@ -64,13 +66,29 @@ public class SocialRulesTests
         Assert.Equal(expected, teaser);
     }
 
+    [Fact]
+    public void Ein_zu_langer_erster_Satz_endet_am_letzten_ganzen_Wort_mit_Auslassung()
+    {
+        // Arrange
+        var markdown = string.Join(' ', Enumerable.Repeat("Felswand", 40)) + ".";
+
+        // Act
+        var teaser = SocialRules.Teaser(markdown)!;
+
+        // Assert
+        Assert.EndsWith("Felswand …", teaser, StringComparison.Ordinal);
+        Assert.True(teaser.Length <= 222);
+    }
+
     [Theory]
-    [InlineData(16, 59, false)]
-    [InlineData(17, 0, true)]
-    public void Ab_18_Uhr_Schweizer_Zeit_ist_Abend(int hourUtc, int minute, bool evening)
+    [InlineData(12, 8, 16, 59, false)]
+    [InlineData(12, 8, 17, 0, true)]
+    [InlineData(10, 17, 15, 59, false)]
+    [InlineData(10, 17, 16, 0, true)]
+    public void Ab_18_Uhr_Schweizer_Zeit_ist_Abend_im_Winter_und_im_Sommer(int month, int day, int hourUtc, int minute, bool evening)
     {
         // Act
-        var result = SocialRules.IsEvening(new DateTimeOffset(2026, 12, 8, hourUtc, minute, 0, TimeSpan.Zero));
+        var result = SocialRules.IsEvening(new DateTimeOffset(2026, month, day, hourUtc, minute, 0, TimeSpan.Zero));
 
         // Assert
         Assert.Equal(evening, result);

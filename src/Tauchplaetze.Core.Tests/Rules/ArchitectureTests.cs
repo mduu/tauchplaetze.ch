@@ -4,7 +4,10 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
+using Microsoft.Extensions.DependencyInjection;
+using Tauchplaetze.Core.CrossCutting.Modules;
 using Tauchplaetze.Core.CrossCutting.UseCases;
+using Tauchplaetze.Core.Features.Echolot;
 
 namespace Tauchplaetze.Core.Tests.Rules;
 
@@ -26,6 +29,8 @@ public class ArchitectureTests
     private static readonly string[] WritingMethods = ["SaveChanges", "SaveChangesAsync", "ExecuteUpdate", "ExecuteUpdateAsync", "ExecuteDelete", "ExecuteDeleteAsync"];
 
     private const int MaxDocCommentLines = 6;
+
+    private const string Features = "Tauchplaetze.Core.Features.";
 
     /// <summary>Längere XML-Kommentare: «Pfad ab `src` Member» und Grund in einer Zeile.</summary>
     private static readonly Dictionary<string, string> LongDocCommentExceptions = [];
@@ -235,6 +240,36 @@ public class ArchitectureTests
     }
 
     [Fact]
+    public void Ein_Slice_meldet_in_seinem_Modul_nur_eigene_Typen_an()
+    {
+        // Arrange
+        var modules = CoreAssembly.GetTypes()
+            .Where(t => t is { IsAbstract: false, IsInterface: false } && typeof(ICoreModule).IsAssignableFrom(t))
+            .Where(t => t.Namespace!.StartsWith(Features, StringComparison.Ordinal));
+
+        // Act
+        var findings = modules.SelectMany(module => ForeignRegistrations(module.Namespace!, Registrations((ICoreModule)Activator.CreateInstance(module)!))).ToList();
+
+        // Assert
+        Assert.True(findings.Count == 0,
+            "Ein Modul meldet Typen eines anderen Slice an. Sie gehören in dessen `{Slice}Module.cs` (architecture.md, Ein Use Case):\n  " + string.Join("\n  ", findings));
+    }
+
+    [Fact]
+    public void Ein_Modul_mit_dem_Typ_eines_anderen_Slice_faellt_auf()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddSingleton<IEcholotNews, EmbeddedEcholotNews>();
+
+        // Act
+        var findings = ForeignRegistrations("Tauchplaetze.Core.Features.Social", services).ToList();
+
+        // Assert
+        Assert.Equal(2, findings.Count);
+    }
+
+    [Fact]
     public void CoreRegistration_meldet_keine_Typen_eines_Slice_an()
     {
         // Arrange
@@ -363,6 +398,26 @@ public class ArchitectureTests
             .Concat(type.NestedTypes.SelectMany(WritingCalls));
 
     /// <summary>Ohne Semantik: Ein Typ eines Slice erscheint nur über `using` oder einen qualifizierten Namen.</summary>
+    private static IServiceCollection Registrations(ICoreModule module)
+    {
+        var services = new ServiceCollection();
+        module.Register(services);
+        return services;
+    }
+
+    /// <summary>
+    /// Typen aus einem anderen Slice. Querschnitt (<c>CrossCutting</c>) und fremde Assemblies zählen nicht.
+    /// Querschnitt-Module wie Mail dürfen die Typen der Slices per Scan anmelden, darum prüft die Regel nur Module der Slices.
+    /// </summary>
+    private static IEnumerable<string> ForeignRegistrations(string slice, IServiceCollection services) =>
+        services
+            .SelectMany(d => new[] { d.ServiceType, d.ImplementationType })
+            .OfType<Type>()
+            .Where(t => t.Assembly == CoreAssembly && t.Namespace?.StartsWith(Features, StringComparison.Ordinal) == true)
+            .Where(t => t.Namespace != slice && !t.Namespace!.StartsWith(slice + ".", StringComparison.Ordinal))
+            .Select(t => $"{slice}: {t.FullName}")
+            .Distinct();
+
     private static IEnumerable<string> SliceReferences(string source)
     {
         var nodes = CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().ToList();

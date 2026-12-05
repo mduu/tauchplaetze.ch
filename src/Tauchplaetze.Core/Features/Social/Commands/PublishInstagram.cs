@@ -138,7 +138,8 @@ internal class PublishInstagramHandler(
             {
                 SocialPostKind.Story => await Story(command.Texts, today, ct),
                 SocialPostKind.Weekend => await Weekend(command.Texts, today, ct),
-                _ => await Echolot(command.Texts, today, ct),
+                SocialPostKind.Echolot => await Echolot(command.Texts, today, ct),
+                _ => throw new ArgumentOutOfRangeException(nameof(command), kind, "Unknown post kind"),
             };
             if (post is null)
             {
@@ -318,8 +319,9 @@ internal class PublishInstagramHandler(
 
     private async Task<RenderedPost?> Echolot(SocialTexts texts, DateOnly today, CancellationToken ct)
     {
-        var posted = await dbContext.SocialPosts.AsNoTracking().Where(p => p.Subject != null).Select(p => p.Subject!).ToListAsync(ct);
-        var from = SwissTime.ToUtc(SocialRules.EcholotSitesFrom, 0);
+        var oldest = SocialRules.EcholotOldest(today);
+        var posted = await dbContext.SocialPosts.AsNoTracking().Where(p => p.Subject != null && p.Date >= oldest).Select(p => p.Subject!).ToListAsync(ct);
+        var from = SwissTime.ToUtc(oldest < SocialRules.EcholotStart ? SocialRules.EcholotStart : oldest, 0);
         var sites = await dbContext.DiveSites.AsNoTracking()
             .Where(s => s.Status == DiveSiteStatus.Published && s.FirstDescribedAt >= from)
             .Select(s => new DescribedSiteRef(s.Id, s.FirstDescribedAt!.Value))

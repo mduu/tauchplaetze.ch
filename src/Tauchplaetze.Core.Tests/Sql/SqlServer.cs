@@ -23,6 +23,7 @@ using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Features.Editorial;
 using Tauchplaetze.Core.Features.Media;
+using Tauchplaetze.Core.Features.Echolot;
 using Tauchplaetze.Core.Features.Social;
 using Tauchplaetze.Core.Features.Operations.Commands;
 using Tauchplaetze.Core.Features.Translations;
@@ -119,7 +120,7 @@ public sealed class SqlServer : IAsyncLifetime
         builder.Services.Replace(ServiceDescriptor.Singleton<IRawDataStore>(RawData));
         builder.Services.Replace(ServiceDescriptor.Singleton<IMediaStore>(Media));
         builder.Services.Replace(ServiceDescriptor.Singleton<ISocialImageStore>(SocialImages));
-        builder.Services.Replace(ServiceDescriptor.Singleton<Tauchplaetze.Core.Features.Echolot.IEcholotNews>(News));
+        builder.Services.Replace(ServiceDescriptor.Singleton<IEcholotNews>(News));
         builder.Services.Replace(ServiceDescriptor.Singleton<IRunLock>(RunLock));
         builder.Services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Time));
         builder.Services.Replace(ServiceDescriptor.Singleton<IMailSender>(Mail));

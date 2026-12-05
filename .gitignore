@@ -76,3 +76,6 @@ tools/shipping/out/
 
 # Downloads von swissBATHY3D (rund 3 GB)
 tools/bathymetry/out/
+
+# Playwright für die Screenshots der CI (Story 010)
+node_modules/
