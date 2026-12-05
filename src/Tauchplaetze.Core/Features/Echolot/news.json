@@ -44,12 +44,7 @@
   {
     "date": "2026-12-02",
     "id": "wellen-in-3d",
-    "screenshot": {
-      "path": "/de/tauchplaetze/baumgaertli-kuessnacht-sz",
-      "click": "[data-3d-open]",
-      "ready": "[data-3d-status][hidden]",
-      "selector": "[data-3d-stage]"
-    },
+    "instagram": false,
     "texts": {
       "de": {
         "title": "Wellen in der 3D-Ansicht",
@@ -72,12 +67,7 @@
   {
     "date": "2026-12-01",
     "id": "schaerfere-3d-ansicht",
-    "screenshot": {
-      "path": "/de/tauchplaetze/bommerstein-hafen-ost-quarten",
-      "click": "[data-3d-open]",
-      "ready": "[data-3d-status][hidden]",
-      "selector": "[data-3d-stage]"
-    },
+    "instagram": false,
     "texts": {
       "de": {
         "title": "Schärfere 3D-Ansicht",
@@ -100,12 +90,7 @@
   {
     "date": "2026-11-30",
     "id": "3d-fuer-neue-plaetze",
-    "screenshot": {
-      "path": "/de/tauchplaetze/beckenried-ruetenen-beckenried",
-      "click": "[data-3d-open]",
-      "ready": "[data-3d-status][hidden]",
-      "selector": "[data-3d-stage]"
-    },
+    "instagram": false,
     "texts": {
       "de": {
         "title": "3D für neue Plätze",
@@ -170,12 +155,7 @@
   {
     "date": "2026-11-28",
     "id": "tauchplaetze-in-3d",
-    "screenshot": {
-      "path": "/de/tauchplaetze/baebigartae-sisikon",
-      "click": "[data-3d-open]",
-      "ready": "[data-3d-status][hidden]",
-      "selector": "[data-3d-stage]"
-    },
+    "instagram": false,
     "texts": {
       "de": {
         "title": "Tauchplätze in 3D",

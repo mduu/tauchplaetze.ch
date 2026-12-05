@@ -51,9 +51,9 @@ Auf dem Server läuft kein Browser (Story 009). Den Screenshot macht die CI nach
 - Rechte: Der GitHub-Service-Principal braucht «Storage Blob Data Contributor» auf dem Container `social` (von Hand, `doc/go-live.md`).
 - Die Bilder unter `news/` löscht der Job nicht nach 14 Tagen wie die übrigen Bilder.
 
-## Nachgeholt (Entscheid Marc, 05.12.2026)
+## 3D-Einträge (Entscheid Marc, 05.12.2026)
 
-Die vier Einträge zur 3D-Ansicht vom 28.11. bis 02.12.2026 bekamen nachträglich eine `id` und einen Screenshot, je mit einem anderen Platz. Sie erscheinen an vier Abenden, der älteste zuerst.
+Die vier Einträge zur 3D-Ansicht vom 28.11. bis 02.12.2026 erscheinen nicht auf Instagram (`"instagram": false`). Die Funktion lief dort schon als Video. Für die 3D-Ansicht kann der Screenshot vorher klicken und warten (`click`, `ready`, siehe oben).
 
 ## Specs
 
