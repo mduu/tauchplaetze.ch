@@ -1,3 +1,4 @@
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Logging;
@@ -30,7 +31,7 @@ internal class SmtpMailSender(IOptions<MailOptions> options, ILogger<SmtpMailSen
             await client.AuthenticateAsync(user, settings.Password ?? "", ct);
         }
 
-        await client.SendAsync(mime, ct);
+        await client.SendAsync(FormatOptions.Default, new SendRequest(mime), ct);
         await Disconnect(client);
     }
 
