@@ -30,7 +30,7 @@ internal class ClaudeTextTranslator(IOptions<TranslationOptions> options) : ITex
             MaxTokens = 16000,
             System = SystemPrompt(sourceCulture, targetCulture),
             OutputConfig = new OutputConfig { Effort = Effort.Low, Format = new JsonOutputFormat { Schema = Schema(fields.Keys) } },
-            Messages = [new() { Role = Role.User, Content = JsonSerializer.Serialize(fields) }],
+            Messages = [new UserMessageParam { Content = JsonSerializer.Serialize(fields) }],
         }, ct);
 
         var text = string.Concat(response.Content.Select(b => b.Value).OfType<TextBlock>().Select(b => b.Text));
