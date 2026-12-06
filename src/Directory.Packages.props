@@ -42,7 +42,7 @@
     <PackageVersion Include="Aspire.Hosting.SqlServer" Version="13.6.5" />
     <PackageVersion Include="Aspire.Hosting.Azure.Storage" Version="13.6.5" />
     <PackageVersion Include="Aspire.Microsoft.EntityFrameworkCore.SqlServer" Version="13.6.5" />
-    <PackageVersion Include="Aspire.Azure.Storage.Blobs" Version="13.6.5" />
+    <PackageVersion Include="Aspire.Azure.Storage.Blobs" Version="17.0.1" />
     <PackageVersion Include="Aspire.Azure.Storage.Queues" Version="13.6.5" />
     <!-- Aspire 13.6.5 bringt MessagePack 2.5.302 mit (GHSA-qhrr-8q5h-9q3h). Die korrigierte Version festhalten. -->
     <PackageVersion Include="MessagePack" Version="2.5.307" />
