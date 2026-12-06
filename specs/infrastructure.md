@@ -171,6 +171,8 @@ Nicht verwenden: Azure Front Door (allein teurer als das ganze Budget), Cosmos D
 - **Blob Soft Delete 14 Tage** für Blobs und Container. Ein Fehlgriff oder ein falscher Deploy löscht sonst Revisionen und Fotos endgültig.
 - **EF-Migrationen beim Start der App** (Entscheid 20.10.2026, statt Bundle im Workflow): Der Start legt ohnehin Gewässer, Admins und Plätze aus dem Seed an (`Database:PrepareOnStartup`). Es gibt eine Instanz. Der Runner von GitHub braucht so keinen Zugang durch die Firewall von SQL. Scheitert eine Migration, startet die App nicht, und der Health Check im Workflow wird rot. Migrationen fügen nur hinzu (Review-Regel), eine ältere App läuft auf dem neueren Schema.
 
+- **Updates der Abhängigkeiten** (Entscheid Marc, 06.12.2026): Dependabot (`.github/dependabot.yml`) prüft am 1. jedes Monats um 19:00 NuGet (`src/Directory.Packages.props`), npm (`.github/scripts/screenshots`) und die Actions (Commit-SHAs). Pro Ökosystem ein gebündelter Pull Request (`chore(deps)`), Marc merged von Hand. Sicherheitsupdates kommen sofort. Dependabot kann keinen «ersten Freitag im Monat»: Cron kombiniert Tag des Monats und Wochentag mit «oder».
+
 ## Betrieb
 
 - Health Checks: `/alive` und `/health` prüfen nur die App, **ohne Datenbank**. App Service fragt `/alive` jede Minute ab, eine Abfrage der Datenbank jede Minute wäre unnötige Last (und mit der Option Free liesse sie Serverless nie pausieren). `/health/ready` prüft zusätzlich die Datenbank und einen brauchbaren Prognose-Lauf jünger als 30 h (`GetReadiness`). Der Endpoint ist öffentlich. Das Ergebnis gilt 30 s, so fragen viele Aufrufe die Datenbank höchstens zweimal pro Minute.
