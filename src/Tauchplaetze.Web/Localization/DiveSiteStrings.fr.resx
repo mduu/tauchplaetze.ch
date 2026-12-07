@@ -374,4 +374,9 @@
   <data name="NewSite_Approach_Help" xml:space="preserve"><value>Comment y aller, où se garer, où entrer dans l’eau ?</value></data>
   <data name="NewSite_Hazards_Help" xml:space="preserve"><value>Par exemple bateaux, courant, filets, tombant ou interdictions de plongée.</value></data>
   <data name="NewSite_Surroundings_Help" xml:space="preserve"><value>Qu’y a-t-il hors de l’eau ? Par exemple un pré, une plage ou une vue.</value></data>
+  <data name="Recent_Title" xml:space="preserve"><value>Consultés récemment</value></data>
+  <data name="Recent_Clear" xml:space="preserve"><value>Vider la liste</value></data>
+  <data name="Recent_IndexToday" xml:space="preserve"><value>Indice de plongée aujourd’hui</value></data>
+  <data name="Recent_Previous" xml:space="preserve"><value>Sites précédents</value></data>
+  <data name="Recent_Next" xml:space="preserve"><value>Autres sites</value></data>
 </root>

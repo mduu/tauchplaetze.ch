@@ -374,4 +374,9 @@
   <data name="NewSite_Approach_Help" xml:space="preserve"><value>Wie kommt man hin, wo parkt man, wo steigt man ins Wasser?</value></data>
   <data name="NewSite_Hazards_Help" xml:space="preserve"><value>Zum Beispiel Boote, Strömung, Netze, Steilwand oder Tauchverbote.</value></data>
   <data name="NewSite_Surroundings_Help" xml:space="preserve"><value>Was gibt es über Wasser? Zum Beispiel Wiese, Strand oder Aussicht.</value></data>
+  <data name="Recent_Title" xml:space="preserve"><value>Zuletzt angesehen</value></data>
+  <data name="Recent_Clear" xml:space="preserve"><value>Liste leeren</value></data>
+  <data name="Recent_IndexToday" xml:space="preserve"><value>Tauch-Index heute</value></data>
+  <data name="Recent_Previous" xml:space="preserve"><value>Vorherige Plätze</value></data>
+  <data name="Recent_Next" xml:space="preserve"><value>Weitere Plätze</value></data>
 </root>

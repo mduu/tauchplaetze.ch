@@ -374,4 +374,9 @@
   <data name="NewSite_Approach_Help" xml:space="preserve"><value>Come arrivare, dove parcheggiare, dove entrare in acqua?</value></data>
   <data name="NewSite_Hazards_Help" xml:space="preserve"><value>Ad esempio barche, corrente, reti, parete ripida o divieti di immersione.</value></data>
   <data name="NewSite_Surroundings_Help" xml:space="preserve"><value>Cosa c’è fuori dall’acqua? Ad esempio un prato, una spiaggia o una vista.</value></data>
+  <data name="Recent_Title" xml:space="preserve"><value>Visti di recente</value></data>
+  <data name="Recent_Clear" xml:space="preserve"><value>Svuota elenco</value></data>
+  <data name="Recent_IndexToday" xml:space="preserve"><value>Indice d’immersione oggi</value></data>
+  <data name="Recent_Previous" xml:space="preserve"><value>Siti precedenti</value></data>
+  <data name="Recent_Next" xml:space="preserve"><value>Altri siti</value></data>
 </root>

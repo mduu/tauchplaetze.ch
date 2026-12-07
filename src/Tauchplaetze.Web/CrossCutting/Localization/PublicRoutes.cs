@@ -104,6 +104,8 @@ internal static class PublicRoutes
 
     public static string DiveSite(string language, string slug) => $"/{language}/{DiveSites[language]}/{slug}";
 
+    public static string WaterBody(string language, string slug) => $"/{language}/{WaterBodies[language]}/{slug}";
+
     /// <summary>Formular «Tauchgang melden» eines Platzes (`dive-site.md`, «Meldungen»).</summary>
     public static string DiveSiteReport(string language, string slug) => $"{DiveSite(language, slug)}/{Report[language]}";
 

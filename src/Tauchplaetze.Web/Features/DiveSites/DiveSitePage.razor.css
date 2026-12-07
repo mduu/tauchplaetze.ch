@@ -10,6 +10,19 @@
     color: var(--color-text-muted);
 }
 
+.breadcrumb a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 3px;
+}
+
+.breadcrumb a:hover,
+.breadcrumb a:focus-visible {
+    color: var(--color-primary);
+    text-decoration-color: currentColor;
+}
+
 .breadcrumb li + li::before {
     content: "›";
     margin-right: 8px;
@@ -208,4 +221,90 @@
 
 .site-links {
     margin-top: 32px;
+}
+
+.recent-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.recent-clear {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-subtle);
+    font: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.recent-clear:hover,
+.recent-clear:focus-visible {
+    color: var(--color-primary);
+}
+
+.recent-list {
+    display: flex;
+    gap: 12px;
+    margin: 16px 0 0;
+    padding: 0 0 8px;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+}
+
+.recent-track {
+    position: relative;
+}
+
+.recent-list[data-fade-start] {
+    mask-image: linear-gradient(to right, transparent, #000 56px);
+}
+
+.recent-list[data-fade-end] {
+    mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+}
+
+.recent-list[data-fade-start][data-fade-end] {
+    mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+}
+
+.recent-arrow {
+    position: absolute;
+    top: calc(50% - 26px);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 50%;
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+}
+
+.recent-arrow[hidden] {
+    display: none;
+}
+
+.recent-arrow:hover,
+.recent-arrow:focus-visible {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.recent-arrow[data-recent-prev] {
+    left: -8px;
+}
+
+.recent-arrow[data-recent-next] {
+    right: -8px;
 }

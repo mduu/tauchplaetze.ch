@@ -21,6 +21,7 @@ using Tauchplaetze.Web.Features.Media;
 using Tauchplaetze.Web.Features.Partner;
 using Tauchplaetze.Web.Features.Platform;
 using Tauchplaetze.Web.Features.Susv;
+using Tauchplaetze.Web.Features.DiveSites;
 using Tauchplaetze.Web.Features.Terrain;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -106,6 +107,7 @@ app.MapAccountEndpoints();
 app.MapMediaEndpoints();
 app.MapTerrainEndpoints();
 app.MapContentEndpoints();
+app.MapRecentSitesEndpoints();
 app.MapMovedPages();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode(options => options.ContentSecurityFrameAncestorsPolicy = null);
 app.MapDefaultEndpoints();

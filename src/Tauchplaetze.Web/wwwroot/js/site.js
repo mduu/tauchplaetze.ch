@@ -347,3 +347,97 @@ window.tauchplaetzeEdit = (function () {
     });
   });
 })();
+
+// Zuletzt angesehene Plätze (ux.md, «Platzseite»): Der Browser merkt sich nur die Slugs (localStorage `tp_recent`, höchstens 10).
+// Die Kacheln mit den Werten von heute zeichnet der Server (POST, nicht gespeichert).
+(function () {
+  const key = 'tp_recent';
+  const max = 10;
+
+  function read() {
+    try {
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(list) ? list.map(function (e) { return typeof e === 'string' ? e : e && e.slug; }).filter(function (s) { return typeof s === 'string' && s; }) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function write(list) {
+    try {
+      localStorage.setItem(key, JSON.stringify(list));
+    } catch {
+      // Ohne Speicher (privater Modus, voll) gibt es keine Liste.
+    }
+  }
+
+  function arrows(section, list) {
+    const previous = section.querySelector('[data-recent-prev]');
+    const next = section.querySelector('[data-recent-next]');
+    function update() {
+      const start = list.scrollLeft > 4;
+      const end = list.scrollLeft + list.clientWidth < list.scrollWidth - 4;
+      previous.hidden = !start;
+      next.hidden = !end;
+      list.toggleAttribute('data-fade-start', start);
+      list.toggleAttribute('data-fade-end', end);
+    }
+
+    function step(direction) {
+      const card = list.firstElementChild;
+      const width = card ? card.getBoundingClientRect().width + 12 : list.clientWidth;
+      list.scrollBy({ left: direction * width, behavior: 'smooth' });
+    }
+
+    previous.addEventListener('click', function () { step(-1); });
+    next.addEventListener('click', function () { step(1); });
+    list.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+
+  function init() {
+    const section = document.querySelector('[data-recent-sites]');
+    if (!section || section.dataset.recentReady) {
+      return;
+    }
+
+    section.dataset.recentReady = 'true';
+    const current = section.dataset.slug;
+    const others = read().filter(function (s) { return s !== current; });
+    write([current].concat(others).slice(0, max));
+    const list = section.querySelector('[data-recent-list]');
+
+    section.querySelector('[data-recent-clear]').addEventListener('click', function () {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // nichts zu löschen
+      }
+      list.replaceChildren();
+      section.hidden = true;
+    });
+
+    if (others.length === 0) {
+      return;
+    }
+
+    fetch(section.dataset.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(others.slice(0, max - 1)) })
+      .then(function (response) { return response.ok ? response.text() : ''; })
+      .then(function (html) {
+        list.innerHTML = html;
+        section.hidden = list.children.length === 0;
+        arrows(section, list);
+      })
+      .catch(function () {
+        section.hidden = true;
+      });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    init();
+    if (window.Blazor) {
+      window.Blazor.addEventListener('enhancedload', init);
+    }
+  });
+})();

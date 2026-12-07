@@ -1,5 +1,27 @@
 [
   {
+    "id": "zuletzt-angesehen",
+    "date": "2026-12-07",
+    "texts": {
+      "de": {
+        "title": "Zurück zu den letzten Plätzen",
+        "text": "Unten auf jeder Platzseite stehen die Plätze, die du zuletzt angesehen hast. Ein Klick auf das Gewässer oben führt zu allen Plätzen an diesem See oder Fluss."
+      },
+      "en": {
+        "title": "Back to your last sites",
+        "text": "At the bottom of each dive site page you find the sites you viewed last. A click on the water at the top leads to all sites on this lake or river."
+      },
+      "fr": {
+        "title": "Retour aux derniers sites",
+        "text": "En bas de chaque page de site figurent les sites que tu as consultés récemment. Un clic sur les eaux en haut mène à tous les sites de ce lac ou de cette rivière."
+      },
+      "it": {
+        "title": "Torna agli ultimi siti",
+        "text": "In fondo a ogni pagina di un sito trovi i siti che hai visto per ultimi. Un clic sulle acque in alto porta a tutti i siti di questo lago o fiume."
+      }
+    }
+  },
+  {
     "date": "2026-12-04",
     "texts": {
       "de": {

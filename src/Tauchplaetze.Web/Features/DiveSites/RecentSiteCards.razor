@@ -1,0 +1,81 @@
+@using Tauchplaetze.Core.Features.DiveSites.Queries
+@using Tauchplaetze.Web.Features.Forecasts
+@inject IStringLocalizer<DiveSiteStrings> L
+@inject IStringLocalizer<SharedStrings> S
+@inject IStringLocalizer<ForecastStrings> F
+
+@* Kacheln «Zuletzt angesehen» (ux.md, «Platzseite»), vom Server mit den Werten von heute gezeichnet und per Skript eingesetzt. *@
+@foreach (var site in Sites)
+{
+    <li>
+        <a class="recent-card" href="@PublicRoutes.DiveSite(Language, site.Slug)">
+            <span class="recent-visual @(site.HeroUrl is null ? null : "has-photo")">
+                @if (site.HeroUrl is { } hero)
+                {
+                    <img src="@hero" alt="" loading="lazy" />
+                }
+                else
+                {
+                    <svg viewBox="0 0 600 300" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+                        <rect x="0" y="0" width="600" height="34" fill="var(--color-surface-raised)" />
+                        <rect x="0" y="34" width="600" height="266" fill="var(--color-lake-epilimnion)" />
+                        <path d="M0 34 Q25 28 50 34 T100 34 T150 34 T200 34 T250 34 T300 34 T350 34 T400 34 T450 34 T500 34 T550 34 T600 34" fill="none" stroke="var(--color-primary)" stroke-width="2" />
+                        <polygon points="600,34 600,300 468,300 486,252 474,212 494,170 480,124 500,78 522,34" fill="var(--color-rock)" />
+                    </svg>
+                }
+                @if (Facts(site) is { Count: > 0 } facts)
+                {
+                    <span class="recent-facts">
+                        @foreach (var (value, label, signal) in facts)
+                        {
+                            <span class="recent-fact" data-signal="@(signal ? "true" : null)"><b>@value</b>@label</span>
+                        }
+                    </span>
+                }
+            </span>
+            <span class="recent-body">
+                <span class="recent-row">
+                    <span class="recent-name">@site.Name</span>
+                    @if (site.DiveIndexToday is { } index)
+                    {
+                        <span class="recent-index" data-index-band="@ForecastFormat.IndexBand(index)" title="@L["Recent_IndexToday"]">@ForecastFormat.Number(index)</span>
+                    }
+                </span>
+                <span class="recent-water">@Where(site)</span>
+                <SiteSymbolBar Symbols="site.Symbols" Decorative="true" />
+            </span>
+        </a>
+    </li>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<RecentSite> Sites { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public string Language { get; set; } = "de";
+
+    private static string Where(RecentSite site) =>
+        string.Join(" › ", new[] { site.WaterBodyName, site.Municipality is null ? null : $"{site.Municipality} {site.Canton}".Trim() }.OfType<string>());
+
+    private List<(string Value, string Label, bool Signal)> Facts(RecentSite site)
+    {
+        var facts = new List<(string, string, bool)>();
+        if (site.SurfaceTemperature is { } surface)
+        {
+            facts.Add(($"{ForecastFormat.Number(surface)} °C", F["CrossSection_Surface"], false));
+        }
+
+        if (site.HasDepthProfile && site.ThermoclineTop is { } top && site.ThermoclineBottom is { } bottom)
+        {
+            facts.Add(($"{ForecastFormat.Meters(top)}–{ForecastFormat.Meters(bottom)} m", S["Start_CrossSection_Thermocline"], true));
+        }
+
+        if (site.HasDepthProfile && site.TemperatureAt20m is { } at20m)
+        {
+            facts.Add(($"{ForecastFormat.Number(at20m)} °C", F["CrossSection_At20m"], false));
+        }
+
+        return facts;
+    }
+}
