@@ -371,43 +371,31 @@ window.tauchplaetzeEdit = (function () {
     }
   }
 
-  function arrows(section, list) {
-    const previous = section.querySelector('[data-recent-prev]');
-    const next = section.querySelector('[data-recent-next]');
-    function update() {
-      const start = list.scrollLeft > 4;
-      const end = list.scrollLeft + list.clientWidth < list.scrollWidth - 4;
-      previous.hidden = !start;
-      next.hidden = !end;
-      list.toggleAttribute('data-fade-start', start);
-      list.toggleAttribute('data-fade-end', end);
+  function update(section, list) {
+    const start = list.scrollLeft > 4;
+    const end = list.scrollLeft + list.clientWidth < list.scrollWidth - 4;
+    section.querySelector('[data-recent-prev]').hidden = !start;
+    section.querySelector('[data-recent-next]').hidden = !end;
+    list.toggleAttribute('data-fade-start', start);
+    list.toggleAttribute('data-fade-end', end);
+  }
+
+  function bind(section, list) {
+    if (section.recentBound) {
+      return;
     }
 
+    section.recentBound = true;
     function step(direction) {
       const card = list.firstElementChild;
       const width = card ? card.getBoundingClientRect().width + 12 : list.clientWidth;
       list.scrollBy({ left: direction * width, behavior: 'smooth' });
     }
 
-    previous.addEventListener('click', function () { step(-1); });
-    next.addEventListener('click', function () { step(1); });
-    list.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
-  }
-
-  function init() {
-    const section = document.querySelector('[data-recent-sites]');
-    if (!section || section.dataset.recentReady) {
-      return;
-    }
-
-    section.dataset.recentReady = 'true';
-    const current = section.dataset.slug;
-    const others = read().filter(function (s) { return s !== current; });
-    write([current].concat(others).slice(0, max));
-    const list = section.querySelector('[data-recent-list]');
-
+    section.querySelector('[data-recent-prev]').addEventListener('click', function () { step(-1); });
+    section.querySelector('[data-recent-next]').addEventListener('click', function () { step(1); });
+    list.addEventListener('scroll', function () { update(section, list); }, { passive: true });
+    window.addEventListener('resize', function () { update(section, list); });
     section.querySelector('[data-recent-clear]').addEventListener('click', function () {
       try {
         localStorage.removeItem(key);
@@ -417,8 +405,26 @@ window.tauchplaetzeEdit = (function () {
       list.replaceChildren();
       section.hidden = true;
     });
+  }
+
+  function init() {
+    const section = document.querySelector('[data-recent-sites]');
+    if (!section) {
+      return;
+    }
+
+    const list = section.querySelector('[data-recent-list]');
+    bind(section, list);
+    const marker = document.querySelector('[data-recent-current]');
+    const current = marker ? marker.dataset.recentCurrent : null;
+    const others = read().filter(function (s) { return s !== current; });
+    if (current) {
+      write([current].concat(others).slice(0, max));
+    }
 
     if (others.length === 0) {
+      list.replaceChildren();
+      section.hidden = true;
       return;
     }
 
@@ -426,8 +432,9 @@ window.tauchplaetzeEdit = (function () {
       .then(function (response) { return response.ok ? response.text() : ''; })
       .then(function (html) {
         list.innerHTML = html;
+        list.scrollLeft = 0;
         section.hidden = list.children.length === 0;
-        arrows(section, list);
+        update(section, list);
       })
       .catch(function () {
         section.hidden = true;

@@ -5,19 +5,19 @@
     "texts": {
       "de": {
         "title": "Zurück zu den letzten Plätzen",
-        "text": "Unten auf jeder Platzseite stehen die Plätze, die du zuletzt angesehen hast. Ein Klick auf das Gewässer oben führt zu allen Plätzen an diesem See oder Fluss."
+        "text": "Unten auf jeder Seite stehen die Tauchplätze, die du zuletzt angesehen hast, mit den Werten von heute. Auf einer Platzseite führt ein Klick auf das Gewässer oben zu allen Plätzen an diesem See oder Fluss."
       },
       "en": {
         "title": "Back to your last sites",
-        "text": "At the bottom of each dive site page you find the sites you viewed last. A click on the water at the top leads to all sites on this lake or river."
+        "text": "At the bottom of every page you find the dive sites you viewed last, with today’s values. On a dive site page, a click on the water at the top leads to all sites on this lake or river."
       },
       "fr": {
         "title": "Retour aux derniers sites",
-        "text": "En bas de chaque page de site figurent les sites que tu as consultés récemment. Un clic sur les eaux en haut mène à tous les sites de ce lac ou de cette rivière."
+        "text": "En bas de chaque page figurent les sites de plongée que tu as consultés récemment, avec les valeurs du jour. Sur une page de site, un clic sur les eaux en haut mène à tous les sites de ce lac ou de cette rivière."
       },
       "it": {
         "title": "Torna agli ultimi siti",
-        "text": "In fondo a ogni pagina di un sito trovi i siti che hai visto per ultimi. Un clic sulle acque in alto porta a tutti i siti di questo lago o fiume."
+        "text": "In fondo a ogni pagina trovi i siti di immersione che hai visto per ultimi, con i valori di oggi. Sulla pagina di un sito, un clic sulle acque in alto porta a tutti i siti di questo lago o fiume."
       }
     }
   },

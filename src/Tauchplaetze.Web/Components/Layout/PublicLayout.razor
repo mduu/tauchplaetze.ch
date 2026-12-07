@@ -3,6 +3,7 @@
 @using Tauchplaetze.Core.CrossCutting.UseCases
 @using Tauchplaetze.Core.Features.Echolot
 @using Tauchplaetze.Core.Features.Echolot.Queries
+@using Tauchplaetze.Web.Features.DiveSites
 @inject IStringLocalizer<SharedStrings> L
 @inject NavigationManager Navigation
 @inject IServiceScopeFactory Scopes
@@ -35,6 +36,8 @@
 <main id="main">
     @Body
 </main>
+
+<RecentSites Language="@CurrentLanguage" />
 
 <footer class="site-footer">
     <div class="footer-inner">
