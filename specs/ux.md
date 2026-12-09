@@ -241,7 +241,7 @@ Use-Case: stöbern nach See («Was ist los an meinem See?»). Die Suche nach Eig
 ### Plattform (`/admin/plattform`)
 
 - Nur Admins. Teil des Admin-Bereichs: dasselbe Layout wie die Moderation, eigene Gruppe «Plattform» in der Seitenleiste (Entscheid Marc, 09.12.2026).
-- Kopf des Admin-Bereichs: Logo wie auf der Website, daneben «tauchplaetze.ch · Redaktion».
+- Kopf des Admin-Bereichs: Logo wie auf der Website, daneben «tauchplaetze.ch · Admin» in allen Sprachen (Entscheid Marc, 09.12.2026: gilt für Moderation und Plattform).
 - Übersicht: vier Kacheln (Konten mit Zahl der gesperrten, offene Vorschläge, letzter Prognose-Lauf, Mail-Queue mit Dead-Letter).
 - Liefert der Core nichts (zum Beispiel ohne Recht), zeigt jede Seite eine Meldung statt eines Ladebalkens.
 - **Prognose:** Kacheln letzter Lauf (Status als farbiger Chip, Zeit, während des Laufs Fortschritt «40 von 318 Plätzen, 120 Calls bisher»), nächster Lauf nach Zeitplan, Bilanz der letzten 7 Tage (erfolgreich, Teilerfolg, fehlgeschlagen), mittlere Dauer. Darunter die Läufe als Tabelle (Start, Dauer, Status, Calls, Fehler), 20 pro Seite, Schalter «Nur Läufe mit Fehlern». Die Zahl der Fehler klappt die Gruppen auf («alplakes · 3 × Timeout»), jede Gruppe mit den betroffenen Keys und den vollständigen Meldungen. Läuft ein Lauf, lädt die Seite alle 5 s neu, sonst nicht.
