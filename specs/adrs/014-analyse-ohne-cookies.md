@@ -66,7 +66,7 @@ Wir entscheiden uns für **eigene Tagessummen in Azure SQL, gezählt auf dem Ser
 - Besucher sind nur pro Tag eindeutig. Über mehrere Tage ist die Zahl eine Summe.
 - Nach einem Neustart entsteht ein neues Salz. Derselbe Besucher zählt dann am selben Tag doppelt.
 - Geht der Prozess ohne Flush zu Ende, fehlen höchstens die Zahlen einer Minute.
-- Scheitert der Flush dreimal in Folge, verwirft er seinen Batch. Sonst blockierte ein Batch, den SQL nie annimmt, die Analyse für immer.
+- Scheitert der Flush 15-mal in Folge (etwa 15 Minuten), verwirft er seinen Batch. Sonst blockierte ein Batch, den SQL nie annimmt, die Analyse für immer.
 - Bricht die Verbindung erst nach dem `COMMIT` ab, schreibt der nächste Flush denselben Batch noch einmal. Die Zahlen dieser Minute zählen dann doppelt.
 
 ## Konsequenzen

@@ -1,4 +1,5 @@
 using Tauchplaetze.Core.CrossCutting.UseCases;
+using Tauchplaetze.Core.Features.Accounts;
 using Tauchplaetze.Core.Features.Analytics;
 using Tauchplaetze.Core.Features.Analytics.Commands;
 using Tauchplaetze.Web.CrossCutting.RateLimiting;
@@ -11,6 +12,11 @@ namespace Tauchplaetze.Web.Features.Analytics;
 /// </summary>
 internal static class UsageCounting
 {
+    /// <summary>Scheitert die Zählung dauerhaft, schreibt sie höchstens so oft eine Warnung ins Log.</summary>
+    private static readonly TimeSpan WarningInterval = TimeSpan.FromMinutes(1);
+
+    private static long NextWarningAt;
+
     public static IApplicationBuilder UseUsageCounting(this IApplicationBuilder app) =>
         app.Use(async (context, next) =>
         {
@@ -38,13 +44,24 @@ internal static class UsageCounting
                 request.Query["utm_source"].ToString(),
                 request.Host.Host,
                 RateLimits.ClientOf(context),
-                request.Headers.Accept.Any(value => value?.Contains("text/html", StringComparison.OrdinalIgnoreCase) == true));
+                request.Headers.Accept.Any(value => value?.Contains("text/html", StringComparison.OrdinalIgnoreCase) == true),
+                context.User.IsInRole(Roles.Admin));
             await context.RequestServices.GetRequiredService<ICommandHandler<RecordPageRequestCommand, Unit>>()
                 .Handle(new RecordPageRequestCommand(pageRequest), CancellationToken.None);
         }
         catch (Exception ex)
         {
-            context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(UsageCounting)).LogWarning(ex, "Page request could not be counted");
+            if (TakeWarningSlot())
+            {
+                context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(UsageCounting)).LogWarning(ex, "Page request could not be counted");
+            }
         }
+    }
+
+    private static bool TakeWarningSlot()
+    {
+        var now = Environment.TickCount64;
+        var next = Interlocked.Read(ref NextWarningAt);
+        return now >= next && Interlocked.CompareExchange(ref NextWarningAt, now + (long)WarningInterval.TotalMilliseconds, next) == next;
     }
 }

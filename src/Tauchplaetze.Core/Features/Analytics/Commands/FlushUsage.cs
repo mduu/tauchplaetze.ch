@@ -71,7 +71,7 @@ internal class FlushUsageHandler(TauchplaetzeDbContext dbContext, UsageCollector
                 Json(Counts(batch, d => d.NotFound)),
             ], ct);
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        catch when (ct.IsCancellationRequested)
         {
             collector.Restore(batch);
             throw;

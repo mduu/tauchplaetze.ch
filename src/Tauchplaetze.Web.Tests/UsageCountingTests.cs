@@ -5,6 +5,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Tauchplaetze.Core.CrossCutting.UseCases;
+using Tauchplaetze.Core.Features.Accounts;
+using Tauchplaetze.Core.Features.Accounts.Commands;
 using Tauchplaetze.Core.Features.Analytics.Commands;
 
 namespace Tauchplaetze.Web.Tests;
@@ -71,6 +73,34 @@ public class UsageCountingTests(WebApp app) : IClassFixture<WebApp>
         // Assert
         Assert.Equal((false, true), (first.Headers.Age is not null, second.Headers.Age is not null));
         Assert.Equal(2, recorded.Count(c => c.Request.Path == "/de/echolot"));
+    }
+
+    [Fact]
+    public async Task Die_Middleware_meldet_eingeloggte_Admins_als_Admin()
+    {
+        // Arrange
+        var recorded = new ConcurrentQueue<RecordPageRequestCommand>();
+        app.SignIn.Answer = _ => new SignInOutcome(SignInStatus.Succeeded, new SignedInAccount("admin-1", "Admin", "de", [Roles.Admin]));
+        using var counted = app.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.Replace(ServiceDescriptor.Singleton<ICommandHandler<RecordPageRequestCommand, Unit>>(new FakeQuery<RecordPageRequestCommand, Unit>(command =>
+            {
+                recorded.Enqueue(command);
+                return Unit.Value;
+            })))));
+        using var browser = counted.CreateClient(new() { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
+        browser.DefaultRequestHeaders.UserAgent.ParseAdd(Browser);
+        browser.DefaultRequestHeaders.Accept.ParseAdd("text/html");
+        var ct = TestContext.Current.CancellationToken;
+        var anonymous = await browser.GetAsync("/de/echolot", ct);
+        using var signIn = await WebApp.Submit(browser, "/de/account/sign-in", "sign-in",
+            new() { ["Input.Email"] = "admin@example.org", ["Input.Password"] = "passwort" }, ct);
+
+        // Act
+        var signedIn = await browser.GetAsync("/de/echolot", ct);
+
+        // Assert
+        Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (anonymous.StatusCode, signedIn.StatusCode));
+        Assert.Equal([false, true], recorded.Where(c => c.Request.Path == "/de/echolot").Select(c => c.Request.IsAdmin));
     }
 
     [Fact]

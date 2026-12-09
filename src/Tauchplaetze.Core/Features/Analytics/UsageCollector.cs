@@ -32,6 +32,11 @@ internal sealed class UsageCollector
 
     public void Record(PageRequest request, DateTimeOffset at)
     {
+        if (request.IsAdmin)
+        {
+            return;
+        }
+
         var bot = BotDetector.Detect(request.UserAgent);
         if (request.StatusCode == 404)
         {

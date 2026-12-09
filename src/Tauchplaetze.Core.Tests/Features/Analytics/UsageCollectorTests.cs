@@ -168,6 +168,20 @@ public class UsageCollectorTests
     }
 
     [Fact]
+    public void Eingeloggte_Admins_zaehlen_nie()
+    {
+        // Arrange
+        var collector = new UsageCollector();
+
+        // Act
+        collector.Record(Page("/de", Chrome, "203.0.113.7") with { IsAdmin = true }, Morning);
+        collector.Record(Page("/de/alter-link", Chrome, "203.0.113.7", status: 404) with { IsAdmin = true }, Morning);
+
+        // Assert
+        Assert.Empty(collector.TakeBatch());
+    }
+
+    [Fact]
     public void Andere_Statuscodes_und_Seiten_ohne_Sprache_zaehlen_nicht()
     {
         // Arrange
@@ -201,18 +215,17 @@ public class UsageCollectorTests
     }
 
     [Fact]
-    public void Nach_drei_gescheiterten_Flushs_in_Folge_faellt_der_Batch_weg_neuere_Zahlen_bleiben()
+    public void Nach_zu_vielen_gescheiterten_Flushs_in_Folge_faellt_der_Batch_weg_neuere_Zahlen_bleiben()
     {
         // Arrange
         var collector = new UsageCollector();
         collector.Record(Page("/de", Chrome, "203.0.113.7"), Morning);
-        collector.Failed(collector.TakeBatch());
-        collector.Failed(collector.TakeBatch());
-        var third = collector.TakeBatch();
+        FailRepeatedly(collector, AnalyticsRules.FlushAttempts - 1);
+        var last = collector.TakeBatch();
         collector.Record(Page("/de", Iphone, "203.0.113.8"), Morning);
 
         // Act
-        var kept = collector.Failed(third);
+        var kept = collector.Failed(last);
         var next = Assert.Single(collector.TakeBatch());
 
         // Assert
@@ -226,8 +239,7 @@ public class UsageCollectorTests
         // Arrange
         var collector = new UsageCollector();
         collector.Record(Page("/de", Chrome, "203.0.113.7"), Morning);
-        collector.Failed(collector.TakeBatch());
-        collector.Failed(collector.TakeBatch());
+        FailRepeatedly(collector, AnalyticsRules.FlushAttempts - 1);
 
         // Act
         collector.Restore(collector.TakeBatch());
@@ -244,8 +256,7 @@ public class UsageCollectorTests
         // Arrange
         var collector = new UsageCollector();
         collector.Record(Page("/de", Chrome, "203.0.113.7"), Morning);
-        collector.Failed(collector.TakeBatch());
-        collector.Failed(collector.TakeBatch());
+        FailRepeatedly(collector, AnalyticsRules.FlushAttempts - 1);
 
         // Act
         collector.Written();
@@ -298,6 +309,14 @@ public class UsageCollectorTests
 
         // Assert
         Assert.Equal(new Dictionary<string, int> { ["site-0.example"] = 1, [SourceClassifier.Other] = 1 }, day.Sources);
+    }
+
+    private static void FailRepeatedly(UsageCollector collector, int times)
+    {
+        for (var i = 0; i < times; i++)
+        {
+            collector.Failed(collector.TakeBatch());
+        }
     }
 
     private static PageRequest Page(string path, string userAgent, string client, int status = 200, string? referer = null, bool acceptsHtml = true) =>
