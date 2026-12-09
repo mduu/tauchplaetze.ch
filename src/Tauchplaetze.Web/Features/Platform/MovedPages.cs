@@ -5,7 +5,6 @@ namespace Tauchplaetze.Web.Features.Platform;
 
 /// <summary>
 /// Alte Adressen leiten auf ihren neuen Ort (`cms.md`, «Bereiche»). Mails und Lesezeichen zeigen noch dorthin.
-/// Die Übersicht der Plattform ist Teil der Übersicht unter `/admin`.
 /// «Meine Vorschläge» mit 302: Das Ziel hängt von der Sprache im Profil ab.
 /// </summary>
 internal static class MovedPages

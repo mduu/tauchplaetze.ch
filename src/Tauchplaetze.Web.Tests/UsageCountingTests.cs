@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Hosting;
 using System.Collections.Concurrent;
 using System.Net;
 using Microsoft.AspNetCore.TestHost;
@@ -128,33 +129,34 @@ public class UsageCountingTests(WebApp app) : IClassFixture<WebApp>
         Assert.Equal([200, 200, 404], statuses);
     }
 
-    [Fact]
-    public async Task Eine_Exception_zaehlt_als_Fehler()
+    [Theory]
+    [InlineData("Development")]
+    [InlineData("Production")]
+    public async Task Eine_Exception_zaehlt_einmal_als_Fehler_auch_mit_dem_Exception_Handler(string environment)
     {
         // Arrange
         var statuses = new ConcurrentQueue<int>();
-        using var failing = app.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        using var failing = app.WithWebHostBuilder(builder =>
         {
-            services.Replace(ServiceDescriptor.Singleton<ICommandHandler<RecordResponseCommand, Unit>>(new FakeQuery<RecordResponseCommand, Unit>(command =>
+            builder.UseEnvironment(environment);
+            builder.ConfigureTestServices(services =>
             {
-                statuses.Enqueue(command.StatusCode);
-                return Unit.Value;
-            })));
-            services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetEcholotQuery, EcholotReport>>(
-                new FakeQuery<GetEcholotQuery, EcholotReport>(_ => throw new InvalidOperationException("Echolot kaputt"))));
-        }));
+                services.Replace(ServiceDescriptor.Singleton<ICommandHandler<RecordResponseCommand, Unit>>(new FakeQuery<RecordResponseCommand, Unit>(command =>
+                {
+                    statuses.Enqueue(command.StatusCode);
+                    return Unit.Value;
+                })));
+                services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetEcholotQuery, EcholotReport>>(
+                    new FakeQuery<GetEcholotQuery, EcholotReport>(_ => throw new InvalidOperationException("Echolot kaputt"))));
+            });
+        });
         using var browser = failing.CreateClient(new() { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
 
         // Act
-        try
-        {
-            await browser.GetAsync("/de/echolot", TestContext.Current.CancellationToken);
-        }
-        catch (InvalidOperationException)
-        {
-        }
+        var thrown = await Record.ExceptionAsync(() => browser.GetAsync("/de/echolot", TestContext.Current.CancellationToken));
 
         // Assert
+        Assert.True(thrown is null or InvalidOperationException);
         Assert.Equal([500], statuses);
     }
 

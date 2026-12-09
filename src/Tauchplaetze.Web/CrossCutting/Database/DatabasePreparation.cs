@@ -72,6 +72,19 @@ internal static class DatabasePreparation
         }
 
         await app.Timed("BackfillFirstDescribed", () => services.GetRequiredService<ICommandHandler<BackfillFirstDescribedCommand, BackfillFirstDescribedResult>>().Handle(new BackfillFirstDescribedCommand()));
-        await app.Timed("RecordAppStart", () => services.GetRequiredService<ICommandHandler<RecordAppStartCommand, Unit>>().Handle(new RecordAppStartCommand(Extensions.BuildCommit(typeof(Program).Assembly))));
+        await RecordAppStart(app, services);
+    }
+
+    /// <summary>Der Marker ist nur für die Analyse. Scheitert er, startet die App trotzdem.</summary>
+    private static async Task RecordAppStart(WebApplication app, IServiceProvider services)
+    {
+        try
+        {
+            await app.Timed("RecordAppStart", () => services.GetRequiredService<ICommandHandler<RecordAppStartCommand, Unit>>().Handle(new RecordAppStartCommand(Extensions.BuildCommit(typeof(Program).Assembly))));
+        }
+        catch (Exception ex)
+        {
+            app.Logger.LogWarning(ex, "App start could not be recorded");
+        }
     }
 }

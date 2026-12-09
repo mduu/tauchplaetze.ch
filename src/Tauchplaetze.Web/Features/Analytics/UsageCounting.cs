@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Diagnostics;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.Accounts;
 using Tauchplaetze.Core.Features.Analytics;
@@ -9,6 +10,7 @@ namespace Tauchplaetze.Web.Features.Analytics;
 /// <summary>
 /// Meldet jede abgeschlossene GET-Anfrage mit HTML und Status 200 oder 404 an den Core (Story 011, `infrastructure.md`, «Analyse»),
 /// dazu jede Antwort für die Fehlerquote (Story 012). Eine Exception zählt als 500, ein Abbruch durch den Client nicht.
+/// Die erneute Ausführung durch den Exception Handler (`/error`) zählt nicht ein zweites Mal.
 /// Steht vor HEAD, Status Pages und Output Cache: So zählen auch Treffer aus dem Cache, und ein 404 zählt mit dem ursprünglichen Pfad.
 /// </summary>
 internal static class UsageCounting
@@ -21,6 +23,12 @@ internal static class UsageCounting
     public static IApplicationBuilder UseUsageCounting(this IApplicationBuilder app) =>
         app.Use(async (context, next) =>
         {
+            if (context.Features.Get<IExceptionHandlerFeature>() is not null)
+            {
+                await next();
+                return;
+            }
+
             try
             {
                 await next();
