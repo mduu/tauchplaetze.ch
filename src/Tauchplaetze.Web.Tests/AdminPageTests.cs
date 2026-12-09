@@ -141,7 +141,6 @@ public class AdminPageTests : IClassFixture<WebApp>
     }
 
     [Theory]
-    [InlineData("/admin/plattform")]
     [InlineData("/admin/plattform/konten")]
     [InlineData("/admin/plattform/konten/spam-1")]
     [InlineData("/admin/plattform/prognose")]
@@ -166,7 +165,7 @@ public class AdminPageTests : IClassFixture<WebApp>
     [Theory]
     [InlineData(Roles.Moderator, false)]
     [InlineData(Roles.Admin, true)]
-    public async Task Die_Gruppe_Plattform_im_Menue_sehen_nur_Admins(string role, bool visible)
+    public async Task Die_Gruppe_Plattform_im_Menue_und_ihre_Kacheln_auf_der_Uebersicht_sehen_nur_Admins(string role, bool visible)
     {
         // Arrange
         app.SignIn.Answer = _ => new SignInOutcome(SignInStatus.Succeeded, new SignedInAccount("staff-1", "Lucie", "de", [role]));
@@ -178,13 +177,16 @@ public class AdminPageTests : IClassFixture<WebApp>
 
         // Assert
         Assert.Equal(visible, html.Contains("href=\"/admin/plattform/prognose\""));
+        Assert.Equal(visible, html.Contains("data-platform"));
+        Assert.Equal(visible, html.Contains("data-tile=\"jobs\""));
         Assert.Equal(!visible, html.Contains("href=\"/admin/konten\""));
     }
 
     [Theory]
     [InlineData("/admin/meine-vorschlaege", "/fr/account/proposals", HttpStatusCode.Redirect)]
     [InlineData("/admin/prognose", "/admin/plattform/prognose", HttpStatusCode.MovedPermanently)]
-    [InlineData("/platform", "/admin/plattform", HttpStatusCode.MovedPermanently)]
+    [InlineData("/platform", "/admin", HttpStatusCode.MovedPermanently)]
+    [InlineData("/admin/plattform", "/admin", HttpStatusCode.MovedPermanently)]
     [InlineData("/platform/konten", "/admin/plattform/konten", HttpStatusCode.MovedPermanently)]
     [InlineData("/platform/konten/spam-1", "/admin/plattform/konten/spam-1", HttpStatusCode.MovedPermanently)]
     [InlineData("/platform/prognose", "/admin/plattform/prognose", HttpStatusCode.MovedPermanently)]

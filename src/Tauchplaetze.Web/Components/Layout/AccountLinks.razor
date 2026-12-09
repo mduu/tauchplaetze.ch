@@ -14,10 +14,6 @@
         {
             <li><a href="/admin" data-enhance-nav="false">@Admin["Nav_Moderation"]</a></li>
         }
-        @if (context.User.IsInRole(Roles.Admin))
-        {
-            <li><a href="/admin/plattform" data-enhance-nav="false">@Admin["Nav_Platform"]</a></li>
-        }
         <li>
             <form method="post" action="@AccountPaths.SignOut(Language)">
                 <AntiforgeryToken />

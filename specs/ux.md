@@ -228,7 +228,8 @@ Use-Case: stöbern nach See («Was ist los an meinem See?»). Die Suche nach Eig
 ### Moderation (`/admin`)
 
 - Nur Moderatoren und Admins. Eigenes Layout mit Seitenleiste, gleiche dunkle Farbwelt (MudBlazor).
-- Navigation: Übersicht, Plätze, Vorschläge, Meldungen, SUSV, für Moderatoren ohne Admin-Rolle «Konten» (sperren), dazu «Meine Vorschläge» (führt ins Profil der Website). Für Admins folgt die Gruppe «Plattform» (offen): Übersicht, Konten, Prognose, Jobs, Mail-Queue, Inhalt, Analyse.
+- Navigation: Übersicht, Plätze, Vorschläge, Meldungen, SUSV, für Moderatoren ohne Admin-Rolle «Konten» (sperren), dazu «Meine Vorschläge» (führt ins Profil der Website). Für Admins folgt die Gruppe «Plattform» (offen): Konten, Prognose, Jobs, Mail-Queue, Inhalt, Analyse.
+- Übersicht (`/admin`): Kacheln für Plätze und offene Vorschläge. Admins sehen darunter den Abschnitt «Plattform» mit Konten (Zahl der gesperrten), letztem Prognose-Lauf, Mail-Queue mit Dead-Letter, Jobs mit Fehler und einem Link zur Analyse (Entscheid Marc, 09.12.2026: eine Übersicht statt zwei).
 - Platzliste mit Ausbaustufe als Badge. Schnellerfassung mit Karte.
 - Details in `cms.md`.
 
@@ -242,7 +243,7 @@ Use-Case: stöbern nach See («Was ist los an meinem See?»). Die Suche nach Eig
 
 - Nur Admins. Teil des Admin-Bereichs: dasselbe Layout wie die Moderation, eigene Gruppe «Plattform» in der Seitenleiste (Entscheid Marc, 09.12.2026).
 - Kopf des Admin-Bereichs: Logo wie auf der Website, daneben «tauchplaetze.ch · Admin» in allen Sprachen (Entscheid Marc, 09.12.2026: gilt für Moderation und Plattform).
-- Übersicht: vier Kacheln (Konten mit Zahl der gesperrten, offene Vorschläge, letzter Prognose-Lauf, Mail-Queue mit Dead-Letter).
+- Keine eigene Übersicht: Die Kacheln stehen auf der Übersicht unter `/admin` (siehe oben).
 - Liefert der Core nichts (zum Beispiel ohne Recht), zeigt jede Seite eine Meldung statt eines Ladebalkens.
 - **Prognose:** Kacheln letzter Lauf (Status als farbiger Chip, Zeit, während des Laufs Fortschritt «40 von 318 Plätzen, 120 Calls bisher»), nächster Lauf nach Zeitplan, Bilanz der letzten 7 Tage (erfolgreich, Teilerfolg, fehlgeschlagen), mittlere Dauer. Darunter die Läufe als Tabelle (Start, Dauer, Status, Calls, Fehler), 20 pro Seite, Schalter «Nur Läufe mit Fehlern». Die Zahl der Fehler klappt die Gruppen auf («alplakes · 3 × Timeout»), jede Gruppe mit den betroffenen Keys und den vollständigen Meldungen. Läuft ein Lauf, lädt die Seite alle 5 s neu, sonst nicht.
 - **Konten:** Liste mit Rollen und Sperre; der Name führt auf die Detailseite mit Angaben links und rechts Rollen (Schalter) und Aktionen (Knöpfe, gefährliche in Rot, mit Rückfrage). Details in `cms.md`, «Konten auf der Plattform».

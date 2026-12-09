@@ -21,7 +21,6 @@ Mitwirkende sehen die Moderation nicht (403). Sie bearbeiten und schlagen Plätz
 | `/admin/plaetze/{id}/versionen` | Versionen mit Vergleich zum Vorgänger, Wiederherstellen | Moderatoren und Admins (Security-Review 20.10.2026: zeigte Mitwirkenden Namen ohne Einwilligung, Begründungen und fremde Vorschläge). Der Core liefert ohne Recht nichts. |
 | `/admin/vorschlaege` | offene Vorschläge mit Vergleich zur Basis, Freigeben, Ablehnen mit Begründung | Moderatoren, Admins |
 | `/admin/konten` | Konten sperren (ohne E-Mail-Adressen und Rollen) | Moderatoren; Admins nutzen `/admin/plattform/konten` |
-| `/admin/plattform` | Übersicht: Konten (davon gesperrt), offene Vorschläge, letzter Prognose-Lauf, Mail-Queue, Jobs mit Fehler, Link zur Analyse | Admins |
 | `/admin/plattform/konten` | Konten, Rollen, Sperre, E-Mail-Adressen | Admins |
 | `/admin/plattform/konten/{id}` | Ein Konto im Detail (siehe «Konten auf der Plattform») | Admins |
 | `/admin/plattform/prognose` | Prognose-Läufe mit Fehlern, «Lauf jetzt starten», «Vergangenheit neu rechnen» | Admins |
@@ -32,7 +31,7 @@ Mitwirkende sehen die Moderation nicht (403). Sie bearbeiten und schlagen Plätz
 
 Die Seitenleiste zeigt «Konten» einmal: Moderatoren ohne Admin-Rolle führt sie auf `/admin/konten`, Admins in der Gruppe «Plattform» auf `/admin/plattform/konten`.
 
-Alte Adressen leiten weiter: `/admin/prognose` → `/admin/plattform/prognose` (301), `/platform` und jede Seite darunter → derselbe Pfad unter `/admin/plattform` (301), `/admin/meine-vorschlaege` → `/{lang}/account/proposals` (302, die Sprache hängt vom Profil ab). Die Endpoints `/platform/inhalt/export` und `/api/platform/content-export` bleiben, wo sie sind (ADR-011, Skripte). Links zwischen Website und Admin-Bereich laden die ganze Seite, weil die Bereiche verschiedene Render-Modi und Skripte haben.
+Alte Adressen leiten weiter: `/admin/prognose` → `/admin/plattform/prognose` (301), `/platform` und `/admin/plattform` → `/admin` (301, die Übersicht der Plattform ist Teil der Übersicht, Entscheid Marc, 09.12.2026), jede Seite unter `/platform` → derselbe Pfad unter `/admin/plattform` (301), `/admin/meine-vorschlaege` → `/{lang}/account/proposals` (302, die Sprache hängt vom Profil ab). Die Endpoints `/platform/inhalt/export` und `/api/platform/content-export` bleiben, wo sie sind (ADR-011, Skripte). Links zwischen Website und Admin-Bereich laden die ganze Seite, weil die Bereiche verschiedene Render-Modi und Skripte haben.
 
 Ohne Anmeldung führt `/admin` zur Anmeldung. Fehlt die Rolle, antwortet der Server mit 403.
 
@@ -314,7 +313,7 @@ Die Moderation bestätigt jeden Eintrag des SUSV einmal: Plätze, bei einer Eins
 
 ### Analyse (Admin)
 
-- `/admin/plattform/analyse`, nur Admin, Gruppe «Plattform» in der Seitenleiste (Story 011, ADR-014). Die Übersicht der Plattform verlinkt die Seite mit einer Kachel.
+- `/admin/plattform/analyse`, nur Admin, Gruppe «Plattform» in der Seitenleiste (Story 011, ADR-014). Die Übersicht unter `/admin` verlinkt die Seite für Admins mit einer Kachel.
 - Oben **Live** und **Letzte 24 Stunden** (Story 012): Kacheln der letzten 5 Minuten, Verkehr und Fehlerquote pro Minute und pro Stunde, Herkunft pro Stunde, Marker für Deploys und Neustarts. Lädt alle 30 Sekunden neu (`GetLiveUsage`).
 - Darunter die Tage: Zeitraum 7, 30 oder 90 Tage bis heute (Schweizer Zeit), Standard 30.
 - Kennzahlen: Besucher (Summe der Tage, nicht eindeutig über den Zeitraum), Seitenaufrufe, Anteil Handy (an den Besuchern mit Gerät), Anteil Bots (Bot-Anfragen an allen Anfragen mit 200), Bots auf unbekannten Adressen (404 von Bots, nur als Zahl).
