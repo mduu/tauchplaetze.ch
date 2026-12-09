@@ -226,6 +226,19 @@ Ein Post auf Instagram (Story 009, Story 010). Der Job reserviert die Zeile vor 
 | `ExternalId` | string(100), optional | ID des Posts bei Instagram. Leer: Das Veröffentlichen scheiterte oder läuft gerade, der Post ist vielleicht erschienen. Kein zweiter Versuch, damit nie ein Post doppelt erscheint |
 | `PostedAt` | datetimeoffset | Zeitpunkt der Reservierung |
 
+### Analyse (UsageDays, UsagePages, UsageSources, UsageDevices, UsageBots, UsageNotFound)
+
+Tagessummen der Nutzung (Story 011, ADR-014, seit 09.12.2026). Nur Zähler, keine Rohdaten, keine IP-Adresse, kein User-Agent, kein Hash. `Date` ist der Schweizer Kalendertag. Jeder Flush addiert seinen Zuwachs (`MERGE`, ein Round Trip für alle sechs Tabellen in einer Transaktion). Der Schlüssel ist bei allen zusammengesetzt und beginnt mit `Date`. So reicht er für die Abfrage eines Zeitraums, ein weiterer Index ist nicht nötig.
+
+| Tabelle | Schlüssel | Zähler | Bemerkung |
+|---|---|---|---|
+| `UsageDays` | `Date` | `Visitors`, `PageViews`, `BotHits`, `BotNotFound` (int) | `Visitors`: eindeutige Besucher des Tages (Tages-Hash). `BotHits`: Anfragen von Bots auf Seiten mit 200. `BotNotFound`: Anfragen von Bots mit 404, ohne Pfad (Entscheid Marc, 09.12.2026) |
+| `UsagePages` | `Date`, `Kind`, `Key`, `Language` | `Views` | `Kind`: `PageKind` als Text (string(20)), z.B. `DiveSite`, `WaterBody`, `Start`. `Key`: Slug bei Platz und Gewässer (string(120)), sonst leer. `Language`: `de`, `en`, `fr`, `it`. Nur Menschen mit 200, nie 404 |
+| `UsageSources` | `Date`, `Source` | `Visitors` | Herkunft des ersten Aufrufs eines Besuchers am Tag (string(100)): `google`, `bing`, `duckduckgo`, `ecosia`, `yahoo`, `search`, `instagram`, `facebook`, `direct`, `other`, sonst die Domain einer Website oder der Wert von `utm_source` |
+| `UsageDevices` | `Date`, `Device` | `Visitors` | `Mobile`, `Tablet`, `Desktop` (string(10)) |
+| `UsageBots` | `Date`, `Bot` | `Hits` | Name des Bots (string(40)), unbekannte als `other`. Nur Anfragen mit 200 |
+| `UsageNotFound` | `Date`, `Path` | `Hits` | Pfad mit 404 von Menschen, ohne Query, höchstens 200 Zeichen (nvarchar(200)), höchstens 200 Pfade pro Tag und Prozess |
+
 ### DiveSiteRevision
 
 Eine Version eines Platzes. Jede Speicherung im CMS erzeugt eine. Ablauf und Datenschutz in `cms.md`, Entscheid in ADR-008.
@@ -505,6 +518,7 @@ Ohne Platz mit Index gibt es für den Tag keine Zeile (nie 0).
 - `DailyForecasts (Date, DiveIndex DESC)` für die Rangliste.
 - `HydroHours (Hour)` für das Löschen nach 30 Tagen.
 - `MachineTranslations (SourceHash)` für den Cache, `(ResultHash)` für den Beleg, `(RequestedBy, CreatedAt)` für das Tageslimit, `(CreatedAt)` für das Monatsbudget.
+- Tabellen der Analyse: Schlüssel mit `Date` vorne, kein weiterer Index.
 - `Reports (DiveSiteId, Date)` für die Platzseite, `Reports (DiveSiteId, AuthorId, Date)` eindeutig für Zeilen mit Autor, `Reports (AuthorId, CreatedAt)` für die Grenze pro Tag, `Reports (CommentStatus)` für die Moderation.
 
 ## Aufbewahrung
@@ -513,4 +527,5 @@ Ohne Platz mit Index gibt es für den Tag keine Zeile (nie 0).
 - `WaterBodyDailyIndexes`: unbegrenzt. Rund 30 000 Zeilen pro Jahr (80 Gewässer × 365 Tage), unter 1 MB.
 - `SusvEntries`: solange die Quelle den Eintrag führt. 30 Tage nach `RemovedAt` löscht der Import den Eintrag mit Übersetzungen und Zuordnungen.
 - `HydroHours`: 30 Tage. Jeder Import löscht ältere Stunden. Die Rohdaten bleiben in Blob Storage.
+- Tabellen der Analyse: unbegrenzt. Höchstens etwa 1'000 Rows pro Tag (meist Plätze), rund 55 MB pro Jahr. Wird es eng, fassen wir ältere Tage zu Monaten zusammen (Story 011).
 - Rohdaten in Blob Storage: unbegrenzt (Trainingsdaten für Phase 2). Lifecycle-Regel: nach 90 Tagen in die Cool-Stufe.

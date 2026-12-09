@@ -17,4 +17,5 @@ Jeder Entscheid steht in einer eigenen Datei. Vorlage: [`_template.md`](_templat
 | Inhalt von Prod nach lokal | ZIP-Paket nur mit öffentlichen Inhalten, Import lokal ohne Löschen | [011](011-inhalt-von-prod-nach-lokal.md) |
 | Mailversand in Prod | SMTP eines Schweizer Anbieters mit STARTTLS | [012](012-mail-ueber-hostpoint-smtp.md) |
 | Einträge des SUSV | Täglicher Import, Bestätigung durch die Moderation, Anzeige nach Thema mit Logo und Link | [013](013-susv-eintraege-importieren.md) |
+| Analyse | Eigene Tagessummen in Azure SQL, gezählt auf dem Server, Besucher über einen Tages-Hash, ohne Cookies und ohne Dritte | [014](014-analyse-ohne-cookies.md) |
 | Design | Dunkles Farbschema («Kaltwasser-Nacht») | [design-system.md](../design-system.md) |

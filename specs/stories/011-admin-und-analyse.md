@@ -1,6 +1,6 @@
 # Story 011: Ein Admin-Bereich und Analyse der Nutzung
 
-**Status:** 👷 in Arbeit (09.12.2026)
+**Status:** ✅ umgesetzt (09.12.2026)
 
 ## Ziel
 
@@ -26,7 +26,7 @@ Pro Tag, nur Summen:
 | Tauchplätze | Aufrufe pro Platz und Tag, als Rangliste und Verlauf |
 | Seiten | Aufrufe der übrigen Seiten pro Art (Startseite, Verzeichnis, Gewässer, Echolot, Über …) und Sprache |
 | Bots | Anfragen von Bots, pro Bot (Googlebot, Bingbot, GPTBot, ClaudeBot …), getrennt von Menschen |
-| Nicht gefunden | Adressen mit 404, damit kaputte Links auffallen |
+| Nicht gefunden | Adressen mit 404 von Menschen, damit kaputte Links auffallen. Bots mit 404 nur als eine Zahl pro Tag |
 | Sprachen | Aufrufe pro Sprache der Seite |
 
 ### Wie gezählt wird
@@ -34,6 +34,7 @@ Pro Tag, nur Summen:
 - **Auf dem Server, nicht im Browser:** Eine Middleware sieht jede Anfrage nach einer öffentlichen Seite (GET, HTML). Bots führen kein JavaScript aus, darum sieht nur der Server sie. Nicht gezählt: Admin, Konto, statische Dateien, Endpunkte, Health Checks.
 - **Besucher ohne Cookie:** Aus IP-Adresse, User-Agent und einem Salz, das jeden Tag neu und zufällig entsteht, bildet die App im Arbeitsspeicher einen Hash. Er zählt einen Besucher pro Tag. IP, User-Agent, Hash und Salz werden nie gespeichert. Über Tage lässt sich niemand wiedererkennen. Nach einem Neustart entsteht ein neues Salz, dann zählt derselbe Besucher am selben Tag doppelt (selten, in Kauf genommen).
 - **Bots:** Erkennung über den User-Agent (Liste bekannter Bots, Wörter wie `bot`, `crawler`, `spider`, kein User-Agent).
+- **404 ist nie ein Seitenaufruf** (Entscheid Marc, 09.12.2026), weder bei Menschen noch bei Bots. Menschen mit 404 zählen unter «Nicht gefunden» pro Pfad. Bots mit 404 (erfundene Adressen wie `/wp-login.php`) erscheinen nirgends einzeln. Sie erhöhen nur den Tageszähler «Bots auf unbekannten Adressen». Bots auf Seiten mit 200 zählen pro Bot.
 - **Speicher:** Die App sammelt im Arbeitsspeicher und schreibt etwa jede Minute Tagessummen in Azure SQL (Upsert, Zähler addieren). Geht ein Neustart dazwischen, fehlen höchstens die Zahlen einer Minute.
 - **Aufbewahrung:** Summen bleiben. Rohdaten gibt es keine.
 - **Grenzen gegen Wachstum:** Bots probieren viele erfundene Adressen (`/wp-login.php` …). Darum zählt «Nicht gefunden» nur Menschen, höchstens 200 Adressen pro Tag, Pfad auf 200 Zeichen gekürzt, ohne Query. Unbekannte Bots landen gemeinsam unter «andere». Andere Websites als Herkunft: nur die Domain.
@@ -57,6 +58,13 @@ Abschnitt «Besuch» in vier Sprachen: Die Seite zählt Aufrufe ohne Cookie. Fü
 ## Specs
 
 Nachziehen: `specs/datastructure.md` (Tabellen), `specs/cms.md` (Admin-Bereich), `specs/infrastructure.md` (Datenschutz, Speicher), ADR zur Analyse ohne Cookies.
+
+## Umsetzung (09.12.2026)
+
+- Core-Slice `Analytics`: `UsageCollector` (Zählung im Arbeitsspeicher, Tages-Hash), Commands `RecordPageRequest` und `FlushUsage`, Query `GetUsageReport`. Erkennung von Seite, Bot, Gerät und Herkunft in eigenen Klassen. Die Pfadsegmente kommen aus `PublicPaths`.
+- Web: Middleware `UsageCounting`, Worker `UsageFlushWorker`, Seite `/admin/plattform/analyse` mit Kachel auf der Übersicht.
+- Tabellen `UsageDays`, `UsagePages`, `UsageSources`, `UsageDevices`, `UsageBots`, `UsageNotFound` (Migration `UsageAnalytics`).
+- Abweichungen: Besucher, Herkunft und Gerät zählen nur bei einer Seite mit 200, nicht bei einem 404. Die Gewässer-Übersicht ist eine eigene Art (`WaterBodies`). Der Flush meldet sich nicht bei «Jobs». Der Header `Accept-Language` zählt nicht, die Sprache kommt aus dem Pfad.
 
 ## Neuigkeit
 

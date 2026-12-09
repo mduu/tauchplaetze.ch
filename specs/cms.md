@@ -21,13 +21,14 @@ Mitwirkende sehen die Moderation nicht (403). Sie bearbeiten und schlagen Plätz
 | `/admin/plaetze/{id}/versionen` | Versionen mit Vergleich zum Vorgänger, Wiederherstellen | Moderatoren und Admins (Security-Review 20.10.2026: zeigte Mitwirkenden Namen ohne Einwilligung, Begründungen und fremde Vorschläge). Der Core liefert ohne Recht nichts. |
 | `/admin/vorschlaege` | offene Vorschläge mit Vergleich zur Basis, Freigeben, Ablehnen mit Begründung | Moderatoren, Admins |
 | `/admin/konten` | Konten sperren (ohne E-Mail-Adressen und Rollen) | Moderatoren; Admins nutzen `/admin/plattform/konten` |
-| `/admin/plattform` | Übersicht: Konten (davon gesperrt), offene Vorschläge, letzter Prognose-Lauf, Mail-Queue, Jobs mit Fehler | Admins |
+| `/admin/plattform` | Übersicht: Konten (davon gesperrt), offene Vorschläge, letzter Prognose-Lauf, Mail-Queue, Jobs mit Fehler, Link zur Analyse | Admins |
 | `/admin/plattform/konten` | Konten, Rollen, Sperre, E-Mail-Adressen | Admins |
 | `/admin/plattform/konten/{id}` | Ein Konto im Detail (siehe «Konten auf der Plattform») | Admins |
 | `/admin/plattform/prognose` | Prognose-Läufe mit Fehlern, «Lauf jetzt starten», «Vergangenheit neu rechnen» | Admins |
 | `/admin/plattform/jobs` | Alle Jobs mit Zeitplan, Zustand, letztem Lauf, Ergebnis, nächstem Lauf und offener Arbeit (siehe «Jobs»). Bei Instagram der Knopf «Jetzt posten» | Admins |
 | `/admin/plattform/queues` | Mail-Queue mit Dead-Letter | Admins |
 | `/admin/plattform/inhalt` | Inhalt von Prod nach lokal (siehe «Inhalt») | Admins |
+| `/admin/plattform/analyse` | Nutzung der Website: Besucher, Herkunft, Geräte, Plätze, Seiten, Sprachen, Bots, 404 (siehe «Analyse») | Admins |
 
 Die Seitenleiste zeigt «Konten» einmal: Moderatoren ohne Admin-Rolle führt sie auf `/admin/konten`, Admins in der Gruppe «Plattform» auf `/admin/plattform/konten`.
 
@@ -311,6 +312,18 @@ Die Moderation bestätigt jeden Eintrag des SUSV einmal: Plätze, bei einer Eins
 - Ergebnis: Gewässer neu, Plätze neu, aktualisiert, unverändert, übersprungen (unlesbar, ungültig, Slug belegt), Fotos neu, Fotos übersprungen.
 - Die Rolle und den Schalter prüft der Core (`ExportContent`, `ImportContent`, `PullContentFromSource`, `GetContentSyncStatus`).
 
+### Analyse (Admin)
+
+- `/admin/plattform/analyse`, nur Admin, Gruppe «Plattform» in der Seitenleiste (Story 011, ADR-014). Die Übersicht der Plattform verlinkt die Seite mit einer Kachel.
+- Zeitraum 7, 30 oder 90 Tage bis heute (Schweizer Zeit), Standard 30.
+- Kennzahlen: Besucher (Summe der Tage, nicht eindeutig über den Zeitraum), Seitenaufrufe, Anteil Handy (an den Besuchern mit Gerät), Anteil Bots (Bot-Anfragen an allen Anfragen mit 200), Bots auf unbekannten Adressen (404 von Bots, nur als Zahl).
+- Verlauf: Besucher und Seitenaufrufe pro Tag als Linie.
+- Herkunft und Geräte als Tabelle, Geräte zusätzlich als Ring. Herkunft: Google, Bing, DuckDuckGo, Ecosia, Yahoo, andere Suche, Instagram, Facebook, Direkt, sonst die Domain der Website oder der Wert von `utm_source`.
+- Meistbesuchte Plätze: die 10 Plätze mit den meisten Aufrufen, mit Name aus der Datenbank, Link auf die Platzseite und einem kleinen Verlauf pro Tag. Nur veröffentlichte Plätze. Ein Slug, den es nicht mehr gibt, fehlt.
+- Übrige Seiten nach Art (Startseite, Verzeichnis, Gewässer, Gewässerseite, Prognose, Echolot, Über, Partner, Schifffahrt, andere), Sprachen, Bots pro Name, die 30 häufigsten 404-Adressen von Menschen.
+- Ohne Zahlen im Zeitraum zeigt die Seite einen Hinweis. Ohne Recht liefert der Core nichts (`GetUsageReport` prüft die Rolle).
+- Wie gezählt wird: `infrastructure.md`, «Analyse». Tabellen: `datastructure.md`, «Analyse».
+
 ### Prognose-Status
 
 - Query `GetForecastRunOverview` (nur Admins, sonst `null`): letzter Lauf, nächster Lauf nach `ForecastSchedule`, Bilanz der letzten 7 Tage, mittlere Dauer, eine Seite Läufe (optional nur mit Fehlern). Die gescheiterten Calls gruppiert der Core nach Quelle und Art (`FailureKind`: HTTP mit Status-Code, Timeout, Circuit Breaker offen, Antwort unlesbar, Netzwerk), mit Anzahl, Keys und Meldungen.
@@ -343,6 +356,7 @@ Die Moderation bestätigt jeden Eintrag des SUSV einmal: Plätze, bei einer Eins
 - `Features/Editorial/Queries`: `GetDiveSitesForEditing`, `GetDiveSiteForEditing`, `GetPendingRevisions`, `GetRevisions`, `CompareRevisions`, `GetMyContributions`.
 - `Features/Susv/Commands`: `ImportSusvEntries` (Job), `StartSusvImport` (Admin), `ReviewSusvEntry` (bestätigen, ändern, ignorieren, «gesehen»). `Features/Susv/Queries`: `GetSusvEntriesForReview` (Liste mit Vorschlägen), `GetSusvReviewCount` (Zahl in der Navigation). Die Platzseite bekommt die sichtbaren Einträge mit `GetDiveSite`, das Verzeichnis den Filter mit `GetDiveSites`.
 - `Features/Accounts/Queries`: `GetPersonalData` (Seite «Meine Daten», Download und Auskunft durch einen Admin). Eine Query für alle drei Wege.
+- `Features/Analytics/Commands`: `RecordPageRequest` (Middleware, nur im Arbeitsspeicher), `FlushUsage` (Worker, Tagessummen in SQL). `Features/Analytics/Queries`: `GetUsageReport` (Seite «Analyse»).
 - `Features/DiveSites/Queries`: `GetPublicRevisions`, `ComparePublicRevisions` für die öffentliche History.
 - `ProposeChange` eines Moderators ruft intern dieselbe Regel wie `ApproveRevision`. Die Regel steht an einer Stelle.
 - Die öffentlichen Abfragen liegen im Slice `DiveSites` (`GetDiveSite`, `GetDiveSites`), nicht im Slice `Editorial`.
