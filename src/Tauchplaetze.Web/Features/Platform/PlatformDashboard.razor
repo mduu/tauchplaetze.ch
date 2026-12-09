@@ -1,5 +1,5 @@
-@page "/platform"
-@layout PlatformLayout
+@page "/admin/plattform"
+@layout AdminLayout
 @attribute [Authorize(Roles = Roles.Admin)]
 @inherits AdminPage
 @using Microsoft.AspNetCore.Authorization
@@ -27,14 +27,14 @@
             <MudText Typo="Typo.overline">@L["Nav_Accounts"]</MudText>
             <MudText Typo="Typo.h4">@accounts</MudText>
             <MudText Typo="Typo.body2">@L["Platform_BlockedCount", blocked]</MudText>
-            <MudLink Href="/platform/konten">@L["Nav_Accounts"] →</MudLink>
+            <MudLink Href="/admin/plattform/konten">@L["Nav_Accounts"] →</MudLink>
         </MudPaper>
     </MudItem>
     <MudItem xs="12" sm="6" md="3">
         <MudPaper Class="pa-4" Outlined="true">
             <MudText Typo="Typo.overline">@L["Dashboard_Pending"]</MudText>
             <MudText Typo="Typo.h4" Color="@(pending > 0 ? Color.Secondary : Color.Default)">@pending</MudText>
-            <MudLink Href="/admin/vorschlaege" Target="_top">@L["Nav_Moderation"] →</MudLink>
+            <MudLink Href="/admin/vorschlaege">@L["Nav_Moderation"] →</MudLink>
         </MudPaper>
     </MudItem>
     <MudItem xs="12" sm="6" md="3">
@@ -49,7 +49,7 @@
                 <MudText Typo="Typo.h6">@L[$"RunStatus_{lastRun.Status}"]</MudText>
                 <MudText Typo="Typo.body2">@SwissClock.DateTime(lastRun.StartedAt)</MudText>
             }
-            <MudLink Href="/platform/prognose">@L["Nav_Forecast"] →</MudLink>
+            <MudLink Href="/admin/plattform/prognose">@L["Nav_Forecast"] →</MudLink>
         </MudPaper>
     </MudItem>
     <MudItem xs="12" sm="6" md="3">
@@ -57,7 +57,7 @@
             <MudText Typo="Typo.overline">@L["Platform_DeadLetters"]</MudText>
             <MudText Typo="Typo.h4" Color="@(deadLetters > 0 ? Color.Secondary : Color.Default)">@deadLetters</MudText>
             <MudText Typo="Typo.body2">@L["Platform_Waiting"]: @waiting</MudText>
-            <MudLink Href="/platform/queues">@L["Platform_Queues_Title"] →</MudLink>
+            <MudLink Href="/admin/plattform/queues">@L["Platform_Queues_Title"] →</MudLink>
         </MudPaper>
     </MudItem>
     <MudItem xs="12" sm="6" md="3">
@@ -65,7 +65,7 @@
             <MudText Typo="Typo.overline">@L["Nav_Jobs"]</MudText>
             <MudText Typo="Typo.h4" Color="@(jobsFailed > 0 ? Color.Error : Color.Default)">@jobsFailed</MudText>
             <MudText Typo="Typo.body2">@L["Dashboard_JobsDetail", jobsRunning]</MudText>
-            <MudLink Href="/platform/jobs">@L["Nav_Jobs"] →</MudLink>
+            <MudLink Href="/admin/plattform/jobs">@L["Nav_Jobs"] →</MudLink>
         </MudPaper>
     </MudItem>
 </MudGrid>

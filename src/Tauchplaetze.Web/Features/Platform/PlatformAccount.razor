@@ -1,5 +1,5 @@
-@page "/platform/konten/{Id}"
-@layout PlatformLayout
+@page "/admin/plattform/konten/{Id}"
+@layout AdminLayout
 @attribute [Authorize(Roles = Roles.Admin)]
 @inherits AdminPage
 @using Microsoft.AspNetCore.Authorization
@@ -13,7 +13,7 @@
 @inject TimeProvider Time
 @inject NavigationManager Navigation
 
-<MudLink Href="/platform/konten" Class="d-inline-block mb-3">@L["Account_Back"]</MudLink>
+<MudLink Href="/admin/plattform/konten" Class="d-inline-block mb-3">@L["Account_Back"]</MudLink>
 
 @if (account is null && loading)
 {
@@ -163,7 +163,7 @@ else
         busy = false;
         if (result.Succeeded)
         {
-            Navigation.NavigateTo("/platform/konten");
+            Navigation.NavigateTo("/admin/plattform/konten");
             return;
         }
 

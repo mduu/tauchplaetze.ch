@@ -42,5 +42,5 @@ public record ImportContentResult(
     public static ImportContentResult Fail(ContentError error) => new(error);
 }
 
-/// <summary>Was in dieser Umgebung möglich ist, für die Seite `/platform/inhalt`. <see cref="SourceHost"/> nur mit einer Quelle über HTTPS.</summary>
+/// <summary>Was in dieser Umgebung möglich ist, für die Seite `/admin/plattform/inhalt`. <see cref="SourceHost"/> nur mit einer Quelle über HTTPS.</summary>
 public record ContentSyncStatus(bool ImportEnabled, bool ExportKeyConfigured, string? SourceHost, long MaxPackageBytes);

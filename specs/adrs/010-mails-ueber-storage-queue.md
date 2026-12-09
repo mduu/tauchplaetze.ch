@@ -69,3 +69,7 @@ Wir entscheiden uns für **Azure Storage Queues** im bestehenden Storage Account
 ## Nachtrag 20.10.2026 (Security-Review)
 
 «Passwort vergessen» sendet über die Queue statt sofort. Nur eine bekannte Adresse löst eine Mail aus. Ein sofortiger Versand würde die Antwort um die Zeit des SMTP-Versands verlängern, und das verriete, dass es das Konto gibt. Die Queue liefert in 5–30 s. Der Link «neues Passwort» aus der Plattform (Admin) und die Registrierung senden weiter sofort.
+
+## Nachtrag 09.12.2026
+
+Die Seite der Mail-Queue liegt neu auf `/admin/plattform/queues`. `/platform/queues` leitet dorthin weiter.

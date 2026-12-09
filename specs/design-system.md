@@ -97,7 +97,7 @@ Das Logo ist ein Kartenpin, zur Hälfte mit Wasser gefüllt. Im Wasser steigen d
 
 | Datei | Verwendung |
 |---|---|
-| `assets/logo/logo.svg` | Logo ohne Text. Kopie in `wwwroot/img/logo.svg`: im Kopf der Seite neben der Wortmarke (64 px, auf dem Handy 37 px) und im Kopf von Plattform und Moderation (32 px). |
+| `assets/logo/logo.svg` | Logo ohne Text. Kopie in `wwwroot/img/logo.svg`: im Kopf der Seite neben der Wortmarke (64 px, auf dem Handy 37 px) und im Kopf des Admin-Bereichs (32 px). |
 | `assets/logo/favicon.svg` | Vereinfachte Form für kleine Grössen: kräftigerer Rand, zwei grössere Blasen. Kopie in `wwwroot/icons/favicon.svg`. |
 
 Aus den Quellen erzeugte Rasterbilder in `wwwroot`:
@@ -170,7 +170,7 @@ Layout: Raster mit `repeat(auto-fit, minmax(min(100%, 440px), 1fr))` für zweisp
 | `BuddyCallout` (`.callout`, alle Hinweisboxen: «Kennst du diesen Platz?», «Über» › Prognose, offener Vorschlag, Plätze in der Nähe) | Fläche `--color-surface`, Rahmen 2 px in `--color-signal`, Text `--color-text-body`, Titel in `--color-signal`, Links fett und unterstrichen in `--color-primary`. Keine orange Fläche: Sie blendete und wurde übersehen (Marc, 19.10.2026). Kontrast Text 13:1, Titel 8:1 (WCAG AA) |
 | `DataSourceFooter` | Quellen, Sicherheitshinweis, Notfallnummern |
 | `SiteTextBlock` | Redaktioneller Text: Titel im Stil von `.tile-label` (Mono 12 px, Grossbuchstaben, `--color-primary`; Gefahren in `--color-signal`), optional Hinweis klein und kursiv in `--color-text-subtle` («Dieser Text ist nur auf Deutsch verfügbar.» bzw. «Automatisch übersetzt.»), Text bis 72 Zeichen breit, 17 px, Zeilenhöhe 1.6. Alle Texte mit einfachem Markdown (`SiteTextMarkup`): Absätze, Zeilenumbrüche, Zwischentitel mit «# » bis «### » (als `h4` bis `h6`, 1.1em bis 0.9em, kleiner als die Seitentitel), Listen mit «- » oder «* », Nummerierungen mit «1. », Fett mit `**`, Kursiv mit `*` oder `_`. Alles andere bleibt Text, HTML wird escaped. |
-| `ReconnectModal` | Dialog bei Verbindungsverlust der interaktiven Seiten (Bearbeiten-Modus, Moderation, Plattform), statt der Standardanzeige von Blazor. Fläche `--color-surface-raised`, Rahmen `--color-border`, Radius `--radius-card`, Hintergrund abgedunkelt. Label «Verbindung» (Mono, Grossbuchstaben) in `--color-primary`, bei Abbruch in `--color-signal`. Titel in Bricolage Grotesque, Text in IBM Plex Sans. Während des Verbindens steigen drei Luftblasen in `--color-bubble`. Aktionen als `.button`. Esc schliesst den Dialog nicht. |
+| `ReconnectModal` | Dialog bei Verbindungsverlust der interaktiven Seiten (Bearbeiten-Modus, Admin-Bereich), statt der Standardanzeige von Blazor. Fläche `--color-surface-raised`, Rahmen `--color-border`, Radius `--radius-card`, Hintergrund abgedunkelt. Label «Verbindung» (Mono, Grossbuchstaben) in `--color-primary`, bei Abbruch in `--color-signal`. Titel in Bricolage Grotesque, Text in IBM Plex Sans. Während des Verbindens steigen drei Luftblasen in `--color-bubble`. Aktionen als `.button`. Esc schliesst den Dialog nicht. |
 | `PhotoPlaceholder` | gestrichelter Rahmen mit Beschreibung, bis echte Fotos da sind |
 
 ## Diagramme
@@ -243,7 +243,7 @@ Bausteine in `Components/Forms`, nur Tokens, kein MudBlazor:
 
 ## Admin (MudBlazor)
 
-Moderation (`/admin`, Seitenleiste) und Plattform (`/platform`, Navigation oben, Kopf mit Strich in `--color-signal`) nutzen dasselbe Theme.
+Der Admin-Bereich (`/admin`, mit der Plattform unter `/admin/plattform`) hat ein Layout mit Seitenleiste und ein Theme.
 
 
 Das MudBlazor-Theme übernimmt dieselben Tokens: `Background` = `--color-bg`, `Surface` = `--color-surface`, `Primary` = `--color-primary`, `Secondary` = `--color-signal`, `TextPrimary` = `--color-text`. Dark Mode fest eingestellt.

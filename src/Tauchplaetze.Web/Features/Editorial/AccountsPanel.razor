@@ -32,7 +32,7 @@
         <MudTd DataLabel="@L["Column_Name"]">
             @if (IsAdmin)
             {
-                <MudLink Href="@($"/platform/konten/{context.UserId}")" data-account-link>@context.DisplayName</MudLink>
+                <MudLink Href="@($"/admin/plattform/konten/{context.UserId}")" data-account-link>@context.DisplayName</MudLink>
             }
             else
             {

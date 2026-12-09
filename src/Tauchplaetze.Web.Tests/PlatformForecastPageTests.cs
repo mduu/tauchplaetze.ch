@@ -33,7 +33,7 @@ public class PlatformForecastPageTests : IClassFixture<WebApp>
         await SignIn(browser);
 
         // Act
-        var text = VisibleText.Of(await browser.GetStringAsync("/platform/prognose", TestContext.Current.CancellationToken));
+        var text = VisibleText.Of(await browser.GetStringAsync("/admin/plattform/prognose", TestContext.Current.CancellationToken));
 
         // Assert
         Assert.Contains("40 von 318 Plätzen, 120 Calls bisher", text);
@@ -52,7 +52,7 @@ public class PlatformForecastPageTests : IClassFixture<WebApp>
         await SignIn(browser);
 
         // Act
-        var html = await browser.GetStringAsync("/platform/prognose", TestContext.Current.CancellationToken);
+        var html = await browser.GetStringAsync("/admin/plattform/prognose", TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Contains("data-no-data", html);

@@ -72,7 +72,7 @@ Die Features sind nach Phasen gruppiert. Die Phasen stehen in `roadmap.md`. Der 
 
 - **Füllstationen (Slice `DiveShops`):** Tauchshops und Füllstationen. Die Platzseite zeigt die nächste Füllstation nach Distanz. Kostenlos, ohne Hervorhebung. Verwaltung im CMS.
 - **Buddy-Gruppen (Slice `BuddyGroups`):** WhatsApp-Gruppen pro Region verwalten und auf Platz- und Gewässerseiten verlinken.
-- **Registrierung für alle (gebaut):** Selbstregistrierung für Mitwirkende mit Bestätigung der E-Mail. Admins ernennen Moderatoren (`/platform/konten`). Mails bei Freigabe oder Ablehnung. In Prod ist die Registrierung noch zu (`Accounts:RegistrationOpen`).
+- **Registrierung für alle (gebaut):** Selbstregistrierung für Mitwirkende mit Bestätigung der E-Mail. Admins ernennen Moderatoren (`/admin/plattform/konten`). Mails bei Freigabe oder Ablehnung. In Prod ist die Registrierung noch zu (`Accounts:RegistrationOpen`).
 - **Videos:** Links auf YouTube-Videos pro Platz, eingebettet auf der Platzseite.
 
 ### Einträge des SUSV – Slice `Susv` (geplant, Entscheid Marc 24.11.2026)

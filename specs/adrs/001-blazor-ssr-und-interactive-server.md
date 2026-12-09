@@ -76,3 +76,7 @@ Seit ADR-008 arbeiten auch Mitwirkende im CMS (Interactive Server). Es bleiben w
 ## Nachtrag 19.10.2026
 
 Mitwirkende bearbeiten einen Platz im Bearbeiten-Modus der Website (`/{lang}/tauchplaetze/{slug}/bearbeiten`). Diese eine Seite ist Interactive Server, aber im Layout der Website und ohne MudBlazor. Sie liegt hinter der Anmeldung: Besucher bekommen weiter keine Verbindung. Die Regel «kein Interactive Server auf öffentlichen Seiten» gilt für alle Seiten ohne Anmeldung. Moderation (`/admin`) und Plattform (`/platform`) bleiben Interactive Server mit MudBlazor.
+
+## Nachtrag 09.12.2026
+
+Die Plattform ist Teil des Admin-Bereichs: Die Seiten liegen unter `/admin/plattform`, im Layout der Moderation (Entscheid Marc). `/platform` leitet dorthin weiter.

@@ -16,7 +16,7 @@
         }
         @if (context.User.IsInRole(Roles.Admin))
         {
-            <li><a href="/platform" data-enhance-nav="false">@Admin["Nav_Platform"]</a></li>
+            <li><a href="/admin/plattform" data-enhance-nav="false">@Admin["Nav_Platform"]</a></li>
         }
         <li>
             <form method="post" action="@AccountPaths.SignOut(Language)">

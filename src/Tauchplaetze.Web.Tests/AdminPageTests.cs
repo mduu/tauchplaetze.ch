@@ -141,10 +141,13 @@ public class AdminPageTests : IClassFixture<WebApp>
     }
 
     [Theory]
-    [InlineData("/platform")]
-    [InlineData("/platform/konten")]
-    [InlineData("/platform/prognose")]
-    [InlineData("/platform/queues")]
+    [InlineData("/admin/plattform")]
+    [InlineData("/admin/plattform/konten")]
+    [InlineData("/admin/plattform/konten/spam-1")]
+    [InlineData("/admin/plattform/prognose")]
+    [InlineData("/admin/plattform/jobs")]
+    [InlineData("/admin/plattform/queues")]
+    [InlineData("/admin/plattform/inhalt")]
     public async Task Die_Plattform_ist_nur_fuer_Admins_auch_nicht_fuer_die_Moderation(string path)
     {
         // Arrange
@@ -160,8 +163,33 @@ public class AdminPageTests : IClassFixture<WebApp>
     }
 
     [Theory]
+    [InlineData(Roles.Moderator, false)]
+    [InlineData(Roles.Admin, true)]
+    public async Task Die_Gruppe_Plattform_im_Menue_sehen_nur_Admins(string role, bool visible)
+    {
+        // Arrange
+        app.SignIn.Answer = _ => new SignInOutcome(SignInStatus.Succeeded, new SignedInAccount("staff-1", "Lucie", "de", [role]));
+        using var browser = app.Browser();
+        await SignIn(browser);
+
+        // Act
+        var html = await browser.GetStringAsync("/admin", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(visible, html.Contains("href=\"/admin/plattform/prognose\""));
+        Assert.Equal(!visible, html.Contains("href=\"/admin/konten\""));
+    }
+
+    [Theory]
     [InlineData("/admin/meine-vorschlaege", "/fr/account/proposals", HttpStatusCode.Redirect)]
-    [InlineData("/admin/prognose", "/platform/prognose", HttpStatusCode.MovedPermanently)]
+    [InlineData("/admin/prognose", "/admin/plattform/prognose", HttpStatusCode.MovedPermanently)]
+    [InlineData("/platform", "/admin/plattform", HttpStatusCode.MovedPermanently)]
+    [InlineData("/platform/konten", "/admin/plattform/konten", HttpStatusCode.MovedPermanently)]
+    [InlineData("/platform/konten/spam-1", "/admin/plattform/konten/spam-1", HttpStatusCode.MovedPermanently)]
+    [InlineData("/platform/prognose", "/admin/plattform/prognose", HttpStatusCode.MovedPermanently)]
+    [InlineData("/platform/jobs", "/admin/plattform/jobs", HttpStatusCode.MovedPermanently)]
+    [InlineData("/platform/queues", "/admin/plattform/queues", HttpStatusCode.MovedPermanently)]
+    [InlineData("/platform/inhalt", "/admin/plattform/inhalt", HttpStatusCode.MovedPermanently)]
     public async Task Alte_Adressen_aus_dem_CMS_leiten_auf_den_neuen_Ort(string old, string expected, HttpStatusCode status)
     {
         // Arrange
@@ -215,11 +243,11 @@ public class AdminPageTests : IClassFixture<WebApp>
         using var browser = app.Browser();
         await SignIn(browser);
         app.MailQueue.Answer = query => query.AdminId == "admin-1" ? new MailQueueStatus(3, 1, []) : null;
-        var withStatus = await browser.GetStringAsync("/platform/queues", TestContext.Current.CancellationToken);
+        var withStatus = await browser.GetStringAsync("/admin/plattform/queues", TestContext.Current.CancellationToken);
         app.MailQueue.Answer = _ => null;
 
         // Act
-        var withoutStatus = await browser.GetStringAsync("/platform/queues", TestContext.Current.CancellationToken);
+        var withoutStatus = await browser.GetStringAsync("/admin/plattform/queues", TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Matches("data-count=\"waiting\"[^>]*>3<", withStatus);
@@ -237,11 +265,11 @@ public class AdminPageTests : IClassFixture<WebApp>
         await SignIn(contributor);
 
         // Act
-        using var withoutSignIn = await anonymous.GetAsync("/platform/queues", TestContext.Current.CancellationToken);
-        using var asContributor = await contributor.GetAsync("/platform/queues", TestContext.Current.CancellationToken);
+        using var withoutSignIn = await anonymous.GetAsync("/admin/plattform/queues", TestContext.Current.CancellationToken);
+        using var asContributor = await contributor.GetAsync("/admin/plattform/queues", TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.StartsWith("/de/account/sign-in?returnUrl=%2Fplatform%2Fqueues", withoutSignIn.Headers.Location?.OriginalString);
+        Assert.StartsWith("/de/account/sign-in?returnUrl=%2Fadmin%2Fplattform%2Fqueues", withoutSignIn.Headers.Location?.OriginalString);
         Assert.Equal(HttpStatusCode.Forbidden, asContributor.StatusCode);
     }
 

@@ -1,12 +1,11 @@
 # Redaktion (CMS)
 
-Es gibt drei Bereiche (Entscheid Marc, 19.10.2026: «reine Admin-Features auf /platform», wie Feldnah und Bau-Ticker):
+Es gibt zwei Bereiche: die Website und den Admin-Bereich `/admin`. Die Plattform ist eine Gruppe im Admin-Bereich, nur für Admins (Entscheid Marc, 09.12.2026; vorher ein eigener Bereich `/platform`, Entscheid 19.10.2026).
 
 | Bereich | Wer | Darstellung |
 |---|---|---|
 | **Website** mit Bearbeiten-Modus (`/{lang}/tauchplaetze/{slug}/bearbeiten`), «Neuen Platz vorschlagen» (`/{lang}/tauchplaetze/neu`) und «Meine Vorschläge» im Profil | alle Angemeldeten | Layout und Design der Website. Nur diese zwei Seiten sind interaktiv (ADR-001, Nachtrag 19.10.2026). |
-| **Moderation** `/admin` | Moderatoren und Admins | MudBlazor, Seitenleiste |
-| **Plattform** `/platform` | nur Admins | MudBlazor, Navigation oben, Kopf mit orangem Strich. Bis 760 px Breite zweizeilig: Marke und Links rechts oben, die Navigation darunter über die ganze Breite und seitlich scrollbar; der Kopf scrollt mit. Tabellen werden auf dem Handy zu Karten (Entscheid Marc, 30.11.2026) |
+| **Admin-Bereich** `/admin` mit Moderation und Plattform (`/admin/plattform`) | Moderation: Moderatoren und Admins. Plattform: nur Admins | MudBlazor, ein Layout mit Seitenleiste. Die Plattform ist dort eine eigene Gruppe, offen und nur für Admins sichtbar. Tabellen werden auf dem Handy zu Karten (Entscheid Marc, 30.11.2026) |
 
 Mitwirkende sehen die Moderation nicht (403). Sie bearbeiten und schlagen Plätze nur auf der Website vor. Auch die Versionen eines Platzes im CMS (`/admin/plaetze/{id}/versionen`) sind nur für die Moderation. «Meine Vorschläge» verlinkt auf die öffentliche History des Platzes. Der Editor im CMS bleibt der Moderation, zum Beispiel für die Felder «nur Moderation». Hinweise bearbeiten alle im Bearbeiten-Modus der Website (`ux.md`).
 
@@ -21,15 +20,18 @@ Mitwirkende sehen die Moderation nicht (403). Sie bearbeiten und schlagen Plätz
 | `/admin/plaetze/{id}` | Bearbeiten in Tabs: Grunddaten (mit «Auch bekannt als», Namen mit Komma getrennt), Bewertungen, Texte pro Sprache, Einstiege und Orte, Fotos (Hochladen, Abschnitt, Reihenfolge, Titelbild), Skizze (Editor auf der Karte, `dive-site.md`, «Tauchskizze»), Hinweise (Art, Zeitraum mit «jedes Jahr», Text pro Sprache), nur Moderation (Slug, Prognose aus, Satellitenpunkt, BAFU-Station, Schwellen des Abflusses) | Moderatoren, Admins |
 | `/admin/plaetze/{id}/versionen` | Versionen mit Vergleich zum Vorgänger, Wiederherstellen | Moderatoren und Admins (Security-Review 20.10.2026: zeigte Mitwirkenden Namen ohne Einwilligung, Begründungen und fremde Vorschläge). Der Core liefert ohne Recht nichts. |
 | `/admin/vorschlaege` | offene Vorschläge mit Vergleich zur Basis, Freigeben, Ablehnen mit Begründung | Moderatoren, Admins |
-| `/admin/konten` | Konten sperren (ohne E-Mail-Adressen und Rollen) | Moderatoren; Admins nutzen `/platform/konten` |
-| `/platform` | Übersicht: Konten (davon gesperrt), offene Vorschläge, letzter Prognose-Lauf, Mail-Queue, Jobs mit Fehler | Admins |
-| `/platform/konten` | Konten, Rollen, Sperre, E-Mail-Adressen | Admins |
-| `/platform/konten/{id}` | Ein Konto im Detail (siehe «Konten auf der Plattform») | Admins |
-| `/platform/prognose` | Prognose-Läufe mit Fehlern, «Lauf jetzt starten», «Vergangenheit neu rechnen» | Admins |
-| `/platform/jobs` | Alle Jobs mit Zeitplan, Zustand, letztem Lauf, Ergebnis, nächstem Lauf und offener Arbeit (siehe «Jobs»). Bei Instagram der Knopf «Jetzt posten» | Admins |
-| `/platform/queues` | Mail-Queue mit Dead-Letter | Admins |
+| `/admin/konten` | Konten sperren (ohne E-Mail-Adressen und Rollen) | Moderatoren; Admins nutzen `/admin/plattform/konten` |
+| `/admin/plattform` | Übersicht: Konten (davon gesperrt), offene Vorschläge, letzter Prognose-Lauf, Mail-Queue, Jobs mit Fehler | Admins |
+| `/admin/plattform/konten` | Konten, Rollen, Sperre, E-Mail-Adressen | Admins |
+| `/admin/plattform/konten/{id}` | Ein Konto im Detail (siehe «Konten auf der Plattform») | Admins |
+| `/admin/plattform/prognose` | Prognose-Läufe mit Fehlern, «Lauf jetzt starten», «Vergangenheit neu rechnen» | Admins |
+| `/admin/plattform/jobs` | Alle Jobs mit Zeitplan, Zustand, letztem Lauf, Ergebnis, nächstem Lauf und offener Arbeit (siehe «Jobs»). Bei Instagram der Knopf «Jetzt posten» | Admins |
+| `/admin/plattform/queues` | Mail-Queue mit Dead-Letter | Admins |
+| `/admin/plattform/inhalt` | Inhalt von Prod nach lokal (siehe «Inhalt») | Admins |
 
-Alte Adressen leiten weiter: `/admin/prognose` → `/platform/prognose` (301), `/admin/meine-vorschlaege` → `/{lang}/account/proposals` (302, die Sprache hängt vom Profil ab). Links zwischen Website, Moderation und Plattform laden die ganze Seite, weil die Bereiche verschiedene Render-Modi und Skripte haben.
+Die Seitenleiste zeigt «Konten» einmal: Moderatoren ohne Admin-Rolle führt sie auf `/admin/konten`, Admins in der Gruppe «Plattform» auf `/admin/plattform/konten`.
+
+Alte Adressen leiten weiter: `/admin/prognose` → `/admin/plattform/prognose` (301), `/platform` und jede Seite darunter → derselbe Pfad unter `/admin/plattform` (301), `/admin/meine-vorschlaege` → `/{lang}/account/proposals` (302, die Sprache hängt vom Profil ab). Die Endpoints `/platform/inhalt/export` und `/api/platform/content-export` bleiben, wo sie sind (ADR-011, Skripte). Links zwischen Website und Admin-Bereich laden die ganze Seite, weil die Bereiche verschiedene Render-Modi und Skripte haben.
 
 Ohne Anmeldung führt `/admin` zur Anmeldung. Fehlt die Rolle, antwortet der Server mit 403.
 
@@ -120,7 +122,7 @@ Namen in einer öffentlichen History sind Personendaten (nDSG). Darum gilt **Dat
 
 ### Konten auf der Plattform
 
-Die Kontenliste verlinkt jedes Konto auf `/platform/konten/{id}` (nur Admins, Query `GetAccountDetails`, sonst «gibt es nicht oder keine Berechtigung»).
+Die Kontenliste verlinkt jedes Konto auf `/admin/plattform/konten/{id}` (nur Admins, Query `GetAccountDetails`, sonst «gibt es nicht oder keine Berechtigung»).
 
 - **Angaben:** E-Mail und ob bestätigt, Sprache, Name öffentlich, registriert am, letzte Anmeldung (bei alten Konten «unbekannt» bzw. «noch nie»), Anmeldemethoden (Passwort ja/nein, externe Logins aus Identity, Passkeys später), Fehlversuche und Lockout von Identity, Sperre mit Datum und Person, Beiträge (Versionen, davon offen, Fotos).
 - **Rollen:** Schalter pro Rolle (`SetRole`). Die eigene Rolle Admin ist gesperrt.
@@ -282,7 +284,7 @@ Die Moderation bestätigt jeden Eintrag des SUSV einmal: Plätze, bei einer Eins
 
 ### Plattform (Admin)
 
-- `/platform/queues`, nur Admin, Navigation der Plattform.
+- `/admin/plattform/queues`, nur Admin, Gruppe «Plattform» in der Seitenleiste.
 - Zähler: Mails in der Queue, Mails in der Dead-Letter-Queue (ungefähr).
 - Liste der Dead-Letter-Mails (höchstens 32, nur diese einzeln bearbeitbar): Betreff, Empfänger, Antwort-Adresse (Reply-To), Vorlage, Versuche, letzter Fehler, Zeit, Mail-Id und der Inhalt als Text. So können Admins eine Kontaktnachricht von Hand beantworten. «Erneut senden» schickt eine Kontaktnachricht an die heutige Adresse aus `Operator:Email`. Unlesbare Nachrichten erscheinen als «Unlesbare Nachricht». Dead-Letter-Mails löscht Azure nach 30 Tagen (Datenschutz).
 - Hinweis: Konto-Mails tragen Links mit Ablauf. Erneut gesendet, können sie ungültig sein.
@@ -292,7 +294,7 @@ Die Moderation bestätigt jeden Eintrag des SUSV einmal: Plätze, bei einer Eins
 
 ### Jobs (Admin)
 
-- `/platform/jobs`, nur Admin, Navigation der Plattform (Entscheid Marc, 30.11.2026).
+- `/admin/plattform/jobs`, nur Admin, Gruppe «Plattform» in der Seitenleiste (Entscheid Marc, 30.11.2026).
 - «Jetzt posten» beim Job Instagram (nur wenn eingeschaltet) startet denselben Lauf wie ein Termin im Hintergrund. Vor 18:00 postet er Story und Ausblick, ab 18:00 den nächsten Echolot-Post (Story 010). Läuft schon einer, startet kein zweiter. Was heute schon reserviert ist, sendet auch der Knopf nicht noch einmal.
 - Eine Zeile pro Job: Name mit Zeitplan («alle 5 min», «täglich 04:30», «laufend», «bei Bedarf»), Zustand (läuft seit, ok, teilweise, Fehler, übersprungen wegen Lock, aus, nichts zu tun, noch kein Lauf; fand eine Prüfung nach einem Fehler nichts zu tun, gilt der Job als «nichts zu tun» und nicht mehr als Fehler), letzter Lauf mit Dauer und Zahl der Läufe und Fehler in 24 h, Ergebnis (Zähler wie «5 gerechnet · 2 mit Raster» oder der Fehlertext), nächster Lauf, offene Arbeit.
 - Offene Arbeit: 3D-Raster «offen von Plätzen an Seen», Mail-Versand «wartend», Dead-Letter-Prüfung die Dead Letters, Übersetzung SUSV die Queue im Speicher, laufende Prognose «Plätze fertig von».
@@ -303,7 +305,7 @@ Die Moderation bestätigt jeden Eintrag des SUSV einmal: Plätze, bei einer Eins
 
 ### Inhalt (Admin)
 
-- `/platform/inhalt`, nur Admin, Navigation der Plattform (ADR-011).
+- `/admin/plattform/inhalt`, nur Admin, Gruppe «Plattform» in der Seitenleiste (ADR-011). Der Download bleibt auf `/platform/inhalt/export`.
 - «Inhalt exportieren»: Download des Inhaltspakets als ZIP. Die Seite zeigt, ob der Abruf mit Schlüssel eingeschaltet ist.
 - «Inhalt übernehmen» nur mit `Content:ImportEnabled` (lokal): «Aus Prod übernehmen» (nur mit `Content:SourceBaseUri` und `Content:ExportKey`) oder ein ZIP hochladen.
 - Ergebnis: Gewässer neu, Plätze neu, aktualisiert, unverändert, übersprungen (unlesbar, ungültig, Slug belegt), Fotos neu, Fotos übersprungen.

@@ -29,8 +29,8 @@ Die Oberfläche beantwortet zuerst die Frage «Wo soll ich tauchen gehen?». Dan
 /{lang}/schifffahrt             Tauchen und Schifffahrt (Regeln der BSV)
 /{lang}/site/{slug}             kurzer Link auf einen Platz (Mails, CMS), 301 auf den Pfad der Sprache
 /{lang}/account/…               Konto: Profil, Meine Vorschläge, Meine Daten, Konto löschen (noindex)
-/admin/…                        Moderation (Moderatoren und Admins, ohne Sprachpräfix)
-/platform/…                     Plattform: Konten, Prognose, Mail-Queue (nur Admins, ohne Sprachpräfix)
+/admin/…                        Admin-Bereich: Moderation (Moderatoren und Admins, ohne Sprachpräfix)
+/admin/plattform/…              Plattform: Konten, Prognose, Jobs, Mail-Queue, Inhalt (nur Admins)
 ```
 
 Pfadsegmente pro Sprache: siehe `i18n.md`.
@@ -228,7 +228,7 @@ Use-Case: stöbern nach See («Was ist los an meinem See?»). Die Suche nach Eig
 ### Moderation (`/admin`)
 
 - Nur Moderatoren und Admins. Eigenes Layout mit Seitenleiste, gleiche dunkle Farbwelt (MudBlazor).
-- Navigation: Übersicht, Plätze, Vorschläge, für Moderatoren ohne Admin-Rolle «Konten» (sperren), dazu «Meine Vorschläge» (führt ins Profil der Website) und für Admins «Plattform».
+- Navigation: Übersicht, Plätze, Vorschläge, Meldungen, SUSV, für Moderatoren ohne Admin-Rolle «Konten» (sperren), dazu «Meine Vorschläge» (führt ins Profil der Website). Für Admins folgt die Gruppe «Plattform» (offen): Übersicht, Konten, Prognose, Jobs, Mail-Queue, Inhalt.
 - Platzliste mit Ausbaustufe als Badge. Schnellerfassung mit Karte.
 - Details in `cms.md`.
 
@@ -238,11 +238,10 @@ Use-Case: stöbern nach See («Was ist los an meinem See?»). Die Suche nach Eig
 - Pro Vorschlag: Platz (Link auf die Platzseite, wenn öffentlich), Nummer, Status, eingereicht und geprüft am, eigener Kommentar, bei Ablehnung die Begründung in `--color-signal`. Link «Vergleich» auf die Versionen.
 - «Zurückziehen» bei wartenden: ein Formular für die Liste, der Knopf trägt die Version.
 
-### Plattform (`/platform`)
+### Plattform (`/admin/plattform`)
 
-- Nur Admins. MudBlazor im selben Theme, aber Navigation oben (Übersicht, Konten, Prognose, Mail-Queue, Inhalt) und ein oranger Strich unter dem Kopf, damit der Bereich nicht mit der Moderation verwechselt wird. Links «Moderation» und «Zur Website».
-- Kopf von Plattform und Moderation: Logo wie auf der Website, daneben «tauchplaetze.ch · Plattform» bzw. «· Moderation».
-- Navigation: eine Zeile, vertikal zentriert, gleiche Abstände, kein Umbruch (auf schmalen Bildschirmen seitlich scrollbar). Der aktive Eintrag ist fett mit Unterstrich in `--color-signal`.
+- Nur Admins. Teil des Admin-Bereichs: dasselbe Layout wie die Moderation, eigene Gruppe «Plattform» in der Seitenleiste (Entscheid Marc, 09.12.2026).
+- Kopf des Admin-Bereichs: Logo wie auf der Website, daneben «tauchplaetze.ch · Redaktion».
 - Übersicht: vier Kacheln (Konten mit Zahl der gesperrten, offene Vorschläge, letzter Prognose-Lauf, Mail-Queue mit Dead-Letter).
 - Liefert der Core nichts (zum Beispiel ohne Recht), zeigt jede Seite eine Meldung statt eines Ladebalkens.
 - **Prognose:** Kacheln letzter Lauf (Status als farbiger Chip, Zeit, während des Laufs Fortschritt «40 von 318 Plätzen, 120 Calls bisher»), nächster Lauf nach Zeitplan, Bilanz der letzten 7 Tage (erfolgreich, Teilerfolg, fehlgeschlagen), mittlere Dauer. Darunter die Läufe als Tabelle (Start, Dauer, Status, Calls, Fehler), 20 pro Seite, Schalter «Nur Läufe mit Fehlern». Die Zahl der Fehler klappt die Gruppen auf («alplakes · 3 × Timeout»), jede Gruppe mit den betroffenen Keys und den vollständigen Meldungen. Läuft ein Lauf, lädt die Seite alle 5 s neu, sonst nicht.

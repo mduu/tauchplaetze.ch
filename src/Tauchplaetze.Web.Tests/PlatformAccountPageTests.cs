@@ -30,7 +30,7 @@ public class PlatformAccountPageTests : IClassFixture<WebApp>
         await SignIn(browser);
 
         // Act
-        var text = VisibleText.Of(await browser.GetStringAsync("/platform/konten/spam-1", TestContext.Current.CancellationToken));
+        var text = VisibleText.Of(await browser.GetStringAsync("/admin/plattform/konten/spam-1", TestContext.Current.CancellationToken));
 
         // Assert
         Assert.Contains("Registriert 18.10.2026 16:05", text);
@@ -50,7 +50,7 @@ public class PlatformAccountPageTests : IClassFixture<WebApp>
         await SignIn(browser);
 
         // Act
-        var html = await browser.GetStringAsync("/platform/konten/unbekannt", TestContext.Current.CancellationToken);
+        var html = await browser.GetStringAsync("/admin/plattform/konten/unbekannt", TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Contains("data-no-data", html);
@@ -66,10 +66,10 @@ public class PlatformAccountPageTests : IClassFixture<WebApp>
         await SignIn(browser);
 
         // Act
-        var html = await browser.GetStringAsync("/platform/konten", TestContext.Current.CancellationToken);
+        var html = await browser.GetStringAsync("/admin/plattform/konten", TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Contains("href=\"/platform/konten/spam-1\"", html);
+        Assert.Contains("href=\"/admin/plattform/konten/spam-1\"", html);
     }
 
     private static async Task SignIn(HttpClient browser)

@@ -75,3 +75,7 @@ Wir entscheiden uns für ein **Inhaltspaket (ZIP)**, das Prod exportiert und lok
 
 - ADR-008 (Versionen), ADR-009 (Fotos)
 - `cms.md`, «Inhalt (Admin)»; `infrastructure.md`, «Umgebungen»; `datastructure.md`, «Inhaltspaket»
+
+## Nachtrag 09.12.2026
+
+Die Seite liegt neu auf `/admin/plattform/inhalt`. Die Endpoints `/platform/inhalt/export` und `/api/platform/content-export` bleiben unverändert.

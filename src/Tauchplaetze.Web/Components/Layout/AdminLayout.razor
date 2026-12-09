@@ -48,7 +48,14 @@
             </AuthorizeView>
             <MudNavLink Href="@AccountPaths.Proposals(Language)" Target="_top" Icon="@Icons.Material.Outlined.Inbox">@L["Nav_MyProposals"]</MudNavLink>
             <AuthorizeView Roles="@Roles.Admin">
-                <MudNavLink Href="/platform" Icon="@Icons.Material.Outlined.Tune">@L["Nav_Platform"]</MudNavLink>
+                <MudNavGroup Title="@L["Nav_Platform"]" Icon="@Icons.Material.Outlined.Tune" Expanded="true">
+                    <MudNavLink Href="/admin/plattform" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.SpaceDashboard">@L["Nav_Dashboard"]</MudNavLink>
+                    <MudNavLink Href="/admin/plattform/konten" Icon="@Icons.Material.Outlined.People">@L["Nav_Accounts"]</MudNavLink>
+                    <MudNavLink Href="/admin/plattform/prognose" Icon="@Icons.Material.Outlined.WbSunny">@L["Nav_Forecast"]</MudNavLink>
+                    <MudNavLink Href="/admin/plattform/jobs" Icon="@Icons.Material.Outlined.Schedule">@L["Nav_Jobs"]</MudNavLink>
+                    <MudNavLink Href="/admin/plattform/queues" Icon="@Icons.Material.Outlined.Mail">@L["Platform_Queues_Title"]</MudNavLink>
+                    <MudNavLink Href="/admin/plattform/inhalt" Icon="@Icons.Material.Outlined.CloudDownload">@L["Platform_Content_Title"]</MudNavLink>
+                </MudNavGroup>
             </AuthorizeView>
         </MudNavMenu>
     </MudDrawer>

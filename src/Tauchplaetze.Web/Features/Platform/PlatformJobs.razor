@@ -1,5 +1,5 @@
-@page "/platform/jobs"
-@layout PlatformLayout
+@page "/admin/plattform/jobs"
+@layout AdminLayout
 @attribute [Authorize(Roles = Roles.Admin)]
 @inherits AdminPage
 @implements IDisposable
@@ -175,8 +175,8 @@ else
     /// <remarks>Prognose und Mail-Queue haben eigene Seiten mit allen Läufen bzw. den Dead Letters.</remarks>
     private static string? DetailPage(JobName job) => job switch
     {
-        JobName.Forecast => "/platform/prognose",
-        JobName.MailQueue or JobName.DeadLetters => "/platform/queues",
+        JobName.Forecast => "/admin/plattform/prognose",
+        JobName.MailQueue or JobName.DeadLetters => "/admin/plattform/queues",
         _ => null,
     };
 

@@ -37,7 +37,7 @@ Ziel: Reaktion der Szene testen. Stand 22.10.2026: ✅ umgesetzt, 🟡 teilweise
 - ✅ Gewässer-Stammdaten schweizweit (Seed). Zuordnung zu Alplakes und BAFU-Stationen für die grossen Seen. SwissMetNet ist nicht angebunden (⏳), der Regen der letzten Tage kommt aus Open-Meteo.
 - ✅ Redaktion: Platz erfassen (Schnellerfassung mit Karte), bearbeiten, Revisionen, Medien-Upload mit Bildgrössen.
 - ✅ Öffentliche Seiten: Start «Wo tauchen?», Tauchplatzseite, Verzeichnis mit Karte, Gewässerseite, Über/Impressum/Datenschutz.
-- ✅ Prognose-Job mit Datenstufen (heute `rules-1.6`), Rohdaten in Blob Storage, Status auf `/platform/prognose`. Quellen: Alplakes, Open-Meteo, BAFU (ADR-007).
+- ✅ Prognose-Job mit Datenstufen (heute `rules-1.6`), Rohdaten in Blob Storage, Status auf `/admin/plattform/prognose`. Quellen: Alplakes, Open-Meteo, BAFU (ADR-007).
 - ✅ SEO-Grundlagen: Titel und Beschreibungen mit Daten des Tages, Canonical, `hreflang`, Open Graph, JSON-LD, `robots.txt` und Sitemap pro Sprache (`/sitemap.xml`), 24.10.2026.
 - ✅ Deploy auf Azure (Bicep, GitHub Actions mit what-if und Freigabe, Deploy aus dem Paket, Health Check wartet auf die neue Version). Domains `tauchplaetze.ch`, `www.tauchplaetze.ch`, `sichtweiten.ch` und `www.sichtweiten.ch` mit Zertifikat (21.10.2026). Mail über Hostpoint mit SPF, DKIM und DMARC. DNS bleibt bei Hostpoint, Cloudflare ist ein späterer Ausbau.
 - ⏳ **Inhalt:** Zürichsee und Zugersee vollständig (je 8 bis 12 Plätze auf Stufe 2 mit Fotos aus dem eigenen Archiv). Dazu der Rhein als erster Fluss. Alle weiteren bekannten Plätze als Stufe 0. Entscheid Marc, 17.10.2026: Marc taucht dort am meisten und kann die Prognose am besten beurteilen. Beide Seen haben ein 3D-Modell (Datenstufe 3).
@@ -70,7 +70,7 @@ Ziel: Reaktion der Szene testen. Stand 22.10.2026: ✅ umgesetzt, 🟡 teilweise
 - ✅ Kachel «Strömung» an Seen aus dem 3D-Modell (19.10.2026).
 - ✅ Kachel «Abfluss» an Flussplätzen mit Einordnung, Trend, 48 Stunden, 7 Tagesmitteln und BAFU-Vorhersage; Kachel «Wassertemperatur» am Fluss (19.–20.10.2026).
 - ✅ Regeln `rules-1.3` bis `rules-1.6`: Sicht begrenzt den Index, Zuflüsse nach Nähe zur Mündung, Strömungsabzug am Fluss, Sprungschicht erst ab 1 m Tiefe (20.–21.10.2026).
-- ✅ Index-Verlauf: Mini-Diagramme in den Kacheln, Verlauf im Kopf der Platzseite, «Jahr über Jahr» auf der Gewässerseite, Neuberechnung der Vergangenheit auf `/platform` (20.10.2026).
+- ✅ Index-Verlauf: Mini-Diagramme in den Kacheln, Verlauf im Kopf der Platzseite, «Jahr über Jahr» auf der Gewässerseite, Neuberechnung der Vergangenheit auf der Plattform (20.10.2026).
 - ✅ Startseite: höchstens 2 Plätze pro Gewässer, Distanz zum gewählten Ort, Bergsee-Notiz, gemerkter Ort, Standort auf Klick (20.10.2026).
 - ✅ Plattform: Konto-Detailseite (Bestätigen, Sperren, Löschen, letzte Anmeldung), Übersicht der Prognose-Läufe, Mail-Queue, Inhalt von Prod nach lokal (ADR-011).
 - ✅ Seite «Über» beschreibt alle Teilwerte des Index mit den Zahlen der aktuellen Regel.

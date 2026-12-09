@@ -1,6 +1,6 @@
 namespace Tauchplaetze.Core.Features.Mail;
 
-/// <summary>Stand der Mail-Queue für `/platform`. <see cref="Items"/>: höchstens 32 Dead-Letter-Mails (Grenze von Storage Queues).</summary>
+/// <summary>Stand der Mail-Queue für `/admin/plattform`. <see cref="Items"/>: höchstens 32 Dead-Letter-Mails (Grenze von Storage Queues).</summary>
 public record MailQueueStatus(int Waiting, int DeadLetters, IReadOnlyList<DeadLetterItem> Items);
 
 /// <summary>
