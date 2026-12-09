@@ -148,6 +148,7 @@ public class AdminPageTests : IClassFixture<WebApp>
     [InlineData("/admin/plattform/jobs")]
     [InlineData("/admin/plattform/queues")]
     [InlineData("/admin/plattform/inhalt")]
+    [InlineData("/admin/plattform/analyse")]
     public async Task Die_Plattform_ist_nur_fuer_Admins_auch_nicht_fuer_die_Moderation(string path)
     {
         // Arrange

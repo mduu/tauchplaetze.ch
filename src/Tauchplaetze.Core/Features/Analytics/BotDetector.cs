@@ -12,7 +12,7 @@ internal static class BotDetector
         "ChatGPT-User", "OAI-SearchBot", "GPTBot", "Claude-User", "Claude-SearchBot", "ClaudeBot", "PerplexityBot", "Perplexity-User", "CCBot",
         "facebookexternalhit", "meta-externalagent", "Bytespider", "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "PetalBot", "Amazonbot",
         "SeznamBot", "Qwantbot", "Twitterbot", "LinkedInBot", "Slackbot", "Discordbot", "TelegramBot", "WhatsApp",
-        "UptimeRobot", "Pingdom", "StatusCake", "Better Uptime", "Site24x7", "Uptime-Kuma", "AlwaysOn",
+        "UptimeRobot", "Pingdom", "StatusCake", "Better Uptime", "Site24x7", "Uptime-Kuma", "AlwaysOn", "ReadyForRequest",
     ];
 
     private static readonly string[] Generic = ["bot", "crawl", "spider", "slurp", "fetch", "http-client", "httpclient", "python", "curl", "wget", "headless", "scrapy", "java/", "go-http", "okhttp", "axios", "libwww", "monitor"];

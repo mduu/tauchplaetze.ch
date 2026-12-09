@@ -570,4 +570,55 @@
   <data name="Media_ChannelsAllowed" xml:space="preserve"><value>May also appear in the channels of tauchplaetze.ch (Instagram). Only with the consent of the person who took the photo.</value></data>
   <data name="JobCounter_posted" xml:space="preserve"><value>{0} posted</value></data>
   <data name="JobCounter_skipped" xml:space="preserve"><value>{0} without post (index too low)</value></data>
+  <data name="Nav_Analytics" xml:space="preserve"><value>Analytics</value></data>
+  <data name="Analytics_Lead" xml:space="preserve"><value>How the site is used: daily totals, without cookies and without raw data. Visitors are counted with a hash that changes every day. Over several days, the number is the sum of the days.</value></data>
+  <data name="Analytics_Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Analytics_Empty" xml:space="preserve"><value>No data in this period yet. Counting starts with the deployment.</value></data>
+  <data name="Analytics_Visitors" xml:space="preserve"><value>Visitors</value></data>
+  <data name="Analytics_PageViews" xml:space="preserve"><value>Page views</value></data>
+  <data name="Analytics_MobileShare" xml:space="preserve"><value>Mobile share</value></data>
+  <data name="Analytics_BotShare" xml:space="preserve"><value>Bot share</value></data>
+  <data name="Analytics_BotNotFound" xml:space="preserve"><value>Bots on unknown addresses</value></data>
+  <data name="Analytics_Trend" xml:space="preserve"><value>Trend</value></data>
+  <data name="Analytics_Sources" xml:space="preserve"><value>Sources</value></data>
+  <data name="Analytics_Devices" xml:space="preserve"><value>Devices</value></data>
+  <data name="Analytics_TopSites" xml:space="preserve"><value>Most visited sites</value></data>
+  <data name="Analytics_Pages" xml:space="preserve"><value>Other pages</value></data>
+  <data name="Analytics_Languages" xml:space="preserve"><value>Languages</value></data>
+  <data name="Analytics_Bots" xml:space="preserve"><value>Bots</value></data>
+  <data name="Analytics_NotFound" xml:space="preserve"><value>Not found (404)</value></data>
+  <data name="Analytics_NotFound_Lead" xml:space="preserve"><value>Only people, at most 200 addresses per day. Broken links show here.</value></data>
+  <data name="Analytics_None" xml:space="preserve"><value>No entries.</value></data>
+  <data name="Analytics_Column_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Analytics_Column_Visitors" xml:space="preserve"><value>Visitors</value></data>
+  <data name="Analytics_Column_Views" xml:space="preserve"><value>Views</value></data>
+  <data name="Analytics_Column_Hits" xml:space="preserve"><value>Requests</value></data>
+  <data name="Analytics_Column_Site" xml:space="preserve"><value>Site</value></data>
+  <data name="Analytics_Column_Path" xml:space="preserve"><value>Address</value></data>
+  <data name="Analytics_Source_direct" xml:space="preserve"><value>Direct</value></data>
+  <data name="Analytics_Source_google" xml:space="preserve"><value>Google</value></data>
+  <data name="Analytics_Source_bing" xml:space="preserve"><value>Bing</value></data>
+  <data name="Analytics_Source_duckduckgo" xml:space="preserve"><value>DuckDuckGo</value></data>
+  <data name="Analytics_Source_ecosia" xml:space="preserve"><value>Ecosia</value></data>
+  <data name="Analytics_Source_yahoo" xml:space="preserve"><value>Yahoo</value></data>
+  <data name="Analytics_Source_search" xml:space="preserve"><value>Other search</value></data>
+  <data name="Analytics_Source_instagram" xml:space="preserve"><value>Instagram</value></data>
+  <data name="Analytics_Source_facebook" xml:space="preserve"><value>Facebook</value></data>
+  <data name="Analytics_Source_other" xml:space="preserve"><value>Other</value></data>
+  <data name="Analytics_Bot_other" xml:space="preserve"><value>Other bots</value></data>
+  <data name="Analytics_Device_Mobile" xml:space="preserve"><value>Mobile</value></data>
+  <data name="Analytics_Device_Tablet" xml:space="preserve"><value>Tablet</value></data>
+  <data name="Analytics_Device_Desktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="Analytics_Page_Start" xml:space="preserve"><value>Start page</value></data>
+  <data name="Analytics_Page_Directory" xml:space="preserve"><value>Directory</value></data>
+  <data name="Analytics_Page_DiveSite" xml:space="preserve"><value>Dive site</value></data>
+  <data name="Analytics_Page_WaterBodies" xml:space="preserve"><value>Waters (overview)</value></data>
+  <data name="Analytics_Page_WaterBody" xml:space="preserve"><value>Water page</value></data>
+  <data name="Analytics_Page_Forecast" xml:space="preserve"><value>Forecast</value></data>
+  <data name="Analytics_Page_Echolot" xml:space="preserve"><value>Sonar</value></data>
+  <data name="Analytics_Page_About" xml:space="preserve"><value>About</value></data>
+  <data name="Analytics_Page_Partner" xml:space="preserve"><value>Partners</value></data>
+  <data name="Analytics_Page_Shipping" xml:space="preserve"><value>Shipping</value></data>
+  <data name="Analytics_Page_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Platform_Analytics_Detail" xml:space="preserve"><value>Visitors, sources and most visited sites, without cookies.</value></data>
 </root>

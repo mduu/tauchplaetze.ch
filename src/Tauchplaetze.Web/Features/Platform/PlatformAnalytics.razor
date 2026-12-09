@@ -1,0 +1,229 @@
+@page "/admin/plattform/analyse"
+@layout AdminLayout
+@attribute [Authorize(Roles = Roles.Admin)]
+@inherits AdminPage
+@using Microsoft.AspNetCore.Authorization
+@using Tauchplaetze.Core.Features.Accounts
+@using Tauchplaetze.Core.Features.Analytics
+@using Tauchplaetze.Core.Features.Analytics.Queries
+@using Tauchplaetze.Web.Features.Editorial
+
+<div class="d-flex align-center justify-space-between flex-wrap gap-2 mb-4">
+    <MudText Typo="Typo.h4">@L["Nav_Analytics"]</MudText>
+    <MudToggleGroup T="int" Value="days" ValueChanged="ChangeRange" Color="Color.Primary" Size="Size.Small" data-range>
+        @foreach (var range in Ranges)
+        {
+            <MudToggleItem Value="range" Text="@L["Analytics_Days", range]" />
+        }
+    </MudToggleGroup>
+</div>
+<MudText Typo="Typo.body2" Class="mb-4">@L["Analytics_Lead"]</MudText>
+
+@if (report is null && busy)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else if (report is null)
+{
+    <MudAlert Severity="Severity.Warning" data-no-data>@L["Platform_NoData"]</MudAlert>
+}
+else if (!report.HasData)
+{
+    <MudAlert Severity="Severity.Info" data-empty>@L["Analytics_Empty"]</MudAlert>
+}
+else
+{
+    <MudGrid Class="mb-4">
+        @Tile(L["Analytics_Visitors"], Number(report.Totals.Visitors), "visitors")
+        @Tile(L["Analytics_PageViews"], Number(report.Totals.PageViews), "page-views")
+        @Tile(L["Analytics_MobileShare"], Share(report.Totals.MobileShare), "mobile-share")
+        @Tile(L["Analytics_BotShare"], Share(report.Totals.BotShare), "bot-share")
+        @Tile(L["Analytics_BotNotFound"], Number(report.Totals.BotNotFound), "bot-not-found")
+    </MudGrid>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.h6">@L["Analytics_Trend"]</MudText>
+        <MudChart T="double" ChartType="ChartType.Line" ChartSeries="trend" ChartLabels="dayLabels" Width="100%" Height="280px" />
+    </MudPaper>
+
+    <MudGrid Class="mb-4">
+        <MudItem xs="12" md="6">
+            <MudPaper Outlined="true" Class="pa-4">
+                <MudText Typo="Typo.h6">@L["Analytics_Sources"]</MudText>
+                @Ranked(report.Sources, SourceName, L["Analytics_Column_Visitors"], "sources")
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <MudPaper Outlined="true" Class="pa-4">
+                <MudText Typo="Typo.h6">@L["Analytics_Devices"]</MudText>
+                @if (report.Devices.Count > 0)
+                {
+                    <MudChart T="double" ChartType="ChartType.Donut" ChartSeries="devices" ChartLabels="deviceLabels" Width="200px" Height="200px" />
+                }
+                @Ranked(report.Devices, name => L[$"Analytics_Device_{name}"], L["Analytics_Column_Visitors"], "devices")
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.h6">@L["Analytics_TopSites"]</MudText>
+        @if (report.TopSites.Count == 0)
+        {
+            <MudText Typo="Typo.body2">@L["Analytics_None"]</MudText>
+        }
+        else
+        {
+            <MudSimpleTable Dense="true" Elevation="0" data-top-sites>
+                <thead>
+                    <tr>
+                        <th>@L["Analytics_Column_Site"]</th>
+                        <th class="text-right">@L["Analytics_Column_Views"]</th>
+                        <th>@L["Analytics_Trend"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var site in report.TopSites)
+                    {
+                        <tr>
+                            <td><MudLink Href="@PublicRoutes.DiveSite(Language, site.Slug)" Target="_blank">@site.Name</MudLink></td>
+                            <td class="text-right">@Number(site.Views)</td>
+                            <td>
+                                <svg viewBox="0 0 100 20" width="120" height="24" preserveAspectRatio="none" aria-hidden="true">
+                                    <polyline points="@Sparkline(site.ViewsPerDay)" fill="none" stroke="var(--mud-palette-primary)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+                                </svg>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        }
+    </MudPaper>
+
+    <MudGrid Class="mb-4">
+        <MudItem xs="12" md="4">
+            <MudPaper Outlined="true" Class="pa-4">
+                <MudText Typo="Typo.h6">@L["Analytics_Pages"]</MudText>
+                @Ranked(report.Pages, name => L[$"Analytics_Page_{name}"], L["Analytics_Column_Views"], "pages")
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudPaper Outlined="true" Class="pa-4">
+                <MudText Typo="Typo.h6">@L["Analytics_Languages"]</MudText>
+                @Ranked(report.Languages, name => name.ToUpperInvariant(), L["Analytics_Column_Views"], "languages")
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudPaper Outlined="true" Class="pa-4">
+                <MudText Typo="Typo.h6">@L["Analytics_Bots"]</MudText>
+                @Ranked(report.Bots, name => name == "other" ? L["Analytics_Bot_other"] : name, L["Analytics_Column_Hits"], "bots")
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+    <MudPaper Outlined="true" Class="pa-4">
+        <MudText Typo="Typo.h6">@L["Analytics_NotFound"]</MudText>
+        <MudText Typo="Typo.body2" Class="mb-2">@L["Analytics_NotFound_Lead"]</MudText>
+        @Ranked(report.NotFound, name => name, L["Analytics_Column_Hits"], "not-found")
+    </MudPaper>
+}
+
+@code {
+    private static readonly int[] Ranges = [7, 30, 90];
+
+    private int days = 30;
+
+    private bool busy;
+
+    private UsageReport? report;
+
+    private List<ChartSeries<double>> trend = [];
+
+    private string[] dayLabels = [];
+
+    private List<ChartSeries<double>> devices = [];
+
+    private string[] deviceLabels = [];
+
+    protected override async Task Load()
+    {
+        busy = true;
+        try
+        {
+            report = await Query<GetUsageReportQuery, UsageReport?>(new GetUsageReportQuery(UserId, days));
+        }
+        finally
+        {
+            busy = false;
+        }
+
+        if (report is null)
+        {
+            return;
+        }
+
+        var labelEvery = Math.Max(1, report.Days.Count / 10);
+        dayLabels = report.Days.Select((day, i) => i % labelEvery == 0 ? day.ToString("dd.MM.", CultureInfo.InvariantCulture) : "").ToArray();
+        trend =
+        [
+            new() { Name = L["Analytics_Visitors"], Data = report.VisitorsPerDay.Select(v => (double)v).ToArray() },
+            new() { Name = L["Analytics_PageViews"], Data = report.PageViewsPerDay.Select(v => (double)v).ToArray() },
+        ];
+        deviceLabels = report.Devices.Select(d => L[$"Analytics_Device_{d.Name}"].Value).ToArray();
+        devices = [new() { Name = L["Analytics_Devices"], Data = report.Devices.Select(d => (double)d.Count).ToArray() }];
+    }
+
+    private async Task ChangeRange(int range)
+    {
+        days = range;
+        await Load();
+    }
+
+    private string SourceName(string name) => name.Contains('.') ? name : L[$"Analytics_Source_{name}"] is { ResourceNotFound: false } label ? label : name;
+
+    private static string Number(int value) => value.ToString("#,0", CultureInfo.CurrentCulture);
+
+    private static string Share(double? share) => share is { } value ? value.ToString("P0", CultureInfo.CurrentCulture) : "–";
+
+    private static string Sparkline(IReadOnlyList<int> values)
+    {
+        var max = Math.Max(1, values.DefaultIfEmpty(0).Max());
+        var step = values.Count > 1 ? 100.0 / (values.Count - 1) : 0;
+        return string.Join(' ', values.Select((v, i) => FormattableString.Invariant($"{i * step:0.##},{20 - 18.0 * v / max - 1:0.##}")));
+    }
+
+    private RenderFragment Tile(string label, string value, string name) =>
+        @<MudItem xs="12" sm="6" md="2" Style="flex-grow: 1">
+            <MudPaper Class="pa-4" Outlined="true" data-tile="@name">
+                <MudText Typo="Typo.overline">@label</MudText>
+                <MudText Typo="Typo.h5">@value</MudText>
+            </MudPaper>
+        </MudItem>;
+
+    private RenderFragment Ranked(IReadOnlyList<UsageCount> counts, Func<string, string> label, string column, string name) =>
+        @<div>
+            @if (counts.Count == 0)
+            {
+                <MudText Typo="Typo.body2">@L["Analytics_None"]</MudText>
+            }
+            else
+            {
+                <MudSimpleTable Dense="true" Elevation="0" data-list="@name">
+                    <thead>
+                        <tr>
+                            <th>@L["Analytics_Column_Name"]</th>
+                            <th class="text-right">@column</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var count in counts)
+                        {
+                            <tr>
+                                <td class="text-break">@label(count.Name)</td>
+                                <td class="text-right">@Number(count.Count)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            }
+        </div>;
+}

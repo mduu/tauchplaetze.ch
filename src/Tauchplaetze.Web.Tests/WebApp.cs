@@ -14,6 +14,8 @@ using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.Accounts;
 using Tauchplaetze.Core.Features.Accounts.Commands;
 using Tauchplaetze.Core.Features.Accounts.Queries;
+using Tauchplaetze.Core.Features.Analytics;
+using Tauchplaetze.Core.Features.Analytics.Queries;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.DiveSites.Queries;
 using Tauchplaetze.Core.Features.Echolot;
@@ -139,6 +141,8 @@ public sealed class WebApp : WebApplicationFactory<Program>
 
     public FakeQuery<GetAccountsQuery, IReadOnlyList<AccountSummary>> Accounts { get; } = new(_ => []);
 
+    public FakeQuery<GetUsageReportQuery, UsageReport?> UsageReport { get; } = new(_ => null);
+
     public WebApp() => MirrorSignIn();
 
     /// <summary>Das Cookie bleibt gültig, solange das Konto der letzten Anmeldung dieselbe Id hat.</summary>
@@ -205,6 +209,7 @@ public sealed class WebApp : WebApplicationFactory<Program>
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetForecastRunOverviewQuery, ForecastRunOverview?>>(RunOverview));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetAccountDetailsQuery, AccountDetails?>>(AccountDetails));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetAccountsQuery, IReadOnlyList<AccountSummary>>>(Accounts));
+            services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetUsageReportQuery, UsageReport?>>(UsageReport));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<ExportContentQuery, ExportContentResult>>(ContentExport));
         });
     }
