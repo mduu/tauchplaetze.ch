@@ -49,6 +49,8 @@ public static class CommandCacheEviction
         typeof(EndJobRunCommand),
         typeof(RecordPageRequestCommand),
         typeof(FlushUsageCommand),
+        typeof(RecordResponseCommand),
+        typeof(RecordAppStartCommand),
     ];
 
     /// <summary>Der Tag, den ein Command aus den Caches nimmt. Null: keiner.</summary>

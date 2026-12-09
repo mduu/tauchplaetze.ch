@@ -65,3 +65,42 @@ internal class UsageNotFoundConfiguration : IEntityTypeConfiguration<UsageNotFou
         builder.Property(n => n.Path).HasMaxLength(AnalyticsRules.PathLength);
     }
 }
+
+internal class UsageMinuteConfiguration : IEntityTypeConfiguration<UsageMinute>
+{
+    public void Configure(EntityTypeBuilder<UsageMinute> builder)
+    {
+        builder.ToTable("UsageMinutes");
+        builder.HasKey(m => m.Minute);
+        builder.Property(m => m.Minute).HasColumnType("datetime2(0)");
+    }
+}
+
+internal class UsageHourConfiguration : IEntityTypeConfiguration<UsageHour>
+{
+    public void Configure(EntityTypeBuilder<UsageHour> builder)
+    {
+        builder.ToTable("UsageHours");
+        builder.HasKey(h => new { h.Date, h.Hour });
+    }
+}
+
+internal class UsageHourSourceConfiguration : IEntityTypeConfiguration<UsageHourSource>
+{
+    public void Configure(EntityTypeBuilder<UsageHourSource> builder)
+    {
+        builder.ToTable("UsageHourSources");
+        builder.HasKey(s => new { s.Date, s.Hour, s.Source });
+        builder.Property(s => s.Source).HasMaxLength(AnalyticsRules.SourceLength).IsUnicode(false);
+    }
+}
+
+internal class AppStartConfiguration : IEntityTypeConfiguration<AppStart>
+{
+    public void Configure(EntityTypeBuilder<AppStart> builder)
+    {
+        builder.ToTable("AppStarts");
+        builder.Property(s => s.Commit).HasMaxLength(40).IsUnicode(false);
+        builder.HasIndex(s => s.StartedAt);
+    }
+}

@@ -83,8 +83,13 @@ Wir entscheiden uns für **eigene Tagessummen in Azure SQL, gezählt auf dem Ser
 - Bei mehreren Instanzen hat jede ihr eigenes Salz. Ein Besucher auf zwei Instanzen zählt doppelt. Heute läuft eine Instanz.
 - Wird der Speicher knapp, fassen wir ältere Tage zu Monaten zusammen.
 
+## Nachtrag 09.12.2026: Minuten, Stunden und Fehlerquote (Story 012)
+
+Neben den Tagessummen speichert die App Summen pro Stunde (unbegrenzt) und pro Minute (48 Stunden), dazu die Fehlerquote aller Antworten und die Starts der App mit Commit. Das Prinzip bleibt: nur Summen, keine Rohdaten. Admins sehen so den Effekt eines Posts und ob ein Deploy Fehler bringt.
+
 ## Referenzen
 
 - Story 011, «Analyse»
+- Story 012
 - `datastructure.md`, «Analyse»
 - `infrastructure.md`, «Analyse»

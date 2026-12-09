@@ -23,5 +23,8 @@ internal static class AnalyticsRules
     /// <summary>Danach verwirft der Flush seinen Batch. Ein kurzer Ausfall von SQL kostet so keine Zahlen, ein Batch, den SQL nie annimmt, blockiert die Analyse nicht für immer.</summary>
     public const int FlushAttempts = 15;
 
+    /// <summary>So lange bleiben die Zahlen pro Minute in der Datenbank (Story 012).</summary>
+    public static readonly TimeSpan MinuteRetention = TimeSpan.FromHours(48);
+
     public static string Truncate(string value, int length) => value.Length > length ? value[..length] : value;
 }

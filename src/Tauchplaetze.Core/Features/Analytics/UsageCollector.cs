@@ -56,6 +56,7 @@ internal sealed class UsageCollector
                 var counts = Today(at);
                 counts.BotHits++;
                 counts.Bots[bot] = counts.Bots.GetValueOrDefault(bot) + 1;
+                counts.MinuteOf(at).BotHits++;
             }
 
             return;
@@ -64,6 +65,20 @@ internal sealed class UsageCollector
         if (request.AcceptsHtml)
         {
             RecordPageView(request, page, at);
+        }
+    }
+
+    /// <summary>Zählt jede Antwort der App für die Fehlerquote (Story 012). Ein Status ab 500 ist ein Fehler.</summary>
+    public void RecordResponse(int statusCode, DateTimeOffset at)
+    {
+        lock (gate)
+        {
+            var minute = Today(at).MinuteOf(at);
+            minute.Requests++;
+            if (statusCode >= 500)
+            {
+                minute.Errors++;
+            }
         }
     }
 
@@ -143,8 +158,11 @@ internal sealed class UsageCollector
             if (bot is not null || PageClassifier.IsProbe(path))
             {
                 counts.BotNotFound++;
+                counts.MinuteOf(at).BotNotFound++;
                 return;
             }
+
+            counts.MinuteOf(at).NotFound++;
 
             if (notFoundPaths.Contains(path) || (notFoundPaths.Count < AnalyticsRules.NotFoundPathsPerDay && notFoundPaths.Add(path)))
             {
@@ -161,7 +179,11 @@ internal sealed class UsageCollector
         lock (gate)
         {
             var counts = Today(at);
+            var minute = counts.MinuteOf(at);
+            var hour = counts.HourOf(at);
             counts.PageViews++;
+            minute.PageViews++;
+            hour.PageViews++;
             if (!pages.Contains(page) && (pages.Count >= AnalyticsRules.PagesPerDay || !pages.Add(page)))
             {
                 page = page with { Kind = PageKind.Other, Key = "" };
@@ -174,8 +196,11 @@ internal sealed class UsageCollector
             }
 
             counts.Visitors++;
+            minute.Visitors++;
+            hour.Visitors++;
             var source = Source(request);
             counts.Sources[source] = counts.Sources.GetValueOrDefault(source) + 1;
+            hour.Sources[source] = hour.Sources.GetValueOrDefault(source) + 1;
             var device = DeviceDetector.Detect(request.UserAgent);
             counts.Devices[device] = counts.Devices.GetValueOrDefault(device) + 1;
         }
@@ -245,6 +270,37 @@ internal sealed class DayCounts(DateOnly date)
 
     public Dictionary<string, int> NotFound { get; } = [];
 
+    /// <summary>Pro Minute in UTC, für die Live-Ansicht (Story 012).</summary>
+    public Dictionary<DateTime, MinuteCounts> Minutes { get; } = [];
+
+    /// <summary>Pro Stunde Schweizer Zeit (0–23), für den Verlauf des Tages (Story 012).</summary>
+    public Dictionary<int, HourCounts> Hours { get; } = [];
+
+    public MinuteCounts MinuteOf(DateTimeOffset at)
+    {
+        var utc = at.UtcDateTime;
+        var key = new DateTime(utc.Year, utc.Month, utc.Day, utc.Hour, utc.Minute, 0, DateTimeKind.Utc);
+        if (!Minutes.TryGetValue(key, out var minute))
+        {
+            minute = new MinuteCounts();
+            Minutes[key] = minute;
+        }
+
+        return minute;
+    }
+
+    public HourCounts HourOf(DateTimeOffset at)
+    {
+        var key = SwissTime.TimeOf(at).Hour;
+        if (!Hours.TryGetValue(key, out var hour))
+        {
+            hour = new HourCounts();
+            Hours[key] = hour;
+        }
+
+        return hour;
+    }
+
     public DayCounts Add(DayCounts other)
     {
         Visitors += other.Visitors;
@@ -256,14 +312,75 @@ internal sealed class DayCounts(DateOnly date)
         Merge(Devices, other.Devices);
         Merge(Bots, other.Bots);
         Merge(NotFound, other.NotFound);
+        foreach (var (key, minute) in other.Minutes)
+        {
+            Minutes[key] = Minutes.TryGetValue(key, out var mine) ? mine.Add(minute) : minute;
+        }
+
+        foreach (var (key, hour) in other.Hours)
+        {
+            Hours[key] = Hours.TryGetValue(key, out var mine) ? mine.Add(hour) : hour;
+        }
+
         return this;
     }
 
-    private static void Merge<TKey>(Dictionary<TKey, int> target, Dictionary<TKey, int> source) where TKey : notnull
+    internal static void Merge<TKey>(Dictionary<TKey, int> target, Dictionary<TKey, int> source) where TKey : notnull
     {
         foreach (var (key, value) in source)
         {
             target[key] = target.GetValueOrDefault(key) + value;
         }
+    }
+}
+
+/// <summary>
+/// Die Zahlen einer Minute. <see cref="NotFound"/>: 404 von Menschen, auch über der Grenze der Pfade.
+/// <see cref="Requests"/> und <see cref="Errors"/>: alle Antworten der App, auch von Bots, Admins und Dateien.
+/// </summary>
+internal sealed class MinuteCounts
+{
+    public int PageViews { get; set; }
+
+    public int Visitors { get; set; }
+
+    public int BotHits { get; set; }
+
+    public int BotNotFound { get; set; }
+
+    public int NotFound { get; set; }
+
+    public int Requests { get; set; }
+
+    public int Errors { get; set; }
+
+    public MinuteCounts Add(MinuteCounts other)
+    {
+        PageViews += other.PageViews;
+        Visitors += other.Visitors;
+        BotHits += other.BotHits;
+        BotNotFound += other.BotNotFound;
+        NotFound += other.NotFound;
+        Requests += other.Requests;
+        Errors += other.Errors;
+        return this;
+    }
+}
+
+/// <summary>Die Zahlen einer Stunde. Ein Besucher zählt in der Stunde seines ersten Aufrufs am Tag.</summary>
+internal sealed class HourCounts
+{
+    public int Visitors { get; set; }
+
+    public int PageViews { get; set; }
+
+    public Dictionary<string, int> Sources { get; } = [];
+
+    public HourCounts Add(HourCounts other)
+    {
+        Visitors += other.Visitors;
+        PageViews += other.PageViews;
+        DayCounts.Merge(Sources, other.Sources);
+        return this;
     }
 }

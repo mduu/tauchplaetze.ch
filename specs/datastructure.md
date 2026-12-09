@@ -226,9 +226,9 @@ Ein Post auf Instagram (Story 009, Story 010). Der Job reserviert die Zeile vor 
 | `ExternalId` | string(100), optional | ID des Posts bei Instagram. Leer: Das Veröffentlichen scheiterte oder läuft gerade, der Post ist vielleicht erschienen. Kein zweiter Versuch, damit nie ein Post doppelt erscheint |
 | `PostedAt` | datetimeoffset | Zeitpunkt der Reservierung |
 
-### Analyse (UsageDays, UsagePages, UsageSources, UsageDevices, UsageBots, UsageNotFound)
+### Analyse (UsageDays, UsagePages, UsageSources, UsageDevices, UsageBots, UsageNotFound, UsageMinutes, UsageHours, UsageHourSources, AppStarts)
 
-Tagessummen der Nutzung (Story 011, ADR-014, seit 09.12.2026). Nur Zähler, keine Rohdaten, keine IP-Adresse, kein User-Agent, kein Hash. `Date` ist der Schweizer Kalendertag. Jeder Flush addiert seinen Zuwachs (`MERGE`, ein Round Trip für alle sechs Tabellen in einer Transaktion). Jeder `MERGE` gruppiert seine Quelle nach dem Schlüssel: Werte, die nur die Collation gleich sieht, ergeben so eine Row. Der Schlüssel ist bei allen zusammengesetzt und beginnt mit `Date`. So reicht er für die Abfrage eines Zeitraums, ein weiterer Index ist nicht nötig.
+Tagessummen der Nutzung (Story 011, ADR-014, seit 09.12.2026). Nur Zähler, keine Rohdaten, keine IP-Adresse, kein User-Agent, kein Hash. `Date` ist der Schweizer Kalendertag. Jeder Flush addiert seinen Zuwachs (`MERGE`, ein Round Trip für alle Tabellen in einer Transaktion). Jeder `MERGE` gruppiert seine Quelle nach dem Schlüssel: Werte, die nur die Collation gleich sieht, ergeben so eine Row. Der Schlüssel ist bei allen zusammengesetzt und beginnt mit `Date`. So reicht er für die Abfrage eines Zeitraums, ein weiterer Index ist nicht nötig.
 
 | Tabelle | Schlüssel | Zähler | Bemerkung |
 |---|---|---|---|
@@ -238,6 +238,11 @@ Tagessummen der Nutzung (Story 011, ADR-014, seit 09.12.2026). Nur Zähler, kein
 | `UsageDevices` | `Date`, `Device` | `Visitors` | `Mobile`, `Tablet`, `Desktop` (string(10)) |
 | `UsageBots` | `Date`, `Bot` | `Hits` | Name des Bots (string(40)), unbekannte als `other`. Nur Anfragen mit 200 |
 | `UsageNotFound` | `Date`, `Path` | `Hits` | Pfad mit 404 von Menschen, ohne Query, klein geschrieben, ohne Leerzeichen am Ende, höchstens 200 Zeichen (nvarchar(200)), höchstens 200 Pfade pro Tag und Prozess |
+| `UsageMinutes` | `Minute` (datetime2(0), UTC) | `PageViews`, `Visitors`, `BotHits`, `BotNotFound`, `NotFound`, `Requests`, `Errors` | Story 012. `NotFound`: 404 von Menschen. `Requests`: alle Antworten der App. `Errors`: Status ab 500. Der Flush löscht Minuten nach 48 Stunden |
+| `UsageHours` | `Date`, `Hour` (tinyint, Schweizer Zeit) | `Visitors`, `PageViews` | Story 012. Ein Besucher zählt in der Stunde seines ersten Aufrufs am Tag |
+| `UsageHourSources` | `Date`, `Hour`, `Source` | `Visitors` | Story 012. Herkunft wie `UsageSources`, pro Stunde |
+
+`AppStarts` (Story 012): `Id` (int, Identity), `StartedAt` (datetimeoffset, Index), `Commit` (string(40), null ohne Commit). Ein Start der App, als letzter Schritt der Vorbereitung der Datenbank. Ein anderer Commit als beim Start davor ist ein Deploy.
 
 ### DiveSiteRevision
 
@@ -527,5 +532,5 @@ Ohne Platz mit Index gibt es für den Tag keine Zeile (nie 0).
 - `WaterBodyDailyIndexes`: unbegrenzt. Rund 30 000 Zeilen pro Jahr (80 Gewässer × 365 Tage), unter 1 MB.
 - `SusvEntries`: solange die Quelle den Eintrag führt. 30 Tage nach `RemovedAt` löscht der Import den Eintrag mit Übersetzungen und Zuordnungen.
 - `HydroHours`: 30 Tage. Jeder Import löscht ältere Stunden. Die Rohdaten bleiben in Blob Storage.
-- Tabellen der Analyse: unbegrenzt. Höchstens etwa 1'000 Rows pro Tag (meist Plätze), rund 55 MB pro Jahr. Wird es eng, fassen wir ältere Tage zu Monaten zusammen (Story 011).
+- Tabellen der Analyse: unbegrenzt. Höchstens etwa 1'000 Rows pro Tag (meist Plätze), rund 55 MB pro Jahr. Wird es eng, fassen wir ältere Tage zu Monaten zusammen (Story 011). Ausnahme: `UsageMinutes` nur 48 Stunden (Story 012).
 - Rohdaten in Blob Storage: unbegrenzt (Trainingsdaten für Phase 2). Lifecycle-Regel: nach 90 Tagen in die Cool-Stufe.

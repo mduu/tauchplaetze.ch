@@ -1,5 +1,6 @@
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.Accounts.Commands;
+using Tauchplaetze.Core.Features.Analytics.Commands;
 using Tauchplaetze.Core.Features.Editorial.Commands;
 using Tauchplaetze.Core.Features.Operations.Commands;
 using Tauchplaetze.Core.Features.Shipping.Commands;
@@ -15,7 +16,7 @@ internal static class DatabasePreparation
     public const string AdminsSection = "Accounts:Admins";
 
     /// <summary>
-    /// Migriert die Datenbank, legt fehlende Gewässer und Admins an, importiert fehlende Plätze und ergänzt das Datum der ersten Beschreibung,
+    /// Migriert die Datenbank, legt fehlende Gewässer und Admins an, importiert fehlende Plätze, ergänzt das Datum der ersten Beschreibung und vermerkt zuletzt den Start der App,
     /// wenn <see cref="Setting"/> gesetzt ist (lokal mit Aspire und in Prod). Ohne Admin in <see cref="AdminsSection"/> fehlt der Autor, und der Import entfällt.
     /// </summary>
     public static async Task PrepareDatabase(this WebApplication app)
@@ -71,5 +72,6 @@ internal static class DatabasePreparation
         }
 
         await app.Timed("BackfillFirstDescribed", () => services.GetRequiredService<ICommandHandler<BackfillFirstDescribedCommand, BackfillFirstDescribedResult>>().Handle(new BackfillFirstDescribedCommand()));
+        await app.Timed("RecordAppStart", () => services.GetRequiredService<ICommandHandler<RecordAppStartCommand, Unit>>().Handle(new RecordAppStartCommand(Extensions.BuildCommit(typeof(Program).Assembly))));
     }
 }

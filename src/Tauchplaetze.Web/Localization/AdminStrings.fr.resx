@@ -572,6 +572,20 @@
   <data name="JobCounter_skipped" xml:space="preserve"><value>{0} sans publication (indice trop bas)</value></data>
   <data name="Nav_Analytics" xml:space="preserve"><value>Analyse</value></data>
   <data name="Analytics_Lead" xml:space="preserve"><value>Comment le site est utilisé : totaux par jour, sans cookies et sans données brutes. Les visiteurs sont comptés avec un hachage qui change chaque jour. Sur plusieurs jours, le nombre est la somme des jours.</value></data>
+  <data name="Analytics_Live" xml:space="preserve"><value>En direct</value></data>
+  <data name="Analytics_Live_Lead" xml:space="preserve"><value>Les 60 dernières minutes, par minute. Les chiffres ont au plus une minute, la vue se recharge toutes les 30 secondes. Les lignes verticales indiquent un déploiement ou un redémarrage.</value></data>
+  <data name="Analytics_LastFive" xml:space="preserve"><value>5 dernières minutes</value></data>
+  <data name="Analytics_Requests" xml:space="preserve"><value>Requêtes</value></data>
+  <data name="Analytics_Errors" xml:space="preserve"><value>Erreurs (5xx)</value></data>
+  <data name="Analytics_ErrorRate" xml:space="preserve"><value>Taux d’erreurs</value></data>
+  <data name="Analytics_BotHits" xml:space="preserve"><value>Requêtes de bots</value></data>
+  <data name="Analytics_HumanNotFound" xml:space="preserve"><value>404 de personnes</value></data>
+  <data name="Analytics_Traffic" xml:space="preserve"><value>Trafic</value></data>
+  <data name="Analytics_Day" xml:space="preserve"><value>Dernières 24 heures</value></data>
+  <data name="Analytics_Day_Lead" xml:space="preserve"><value>Par heure. Un visiteur compte dans l’heure de sa première visite du jour.</value></data>
+  <data name="Analytics_SourcesPerHour" xml:space="preserve"><value>Provenance par heure</value></data>
+  <data name="Analytics_Marker_Deploy" xml:space="preserve"><value>Déploiement {0}</value></data>
+  <data name="Analytics_Marker_Restart" xml:space="preserve"><value>Redémarrage</value></data>
   <data name="Analytics_Days" xml:space="preserve"><value>{0} jours</value></data>
   <data name="Analytics_Empty" xml:space="preserve"><value>Pas encore de données sur cette période. Le comptage commence avec le déploiement.</value></data>
   <data name="Analytics_Visitors" xml:space="preserve"><value>Visiteurs</value></data>

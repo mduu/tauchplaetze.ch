@@ -1,0 +1,89 @@
+@using Tauchplaetze.Web.Components.Design
+@* Linien über eine Zeitachse mit senkrechten Markern (Story 012). MudChart kennt keine Marker. *@
+<div class="time-chart" data-chart="@Name">
+    <svg viewBox="0 0 @Width @Height" width="100%" role="img" aria-label="@Title">
+        <line x1="@Left" y1="@Bottom" x2="@Right" y2="@Bottom" stroke="var(--mud-palette-lines-default)" />
+        <line x1="@Left" y1="@Top" x2="@Right" y2="@Top" stroke="var(--mud-palette-lines-default)" stroke-dasharray="2 4" />
+        <SvgText x="@(Left - 6)" y="@(Top + 4)" text-anchor="end" font-size="11" fill="var(--mud-palette-text-secondary)" Content="@(FormatY(Max))" />
+        <SvgText x="@(Left - 6)" y="@(Bottom + 4)" text-anchor="end" font-size="11" fill="var(--mud-palette-text-secondary)" Content="@(FormatY(0))" />
+        @for (var i = 0; i < Labels.Count; i += LabelEvery)
+        {
+            <SvgText x="@Num(X(i))" y="@(Height - 4)" text-anchor="middle" font-size="11" fill="var(--mud-palette-text-secondary)" Content="@(Labels[i])" />
+        }
+        @foreach (var marker in Markers)
+        {
+            <line x1="@Num(X(marker.Position))" y1="@Top" x2="@Num(X(marker.Position))" y2="@Bottom" stroke="var(--mud-palette-warning)" stroke-width="1.5"
+                  stroke-dasharray="@(marker.Strong ? "" : "4 3")" data-marker="@(marker.Strong ? "deploy" : "restart")">
+                <title>@marker.Label</title>
+            </line>
+        }
+        @foreach (var line in Lines)
+        {
+            <polyline points="@Points(line.Values)" fill="none" stroke="@line.Color" stroke-width="2" stroke-linejoin="round" data-line="@line.Name" />
+        }
+    </svg>
+    <div class="d-flex flex-wrap gap-4 mt-1">
+        @foreach (var line in Lines)
+        {
+            <span class="d-flex align-center gap-1 mud-typography-caption"><span style="width: 12px; height: 3px; background: @line.Color"></span>@line.Name</span>
+        }
+        @if (Markers.Count > 0)
+        {
+            <span class="d-flex align-center gap-1 mud-typography-caption"><span style="width: 3px; height: 12px; background: var(--mud-palette-warning)"></span>@string.Join(" · ", Markers.Select(m => m.Label))</span>
+        }
+    </div>
+</div>
+
+@code {
+    private const int Width = 600;
+
+    private const int Height = 200;
+
+    private const int Left = 44;
+
+    private const int Right = 592;
+
+    private const int Top = 10;
+
+    private const int Bottom = 178;
+
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Labels { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Line> Lines { get; set; } = [];
+
+    [Parameter]
+    public IReadOnlyList<Marker> Markers { get; set; } = [];
+
+    [Parameter]
+    public int LabelEvery { get; set; } = 1;
+
+    [Parameter]
+    public Func<double, string> FormatY { get; set; } = value => value.ToString("#,0", CultureInfo.CurrentCulture);
+
+    /// <summary>Eine Linie mit einem Wert pro Label.</summary>
+    public record Line(string Name, IReadOnlyList<double> Values, string Color);
+
+    /// <summary>Ein Marker an einer Stelle der Achse, in Einheiten der Labels (0 ist das erste Label). <see cref="Strong"/>: durchgezogen.</summary>
+    public record Marker(double Position, string Label, bool Strong);
+
+    /// <summary>Die Achse reicht mindestens bis hier, damit kleine Werte nicht den ganzen Platz füllen.</summary>
+    [Parameter]
+    public double MinMax { get; set; } = 1;
+
+    private double Max => Math.Max(Lines.SelectMany(l => l.Values).DefaultIfEmpty(0).Max(), MinMax);
+
+    private double X(double position) => Left + (Labels.Count > 1 ? position / (Labels.Count - 1) : 0) * (Right - Left);
+
+    private string Points(IReadOnlyList<double> values) =>
+        string.Join(' ', values.Select((v, i) => $"{Num(X(i))},{Num(Bottom - v / Max * (Bottom - Top))}"));
+
+    private static string Num(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+}

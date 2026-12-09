@@ -179,6 +179,29 @@ namespace Tauchplaetze.Core.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Tauchplaetze.Core.Data.Entities.AppStart", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Commit")
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartedAt");
+
+                    b.ToTable("AppStarts", (string)null);
+                });
+
             modelBuilder.Entity("Tauchplaetze.Core.Data.Entities.DailyForecast", b =>
                 {
                     b.Property<Guid>("DiveSiteId")
@@ -1495,6 +1518,77 @@ namespace Tauchplaetze.Core.Data.Migrations
                     b.HasKey("Date", "Device");
 
                     b.ToTable("UsageDevices", (string)null);
+                });
+
+            modelBuilder.Entity("Tauchplaetze.Core.Data.Entities.UsageHour", b =>
+                {
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<byte>("Hour")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int>("PageViews")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Visitors")
+                        .HasColumnType("int");
+
+                    b.HasKey("Date", "Hour");
+
+                    b.ToTable("UsageHours", (string)null);
+                });
+
+            modelBuilder.Entity("Tauchplaetze.Core.Data.Entities.UsageHourSource", b =>
+                {
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<byte>("Hour")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("Visitors")
+                        .HasColumnType("int");
+
+                    b.HasKey("Date", "Hour", "Source");
+
+                    b.ToTable("UsageHourSources", (string)null);
+                });
+
+            modelBuilder.Entity("Tauchplaetze.Core.Data.Entities.UsageMinute", b =>
+                {
+                    b.Property<DateTime>("Minute")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<int>("BotHits")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BotNotFound")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Errors")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NotFound")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PageViews")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Requests")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Visitors")
+                        .HasColumnType("int");
+
+                    b.HasKey("Minute");
+
+                    b.ToTable("UsageMinutes", (string)null);
                 });
 
             modelBuilder.Entity("Tauchplaetze.Core.Data.Entities.UsageNotFound", b =>

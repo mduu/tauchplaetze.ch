@@ -28,7 +28,7 @@ Mitwirkende sehen die Moderation nicht (403). Sie bearbeiten und schlagen Plätz
 | `/admin/plattform/jobs` | Alle Jobs mit Zeitplan, Zustand, letztem Lauf, Ergebnis, nächstem Lauf und offener Arbeit (siehe «Jobs»). Bei Instagram der Knopf «Jetzt posten» | Admins |
 | `/admin/plattform/queues` | Mail-Queue mit Dead-Letter | Admins |
 | `/admin/plattform/inhalt` | Inhalt von Prod nach lokal (siehe «Inhalt») | Admins |
-| `/admin/plattform/analyse` | Nutzung der Website: Besucher, Herkunft, Geräte, Plätze, Seiten, Sprachen, Bots, 404 (siehe «Analyse») | Admins |
+| `/admin/plattform/analyse` | Nutzung der Website: Live (60 Minuten), letzte 24 Stunden mit Fehlerquote und Deploys, Besucher, Herkunft, Geräte, Plätze, Seiten, Sprachen, Bots, 404 (siehe «Analyse») | Admins |
 
 Die Seitenleiste zeigt «Konten» einmal: Moderatoren ohne Admin-Rolle führt sie auf `/admin/konten`, Admins in der Gruppe «Plattform» auf `/admin/plattform/konten`.
 
@@ -315,7 +315,8 @@ Die Moderation bestätigt jeden Eintrag des SUSV einmal: Plätze, bei einer Eins
 ### Analyse (Admin)
 
 - `/admin/plattform/analyse`, nur Admin, Gruppe «Plattform» in der Seitenleiste (Story 011, ADR-014). Die Übersicht der Plattform verlinkt die Seite mit einer Kachel.
-- Zeitraum 7, 30 oder 90 Tage bis heute (Schweizer Zeit), Standard 30.
+- Oben **Live** und **Letzte 24 Stunden** (Story 012): Kacheln der letzten 5 Minuten, Verkehr und Fehlerquote pro Minute und pro Stunde, Herkunft pro Stunde, Marker für Deploys und Neustarts. Lädt alle 30 Sekunden neu (`GetLiveUsage`).
+- Darunter die Tage: Zeitraum 7, 30 oder 90 Tage bis heute (Schweizer Zeit), Standard 30.
 - Kennzahlen: Besucher (Summe der Tage, nicht eindeutig über den Zeitraum), Seitenaufrufe, Anteil Handy (an den Besuchern mit Gerät), Anteil Bots (Bot-Anfragen an allen Anfragen mit 200), Bots auf unbekannten Adressen (404 von Bots, nur als Zahl).
 - Verlauf: Besucher und Seitenaufrufe pro Tag als Linie.
 - Herkunft und Geräte als Tabelle, Geräte zusätzlich als Ring. Herkunft: Google, Bing, DuckDuckGo, Ecosia, Yahoo, andere Suche, Instagram, Facebook, Direkt, sonst die Domain der Website oder der Wert von `utm_source`.
@@ -356,7 +357,7 @@ Die Moderation bestätigt jeden Eintrag des SUSV einmal: Plätze, bei einer Eins
 - `Features/Editorial/Queries`: `GetDiveSitesForEditing`, `GetDiveSiteForEditing`, `GetPendingRevisions`, `GetRevisions`, `CompareRevisions`, `GetMyContributions`.
 - `Features/Susv/Commands`: `ImportSusvEntries` (Job), `StartSusvImport` (Admin), `ReviewSusvEntry` (bestätigen, ändern, ignorieren, «gesehen»). `Features/Susv/Queries`: `GetSusvEntriesForReview` (Liste mit Vorschlägen), `GetSusvReviewCount` (Zahl in der Navigation). Die Platzseite bekommt die sichtbaren Einträge mit `GetDiveSite`, das Verzeichnis den Filter mit `GetDiveSites`.
 - `Features/Accounts/Queries`: `GetPersonalData` (Seite «Meine Daten», Download und Auskunft durch einen Admin). Eine Query für alle drei Wege.
-- `Features/Analytics/Commands`: `RecordPageRequest` (Middleware, nur im Arbeitsspeicher), `FlushUsage` (Worker, Tagessummen in SQL). `Features/Analytics/Queries`: `GetUsageReport` (Seite «Analyse»).
+- `Features/Analytics/Commands`: `RecordPageRequest` und `RecordResponse` (Middleware, nur im Arbeitsspeicher), `FlushUsage` (Worker, Summen pro Tag, Stunde und Minute in SQL), `RecordAppStart` (Start der App). `Features/Analytics/Queries`: `GetUsageReport` und `GetLiveUsage` (Seite «Analyse»).
 - `Features/DiveSites/Queries`: `GetPublicRevisions`, `ComparePublicRevisions` für die öffentliche History.
 - `ProposeChange` eines Moderators ruft intern dieselbe Regel wie `ApproveRevision`. Die Regel steht an einer Stelle.
 - Die öffentlichen Abfragen liegen im Slice `DiveSites` (`GetDiveSite`, `GetDiveSites`), nicht im Slice `Editorial`.

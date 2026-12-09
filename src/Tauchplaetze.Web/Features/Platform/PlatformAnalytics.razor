@@ -2,6 +2,7 @@
 @layout AdminLayout
 @attribute [Authorize(Roles = Roles.Admin)]
 @inherits AdminPage
+@implements IAsyncDisposable
 @using Microsoft.AspNetCore.Authorization
 @using Tauchplaetze.Core.Features.Accounts
 @using Tauchplaetze.Core.Features.Analytics
@@ -18,6 +19,89 @@
     </MudToggleGroup>
 </div>
 <MudText Typo="Typo.body2" Class="mb-4">@L["Analytics_Lead"]</MudText>
+
+@if (live is not null)
+{
+    <MudPaper Outlined="true" Class="pa-4 mb-4" data-live>
+        <MudText Typo="Typo.h6">@L["Analytics_Live"]</MudText>
+        <MudText Typo="Typo.body2" Class="mb-3">@L["Analytics_Live_Lead"]</MudText>
+        <MudText Typo="Typo.overline">@L["Analytics_LastFive"]</MudText>
+        <MudGrid Class="mb-2">
+            @Tile(L["Analytics_PageViews"], Number(live.LastFiveMinutes.PageViews), "live-page-views")
+            @Tile(L["Analytics_Visitors"], Number(live.LastFiveMinutes.Visitors), "live-visitors")
+            @Tile(L["Analytics_Requests"], Number(live.LastFiveMinutes.Requests), "live-requests")
+            @Tile(L["Analytics_Errors"], Number(live.LastFiveMinutes.Errors), "live-errors")
+            @Tile(L["Analytics_ErrorRate"], Rate(live.LastFiveMinutes.ErrorRate), "live-error-rate")
+        </MudGrid>
+        <MudGrid>
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.subtitle2">@L["Analytics_Traffic"]</MudText>
+                <TimeChart Name="live-traffic" Title="@L["Analytics_Traffic"]" Labels="minuteLabels" LabelEvery="10" Markers="minuteMarkers" Lines="@([
+                    new TimeChart.Line(L["Analytics_PageViews"], [.. live.PerMinute.Select(m => (double)m.PageViews)], "var(--mud-palette-secondary)"),
+                    new TimeChart.Line(L["Analytics_Visitors"], [.. live.PerMinute.Select(m => (double)m.Visitors)], "var(--mud-palette-primary)"),
+                    new TimeChart.Line(L["Analytics_BotHits"], [.. live.PerMinute.Select(m => (double)(m.BotHits + m.BotNotFound))], "var(--mud-palette-text-disabled)"),
+                ])" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.subtitle2">@L["Analytics_ErrorRate"]</MudText>
+                <TimeChart Name="live-errors" Title="@L["Analytics_ErrorRate"]" Labels="minuteLabels" LabelEvery="10" Markers="minuteMarkers" MinMax="0.05" FormatY="Rate" Lines="@([
+                    new TimeChart.Line(L["Analytics_ErrorRate"], [.. live.PerMinute.Select(m => m.ErrorRate ?? 0)], "var(--mud-palette-error)"),
+                ])" />
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4" data-day>
+        <MudText Typo="Typo.h6">@L["Analytics_Day"]</MudText>
+        <MudText Typo="Typo.body2" Class="mb-3">@L["Analytics_Day_Lead"]</MudText>
+        <MudGrid>
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.subtitle2">@L["Analytics_Traffic"]</MudText>
+                <TimeChart Name="day-traffic" Title="@L["Analytics_Traffic"]" Labels="hourLabels" LabelEvery="3" Markers="hourMarkers" Lines="@([
+                    new TimeChart.Line(L["Analytics_PageViews"], [.. live.PerHour.Select(h => (double)h.PageViews)], "var(--mud-palette-secondary)"),
+                    new TimeChart.Line(L["Analytics_Visitors"], [.. live.PerHour.Select(h => (double)h.Visitors)], "var(--mud-palette-primary)"),
+                ])" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.subtitle2">@L["Analytics_ErrorRate"]</MudText>
+                <TimeChart Name="day-errors" Title="@L["Analytics_ErrorRate"]" Labels="hourLabels" LabelEvery="3" Markers="hourMarkers" MinMax="0.05" FormatY="Rate" Lines="@([
+                    new TimeChart.Line(L["Analytics_ErrorRate"], [.. live.PerHour.Select(h => h.ErrorRate ?? 0)], "var(--mud-palette-error)"),
+                ])" />
+            </MudItem>
+        </MudGrid>
+        <MudText Typo="Typo.subtitle2" Class="mt-4">@L["Analytics_SourcesPerHour"]</MudText>
+        @if (live.SourcesPerHour.Count == 0)
+        {
+            <MudText Typo="Typo.body2">@L["Analytics_None"]</MudText>
+        }
+        else
+        {
+            <MudSimpleTable Dense="true" Elevation="0" data-list="sources-per-hour">
+                <thead>
+                    <tr>
+                        <th>@L["Analytics_Column_Name"]</th>
+                        <th class="text-right">@L["Analytics_Column_Visitors"]</th>
+                        <th>@L["Analytics_Trend"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var source in live.SourcesPerHour)
+                    {
+                        <tr>
+                            <td class="text-break">@SourceName(source.Name)</td>
+                            <td class="text-right">@Number(source.Total)</td>
+                            <td>
+                                <svg viewBox="0 0 100 20" width="120" height="24" preserveAspectRatio="none" aria-hidden="true">
+                                    <polyline points="@Sparkline(source.Values)" fill="none" stroke="var(--mud-palette-primary)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+                                </svg>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        }
+    </MudPaper>
+}
 
 @if (report is null && busy)
 {
@@ -144,8 +228,77 @@ else
 
     private string[] deviceLabels = [];
 
+    private static readonly TimeSpan LiveRefresh = TimeSpan.FromSeconds(30);
+
+    private readonly CancellationTokenSource stop = new();
+
+    private LiveUsage? live;
+
+    private string[] minuteLabels = [];
+
+    private string[] hourLabels = [];
+
+    private IReadOnlyList<TimeChart.Marker> minuteMarkers = [];
+
+    private IReadOnlyList<TimeChart.Marker> hourMarkers = [];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ = RefreshLive();
+        }
+    }
+
+    private async Task RefreshLive()
+    {
+        using var timer = new PeriodicTimer(LiveRefresh);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(stop.Token))
+            {
+                await LoadLive();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        stop.Cancel();
+        stop.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    private async Task LoadLive()
+    {
+        live = await Query<GetLiveUsageQuery, LiveUsage?>(new GetLiveUsageQuery(UserId));
+        if (live is null)
+        {
+            return;
+        }
+
+        minuteLabels = live.Minutes.Select(m => m.ToString("HH:mm", CultureInfo.InvariantCulture)).ToArray();
+        hourLabels = live.Hours.Select(h => h.ToString("HH", CultureInfo.InvariantCulture)).ToArray();
+        minuteMarkers = Markers(live.Minutes[0], TimeSpan.FromMinutes(1));
+        hourMarkers = Markers(live.Hours[0], TimeSpan.FromHours(1));
+    }
+
+    private IReadOnlyList<TimeChart.Marker> Markers(DateTime first, TimeSpan step) =>
+        live!.Starts
+            .Where(s => s.At >= first)
+            .Select(s => new TimeChart.Marker(
+                (s.At - first) / step,
+                $"{s.At:HH:mm} {(s.IsDeployment ? L["Analytics_Marker_Deploy", s.Commit?[..Math.Min(7, s.Commit.Length)] ?? ""] : L["Analytics_Marker_Restart"])}",
+                s.IsDeployment))
+            .ToList();
+
     protected override async Task Load()
     {
+        await LoadLive();
         busy = true;
         try
         {
@@ -183,6 +336,10 @@ else
     private string BotName(string name) => L[$"Analytics_Bot_{name}"] is { ResourceNotFound: false } label ? label : name;
 
     private static string Number(int value) => value.ToString("#,0", CultureInfo.CurrentCulture);
+
+    private static string Rate(double? rate) => rate is { } value ? value.ToString("0.#%", CultureInfo.CurrentCulture) : "–";
+
+    private static string Rate(double rate) => Rate((double?)rate);
 
     private static string Share(double? share) => share is { } value ? value.ToString("P0", CultureInfo.CurrentCulture) : "–";
 

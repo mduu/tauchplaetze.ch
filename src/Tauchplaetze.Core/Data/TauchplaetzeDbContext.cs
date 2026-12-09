@@ -72,6 +72,14 @@ internal class TauchplaetzeDbContext(DbContextOptions<TauchplaetzeDbContext> opt
 
     public DbSet<UsageNotFound> UsageNotFound => Set<UsageNotFound>();
 
+    public DbSet<UsageMinute> UsageMinutes => Set<UsageMinute>();
+
+    public DbSet<UsageHour> UsageHours => Set<UsageHour>();
+
+    public DbSet<UsageHourSource> UsageHourSources => Set<UsageHourSource>();
+
+    public DbSet<AppStart> AppStarts => Set<AppStart>();
+
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -311,6 +311,34 @@ public class UsageCollectorTests
         Assert.Equal(new Dictionary<string, int> { ["site-0.example"] = 1, [SourceClassifier.Other] = 1 }, day.Sources);
     }
 
+    [Fact]
+    public void Minuten_und_Stunden_zaehlen_Aufrufe_Besucher_Bots_404_und_Fehler_in_UTC_und_Schweizer_Stunde()
+    {
+        // Arrange
+        var collector = new UsageCollector();
+        var at = Morning.AddSeconds(30);
+
+        // Act
+        collector.Record(Page("/de", Iphone, "203.0.113.7", referer: "https://www.instagram.com/"), at);
+        collector.Record(Page("/de/echolot", Iphone, "203.0.113.7"), at);
+        collector.Record(Page("/de", Googlebot, "66.249.66.1"), at);
+        collector.Record(Page("/wp-login.php", Chrome, "198.51.100.1", status: 404), at);
+        collector.Record(Page("/de/alter-link", Chrome, "203.0.113.8", status: 404), at);
+        collector.RecordResponse(200, at);
+        collector.RecordResponse(503, at);
+        collector.Record(Page("/de", Chrome, "203.0.113.9"), Morning.AddMinutes(1));
+        var day = Assert.Single(collector.TakeBatch());
+
+        // Assert
+        var minute = day.Minutes[new DateTime(2026, 12, 9, 8, 0, 0, DateTimeKind.Utc)];
+        Assert.Equal((2, 1, 1, 1, 1, 2, 1), (minute.PageViews, minute.Visitors, minute.BotHits, minute.BotNotFound, minute.NotFound, minute.Requests, minute.Errors));
+        Assert.Equal(1, day.Minutes[new DateTime(2026, 12, 9, 8, 1, 0, DateTimeKind.Utc)].PageViews);
+        var hour = Assert.Single(day.Hours);
+        Assert.Equal(9, hour.Key);
+        Assert.Equal((2, 3), (hour.Value.Visitors, hour.Value.PageViews));
+        Assert.Equal(new Dictionary<string, int> { ["instagram"] = 1, ["direct"] = 1 }, hour.Value.Sources);
+    }
+
     private static void FailRepeatedly(UsageCollector collector, int times)
     {
         for (var i = 0; i < times; i++)

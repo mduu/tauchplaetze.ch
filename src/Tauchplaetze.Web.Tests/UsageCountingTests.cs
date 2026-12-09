@@ -8,6 +8,8 @@ using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.Accounts;
 using Tauchplaetze.Core.Features.Accounts.Commands;
 using Tauchplaetze.Core.Features.Analytics.Commands;
+using Tauchplaetze.Core.Features.Echolot;
+using Tauchplaetze.Core.Features.Echolot.Queries;
 
 namespace Tauchplaetze.Web.Tests;
 
@@ -101,6 +103,59 @@ public class UsageCountingTests(WebApp app) : IClassFixture<WebApp>
         // Assert
         Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (anonymous.StatusCode, signedIn.StatusCode));
         Assert.Equal([false, true], recorded.Where(c => c.Request.Path == "/de/echolot").Select(c => c.Request.IsAdmin));
+    }
+
+    [Fact]
+    public async Task Jede_Antwort_zaehlt_fuer_die_Fehlerquote_auch_Dateien_und_404()
+    {
+        // Arrange
+        var statuses = new ConcurrentQueue<int>();
+        using var counted = app.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.Replace(ServiceDescriptor.Singleton<ICommandHandler<RecordResponseCommand, Unit>>(new FakeQuery<RecordResponseCommand, Unit>(command =>
+            {
+                statuses.Enqueue(command.StatusCode);
+                return Unit.Value;
+            })))));
+        using var browser = counted.CreateClient(new() { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await browser.GetAsync("/de/echolot", ct);
+        await browser.GetAsync("/robots.txt", ct);
+        await browser.GetAsync("/de/tauchplaetze/gibt-es-nicht", ct);
+
+        // Assert
+        Assert.Equal([200, 200, 404], statuses);
+    }
+
+    [Fact]
+    public async Task Eine_Exception_zaehlt_als_Fehler()
+    {
+        // Arrange
+        var statuses = new ConcurrentQueue<int>();
+        using var failing = app.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.Replace(ServiceDescriptor.Singleton<ICommandHandler<RecordResponseCommand, Unit>>(new FakeQuery<RecordResponseCommand, Unit>(command =>
+            {
+                statuses.Enqueue(command.StatusCode);
+                return Unit.Value;
+            })));
+            services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetEcholotQuery, EcholotReport>>(
+                new FakeQuery<GetEcholotQuery, EcholotReport>(_ => throw new InvalidOperationException("Echolot kaputt"))));
+        }));
+        using var browser = failing.CreateClient(new() { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
+
+        // Act
+        try
+        {
+            await browser.GetAsync("/de/echolot", TestContext.Current.CancellationToken);
+        }
+        catch (InvalidOperationException)
+        {
+        }
+
+        // Assert
+        Assert.Equal([500], statuses);
     }
 
     [Fact]
