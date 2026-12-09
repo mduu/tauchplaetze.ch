@@ -4,11 +4,11 @@
     <svg viewBox="0 0 @Width @Height" width="100%" role="img" aria-label="@Title">
         <line x1="@Left" y1="@Bottom" x2="@Right" y2="@Bottom" stroke="var(--mud-palette-lines-default)" />
         <line x1="@Left" y1="@Top" x2="@Right" y2="@Top" stroke="var(--mud-palette-lines-default)" stroke-dasharray="2 4" />
-        <SvgText x="@(Left - 6)" y="@(Top + 4)" text-anchor="end" font-size="11" fill="var(--mud-palette-text-secondary)" Content="@(FormatY(Max))" />
-        <SvgText x="@(Left - 6)" y="@(Bottom + 4)" text-anchor="end" font-size="11" fill="var(--mud-palette-text-secondary)" Content="@(FormatY(0))" />
+        <SvgText x="@(Left - 6)" y="@(Top + 4)" text-anchor="end" font-size="16" fill="var(--mud-palette-text-secondary)" Content="@(FormatY(Max))" />
+        <SvgText x="@(Left - 6)" y="@(Bottom + 4)" text-anchor="end" font-size="16" fill="var(--mud-palette-text-secondary)" Content="@(FormatY(0))" />
         @for (var i = 0; i < Labels.Count; i += LabelEvery)
         {
-            <SvgText x="@Num(X(i))" y="@(Height - 4)" text-anchor="middle" font-size="11" fill="var(--mud-palette-text-secondary)" Content="@(Labels[i])" />
+            <SvgText x="@Num(X(i))" y="@(Height - 6)" text-anchor="middle" font-size="16" fill="var(--mud-palette-text-secondary)" Content="@(Labels[i])" />
         }
         @foreach (var marker in Markers)
         {
@@ -37,15 +37,15 @@
 @code {
     private const int Width = 600;
 
-    private const int Height = 200;
+    private const int Height = 230;
 
-    private const int Left = 44;
+    private const int Left = 60;
 
     private const int Right = 592;
 
-    private const int Top = 10;
+    private const int Top = 12;
 
-    private const int Bottom = 178;
+    private const int Bottom = 202;
 
     [Parameter, EditorRequired]
     public string Name { get; set; } = "";
