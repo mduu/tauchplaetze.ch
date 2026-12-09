@@ -34,6 +34,8 @@ Oben auf `/admin/plattform/analyse`, vor den Tagen:
 - **Letzte 24 Stunden:** Verkehr und Fehlerquote pro Stunde, dazu die 6 häufigsten Herkünfte mit Verlauf pro Stunde.
 - **Marker:** senkrechte Linien in allen vier Diagrammen. Durchgezogen für einen Deploy (mit kurzem Commit), gestrichelt für einen Neustart.
 - Die Zahlen sind höchstens eine Minute alt (Flush).
+- **Übersicht `/admin`:** Admins sehen im Abschnitt «Plattform» den Verkehr der letzten 60 Minuten und der letzten 24 Stunden mit Markern (Entscheid Marc, 09.12.2026).
+- Eine Exception zählt einmal: Die erneute Ausführung durch den Exception Handler (`/error`) zählt nicht. Scheitert der Eintrag in `AppStarts`, startet die App trotzdem (nur Warnung im Log).
 
 ## Kosten und Speicher
 

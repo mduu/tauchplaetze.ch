@@ -521,7 +521,7 @@
   <data name="Jobs_Progress" xml:space="preserve"><value>{0} sur {1} sites</value></data>
   <data name="Jobs_Backlog_Waiting" xml:space="preserve"><value>{0} en attente</value></data>
   <data name="Jobs_Backlog_DeadLetters" xml:space="preserve"><value>{0} dead letters</value></data>
-  <data name="Dashboard_JobsDetail" xml:space="preserve"><value>en erreur à la dernière exécution · {0} en cours</value></data>
+  <data name="Dashboard_JobsDetail" xml:space="preserve"><value>en erreur · {0} en cours</value></data>
   <data name="JobSchedule_Interval" xml:space="preserve"><value>toutes les {0}</value></data>
   <data name="JobSchedule_Daily" xml:space="preserve"><value>chaque jour à {0}</value></data>
   <data name="JobSchedule_Continuous" xml:space="preserve"><value>en continu</value></data>
@@ -579,7 +579,6 @@
   <data name="Analytics_Errors" xml:space="preserve"><value>Erreurs (5xx)</value></data>
   <data name="Analytics_ErrorRate" xml:space="preserve"><value>Taux d’erreurs</value></data>
   <data name="Analytics_BotHits" xml:space="preserve"><value>Requêtes de bots</value></data>
-  <data name="Analytics_HumanNotFound" xml:space="preserve"><value>404 de personnes</value></data>
   <data name="Analytics_Traffic" xml:space="preserve"><value>Trafic</value></data>
   <data name="Analytics_Day" xml:space="preserve"><value>Dernières 24 heures</value></data>
   <data name="Analytics_Day_Lead" xml:space="preserve"><value>Par heure. Un visiteur compte dans l’heure de sa première visite du jour.</value></data>
@@ -632,5 +631,4 @@
   <data name="Analytics_Page_Partner" xml:space="preserve"><value>Partenaires</value></data>
   <data name="Analytics_Page_Shipping" xml:space="preserve"><value>Navigation</value></data>
   <data name="Analytics_Page_Other" xml:space="preserve"><value>Autres</value></data>
-  <data name="Platform_Analytics_Detail" xml:space="preserve"><value>Visiteurs, provenance et sites les plus consultés, sans cookies.</value></data>
 </root>

@@ -313,7 +313,7 @@ Die Moderation bestätigt jeden Eintrag des SUSV einmal: Plätze, bei einer Eins
 
 ### Analyse (Admin)
 
-- `/admin/plattform/analyse`, nur Admin, Gruppe «Plattform» in der Seitenleiste (Story 011, ADR-014). Die Übersicht unter `/admin` verlinkt die Seite für Admins mit einer Kachel.
+- `/admin/plattform/analyse`, nur Admin, Gruppe «Plattform» in der Seitenleiste (Story 011, ADR-014). Die Übersicht unter `/admin` verlinkt die Seite für Admins unter dem Verkehr.
 - Oben **Live** und **Letzte 24 Stunden** (Story 012): Kacheln der letzten 5 Minuten, Verkehr und Fehlerquote pro Minute und pro Stunde, Herkunft pro Stunde, Marker für Deploys und Neustarts. Lädt alle 30 Sekunden neu (`GetLiveUsage`).
 - Darunter die Tage: Zeitraum 7, 30 oder 90 Tage bis heute (Schweizer Zeit), Standard 30.
 - Kennzahlen: Besucher (Summe der Tage, nicht eindeutig über den Zeitraum), Seitenaufrufe, Anteil Handy (an den Besuchern mit Gerät), Anteil Bots (Bot-Anfragen an allen Anfragen mit 200), Bots auf unbekannten Adressen (404 von Bots, nur als Zahl).

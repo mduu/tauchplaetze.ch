@@ -1,3 +1,4 @@
+using Tauchplaetze.Core.Features.Analytics;
 using System.Net;
 using Tauchplaetze.Core.Features.Accounts;
 using Tauchplaetze.Core.Features.Accounts.Commands;
@@ -169,6 +170,10 @@ public class AdminPageTests : IClassFixture<WebApp>
     {
         // Arrange
         app.SignIn.Answer = _ => new SignInOutcome(SignInStatus.Succeeded, new SignedInAccount("staff-1", "Lucie", "de", [role]));
+        var now = new DateTime(2026, 12, 9, 18, 0, 0);
+        app.LiveUsage.Answer = _ => new LiveUsage(
+            [.. Enumerable.Range(0, 60).Select(i => now.AddMinutes(i - 59))], [.. Enumerable.Repeat(LiveCounts.None, 60)], LiveCounts.None,
+            [.. Enumerable.Range(0, 24).Select(i => now.AddHours(i - 23))], [.. Enumerable.Repeat(LiveCounts.None, 24)], [], []);
         using var browser = app.Browser();
         await SignIn(browser);
 
@@ -179,6 +184,7 @@ public class AdminPageTests : IClassFixture<WebApp>
         Assert.Equal(visible, html.Contains("href=\"/admin/plattform/prognose\""));
         Assert.Equal(visible, html.Contains("data-platform"));
         Assert.Equal(visible, html.Contains("data-tile=\"jobs\""));
+        Assert.Equal(visible, html.Contains("data-dashboard-traffic"));
         Assert.Equal(!visible, html.Contains("href=\"/admin/konten\""));
     }
 

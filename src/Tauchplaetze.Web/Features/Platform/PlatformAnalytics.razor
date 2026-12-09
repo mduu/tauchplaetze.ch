@@ -3,6 +3,7 @@
 @attribute [Authorize(Roles = Roles.Admin)]
 @inherits AdminPage
 @implements IAsyncDisposable
+@inject ILogger<PlatformAnalytics> Logger
 @using Microsoft.AspNetCore.Authorization
 @using Tauchplaetze.Core.Features.Accounts
 @using Tauchplaetze.Core.Features.Analytics
@@ -20,7 +21,7 @@
 </div>
 <MudText Typo="Typo.body2" Class="mb-4">@L["Analytics_Lead"]</MudText>
 
-@if (live is not null)
+@if (live is not null && charts is not null)
 {
     <MudPaper Outlined="true" Class="pa-4 mb-4" data-live>
         <MudText Typo="Typo.h6">@L["Analytics_Live"]</MudText>
@@ -36,7 +37,7 @@
         <MudGrid>
             <MudItem xs="12" md="6">
                 <MudText Typo="Typo.subtitle2">@L["Analytics_Traffic"]</MudText>
-                <TimeChart Name="live-traffic" Title="@L["Analytics_Traffic"]" Labels="minuteLabels" LabelEvery="10" Markers="minuteMarkers" Lines="@([
+                <TimeChart Name="live-traffic" Title="@L["Analytics_Traffic"]" Labels="charts.MinuteLabels" LabelEvery="10" Markers="charts.MinuteMarkers" Lines="@([
                     new TimeChart.Line(L["Analytics_PageViews"], [.. live.PerMinute.Select(m => (double)m.PageViews)], "var(--mud-palette-secondary)"),
                     new TimeChart.Line(L["Analytics_Visitors"], [.. live.PerMinute.Select(m => (double)m.Visitors)], "var(--mud-palette-primary)"),
                     new TimeChart.Line(L["Analytics_BotHits"], [.. live.PerMinute.Select(m => (double)(m.BotHits + m.BotNotFound))], "var(--mud-palette-text-disabled)"),
@@ -44,7 +45,7 @@
             </MudItem>
             <MudItem xs="12" md="6">
                 <MudText Typo="Typo.subtitle2">@L["Analytics_ErrorRate"]</MudText>
-                <TimeChart Name="live-errors" Title="@L["Analytics_ErrorRate"]" Labels="minuteLabels" LabelEvery="10" Markers="minuteMarkers" MinMax="0.05" FormatY="Rate" Lines="@([
+                <TimeChart Name="live-errors" Title="@L["Analytics_ErrorRate"]" Labels="charts.MinuteLabels" LabelEvery="10" Markers="charts.MinuteMarkers" MinMax="0.05" FormatY="Rate" Lines="@([
                     new TimeChart.Line(L["Analytics_ErrorRate"], [.. live.PerMinute.Select(m => m.ErrorRate ?? 0)], "var(--mud-palette-error)"),
                 ])" />
             </MudItem>
@@ -57,14 +58,11 @@
         <MudGrid>
             <MudItem xs="12" md="6">
                 <MudText Typo="Typo.subtitle2">@L["Analytics_Traffic"]</MudText>
-                <TimeChart Name="day-traffic" Title="@L["Analytics_Traffic"]" Labels="hourLabels" LabelEvery="3" Markers="hourMarkers" Lines="@([
-                    new TimeChart.Line(L["Analytics_PageViews"], [.. live.PerHour.Select(h => (double)h.PageViews)], "var(--mud-palette-secondary)"),
-                    new TimeChart.Line(L["Analytics_Visitors"], [.. live.PerHour.Select(h => (double)h.Visitors)], "var(--mud-palette-primary)"),
-                ])" />
+                <TimeChart Name="day-traffic" Title="@L["Analytics_Traffic"]" Labels="charts.HourLabels" LabelEvery="3" Markers="charts.HourMarkers" Lines="LiveCharts.Traffic(live.PerHour, L)" />
             </MudItem>
             <MudItem xs="12" md="6">
                 <MudText Typo="Typo.subtitle2">@L["Analytics_ErrorRate"]</MudText>
-                <TimeChart Name="day-errors" Title="@L["Analytics_ErrorRate"]" Labels="hourLabels" LabelEvery="3" Markers="hourMarkers" MinMax="0.05" FormatY="Rate" Lines="@([
+                <TimeChart Name="day-errors" Title="@L["Analytics_ErrorRate"]" Labels="charts.HourLabels" LabelEvery="3" Markers="charts.HourMarkers" MinMax="0.05" FormatY="Rate" Lines="@([
                     new TimeChart.Line(L["Analytics_ErrorRate"], [.. live.PerHour.Select(h => h.ErrorRate ?? 0)], "var(--mud-palette-error)"),
                 ])" />
             </MudItem>
@@ -230,71 +228,32 @@ else
 
     private static readonly TimeSpan LiveRefresh = TimeSpan.FromSeconds(30);
 
-    private readonly CancellationTokenSource stop = new();
+    private PeriodicRefresh? refresh;
 
     private LiveUsage? live;
 
-    private string[] minuteLabels = [];
+    private LiveCharts? charts;
 
-    private string[] hourLabels = [];
-
-    private IReadOnlyList<TimeChart.Marker> minuteMarkers = [];
-
-    private IReadOnlyList<TimeChart.Marker> hourMarkers = [];
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override void OnAfterRender(bool firstRender)
     {
         if (firstRender)
         {
-            _ = RefreshLive();
-        }
-    }
-
-    private async Task RefreshLive()
-    {
-        using var timer = new PeriodicTimer(LiveRefresh);
-        try
-        {
-            while (await timer.WaitForNextTickAsync(stop.Token))
+            refresh = new PeriodicRefresh(LiveRefresh, () => InvokeAsync(async () =>
             {
                 await LoadLive();
-                await InvokeAsync(StateHasChanged);
-            }
-        }
-        catch (OperationCanceledException)
-        {
+                StateHasChanged();
+            }), Logger);
+            refresh.Start();
         }
     }
 
-    public ValueTask DisposeAsync()
-    {
-        stop.Cancel();
-        stop.Dispose();
-        return ValueTask.CompletedTask;
-    }
+    public ValueTask DisposeAsync() => refresh?.DisposeAsync() ?? ValueTask.CompletedTask;
 
     private async Task LoadLive()
     {
         live = await Query<GetLiveUsageQuery, LiveUsage?>(new GetLiveUsageQuery(UserId));
-        if (live is null)
-        {
-            return;
-        }
-
-        minuteLabels = live.Minutes.Select(m => m.ToString("HH:mm", CultureInfo.InvariantCulture)).ToArray();
-        hourLabels = live.Hours.Select(h => h.ToString("HH", CultureInfo.InvariantCulture)).ToArray();
-        minuteMarkers = Markers(live.Minutes[0], TimeSpan.FromMinutes(1));
-        hourMarkers = Markers(live.Hours[0], TimeSpan.FromHours(1));
+        charts = live is null ? null : LiveCharts.Of(live, L);
     }
-
-    private IReadOnlyList<TimeChart.Marker> Markers(DateTime first, TimeSpan step) =>
-        live!.Starts
-            .Where(s => s.At >= first)
-            .Select(s => new TimeChart.Marker(
-                (s.At - first) / step,
-                $"{s.At:HH:mm} {(s.IsDeployment ? L["Analytics_Marker_Deploy", s.Commit?[..Math.Min(7, s.Commit.Length)] ?? ""] : L["Analytics_Marker_Restart"])}",
-                s.IsDeployment))
-            .ToList();
 
     protected override async Task Load()
     {

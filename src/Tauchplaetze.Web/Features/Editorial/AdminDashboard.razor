@@ -2,8 +2,13 @@
 @layout AdminLayout
 @attribute [Authorize(Roles = "Moderator,Admin")]
 @inherits AdminPage
+@implements IAsyncDisposable
+@inject ILogger<AdminDashboard> Logger
 @using Microsoft.AspNetCore.Authorization
 @using Tauchplaetze.Core.Features.Accounts.Queries
+@using Tauchplaetze.Core.Features.Analytics
+@using Tauchplaetze.Core.Features.Analytics.Queries
+@using Tauchplaetze.Web.Features.Platform
 @using Tauchplaetze.Core.Features.Editorial.Queries
 @using Tauchplaetze.Core.Features.Forecasts.Queries
 @using Tauchplaetze.Core.Features.Jobs
@@ -82,14 +87,27 @@
                     <MudLink Href="/admin/plattform/jobs">@L["Nav_Jobs"] →</MudLink>
                 </MudPaper>
             </MudItem>
-            <MudItem xs="12" sm="6" md="3">
-                <MudPaper Class="pa-4" Outlined="true" data-tile="analytics">
-                    <MudText Typo="Typo.overline">@L["Nav_Analytics"]</MudText>
-                    <MudText Typo="Typo.body2">@L["Platform_Analytics_Detail"]</MudText>
-                    <MudLink Href="/admin/plattform/analyse">@L["Nav_Analytics"] →</MudLink>
+    </MudGrid>
+
+    @if (live is not null && charts is not null)
+    {
+        <MudGrid Class="mt-2" data-dashboard-traffic>
+            <MudItem xs="12" md="6">
+                <MudPaper Class="pa-4" Outlined="true">
+                    <MudText Typo="Typo.overline">@L["Analytics_Traffic"] · @L["Analytics_Live"]</MudText>
+                    <TimeChart Name="dashboard-live" Title="@L["Analytics_Live"]" Labels="charts.MinuteLabels" LabelEvery="15" Markers="charts.MinuteMarkers" Lines="LiveCharts.Traffic(live.PerMinute, L)" />
                 </MudPaper>
             </MudItem>
-    </MudGrid>
+            <MudItem xs="12" md="6">
+                <MudPaper Class="pa-4" Outlined="true">
+                    <MudText Typo="Typo.overline">@L["Analytics_Traffic"] · @L["Analytics_Day"]</MudText>
+                    <TimeChart Name="dashboard-day" Title="@L["Analytics_Day"]" Labels="charts.HourLabels" LabelEvery="4" Markers="charts.HourMarkers" Lines="LiveCharts.Traffic(live.PerHour, L)" />
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    }
+
+    <MudLink Href="/admin/plattform/analyse" Class="d-inline-block mt-3" data-analytics-link>@L["Nav_Analytics"] →</MudLink>
 }
 
 @code {
@@ -110,6 +128,35 @@
     private int jobsRunning;
 
     private int jobsFailed;
+
+    private static readonly TimeSpan LiveRefresh = TimeSpan.FromSeconds(30);
+
+    private PeriodicRefresh? refresh;
+
+    private LiveUsage? live;
+
+    private LiveCharts? charts;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && IsAdmin)
+        {
+            refresh = new PeriodicRefresh(LiveRefresh, () => InvokeAsync(async () =>
+            {
+                await LoadLive();
+                StateHasChanged();
+            }), Logger);
+            refresh.Start();
+        }
+    }
+
+    public ValueTask DisposeAsync() => refresh?.DisposeAsync() ?? ValueTask.CompletedTask;
+
+    private async Task LoadLive()
+    {
+        live = await Query<GetLiveUsageQuery, LiveUsage?>(new GetLiveUsageQuery(UserId));
+        charts = live is null ? null : LiveCharts.Of(live, L);
+    }
 
     protected override async Task Load()
     {
@@ -137,5 +184,6 @@
         var jobs = await Query<GetJobsQuery, IReadOnlyList<JobStatus>?>(new GetJobsQuery(UserId)) ?? [];
         jobsRunning = jobs.Count(j => j.State == JobState.Running);
         jobsFailed = jobs.Count(j => j.State == JobState.Failed);
+        await LoadLive();
     }
 }

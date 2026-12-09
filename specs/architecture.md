@@ -102,7 +102,7 @@ Später möglich: `Tauchplaetze.Cli` als zweite Fassade (Import, Training des Mo
 | `Mail` | Commands `ProcessMailQueue`, `ReplayDeadLetters`, `DeleteDeadLetters`, `CheckDeadLetters`; Query `GetMailQueueStatus`. Queue, Dispatcher, Vorlagen und Layout in `CrossCutting/Mail` (ADR-010) | `MailQueueWorker`, `DeadLetterMonitorWorker`, Seite `/admin/plattform/queues` |
 | `Content` | Query `ExportContent`, `GetContentSyncStatus`; Commands `ImportContent`, `PullContentFromSource` (ADR-011) | Seite `/admin/plattform/inhalt`, Endpoints `/platform/inhalt/export` und `/api/platform/content-export` |
 | `Jobs` | Commands `BeginJobRun`, `EndJobRun`; Queries `GetJobs`, `GetJobRuns`; Zeitpläne `JobSchedules`, laufende Jobs im Speicher `JobActivity` | `JobRunner` für alle Worker ausser der Prognose, Seite `/admin/plattform/jobs` |
-| `Analytics` | Commands `RecordPageRequest`, `FlushUsage`; Query `GetUsageReport`; Zählung im Speicher `UsageCollector` (Story 011, ADR-014) | Middleware `UsageCounting`, `UsageFlushWorker`, Seite `/admin/plattform/analyse` |
+| `Analytics` | Commands `RecordPageRequest`, `RecordResponse`, `FlushUsage`, `RecordAppStart`; Queries `GetUsageReport`, `GetLiveUsage`; Zählung im Speicher `UsageCollector` (Story 011, Story 012, ADR-014) | Middleware `UsageCounting`, `UsageFlushWorker`, Seite `/admin/plattform/analyse`, Verkehr auf der Übersicht `/admin` |
 | `Operations` | Command `MigrateDatabase` | Start der Web-App (`Database:PrepareOnStartup`, lokal mit Aspire) |
 
 Derselbe Slice-Name in Core und Web meint dasselbe Thema.
