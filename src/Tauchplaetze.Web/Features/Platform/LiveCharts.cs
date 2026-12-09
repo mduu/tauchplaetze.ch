@@ -24,6 +24,15 @@ internal sealed record LiveCharts(
         new(l["Analytics_Visitors"], [.. counts.Select(c => (double)c.Visitors)], "var(--mud-palette-primary)"),
     ];
 
+    public static IReadOnlyList<TimeChart.Line> HumansAndBots(IEnumerable<int> humans, IEnumerable<int> bots, IStringLocalizer<AdminStrings> l) =>
+    [
+        new(l["Analytics_Humans"], [.. humans.Select(h => (double)h)], "var(--mud-palette-primary)"),
+        new(l["Analytics_BotsLine"], [.. bots.Select(b => (double)b)], "var(--mud-palette-text-secondary)"),
+    ];
+
+    public static IReadOnlyList<TimeChart.Line> HumansAndBots(IReadOnlyList<LiveCounts> counts, IStringLocalizer<AdminStrings> l) =>
+        HumansAndBots(counts.Select(c => c.PageViews), counts.Select(c => c.BotHits + c.BotNotFound), l);
+
     /// <summary>Ein Marker steht auf dem Punkt der Minute oder Stunde, in der die App startete.</summary>
     private static List<TimeChart.Marker> Markers(LiveUsage live, DateTime first, TimeSpan step, IStringLocalizer<AdminStrings> l) =>
         [.. live.Starts

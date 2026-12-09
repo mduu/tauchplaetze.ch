@@ -585,6 +585,9 @@
   <data name="Analytics_SourcesPerHour" xml:space="preserve"><value>Provenance par heure</value></data>
   <data name="Analytics_Marker_Deploy" xml:space="preserve"><value>Déploiement {0}</value></data>
   <data name="Analytics_Marker_Restart" xml:space="preserve"><value>Redémarrage</value></data>
+  <data name="Analytics_HumansAndBots" xml:space="preserve"><value>Personnes et bots</value></data>
+  <data name="Analytics_Humans" xml:space="preserve"><value>Personnes (pages vues)</value></data>
+  <data name="Analytics_BotsLine" xml:space="preserve"><value>Bots (toutes les requêtes)</value></data>
   <data name="Analytics_Days" xml:space="preserve"><value>{0} jours</value></data>
   <data name="Analytics_Empty" xml:space="preserve"><value>Pas encore de données sur cette période. Le comptage commence avec le déploiement.</value></data>
   <data name="Analytics_Visitors" xml:space="preserve"><value>Visiteurs</value></data>

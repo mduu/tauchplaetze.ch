@@ -30,6 +30,7 @@ public class PlatformAnalyticsPageTests : IClassFixture<WebApp>
             new UsageTotals(5, 1234, 40, 7, 0.6, 0.03),
             [2, 3],
             [600, 634],
+            [20, 27],
             [new UsageCount("google", 3), new UsageCount("tauchclub-beispiel.ch", 1)],
             [new UsageCount(nameof(DeviceClass.Mobile), 3), new UsageCount(nameof(DeviceClass.Desktop), 2)],
             [new UsageSite("riff-williams", "Riff Williams", 80, [30, 50])],
@@ -37,8 +38,9 @@ public class PlatformAnalyticsPageTests : IClassFixture<WebApp>
             [new UsageCount("de", 1000)],
             [new UsageCount("Googlebot", 30), new UsageCount("other", 10)],
             [new UsageCount("/de/alter-link", 2)]) : null;
-        var withData = VisibleText.Of(await browser.GetStringAsync("/admin/plattform/analyse", TestContext.Current.CancellationToken));
-        app.UsageReport.Answer = _ => new UsageReport(days, new UsageTotals(0, 0, 0, 0, null, null), [0, 0], [0, 0], [], [], [], [], [], [], []);
+        var withDataHtml = await browser.GetStringAsync("/admin/plattform/analyse", TestContext.Current.CancellationToken);
+        var withData = VisibleText.Of(withDataHtml);
+        app.UsageReport.Answer = _ => new UsageReport(days, new UsageTotals(0, 0, 0, 0, null, null), [0, 0], [0, 0], [0, 0], [], [], [], [], [], [], []);
 
         // Act
         var empty = await browser.GetStringAsync("/admin/plattform/analyse", TestContext.Current.CancellationToken);
@@ -52,6 +54,7 @@ public class PlatformAnalyticsPageTests : IClassFixture<WebApp>
         Assert.Contains("tauchclub-beispiel.ch 1", withData);
         Assert.Contains("Andere Bots 10", withData);
         Assert.Contains("/de/alter-link 2", withData);
+        Assert.Contains("data-chart=\"days-humans-bots\"", withDataHtml);
         Assert.Contains("data-empty", empty);
     }
 
@@ -80,8 +83,11 @@ public class PlatformAnalyticsPageTests : IClassFixture<WebApp>
         // Assert
         Assert.Matches("Seitenaufrufe 15 Besucher 10 Anfragen 100 Fehler \\(5xx\\) 5 Fehlerquote 5 ?%", text);
         Assert.Contains("18:11 Deploy 9f451fa · 18:31 Neustart", text);
-        Assert.Equal(4, html.Split("data-marker=\"deploy\"").Length - 1);
-        Assert.Equal(4, html.Split("data-marker=\"restart\"").Length - 1);
+        Assert.Equal(6, html.Split("data-marker=\"deploy\"").Length - 1);
+        Assert.Equal(6, html.Split("data-marker=\"restart\"").Length - 1);
         Assert.Contains("Instagram 4", text);
+        Assert.Contains("data-chart=\"live-humans-bots\"", html);
+        Assert.Contains("data-chart=\"day-humans-bots\"", html);
+        Assert.Contains("Menschen (Seitenaufrufe)", text);
     }
 }

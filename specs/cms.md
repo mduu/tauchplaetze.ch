@@ -314,10 +314,10 @@ Die Moderation bestätigt jeden Eintrag des SUSV einmal: Plätze, bei einer Eins
 ### Analyse (Admin)
 
 - `/admin/plattform/analyse`, nur Admin, Gruppe «Plattform» in der Seitenleiste (Story 011, ADR-014). Die Übersicht unter `/admin` verlinkt die Seite für Admins unter dem Verkehr.
-- Oben **Live** und **Letzte 24 Stunden** (Story 012): Kacheln der letzten 5 Minuten, Verkehr und Fehlerquote pro Minute und pro Stunde, Herkunft pro Stunde, Marker für Deploys und Neustarts. Lädt alle 30 Sekunden neu (`GetLiveUsage`).
+- Oben **Live** und **Letzte 24 Stunden** (Story 012): Kacheln der letzten 5 Minuten, Verkehr, Fehlerquote sowie Menschen und Bots pro Minute und pro Stunde, Herkunft pro Stunde, Marker für Deploys und Neustarts. Lädt alle 30 Sekunden neu (`GetLiveUsage`).
 - Darunter die Tage: Zeitraum 7, 30 oder 90 Tage bis heute (Schweizer Zeit), Standard 30.
 - Kennzahlen: Besucher (Summe der Tage, nicht eindeutig über den Zeitraum), Seitenaufrufe, Anteil Handy (an den Besuchern mit Gerät), Anteil Bots (Bot-Anfragen an allen Anfragen mit 200), Bots auf unbekannten Adressen (404 von Bots, nur als Zahl).
-- Verlauf: Besucher und Seitenaufrufe pro Tag als Linie.
+- Verlauf: Besucher und Seitenaufrufe pro Tag als Linie, darunter Menschen (Seitenaufrufe) und Bots (alle Anfragen, auch 404) pro Tag.
 - Herkunft und Geräte als Tabelle, Geräte zusätzlich als Ring. Herkunft: Google, Bing, DuckDuckGo, Ecosia, Yahoo, andere Suche, Instagram, Facebook, Direkt, sonst die Domain der Website oder der Wert von `utm_source`.
 - Meistbesuchte Plätze: die 10 Plätze mit den meisten Aufrufen, mit Name aus der Datenbank, Link auf die Platzseite und einem kleinen Verlauf pro Tag. Nur veröffentlichte Plätze. Ein Slug, den es nicht mehr gibt, fehlt.
 - Übrige Seiten nach Art (Startseite, Verzeichnis, Gewässer, Gewässerseite, Prognose, Echolot, Über, Partner, Schifffahrt, andere), Sprachen, Bots pro Name, die 30 häufigsten 404-Adressen von Menschen.

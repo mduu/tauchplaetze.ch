@@ -1,11 +1,15 @@
 namespace Tauchplaetze.Core.Features.Analytics;
 
-/// <summary>Die Auswertung eines Zeitraums bis heute (`cms.md`, «Analyse»). Jede Liste ist absteigend sortiert, die Verläufe haben einen Wert pro Tag.</summary>
+/// <summary>
+/// Die Auswertung eines Zeitraums bis heute (`cms.md`, «Analyse»). Jede Liste ist absteigend sortiert, die Verläufe haben einen Wert pro Tag.
+/// <see cref="BotsPerDay"/>: alle Anfragen von Bots, auch mit 404.
+/// </summary>
 public record UsageReport(
     IReadOnlyList<DateOnly> Days,
     UsageTotals Totals,
     IReadOnlyList<int> VisitorsPerDay,
     IReadOnlyList<int> PageViewsPerDay,
+    IReadOnlyList<int> BotsPerDay,
     IReadOnlyList<UsageCount> Sources,
     IReadOnlyList<UsageCount> Devices,
     IReadOnlyList<UsageSite> TopSites,

@@ -54,6 +54,7 @@ internal class GetUsageReportHandler(TauchplaetzeDbContext dbContext, AccountRol
             totals,
             days.Select(d => usageDays.GetValueOrDefault(d)?.Visitors ?? 0).ToList(),
             days.Select(d => usageDays.GetValueOrDefault(d)?.PageViews ?? 0).ToList(),
+            days.Select(d => usageDays.GetValueOrDefault(d) is { } day ? day.BotHits + day.BotNotFound : 0).ToList(),
             sources,
             devices,
             topSites,

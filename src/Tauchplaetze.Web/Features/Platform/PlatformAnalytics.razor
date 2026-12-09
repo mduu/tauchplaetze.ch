@@ -37,17 +37,17 @@
         <MudGrid>
             <MudItem xs="12" md="6">
                 <MudText Typo="Typo.subtitle2">@L["Analytics_Traffic"]</MudText>
-                <TimeChart Name="live-traffic" Title="@L["Analytics_Traffic"]" Labels="charts.MinuteLabels" LabelEvery="10" Markers="charts.MinuteMarkers" Lines="@([
-                    new TimeChart.Line(L["Analytics_PageViews"], [.. live.PerMinute.Select(m => (double)m.PageViews)], "var(--mud-palette-secondary)"),
-                    new TimeChart.Line(L["Analytics_Visitors"], [.. live.PerMinute.Select(m => (double)m.Visitors)], "var(--mud-palette-primary)"),
-                    new TimeChart.Line(L["Analytics_BotHits"], [.. live.PerMinute.Select(m => (double)(m.BotHits + m.BotNotFound))], "var(--mud-palette-text-disabled)"),
-                ])" />
+                <TimeChart Name="live-traffic" Title="@L["Analytics_Traffic"]" Labels="charts.MinuteLabels" LabelEvery="10" Markers="charts.MinuteMarkers" Lines="LiveCharts.Traffic(live.PerMinute, L)" />
             </MudItem>
             <MudItem xs="12" md="6">
                 <MudText Typo="Typo.subtitle2">@L["Analytics_ErrorRate"]</MudText>
-                <TimeChart Name="live-errors" Title="@L["Analytics_ErrorRate"]" Labels="charts.MinuteLabels" LabelEvery="10" Markers="charts.MinuteMarkers" MinMax="0.05" FormatY="Rate" Lines="@([
+                <TimeChart Name="live-errors" Title="@L["Analytics_ErrorRate"]" Labels="charts.MinuteLabels" LabelEvery="10" Markers="charts.MinuteMarkers" MinMax="0.05" Whole="false" FormatY="Rate" Lines="@([
                     new TimeChart.Line(L["Analytics_ErrorRate"], [.. live.PerMinute.Select(m => m.ErrorRate ?? 0)], "var(--mud-palette-error)"),
                 ])" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.subtitle2">@L["Analytics_HumansAndBots"]</MudText>
+                <TimeChart Name="live-humans-bots" Title="@L["Analytics_HumansAndBots"]" Labels="charts.MinuteLabels" LabelEvery="10" Markers="charts.MinuteMarkers" Lines="LiveCharts.HumansAndBots(live.PerMinute, L)" />
             </MudItem>
         </MudGrid>
     </MudPaper>
@@ -62,9 +62,13 @@
             </MudItem>
             <MudItem xs="12" md="6">
                 <MudText Typo="Typo.subtitle2">@L["Analytics_ErrorRate"]</MudText>
-                <TimeChart Name="day-errors" Title="@L["Analytics_ErrorRate"]" Labels="charts.HourLabels" LabelEvery="3" Markers="charts.HourMarkers" MinMax="0.05" FormatY="Rate" Lines="@([
+                <TimeChart Name="day-errors" Title="@L["Analytics_ErrorRate"]" Labels="charts.HourLabels" LabelEvery="3" Markers="charts.HourMarkers" MinMax="0.05" Whole="false" FormatY="Rate" Lines="@([
                     new TimeChart.Line(L["Analytics_ErrorRate"], [.. live.PerHour.Select(h => h.ErrorRate ?? 0)], "var(--mud-palette-error)"),
                 ])" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.subtitle2">@L["Analytics_HumansAndBots"]</MudText>
+                <TimeChart Name="day-humans-bots" Title="@L["Analytics_HumansAndBots"]" Labels="charts.HourLabels" LabelEvery="3" Markers="charts.HourMarkers" Lines="LiveCharts.HumansAndBots(live.PerHour, L)" />
             </MudItem>
         </MudGrid>
         <MudText Typo="Typo.subtitle2" Class="mt-4">@L["Analytics_SourcesPerHour"]</MudText>
@@ -126,6 +130,11 @@ else
     <MudPaper Outlined="true" Class="pa-4 mb-4">
         <MudText Typo="Typo.h6">@L["Analytics_Trend"]</MudText>
         <MudChart T="double" ChartType="ChartType.Line" ChartSeries="trend" ChartLabels="dayLabels" Width="100%" Height="280px" />
+    </MudPaper>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.h6">@L["Analytics_HumansAndBots"]</MudText>
+        <TimeChart Name="days-humans-bots" Title="@L["Analytics_HumansAndBots"]" Labels="dayLabels" LabelEvery="@Math.Max(1, report.Days.Count / 10)" Lines="LiveCharts.HumansAndBots(report.PageViewsPerDay, report.BotsPerDay, L)" />
     </MudPaper>
 
     <MudGrid Class="mb-4">

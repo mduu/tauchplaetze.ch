@@ -31,6 +31,7 @@ public class GetUsageReportTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal(0.25, report.Totals.BotShare);
         Assert.Equal(0.75, report.Totals.MobileShare);
         Assert.Equal([0, 0, 0, 0, 0, 3, 4], report.VisitorsPerDay);
+        Assert.Equal([0, 0, 0, 0, 0, 5, 9], report.BotsPerDay);
         var site = Assert.Single(report.TopSites);
         Assert.Equal(("Riff Williams", 9), (site.Name, site.Views));
         Assert.Equal([0, 0, 0, 0, 0, 4, 5], site.ViewsPerDay);

@@ -2,10 +2,11 @@
 @* Linien über eine Zeitachse mit senkrechten Markern (Story 012). MudChart kennt keine Marker. *@
 <div class="time-chart" data-chart="@Name">
     <svg viewBox="0 0 @Width @Height" width="100%" role="img" aria-label="@Title">
-        <line x1="@Left" y1="@Bottom" x2="@Right" y2="@Bottom" stroke="var(--mud-palette-lines-default)" />
-        <line x1="@Left" y1="@Top" x2="@Right" y2="@Top" stroke="var(--mud-palette-lines-default)" stroke-dasharray="2 4" />
-        <SvgText x="@(Left - 6)" y="@(Top + 4)" text-anchor="end" font-size="16" fill="var(--mud-palette-text-secondary)" Content="@(FormatY(Max))" />
-        <SvgText x="@(Left - 6)" y="@(Bottom + 4)" text-anchor="end" font-size="16" fill="var(--mud-palette-text-secondary)" Content="@(FormatY(0))" />
+        @foreach (var step in Steps)
+        {
+            <line x1="@Left" y1="@Num(Y(step))" x2="@Right" y2="@Num(Y(step))" stroke="var(--mud-palette-lines-default)" stroke-dasharray="@(step == 0 ? "" : "2 4")" data-step />
+            <SvgText x="@(Left - 6)" y="@Num(Y(step) + 5)" text-anchor="end" font-size="16" fill="var(--mud-palette-text-secondary)" Content="@(FormatY(step))" />
+        }
         @for (var i = 0; i < Labels.Count; i += LabelEvery)
         {
             <SvgText x="@Num(X(i))" y="@(Height - 6)" text-anchor="middle" font-size="16" fill="var(--mud-palette-text-secondary)" Content="@(Labels[i])" />
@@ -78,12 +79,20 @@
     [Parameter]
     public double MinMax { get; set; } = 1;
 
-    private double Max => Math.Max(Lines.SelectMany(l => l.Values).DefaultIfEmpty(0).Max(), MinMax);
+    /// <summary>Nur ganze Zahlen auf der Achse, etwa für Aufrufe. Für Anteile <c>false</c>.</summary>
+    [Parameter]
+    public bool Whole { get; set; } = true;
+
+    private IReadOnlyList<double> Steps => AxisSteps.For(Math.Max(Lines.SelectMany(l => l.Values).DefaultIfEmpty(0).Max(), MinMax), Whole);
+
+    private double Max => Steps[^1];
+
+    private double Y(double value) => Bottom - value / Max * (Bottom - Top);
 
     private double X(double position) => Left + (Labels.Count > 1 ? position / (Labels.Count - 1) : 0) * (Right - Left);
 
     private string Points(IReadOnlyList<double> values) =>
-        string.Join(' ', values.Select((v, i) => $"{Num(X(i))},{Num(Bottom - v / Max * (Bottom - Top))}"));
+        string.Join(' ', values.Select((v, i) => $"{Num(X(i))},{Num(Y(v))}"));
 
     private static string Num(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
 }

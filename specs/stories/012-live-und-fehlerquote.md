@@ -30,9 +30,11 @@ Admins sehen auf der Seite «Analyse» sofort, ob ein Post auf Instagram oder ei
 
 Oben auf `/admin/plattform/analyse`, vor den Tagen:
 
-- **Live:** Kacheln mit den letzten 5 Minuten (Seitenaufrufe, Besucher, Anfragen, Fehler, Fehlerquote). Zwei Diagramme über 60 Minuten: Verkehr (Seitenaufrufe, Besucher, Bots) und Fehlerquote. Die Ansicht lädt alle 30 Sekunden neu.
-- **Letzte 24 Stunden:** Verkehr und Fehlerquote pro Stunde, dazu die 6 häufigsten Herkünfte mit Verlauf pro Stunde.
+- **Live:** Kacheln mit den letzten 5 Minuten (Seitenaufrufe, Besucher, Anfragen, Fehler, Fehlerquote). Drei Diagramme über 60 Minuten: Verkehr (Seitenaufrufe, Besucher), Fehlerquote und Menschen und Bots (Seitenaufrufe gegen alle Anfragen von Bots, auch mit 404). Die Ansicht lädt alle 30 Sekunden neu.
+- **Letzte 24 Stunden:** Verkehr, Fehlerquote und Menschen und Bots pro Stunde, dazu die 6 häufigsten Herkünfte mit Verlauf pro Stunde.
 - **Marker:** senkrechte Linien in allen vier Diagrammen. Durchgezogen für einen Deploy (mit kurzem Commit), gestrichelt für einen Neustart.
+- **Tage:** unter dem Verlauf zusätzlich Menschen und Bots pro Tag (Entscheid Marc, 09.12.2026).
+- **Achse:** runde Zwischenschritte (1, 2, 2.5 oder 5 mal eine Zehnerpotenz, etwa vier) als gestrichelte Linien mit Beschriftung.
 - Die Zahlen sind höchstens eine Minute alt (Flush).
 - **Übersicht `/admin`:** Admins sehen im Abschnitt «Plattform» den Verkehr der letzten 60 Minuten und der letzten 24 Stunden mit Markern (Entscheid Marc, 09.12.2026).
 - Eine Exception zählt einmal: Die erneute Ausführung durch den Exception Handler (`/error`) zählt nicht. Scheitert der Eintrag in `AppStarts`, startet die App trotzdem (nur Warnung im Log).
