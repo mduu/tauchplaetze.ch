@@ -59,14 +59,15 @@ Wir entscheiden uns für **eigene Tagessummen in Azure SQL, gezählt auf dem Ser
 - Kein Cookie, kein Banner, keine Daten bei Dritten.
 - Bots sind sichtbar, pro Name.
 - Kein Skript im Browser. Die Seiten bleiben gleich schnell.
-- Wenig Speicher: etwa 1'000 Rows pro Tag, rund 55 MB pro Jahr.
+- Wenig Speicher: etwa 1'000 Rows pro Tag, rund 55 MB pro Jahr. Die Grenzen erlauben höchstens etwa 5'500 Rows pro Tag (5'000 Seiten, 300 Herkünfte, 200 Pfade), rund 300 MB pro Jahr.
 
 **Nachteile:**
 - Eigener Code für Zählung und Auswertung.
 - Besucher sind nur pro Tag eindeutig. Über mehrere Tage ist die Zahl eine Summe.
 - Nach einem Neustart entsteht ein neues Salz. Derselbe Besucher zählt dann am selben Tag doppelt.
 - Geht der Prozess ohne Flush zu Ende, fehlen höchstens die Zahlen einer Minute.
-- Scheitert der Flush dreimal in Folge, verwirft er die offenen Zahlen. Sonst blockierte ein Batch, den SQL nie annimmt, die Analyse für immer.
+- Scheitert der Flush dreimal in Folge, verwirft er seinen Batch. Sonst blockierte ein Batch, den SQL nie annimmt, die Analyse für immer.
+- Bricht die Verbindung erst nach dem `COMMIT` ab, schreibt der nächste Flush denselben Batch noch einmal. Die Zahlen dieser Minute zählen dann doppelt.
 
 ## Konsequenzen
 

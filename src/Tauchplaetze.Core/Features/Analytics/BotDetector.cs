@@ -5,7 +5,6 @@ internal static class BotDetector
 {
     public const string Other = "other";
 
-    /// <remarks>Die Reihenfolge zählt: Der erste Treffer gewinnt (etwa «ChatGPT-User» vor «GPTBot»).</remarks>
     private static readonly string[] Known =
     [
         "Googlebot", "Google-InspectionTool", "Storebot-Google", "GoogleOther", "Bingbot", "DuckDuckBot", "YandexBot", "Baiduspider", "Applebot",

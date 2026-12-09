@@ -73,28 +73,35 @@ internal sealed class UsageCollector
         }
     }
 
+    /// <summary>Legt einen Batch zurück, den der Flush nicht geschrieben hat. Der nächste Flush versucht es wieder.</summary>
+    public void Restore(IReadOnlyList<DayCounts> batch)
+    {
+        lock (gate)
+        {
+            foreach (var counts in batch)
+            {
+                pending[counts.Date] = pending.TryGetValue(counts.Date, out var newer) ? counts.Add(newer) : counts;
+            }
+        }
+    }
+
     /// <summary>
-    /// Legt einen Batch zurück, den der Flush nicht schreiben konnte. Der nächste Flush versucht es wieder.
-    /// Scheitert der Flush <see cref="AnalyticsRules.FlushAttempts"/> Mal in Folge, verwirft er alle offenen Zahlen und gibt <c>false</c> zurück.
+    /// Meldet einen gescheiterten Flush und legt den Batch zurück.
+    /// Beim <see cref="AnalyticsRules.FlushAttempts"/>. Fehlversuch in Folge verwirft er den Batch und gibt <c>false</c> zurück. Zahlen seit dem Batch bleiben.
     /// </summary>
-    public bool Restore(IReadOnlyList<DayCounts> batch)
+    public bool Failed(IReadOnlyList<DayCounts> batch)
     {
         lock (gate)
         {
             if (++failedFlushes >= AnalyticsRules.FlushAttempts)
             {
                 failedFlushes = 0;
-                pending = [];
                 return false;
             }
-
-            foreach (var counts in batch)
-            {
-                pending[counts.Date] = pending.TryGetValue(counts.Date, out var newer) ? counts.Add(newer) : counts;
-            }
-
-            return true;
         }
+
+        Restore(batch);
+        return true;
     }
 
     /// <summary>Meldet einen erfolgreichen Flush. Die Fehlversuche zählen wieder ab null.</summary>

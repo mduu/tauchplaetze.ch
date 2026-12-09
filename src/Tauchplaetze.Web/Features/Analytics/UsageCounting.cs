@@ -25,7 +25,6 @@ internal static class UsageCounting
         response.StatusCode is StatusCodes.Status200OK or StatusCodes.Status404NotFound
         && response.ContentType?.StartsWith("text/html", StringComparison.OrdinalIgnoreCase) == true;
 
-    /// <remarks>Die Zählung darf eine Antwort nie stören. Ein Fehler landet nur im Log.</remarks>
     private static async Task Record(HttpContext context)
     {
         var request = context.Request;

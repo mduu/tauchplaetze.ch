@@ -10,6 +10,8 @@ namespace Tauchplaetze.Web.Features.Analytics;
 /// </summary>
 internal sealed class UsageFlushWorker(IServiceScopeFactory scopes, TimeProvider time, ILogger<UsageFlushWorker> logger) : BackgroundService
 {
+    private static readonly TimeSpan FinalFlushTimeout = TimeSpan.FromSeconds(10);
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(JobSchedules.UsageFlush, time);
@@ -29,10 +31,10 @@ internal sealed class UsageFlushWorker(IServiceScopeFactory scopes, TimeProvider
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
         await base.StopAsync(cancellationToken);
-        await Flush(cancellationToken);
+        using var timeout = new CancellationTokenSource(FinalFlushTimeout);
+        await Flush(timeout.Token);
     }
 
-    /// <remarks>Ein Fehler beendet die Schleife nie. Die Zahlen bleiben im Speicher für den nächsten Flush.</remarks>
     private async Task Flush(CancellationToken ct)
     {
         try
@@ -40,7 +42,10 @@ internal sealed class UsageFlushWorker(IServiceScopeFactory scopes, TimeProvider
             await using var scope = scopes.CreateAsyncScope();
             await scope.ServiceProvider.GetRequiredService<ICommandHandler<FlushUsageCommand, int>>().Handle(new FlushUsageCommand(), ct);
         }
-        catch (Exception ex) when (!ct.IsCancellationRequested)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex)
         {
             logger.LogWarning(ex, "Usage counts could not be written");
         }

@@ -63,7 +63,6 @@ internal class GetUsageReportHandler(TauchplaetzeDbContext dbContext, AccountRol
             notFound);
     }
 
-    /// <remarks>Summiert alle Plätze in SQL. Die Werte pro Tag lädt nur die zweite Abfrage, für die Top-Plätze.</remarks>
     private async Task<IReadOnlyList<UsageSite>> TopSiteViews(IQueryable<UsagePage> sitePages, IReadOnlyList<DateOnly> days, CancellationToken ct)
     {
         var siteViews = (await sitePages.GroupBy(p => p.Key).Select(g => new { Slug = g.Key, Views = g.Sum(p => p.Views) }).ToListAsync(ct))

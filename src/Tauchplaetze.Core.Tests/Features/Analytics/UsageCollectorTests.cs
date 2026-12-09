@@ -201,22 +201,41 @@ public class UsageCollectorTests
     }
 
     [Fact]
-    public void Nach_drei_gescheiterten_Flushs_in_Folge_fallen_die_offenen_Zahlen_weg()
+    public void Nach_drei_gescheiterten_Flushs_in_Folge_faellt_der_Batch_weg_neuere_Zahlen_bleiben()
     {
         // Arrange
         var collector = new UsageCollector();
         collector.Record(Page("/de", Chrome, "203.0.113.7"), Morning);
+        collector.Failed(collector.TakeBatch());
+        collector.Failed(collector.TakeBatch());
+        var third = collector.TakeBatch();
+        collector.Record(Page("/de", Iphone, "203.0.113.8"), Morning);
 
         // Act
-        var kept = Enumerable.Range(0, 3).Select(_ => collector.Restore(collector.TakeBatch())).ToList();
-        var afterDrop = collector.TakeBatch();
-        collector.Record(Page("/de", Iphone, "203.0.113.8"), Morning);
+        var kept = collector.Failed(third);
         var next = Assert.Single(collector.TakeBatch());
 
         // Assert
-        Assert.Equal([true, true, false], kept);
-        Assert.Empty(afterDrop);
+        Assert.False(kept);
         Assert.Equal((1, 1), (next.Visitors, next.PageViews));
+    }
+
+    [Fact]
+    public void Ein_abgebrochener_Flush_zaehlt_nicht_als_Fehlversuch()
+    {
+        // Arrange
+        var collector = new UsageCollector();
+        collector.Record(Page("/de", Chrome, "203.0.113.7"), Morning);
+        collector.Failed(collector.TakeBatch());
+        collector.Failed(collector.TakeBatch());
+
+        // Act
+        collector.Restore(collector.TakeBatch());
+        collector.Restore(collector.TakeBatch());
+        var kept = collector.Failed(collector.TakeBatch());
+
+        // Assert
+        Assert.False(kept);
     }
 
     [Fact]
@@ -225,16 +244,60 @@ public class UsageCollectorTests
         // Arrange
         var collector = new UsageCollector();
         collector.Record(Page("/de", Chrome, "203.0.113.7"), Morning);
-        collector.Restore(collector.TakeBatch());
-        collector.Restore(collector.TakeBatch());
+        collector.Failed(collector.TakeBatch());
+        collector.Failed(collector.TakeBatch());
 
         // Act
         collector.Written();
-        var kept = collector.Restore(collector.TakeBatch());
+        var kept = collector.Failed(collector.TakeBatch());
 
         // Assert
         Assert.True(kept);
         Assert.Equal(1, Assert.Single(collector.TakeBatch()).PageViews);
+    }
+
+    [Fact]
+    public void Nach_5000_Seiten_pro_Tag_zaehlen_neue_Seiten_als_andere_bekannte_weiter_einzeln()
+    {
+        // Arrange
+        var collector = new UsageCollector();
+        for (var i = 0; i < AnalyticsRules.PagesPerDay; i++)
+        {
+            collector.Record(Page($"/de/tauchplaetze/platz-{i}", Chrome, "203.0.113.7"), Morning);
+        }
+
+        collector.TakeBatch();
+
+        // Act
+        collector.Record(Page("/de/tauchplaetze/platz-0", Chrome, "203.0.113.7"), Morning);
+        collector.Record(Page("/de/tauchplaetze/neu", Chrome, "203.0.113.7"), Morning);
+        var day = Assert.Single(collector.TakeBatch());
+
+        // Assert
+        Assert.Equal(
+            new Dictionary<PageHit, int> { [new PageHit(PageKind.DiveSite, "platz-0", "de")] = 1, [new PageHit(PageKind.Other, "", "de")] = 1 },
+            day.Pages);
+    }
+
+    [Fact]
+    public void Nach_300_Herkuenften_pro_Tag_zaehlen_neue_Herkuenfte_als_andere_bekannte_weiter_einzeln()
+    {
+        // Arrange
+        var collector = new UsageCollector();
+        for (var i = 0; i < AnalyticsRules.SourcesPerDay; i++)
+        {
+            collector.Record(Page("/de", Chrome, $"198.51.100.{i}", referer: $"https://site-{i}.example/"), Morning);
+        }
+
+        collector.TakeBatch();
+
+        // Act
+        collector.Record(Page("/de", Chrome, "203.0.113.1", referer: "https://site-0.example/"), Morning);
+        collector.Record(Page("/de", Chrome, "203.0.113.2", referer: "https://neu.example/"), Morning);
+        var day = Assert.Single(collector.TakeBatch());
+
+        // Assert
+        Assert.Equal(new Dictionary<string, int> { ["site-0.example"] = 1, [SourceClassifier.Other] = 1 }, day.Sources);
     }
 
     private static PageRequest Page(string path, string userAgent, string client, int status = 200, string? referer = null, bool acceptsHtml = true) =>

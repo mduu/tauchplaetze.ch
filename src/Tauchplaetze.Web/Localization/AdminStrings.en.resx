@@ -594,7 +594,6 @@
   <data name="Analytics_Column_Views" xml:space="preserve"><value>Views</value></data>
   <data name="Analytics_Column_Hits" xml:space="preserve"><value>Requests</value></data>
   <data name="Analytics_Column_Site" xml:space="preserve"><value>Site</value></data>
-  <data name="Analytics_Column_Path" xml:space="preserve"><value>Address</value></data>
   <data name="Analytics_Source_direct" xml:space="preserve"><value>Direct</value></data>
   <data name="Analytics_Source_google" xml:space="preserve"><value>Google</value></data>
   <data name="Analytics_Source_bing" xml:space="preserve"><value>Bing</value></data>
@@ -611,7 +610,6 @@
   <data name="Analytics_Device_Desktop" xml:space="preserve"><value>Desktop</value></data>
   <data name="Analytics_Page_Start" xml:space="preserve"><value>Start page</value></data>
   <data name="Analytics_Page_Directory" xml:space="preserve"><value>Directory</value></data>
-  <data name="Analytics_Page_DiveSite" xml:space="preserve"><value>Dive site</value></data>
   <data name="Analytics_Page_WaterBodies" xml:space="preserve"><value>Waters (overview)</value></data>
   <data name="Analytics_Page_WaterBody" xml:space="preserve"><value>Water page</value></data>
   <data name="Analytics_Page_Forecast" xml:space="preserve"><value>Forecast</value></data>

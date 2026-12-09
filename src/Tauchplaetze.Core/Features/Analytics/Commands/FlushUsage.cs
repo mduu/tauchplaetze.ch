@@ -7,9 +7,8 @@ using Tauchplaetze.Core.Data;
 namespace Tauchplaetze.Core.Features.Analytics.Commands;
 
 /// <summary>
-/// Schreibt die gesammelten Zahlen als Tagessummen in die Datenbank (Story 011, «Speicher»). Jede Row addiert ihren Zuwachs (Upsert).
-/// Alle Tabellen gehen in einem Round Trip und einer Transaktion. Scheitert das Schreiben, bleiben die Zahlen für den nächsten Flush. Gibt die Anzahl Tage zurück.
-/// Jeder MERGE gruppiert seine Quelle: Keys, die nur SQL Server gleich sieht (Collation, Zeichen ausserhalb von varchar), fasst er so zusammen.
+/// Addiert die gesammelten Zahlen als Tagessummen in die Datenbank (Story 011, «Speicher»). Gibt die Anzahl Tage zurück.
+/// Jeder MERGE gruppiert seine Quelle: Keys, die nur SQL Server gleich sieht (Collation, varchar), fasst er so zusammen.
 /// </summary>
 public record FlushUsageCommand;
 
@@ -72,11 +71,16 @@ internal class FlushUsageHandler(TauchplaetzeDbContext dbContext, UsageCollector
                 Json(Counts(batch, d => d.NotFound)),
             ], ct);
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            collector.Restore(batch);
+            throw;
+        }
         catch
         {
-            if (!collector.Restore(batch))
+            if (!collector.Failed(batch))
             {
-                logger.LogWarning("Usage counts dropped after {Attempts} failed flushes", AnalyticsRules.FlushAttempts);
+                logger.LogWarning("Usage batch dropped after {Attempts} failed flushes", AnalyticsRules.FlushAttempts);
             }
 
             throw;
