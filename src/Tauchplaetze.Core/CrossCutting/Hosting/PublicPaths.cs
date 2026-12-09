@@ -1,6 +1,6 @@
 namespace Tauchplaetze.Core.CrossCutting.Hosting;
 
-/// <summary>Pfade der öffentlichen Seiten von Platz und Gewässer in den vier Sprachen (`i18n.md`, «URLs und Kultur»). Die Web-App nutzt dieselben Segmente.</summary>
+/// <summary>Pfadsegmente der öffentlichen Seiten in den vier Sprachen (`i18n.md`, «URLs und Kultur»). Die Web-App nutzt dieselben Segmente.</summary>
 public static class PublicPaths
 {
     public static readonly IReadOnlyList<string> Languages = ["de", "en", "fr", "it"];
@@ -19,6 +19,47 @@ public static class PublicPaths
         ["en"] = "waters",
         ["fr"] = "eaux",
         ["it"] = "acque",
+    };
+
+    public static readonly IReadOnlyDictionary<string, string> Forecast = new Dictionary<string, string>
+    {
+        ["de"] = "prognose",
+        ["en"] = "forecast",
+        ["fr"] = "prevision",
+        ["it"] = "previsione",
+    };
+
+    public static readonly IReadOnlyDictionary<string, string> About = new Dictionary<string, string>
+    {
+        ["de"] = "ueber",
+        ["en"] = "about",
+        ["fr"] = "a-propos",
+        ["it"] = "chi-siamo",
+    };
+
+    public static readonly IReadOnlyDictionary<string, string> Echolot = new Dictionary<string, string>
+    {
+        ["de"] = "echolot",
+        ["en"] = "sonar",
+        ["fr"] = "sondeur",
+        ["it"] = "ecoscandaglio",
+    };
+
+    public static readonly IReadOnlyDictionary<string, string> Partner = new Dictionary<string, string>
+    {
+        ["de"] = "partner",
+        ["en"] = "partners",
+        ["fr"] = "partenaires",
+        ["it"] = "partner",
+    };
+
+    /// <summary>Seite «Tauchen und Schifffahrt» (Story 005).</summary>
+    public static readonly IReadOnlyDictionary<string, string> Shipping = new Dictionary<string, string>
+    {
+        ["de"] = "schifffahrt",
+        ["en"] = "shipping",
+        ["fr"] = "navigation",
+        ["it"] = "navigazione",
     };
 
     public static string DiveSite(string language, string slug) => $"/{language}/{DiveSites[language]}/{slug}";

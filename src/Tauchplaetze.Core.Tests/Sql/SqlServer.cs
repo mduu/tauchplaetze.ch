@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Http.Resilience;
 using Tauchplaetze.Core.Features.Accounts;
 using Tauchplaetze.Core.Features.Accounts.Commands;
+using Tauchplaetze.Core.Features.Analytics;
 using Tauchplaetze.Core.Features.Editorial.Commands;
 using Tauchplaetze.Core.Features.WaterBodies.Queries;
 using Tauchplaetze.Core.Features.WaterBodies;
@@ -207,6 +208,7 @@ public sealed class SqlServer : IAsyncLifetime
         SocialImages.Screenshots.Clear();
         News.Items.Clear();
         Services.GetRequiredService<IndexNowOutbox>().Take();
+        Services.GetRequiredService<UsageCollector>().TakeBatch();
         Sources.OnRequest = null;
         Translator.Reset();
         Terrain.Reset();

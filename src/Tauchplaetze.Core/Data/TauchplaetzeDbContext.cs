@@ -60,6 +60,18 @@ internal class TauchplaetzeDbContext(DbContextOptions<TauchplaetzeDbContext> opt
 
     public DbSet<SocialPost> SocialPosts => Set<SocialPost>();
 
+    public DbSet<UsageDay> UsageDays => Set<UsageDay>();
+
+    public DbSet<UsagePage> UsagePages => Set<UsagePage>();
+
+    public DbSet<UsageSource> UsageSources => Set<UsageSource>();
+
+    public DbSet<UsageDevice> UsageDevices => Set<UsageDevice>();
+
+    public DbSet<UsageBot> UsageBots => Set<UsageBot>();
+
+    public DbSet<UsageNotFound> UsageNotFound => Set<UsageNotFound>();
+
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

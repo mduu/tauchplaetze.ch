@@ -13,6 +13,7 @@ using Tauchplaetze.Web.CrossCutting.RateLimiting;
 using Tauchplaetze.Web.CrossCutting.Security;
 using Tauchplaetze.Web.Features.About;
 using Tauchplaetze.Web.Features.Accounts;
+using Tauchplaetze.Web.Features.Analytics;
 using Tauchplaetze.Web.Features.Forecasts;
 using Tauchplaetze.Web.Features.IndexNow;
 using Tauchplaetze.Web.Features.Social;
@@ -54,6 +55,7 @@ builder.Services.AddHostedService<MailQueueWorker>();
 builder.Services.AddHostedService<DeadLetterMonitorWorker>();
 builder.Services.AddHostedService<IndexNowWorker>();
 builder.Services.AddHostedService<TerrainWorker>();
+builder.Services.AddHostedService<UsageFlushWorker>();
 builder.Services.Configure<OperatorOptions>(builder.Configuration.GetSection(OperatorOptions.Section));
 builder.Services.Configure<PartnerOptions>(builder.Configuration.GetSection(PartnerOptions.Section));
 builder.Services.AddRateLimits(builder.Configuration);
@@ -84,6 +86,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHostRedirects();
+app.UseUsageCounting();
 app.UseHeadAsGet();
 app.UseRouting();
 app.UseSecurityHeaders();

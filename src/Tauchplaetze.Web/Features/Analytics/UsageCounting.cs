@@ -1,0 +1,57 @@
+using Tauchplaetze.Core.CrossCutting.UseCases;
+using Tauchplaetze.Core.Features.Analytics;
+using Tauchplaetze.Core.Features.Analytics.Commands;
+using Tauchplaetze.Web.CrossCutting.RateLimiting;
+
+namespace Tauchplaetze.Web.Features.Analytics;
+
+/// <summary>
+/// Meldet jede abgeschlossene GET-Anfrage mit HTML und Status 200 oder 404 an den Core (Story 011, `infrastructure.md`, «Analyse»).
+/// Steht vor HEAD, Status Pages und Output Cache: So zählen auch Treffer aus dem Cache, und ein 404 zählt mit dem ursprünglichen Pfad.
+/// </summary>
+internal static class UsageCounting
+{
+    public static IApplicationBuilder UseUsageCounting(this IApplicationBuilder app) =>
+        app.Use(async (context, next) =>
+        {
+            if (!HttpMethods.IsGet(context.Request.Method))
+            {
+                await next();
+                return;
+            }
+
+            await next();
+            if (IsCounted(context.Response))
+            {
+                await Record(context);
+            }
+        });
+
+    private static bool IsCounted(HttpResponse response) =>
+        response.StatusCode is StatusCodes.Status200OK or StatusCodes.Status404NotFound
+        && response.ContentType?.StartsWith("text/html", StringComparison.OrdinalIgnoreCase) == true;
+
+    /// <remarks>Die Zählung darf eine Antwort nie stören. Ein Fehler landet nur im Log.</remarks>
+    private static async Task Record(HttpContext context)
+    {
+        var request = context.Request;
+        try
+        {
+            var pageRequest = new PageRequest(
+                request.Path.Value ?? "/",
+                context.Response.StatusCode,
+                request.Headers.UserAgent.ToString(),
+                request.Headers.Referer.ToString(),
+                request.Query["utm_source"].ToString(),
+                request.Host.Host,
+                RateLimits.ClientOf(context),
+                request.Headers.Accept.Any(value => value?.Contains("text/html", StringComparison.OrdinalIgnoreCase) == true));
+            await context.RequestServices.GetRequiredService<ICommandHandler<RecordPageRequestCommand, Unit>>()
+                .Handle(new RecordPageRequestCommand(pageRequest), CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(UsageCounting)).LogWarning(ex, "Page request could not be counted");
+        }
+    }
+}

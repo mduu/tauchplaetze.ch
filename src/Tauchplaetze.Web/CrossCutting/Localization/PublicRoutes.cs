@@ -11,13 +11,7 @@ internal static class PublicRoutes
 
     public static readonly IReadOnlyDictionary<string, string> WaterBodies = PublicPaths.WaterBodies;
 
-    public static readonly IReadOnlyDictionary<string, string> Forecast = new Dictionary<string, string>
-    {
-        ["de"] = "prognose",
-        ["en"] = "forecast",
-        ["fr"] = "prevision",
-        ["it"] = "previsione",
-    };
+    public static readonly IReadOnlyDictionary<string, string> Forecast = PublicPaths.Forecast;
 
     public static readonly IReadOnlyDictionary<string, string> Versions = new Dictionary<string, string>
     {
@@ -27,29 +21,11 @@ internal static class PublicRoutes
         ["it"] = "versioni",
     };
 
-    public static readonly IReadOnlyDictionary<string, string> About = new Dictionary<string, string>
-    {
-        ["de"] = "ueber",
-        ["en"] = "about",
-        ["fr"] = "a-propos",
-        ["it"] = "chi-siamo",
-    };
+    public static readonly IReadOnlyDictionary<string, string> About = PublicPaths.About;
 
-    public static readonly IReadOnlyDictionary<string, string> Echolot = new Dictionary<string, string>
-    {
-        ["de"] = "echolot",
-        ["en"] = "sonar",
-        ["fr"] = "sondeur",
-        ["it"] = "ecoscandaglio",
-    };
+    public static readonly IReadOnlyDictionary<string, string> Echolot = PublicPaths.Echolot;
 
-    public static readonly IReadOnlyDictionary<string, string> Partner = new Dictionary<string, string>
-    {
-        ["de"] = "partner",
-        ["en"] = "partners",
-        ["fr"] = "partenaires",
-        ["it"] = "partner",
-    };
+    public static readonly IReadOnlyDictionary<string, string> Partner = PublicPaths.Partner;
 
     public static readonly IReadOnlyDictionary<string, string> Edit = new Dictionary<string, string>
     {
@@ -75,14 +51,7 @@ internal static class PublicRoutes
         ["it"] = "segnala",
     };
 
-    /// <summary>Seite «Tauchen und Schifffahrt» (Story 005).</summary>
-    public static readonly IReadOnlyDictionary<string, string> Shipping = new Dictionary<string, string>
-    {
-        ["de"] = "schifffahrt",
-        ["en"] = "shipping",
-        ["fr"] = "navigation",
-        ["it"] = "navigazione",
-    };
+    public static readonly IReadOnlyDictionary<string, string> Shipping = PublicPaths.Shipping;
 
     private static readonly IReadOnlyList<IReadOnlyDictionary<string, string>> Sections = [DiveSites, WaterBodies, Forecast, Versions, About, Echolot, Partner, Edit, New, Report, Shipping];
 

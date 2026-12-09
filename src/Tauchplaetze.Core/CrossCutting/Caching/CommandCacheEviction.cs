@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.Accounts.Commands;
+using Tauchplaetze.Core.Features.Analytics.Commands;
 using Tauchplaetze.Core.Features.Contact.Commands;
 using Tauchplaetze.Core.Features.Editorial.Commands;
 using Tauchplaetze.Core.Features.Forecasts.Commands;
@@ -46,6 +47,8 @@ public static class CommandCacheEviction
         typeof(RecalculateTerrainCommand),
         typeof(BeginJobRunCommand),
         typeof(EndJobRunCommand),
+        typeof(RecordPageRequestCommand),
+        typeof(FlushUsageCommand),
     ];
 
     /// <summary>Der Tag, den ein Command aus den Caches nimmt. Null: keiner.</summary>

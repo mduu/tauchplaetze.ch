@@ -15,6 +15,9 @@ public static class JobSchedules
 
     public static readonly TimeSpan DeadLetters = TimeSpan.FromMinutes(15);
 
+    /// <summary>Flush der Analyse in die Datenbank (Story 011). Kein Job der Plattform: Er läuft ohne Meldung an «Jobs».</summary>
+    public static readonly TimeSpan UsageFlush = TimeSpan.FromMinutes(1);
+
     public static readonly TimeOnly Susv = new(4, 30);
 
     public static readonly TimeOnly MediaPurge = new(3, 30);
