@@ -30,7 +30,7 @@ Die Oberfläche beantwortet zuerst die Frage «Wo soll ich tauchen gehen?». Dan
 /{lang}/site/{slug}             kurzer Link auf einen Platz (Mails, CMS), 301 auf den Pfad der Sprache
 /{lang}/account/…               Konto: Profil, Meine Vorschläge, Meine Daten, Konto löschen (noindex)
 /admin/…                        Admin-Bereich: Moderation (Moderatoren und Admins, ohne Sprachpräfix)
-/admin/plattform/…              Plattform: Konten, Prognose, Jobs, Mail-Queue, Inhalt (nur Admins)
+/admin/plattform/…              Plattform: Konten, Prognose, Jobs, Mail-Queue, Inhalt, Analyse (nur Admins)
 ```
 
 Pfadsegmente pro Sprache: siehe `i18n.md`.
@@ -228,7 +228,7 @@ Use-Case: stöbern nach See («Was ist los an meinem See?»). Die Suche nach Eig
 ### Moderation (`/admin`)
 
 - Nur Moderatoren und Admins. Eigenes Layout mit Seitenleiste, gleiche dunkle Farbwelt (MudBlazor).
-- Navigation: Übersicht, Plätze, Vorschläge, Meldungen, SUSV, für Moderatoren ohne Admin-Rolle «Konten» (sperren), dazu «Meine Vorschläge» (führt ins Profil der Website). Für Admins folgt die Gruppe «Plattform» (offen): Übersicht, Konten, Prognose, Jobs, Mail-Queue, Inhalt.
+- Navigation: Übersicht, Plätze, Vorschläge, Meldungen, SUSV, für Moderatoren ohne Admin-Rolle «Konten» (sperren), dazu «Meine Vorschläge» (führt ins Profil der Website). Für Admins folgt die Gruppe «Plattform» (offen): Übersicht, Konten, Prognose, Jobs, Mail-Queue, Inhalt, Analyse.
 - Platzliste mit Ausbaustufe als Badge. Schnellerfassung mit Karte.
 - Details in `cms.md`.
 

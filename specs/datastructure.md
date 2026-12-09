@@ -228,16 +228,16 @@ Ein Post auf Instagram (Story 009, Story 010). Der Job reserviert die Zeile vor 
 
 ### Analyse (UsageDays, UsagePages, UsageSources, UsageDevices, UsageBots, UsageNotFound)
 
-Tagessummen der Nutzung (Story 011, ADR-014, seit 09.12.2026). Nur Zähler, keine Rohdaten, keine IP-Adresse, kein User-Agent, kein Hash. `Date` ist der Schweizer Kalendertag. Jeder Flush addiert seinen Zuwachs (`MERGE`, ein Round Trip für alle sechs Tabellen in einer Transaktion). Der Schlüssel ist bei allen zusammengesetzt und beginnt mit `Date`. So reicht er für die Abfrage eines Zeitraums, ein weiterer Index ist nicht nötig.
+Tagessummen der Nutzung (Story 011, ADR-014, seit 09.12.2026). Nur Zähler, keine Rohdaten, keine IP-Adresse, kein User-Agent, kein Hash. `Date` ist der Schweizer Kalendertag. Jeder Flush addiert seinen Zuwachs (`MERGE`, ein Round Trip für alle sechs Tabellen in einer Transaktion). Jeder `MERGE` gruppiert seine Quelle nach dem Schlüssel: Werte, die nur die Collation gleich sieht, ergeben so eine Row. Der Schlüssel ist bei allen zusammengesetzt und beginnt mit `Date`. So reicht er für die Abfrage eines Zeitraums, ein weiterer Index ist nicht nötig.
 
 | Tabelle | Schlüssel | Zähler | Bemerkung |
 |---|---|---|---|
-| `UsageDays` | `Date` | `Visitors`, `PageViews`, `BotHits`, `BotNotFound` (int) | `Visitors`: eindeutige Besucher des Tages (Tages-Hash). `BotHits`: Anfragen von Bots auf Seiten mit 200. `BotNotFound`: Anfragen von Bots mit 404, ohne Pfad (Entscheid Marc, 09.12.2026) |
+| `UsageDays` | `Date` | `Visitors`, `PageViews`, `BotHits`, `BotNotFound` (int) | `Visitors`: eindeutige Besucher des Tages (Tages-Hash). `BotHits`: Anfragen von Bots auf Seiten mit 200. `BotNotFound`: Anfragen von Bots mit 404, ohne Pfad (Entscheid Marc, 09.12.2026), dazu typische Adressen von Scannern (`.php`, `.env`, `wp-` …) mit dem User-Agent eines Browsers |
 | `UsagePages` | `Date`, `Kind`, `Key`, `Language` | `Views` | `Kind`: `PageKind` als Text (string(20)), z.B. `DiveSite`, `WaterBody`, `Start`. `Key`: Slug bei Platz und Gewässer (string(120)), sonst leer. `Language`: `de`, `en`, `fr`, `it`. Nur Menschen mit 200, nie 404 |
 | `UsageSources` | `Date`, `Source` | `Visitors` | Herkunft des ersten Aufrufs eines Besuchers am Tag (string(100)): `google`, `bing`, `duckduckgo`, `ecosia`, `yahoo`, `search`, `instagram`, `facebook`, `direct`, `other`, sonst die Domain einer Website oder der Wert von `utm_source` |
 | `UsageDevices` | `Date`, `Device` | `Visitors` | `Mobile`, `Tablet`, `Desktop` (string(10)) |
 | `UsageBots` | `Date`, `Bot` | `Hits` | Name des Bots (string(40)), unbekannte als `other`. Nur Anfragen mit 200 |
-| `UsageNotFound` | `Date`, `Path` | `Hits` | Pfad mit 404 von Menschen, ohne Query, höchstens 200 Zeichen (nvarchar(200)), höchstens 200 Pfade pro Tag und Prozess |
+| `UsageNotFound` | `Date`, `Path` | `Hits` | Pfad mit 404 von Menschen, ohne Query, klein geschrieben, ohne Leerzeichen am Ende, höchstens 200 Zeichen (nvarchar(200)), höchstens 200 Pfade pro Tag und Prozess |
 
 ### DiveSiteRevision
 

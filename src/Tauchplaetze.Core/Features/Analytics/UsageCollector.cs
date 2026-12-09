@@ -8,7 +8,7 @@ namespace Tauchplaetze.Core.Features.Analytics;
 /// <summary>
 /// Sammelt die Zählung im Arbeitsspeicher, bis der Flush sie in die Datenbank schreibt (Story 011, «Wie gezählt wird»).
 /// Besucher zählen über einen Hash aus Salz, Client und User-Agent. Das Salz entsteht jeden Schweizer Kalendertag neu und verlässt den Prozess nie.
-/// Anfragen mit 404 sind nie Seitenaufrufe: Menschen zählen pro Pfad, Bots nur im Tageszähler <see cref="DayCounts.BotNotFound"/>.
+/// Anfragen mit 404 sind nie Seitenaufrufe: Menschen zählen pro Pfad, Bots und Scanner nur im Tageszähler <see cref="DayCounts.BotNotFound"/>.
 /// </summary>
 internal sealed class UsageCollector
 {
@@ -27,6 +27,8 @@ internal sealed class UsageCollector
     private DateOnly day;
 
     private byte[] salt = [];
+
+    private int failedFlushes;
 
     public void Record(PageRequest request, DateTimeOffset at)
     {
@@ -71,15 +73,47 @@ internal sealed class UsageCollector
         }
     }
 
-    /// <summary>Legt einen Batch zurück, den der Flush nicht schreiben konnte. Der nächste Flush versucht es wieder.</summary>
-    public void Restore(IReadOnlyList<DayCounts> batch)
+    /// <summary>
+    /// Legt einen Batch zurück, den der Flush nicht schreiben konnte. Der nächste Flush versucht es wieder.
+    /// Scheitert der Flush <see cref="AnalyticsRules.FlushAttempts"/> Mal in Folge, verwirft er alle offenen Zahlen und gibt <c>false</c> zurück.
+    /// </summary>
+    public bool Restore(IReadOnlyList<DayCounts> batch)
     {
         lock (gate)
         {
+            if (++failedFlushes >= AnalyticsRules.FlushAttempts)
+            {
+                failedFlushes = 0;
+                pending = [];
+                return false;
+            }
+
             foreach (var counts in batch)
             {
                 pending[counts.Date] = pending.TryGetValue(counts.Date, out var newer) ? counts.Add(newer) : counts;
             }
+
+            return true;
+        }
+    }
+
+    /// <summary>Meldet einen erfolgreichen Flush. Die Fehlversuche zählen wieder ab null.</summary>
+    public void Written()
+    {
+        lock (gate)
+        {
+            failedFlushes = 0;
+        }
+    }
+
+    /// <summary>Vergisst alles, auch die Besucher des laufenden Tages. Für Tests.</summary>
+    internal void Reset()
+    {
+        lock (gate)
+        {
+            pending = [];
+            failedFlushes = 0;
+            StartDay(default);
         }
     }
 
@@ -90,22 +124,25 @@ internal sealed class UsageCollector
             return;
         }
 
+        var path = NotFoundPath(request.Path);
         lock (gate)
         {
             var counts = Today(at);
-            if (bot is not null)
+            if (bot is not null || PageClassifier.IsProbe(path))
             {
                 counts.BotNotFound++;
                 return;
             }
 
-            var path = AnalyticsRules.Truncate(request.Path, AnalyticsRules.PathLength);
             if (notFoundPaths.Contains(path) || (notFoundPaths.Count < AnalyticsRules.NotFoundPathsPerDay && notFoundPaths.Add(path)))
             {
                 counts.NotFound[path] = counts.NotFound.GetValueOrDefault(path) + 1;
             }
         }
     }
+
+    /// <remarks>SQL Server vergleicht Pfade ohne Gross- und Kleinschreibung und ohne Leerzeichen am Ende. Der Collector tut es gleich.</remarks>
+    private static string NotFoundPath(string path) => AnalyticsRules.Truncate(path.ToLowerInvariant(), AnalyticsRules.PathLength).TrimEnd();
 
     private void RecordPageView(PageRequest request, PageHit page, DateTimeOffset at)
     {

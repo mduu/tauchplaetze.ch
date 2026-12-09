@@ -20,5 +20,8 @@ internal static class AnalyticsRules
     /// <summary>Danach zählt der Tag keine neuen Besucher mehr. Schützt den Speicher bei einer Flut mit wechselnden User-Agents.</summary>
     public const int VisitorsPerDay = 200_000;
 
+    /// <summary>Danach verwirft der Flush die offenen Zahlen. Ein Batch, den SQL nie annimmt, blockiert so die Analyse nicht für immer.</summary>
+    public const int FlushAttempts = 3;
+
     public static string Truncate(string value, int length) => value.Length > length ? value[..length] : value;
 }

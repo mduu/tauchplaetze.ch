@@ -51,6 +51,34 @@ public class ClassifierTests
     }
 
     [Theory]
+    [InlineData("/wp-login.php", true)]
+    [InlineData("/blog/wp-includes/wlwmanifest", true)]
+    [InlineData("/wordpress", true)]
+    [InlineData("/admin.php", true)]
+    [InlineData("/index.ASPX", true)]
+    [InlineData("/.env", true)]
+    [InlineData("/.git/config", true)]
+    [InlineData("/.well-known/traffic-advice", true)]
+    [InlineData("/cgi-bin/luci", true)]
+    [InlineData("/phpmyadmin/", true)]
+    [InlineData("/vendor/phpunit/phpunit/src/Util/PHP/eval-stdin", true)]
+    [InlineData("/backup.sql", true)]
+    [InlineData("/site.zip", true)]
+    [InlineData("/sitemap_index.xml", true)]
+    [InlineData("/de/tauchplaetze/alter-link", false)]
+    [InlineData("/de/tauchplaetze/riff.williams", false)]
+    [InlineData("/fr/eaux/lac-leman", false)]
+    [InlineData("/de/wpa-gelaende", false)]
+    public void Typische_Adressen_von_Scannern_gelten_als_Probe(string path, bool probe)
+    {
+        // Act
+        var isProbe = PageClassifier.IsProbe(path);
+
+        // Assert
+        Assert.Equal(probe, isProbe);
+    }
+
+    [Theory]
     [InlineData("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "Googlebot")]
     [InlineData("Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)", "Bingbot")]
     [InlineData("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)", "GPTBot")]

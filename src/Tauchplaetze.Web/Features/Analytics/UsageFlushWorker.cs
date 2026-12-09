@@ -5,7 +5,7 @@ using Tauchplaetze.Core.Features.Jobs;
 namespace Tauchplaetze.Web.Features.Analytics;
 
 /// <summary>
-/// Ruft im Intervall aus <see cref="JobSchedules.UsageFlush"/> und beim Herunterfahren den Command `FlushUsage` (Story 011). Enthält keine Fachlogik.
+/// Ruft im Intervall aus <see cref="JobSchedules.UsageFlush"/> und beim Herunterfahren den Command `FlushUsage` (Story 011).
 /// Läuft ohne <c>JobRunner</c>: Ein Lauf pro Minute füllte sonst die Liste der Jobs.
 /// </summary>
 internal sealed class UsageFlushWorker(IServiceScopeFactory scopes, TimeProvider time, ILogger<UsageFlushWorker> logger) : BackgroundService
@@ -20,7 +20,7 @@ internal sealed class UsageFlushWorker(IServiceScopeFactory scopes, TimeProvider
                 await Flush(stoppingToken);
             }
         }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        catch (Exception) when (stoppingToken.IsCancellationRequested)
         {
             return;
         }

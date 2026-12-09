@@ -8,6 +8,12 @@ internal static class PageClassifier
 {
     private static readonly string[] IgnoredPrefixes = ["/_framework", "/_content", "/_blazor", "/admin", "/platform", "/api", "/3d", "/health", "/alive", "/ready", "/error", "/not-found"];
 
+    private static readonly HashSet<string> ProbeExtensions = new(
+        [".php", ".asp", ".aspx", ".jsp", ".cgi", ".env", ".sql", ".bak", ".old", ".zip", ".gz", ".tar", ".rar", ".xml", ".ini", ".log", ".yml", ".yaml", ".config"],
+        StringComparer.OrdinalIgnoreCase);
+
+    private static readonly HashSet<string> ProbeSegments = new(["cgi-bin", "phpmyadmin", "vendor", "wordpress", "wp"], StringComparer.OrdinalIgnoreCase);
+
     private static readonly (PageKind Kind, IReadOnlyDictionary<string, string> Segments)[] Sections =
     [
         (PageKind.Forecast, PublicPaths.Forecast),
@@ -21,6 +27,14 @@ internal static class PageClassifier
     public static bool IsIgnored(string path) =>
         IgnoredPrefixes.Any(prefix => path.Equals(prefix, StringComparison.OrdinalIgnoreCase) || path.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase))
         || Segments(path) is [var language, "account", ..] && PublicPaths.Languages.Contains(language);
+
+    /// <summary>
+    /// Typische Adressen von Scannern: Dateien von PHP, ASP oder Backups, versteckte Ordner wie <c>/.env</c> oder <c>/.git</c>, WordPress.
+    /// Ein 404 darauf zählt wie ein Bot, auch mit dem User-Agent eines Browsers.
+    /// </summary>
+    public static bool IsProbe(string path) =>
+        Segments(path).Any(segment => segment.StartsWith('.') || segment.StartsWith("wp-", StringComparison.OrdinalIgnoreCase)
+            || ProbeSegments.Contains(segment) || ProbeExtensions.Contains(Path.GetExtension(segment)));
 
     /// <summary>Die Seite mit Sprache und Key (Slug bei Platz und Gewässer, sonst leer). <c>null</c>: keine öffentliche Seite mit Sprache.</summary>
     public static PageHit? Classify(string path)
@@ -47,5 +61,4 @@ internal static class PageClassifier
     private static string Key(string slug) => AnalyticsRules.Truncate(slug.ToLowerInvariant(), AnalyticsRules.KeyLength);
 }
 
-/// <summary>Ein Aufruf einer Seite: Art, Key (Slug oder leer) und Sprache.</summary>
 internal readonly record struct PageHit(PageKind Kind, string Key, string Language);

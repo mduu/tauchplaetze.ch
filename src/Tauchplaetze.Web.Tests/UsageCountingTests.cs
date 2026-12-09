@@ -42,4 +42,25 @@ public class UsageCountingTests(WebApp app) : IClassFixture<WebApp>
             recorded.Select(c => (c.Request.Path, c.Request.StatusCode, c.Request.UtmSource ?? "")));
         Assert.All(recorded, c => Assert.True(c.Request.AcceptsHtml));
     }
+
+    [Fact]
+    public async Task Ein_Fehler_beim_Zaehlen_stoert_die_Antwort_nicht()
+    {
+        // Arrange
+        using var failing = app.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.Replace(ServiceDescriptor.Singleton<ICommandHandler<RecordPageRequestCommand, Unit>>(
+                new FakeQuery<RecordPageRequestCommand, Unit>(_ => throw new InvalidOperationException("Zählung kaputt"))))));
+        using var browser = failing.CreateClient(new() { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
+        browser.DefaultRequestHeaders.UserAgent.ParseAdd(Browser);
+        browser.DefaultRequestHeaders.Accept.ParseAdd("text/html");
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        var page = await browser.GetAsync("/de/echolot", ct);
+        var body = await page.Content.ReadAsStringAsync(ct);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Contains("</html>", body);
+    }
 }

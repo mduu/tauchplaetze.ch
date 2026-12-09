@@ -31,8 +31,10 @@ internal class GetUsageReportHandler(TauchplaetzeDbContext dbContext, AccountRol
         var from = days[0];
 
         var usageDays = await dbContext.UsageDays.AsNoTracking().Where(d => d.Date >= from && d.Date <= to).ToDictionaryAsync(d => d.Date, ct);
-        var pages = await dbContext.UsagePages.AsNoTracking().Where(p => p.Date >= from && p.Date <= to)
-            .Select(p => new { p.Date, p.Kind, p.Key, p.Language, p.Views }).ToListAsync(ct);
+        var pages = dbContext.UsagePages.AsNoTracking().Where(p => p.Date >= from && p.Date <= to);
+        var pageKinds = await pages.Where(p => p.Kind != PageKind.DiveSite).GroupBy(p => p.Kind)
+            .Select(g => new { Kind = g.Key, Views = g.Sum(p => p.Views) }).ToListAsync(ct);
+        var languages = await Counts(pages.GroupBy(p => p.Language).Select(g => new UsageCount(g.Key, g.Sum(p => p.Views))), ct);
         var sources = await Counts(dbContext.UsageSources.Where(s => s.Date >= from && s.Date <= to).GroupBy(s => s.Source)
             .Select(g => new UsageCount(g.Key, g.Sum(s => s.Visitors))), ct);
         var devices = (await dbContext.UsageDevices.AsNoTracking().Where(d => d.Date >= from && d.Date <= to)
@@ -44,14 +46,7 @@ internal class GetUsageReportHandler(TauchplaetzeDbContext dbContext, AccountRol
                 .Select(g => new { Path = g.Key, Hits = g.Sum(n => n.Hits) }).OrderByDescending(c => c.Hits).ThenBy(c => c.Path).Take(TopNotFound).ToListAsync(ct))
             .Select(c => new UsageCount(c.Path, c.Hits)).ToList();
 
-        var siteViews = pages.Where(p => p.Kind == PageKind.DiveSite).GroupBy(p => p.Key)
-            .Select(g => new { Slug = g.Key, Views = g.Sum(p => p.Views), PerDay = g.GroupBy(p => p.Date).ToDictionary(d => d.Key, d => d.Sum(p => p.Views)) })
-            .OrderByDescending(s => s.Views).ThenBy(s => s.Slug).ToList();
-        var slugs = siteViews.Select(s => s.Slug).ToList();
-        var names = await dbContext.DiveSites.AsNoTracking().Where(s => s.Status == DiveSiteStatus.Published && slugs.Contains(s.Slug))
-            .ToDictionaryAsync(s => s.Slug, s => s.Name, ct);
-        var topSites = siteViews.Where(s => names.ContainsKey(s.Slug)).Take(TopSites)
-            .Select(s => new UsageSite(s.Slug, names[s.Slug], s.Views, days.Select(d => s.PerDay.GetValueOrDefault(d)).ToList())).ToList();
+        var topSites = await TopSiteViews(pages.Where(p => p.Kind == PageKind.DiveSite), days, ct);
 
         var totals = Totals(usageDays.Values.ToList(), devices);
         return new UsageReport(
@@ -62,10 +57,26 @@ internal class GetUsageReportHandler(TauchplaetzeDbContext dbContext, AccountRol
             sources,
             devices,
             topSites,
-            Ranked(pages.Where(p => p.Kind != PageKind.DiveSite).GroupBy(p => p.Kind.ToString()).Select(g => new UsageCount(g.Key, g.Sum(p => p.Views)))),
-            Ranked(pages.GroupBy(p => p.Language).Select(g => new UsageCount(g.Key, g.Sum(p => p.Views)))),
+            Ranked(pageKinds.Select(p => new UsageCount(p.Kind.ToString(), p.Views))),
+            languages,
             bots,
             notFound);
+    }
+
+    /// <remarks>Summiert alle Plätze in SQL. Die Werte pro Tag lädt nur die zweite Abfrage, für die Top-Plätze.</remarks>
+    private async Task<IReadOnlyList<UsageSite>> TopSiteViews(IQueryable<UsagePage> sitePages, IReadOnlyList<DateOnly> days, CancellationToken ct)
+    {
+        var siteViews = (await sitePages.GroupBy(p => p.Key).Select(g => new { Slug = g.Key, Views = g.Sum(p => p.Views) }).ToListAsync(ct))
+            .OrderByDescending(s => s.Views).ThenBy(s => s.Slug).ToList();
+        var slugs = siteViews.Select(s => s.Slug).ToList();
+        var names = await dbContext.DiveSites.AsNoTracking().Where(s => s.Status == DiveSiteStatus.Published && slugs.Contains(s.Slug))
+            .ToDictionaryAsync(s => s.Slug, s => s.Name, ct);
+        var top = siteViews.Where(s => names.ContainsKey(s.Slug)).Take(TopSites).ToList();
+        var topSlugs = top.Select(s => s.Slug).ToList();
+        var perDay = (await sitePages.Where(p => topSlugs.Contains(p.Key)).GroupBy(p => new { p.Key, p.Date })
+                .Select(g => new { g.Key.Key, g.Key.Date, Views = g.Sum(p => p.Views) }).ToListAsync(ct))
+            .ToDictionary(v => (v.Key, v.Date), v => v.Views);
+        return top.Select(s => new UsageSite(s.Slug, names[s.Slug], s.Views, days.Select(d => perDay.GetValueOrDefault((s.Slug, d))).ToList())).ToList();
     }
 
     private static UsageTotals Totals(IReadOnlyList<UsageDay> days, IReadOnlyList<UsageCount> devices)

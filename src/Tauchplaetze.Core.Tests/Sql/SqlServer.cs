@@ -208,7 +208,7 @@ public sealed class SqlServer : IAsyncLifetime
         SocialImages.Screenshots.Clear();
         News.Items.Clear();
         Services.GetRequiredService<IndexNowOutbox>().Take();
-        Services.GetRequiredService<UsageCollector>().TakeBatch();
+        Services.GetRequiredService<UsageCollector>().Reset();
         Sources.OnRequest = null;
         Translator.Reset();
         Terrain.Reset();

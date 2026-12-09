@@ -115,7 +115,7 @@ else
         <MudItem xs="12" md="4">
             <MudPaper Outlined="true" Class="pa-4">
                 <MudText Typo="Typo.h6">@L["Analytics_Bots"]</MudText>
-                @Ranked(report.Bots, name => name == "other" ? L["Analytics_Bot_other"] : name, L["Analytics_Column_Hits"], "bots")
+                @Ranked(report.Bots, BotName, L["Analytics_Column_Hits"], "bots")
             </MudPaper>
         </MudItem>
     </MudGrid>
@@ -179,6 +179,8 @@ else
     }
 
     private string SourceName(string name) => name.Contains('.') ? name : L[$"Analytics_Source_{name}"] is { ResourceNotFound: false } label ? label : name;
+
+    private string BotName(string name) => L[$"Analytics_Bot_{name}"] is { ResourceNotFound: false } label ? label : name;
 
     private static string Number(int value) => value.ToString("#,0", CultureInfo.CurrentCulture);
 

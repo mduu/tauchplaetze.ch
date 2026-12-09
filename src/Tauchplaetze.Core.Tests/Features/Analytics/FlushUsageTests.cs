@@ -49,6 +49,29 @@ public class FlushUsageTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal(["/de/alter-link"], await Sql.Read(db => db.UsageNotFound.Select(n => n.Path).ToListAsync()));
     }
 
+    [SqlFact]
+    public async Task Pfade_die_nur_SQL_Server_gleich_sieht_ergeben_eine_Row_mit_der_Summe()
+    {
+        // Arrange
+        var today = new DateOnly(2026, 10, 17);
+        await Sql.Arrange(db =>
+        {
+            db.UsageNotFound.Add(new UsageNotFound { Date = today, Path = "/de/alter-link", Hits = 1 });
+            return Task.CompletedTask;
+        });
+        await Record("/de/Alter-Link", Chrome, "203.0.113.10", status: 404);
+        await Record("/de/alter-link ", Chrome, "203.0.113.10", status: 404);
+        await Record("/de/ａｌｔｅｒ-link", Chrome, "203.0.113.10", status: 404);
+
+        // Act
+        var days = await Command<FlushUsageCommand, int>(new FlushUsageCommand());
+
+        // Assert
+        Assert.Equal(1, days);
+        var hits = await Sql.Read(db => db.UsageNotFound.Select(n => n.Hits).ToListAsync());
+        Assert.Equal([4], hits);
+    }
+
     private Task<Unit> Record(string path, string userAgent, string client, string? referer = null, int status = 200) =>
         Command<RecordPageRequestCommand, Unit>(new RecordPageRequestCommand(new PageRequest(path, status, userAgent, referer, null, "tauchplaetze.ch", client, true)));
 }

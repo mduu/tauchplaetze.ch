@@ -14,14 +14,8 @@ internal static class UsageCounting
     public static IApplicationBuilder UseUsageCounting(this IApplicationBuilder app) =>
         app.Use(async (context, next) =>
         {
-            if (!HttpMethods.IsGet(context.Request.Method))
-            {
-                await next();
-                return;
-            }
-
             await next();
-            if (IsCounted(context.Response))
+            if (HttpMethods.IsGet(context.Request.Method) && IsCounted(context.Response))
             {
                 await Record(context);
             }

@@ -20,7 +20,7 @@ Wir entscheiden uns für **eigene Tagessummen in Azure SQL, gezählt auf dem Ser
 - Der Core zählt im Arbeitsspeicher und schreibt etwa jede Minute Tagessummen (Upsert, Zähler addieren).
 - Besucher: SHA-256 aus Salz, Client (IP-Adresse) und User-Agent, nur im Arbeitsspeicher. Das Salz entsteht jeden Schweizer Kalendertag neu und zufällig. IP, User-Agent, Hash und Salz werden nie gespeichert und nie geloggt.
 - Gespeichert werden nur Summen pro Tag. Rohdaten gibt es keine.
-- Anfragen mit 404 sind nie Seitenaufrufe (Entscheid Marc, 09.12.2026). Menschen mit 404 zählen pro Pfad, höchstens 200 Pfade pro Tag. Bots mit 404 zählen nur als ein Tageszähler, ohne Pfad.
+- Anfragen mit 404 sind nie Seitenaufrufe (Entscheid Marc, 09.12.2026). Menschen mit 404 zählen pro Pfad, höchstens 200 Pfade pro Tag. Bots mit 404 zählen nur als ein Tageszähler, ohne Pfad. Typische Adressen von Scannern (`.php`, `.env`, `wp-` …) zählen dort auch mit dem User-Agent eines Browsers.
 
 ## Optionen
 
@@ -66,6 +66,7 @@ Wir entscheiden uns für **eigene Tagessummen in Azure SQL, gezählt auf dem Ser
 - Besucher sind nur pro Tag eindeutig. Über mehrere Tage ist die Zahl eine Summe.
 - Nach einem Neustart entsteht ein neues Salz. Derselbe Besucher zählt dann am selben Tag doppelt.
 - Geht der Prozess ohne Flush zu Ende, fehlen höchstens die Zahlen einer Minute.
+- Scheitert der Flush dreimal in Folge, verwirft er die offenen Zahlen. Sonst blockierte ein Batch, den SQL nie annimmt, die Analyse für immer.
 
 ## Konsequenzen
 

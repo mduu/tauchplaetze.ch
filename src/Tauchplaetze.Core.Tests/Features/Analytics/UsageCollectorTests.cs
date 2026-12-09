@@ -110,6 +110,39 @@ public class UsageCollectorTests
     }
 
     [Fact]
+    public void Ein_404_zaehlt_ohne_Gross_und_Kleinschreibung_und_ohne_Leerzeichen_am_Ende()
+    {
+        // Arrange
+        var collector = new UsageCollector();
+
+        // Act
+        collector.Record(Page("/de/Alter-Link", Chrome, "203.0.113.7", status: 404), Morning);
+        collector.Record(Page("/de/alter-link ", Chrome, "203.0.113.7", status: 404), Morning);
+        collector.Record(Page("/de/alter-link", Chrome, "203.0.113.7", status: 404), Morning);
+        var day = Assert.Single(collector.TakeBatch());
+
+        // Assert
+        Assert.Equal(new Dictionary<string, int> { ["/de/alter-link"] = 3 }, day.NotFound);
+    }
+
+    [Fact]
+    public void Ein_Scanner_mit_dem_User_Agent_eines_Browsers_zaehlt_als_Bot_404()
+    {
+        // Arrange
+        var collector = new UsageCollector();
+
+        // Act
+        collector.Record(Page("/wp-login.php", Chrome, "198.51.100.1", status: 404), Morning);
+        collector.Record(Page("/.env", Chrome, "198.51.100.1", status: 404), Morning);
+        collector.Record(Page("/de/tauchplaetze/alter-link", Chrome, "203.0.113.7", status: 404), Morning);
+        var day = Assert.Single(collector.TakeBatch());
+
+        // Assert
+        Assert.Equal(2, day.BotNotFound);
+        Assert.Equal(["/de/tauchplaetze/alter-link"], day.NotFound.Keys);
+    }
+
+    [Fact]
     public void Nicht_gefunden_haelt_hoechstens_200_Pfade_pro_Tag_mit_hoechstens_200_Zeichen()
     {
         // Arrange
@@ -165,6 +198,43 @@ public class UsageCollectorTests
         // Assert
         Assert.Equal((2, 2), (day.Visitors, day.PageViews));
         Assert.Equal(2, day.Pages[new PageHit(PageKind.Start, "", "de")]);
+    }
+
+    [Fact]
+    public void Nach_drei_gescheiterten_Flushs_in_Folge_fallen_die_offenen_Zahlen_weg()
+    {
+        // Arrange
+        var collector = new UsageCollector();
+        collector.Record(Page("/de", Chrome, "203.0.113.7"), Morning);
+
+        // Act
+        var kept = Enumerable.Range(0, 3).Select(_ => collector.Restore(collector.TakeBatch())).ToList();
+        var afterDrop = collector.TakeBatch();
+        collector.Record(Page("/de", Iphone, "203.0.113.8"), Morning);
+        var next = Assert.Single(collector.TakeBatch());
+
+        // Assert
+        Assert.Equal([true, true, false], kept);
+        Assert.Empty(afterDrop);
+        Assert.Equal((1, 1), (next.Visitors, next.PageViews));
+    }
+
+    [Fact]
+    public void Ein_erfolgreicher_Flush_setzt_die_Fehlversuche_zurueck()
+    {
+        // Arrange
+        var collector = new UsageCollector();
+        collector.Record(Page("/de", Chrome, "203.0.113.7"), Morning);
+        collector.Restore(collector.TakeBatch());
+        collector.Restore(collector.TakeBatch());
+
+        // Act
+        collector.Written();
+        var kept = collector.Restore(collector.TakeBatch());
+
+        // Assert
+        Assert.True(kept);
+        Assert.Equal(1, Assert.Single(collector.TakeBatch()).PageViews);
     }
 
     private static PageRequest Page(string path, string userAgent, string client, int status = 200, string? referer = null, bool acceptsHtml = true) =>
