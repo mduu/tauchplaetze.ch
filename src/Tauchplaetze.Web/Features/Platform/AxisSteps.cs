@@ -12,13 +12,11 @@ internal static class AxisSteps
     {
         var raw = max / Target;
         var magnitude = Math.Pow(10, Math.Floor(Math.Log10(raw)));
-        var step = Nice.Select(n => n * magnitude).First(s => s >= raw * 0.999);
-        if (whole)
-        {
-            step = Math.Max(1, Math.Ceiling(step));
-        }
+        var step = Nice.Select(n => n * magnitude).Where(s => !whole || IsWhole(s)).FirstOrDefault(s => s >= raw * 0.999, 1);
 
         var count = (int)Math.Ceiling(max / step - 1e-9);
         return [.. Enumerable.Range(0, count + 1).Select(i => Math.Round(i * step, 10))];
     }
+
+    private static bool IsWhole(double value) => value >= 1 && Math.Abs(value - Math.Round(value)) < 1e-9;
 }

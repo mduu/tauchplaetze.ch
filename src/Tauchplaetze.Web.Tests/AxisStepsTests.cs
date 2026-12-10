@@ -10,6 +10,8 @@ public class AxisStepsTests
     [InlineData(53, true, new[] { 0d, 20, 40, 60 })]
     [InlineData(3, true, new[] { 0d, 1, 2, 3 })]
     [InlineData(1, true, new[] { 0d, 1 })]
+    [InlineData(10, true, new[] { 0d, 5, 10 })]
+    [InlineData(100, true, new[] { 0d, 25, 50, 75, 100 })]
     [InlineData(0.05, false, new[] { 0d, 0.02, 0.04, 0.06 })]
     [InlineData(1, false, new[] { 0d, 0.25, 0.5, 0.75, 1 })]
     public void Die_Schritte_sind_rund_reichen_bis_ueber_das_Maximum_und_bei_Zaehlern_ganz(double max, bool whole, double[] expected)
