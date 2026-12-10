@@ -1777,3 +1777,9 @@ html:has(dialog[data-lightbox-dialog][open]) {
     height: 1px;
     overflow: hidden;
 }
+
+/* Auf schmalen Bildschirmen stehen Name und «Zur Website» in der Seitenleiste. */
+.admin-drawer-account {
+    margin-top: 8px;
+    border-top: 1px solid var(--mud-palette-lines-default);
+}

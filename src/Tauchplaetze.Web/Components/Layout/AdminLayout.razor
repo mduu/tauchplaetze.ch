@@ -4,6 +4,7 @@
 @using Tauchplaetze.Core.Features.Accounts
 @using Tauchplaetze.Web.Features.Accounts
 @inject IStringLocalizer<AdminStrings> L
+@inject IStringLocalizer<SharedStrings> Shared
 @inject IServiceScopeFactory Scopes
 @inject SusvReviewSignal SusvSignal
 @using System.Security.Claims
@@ -22,12 +23,16 @@
     <MudAppBar Elevation="0" Dense="true">
         <AdminBrand Area="@L["Title"]" />
         <MudSpacer />
-        <AuthorizeView>
-            <MudText Typo="Typo.body2" Class="mr-4">@context.User.Identity?.Name</MudText>
-        </AuthorizeView>
-        <MudLink Href="@($"/{Language}")" Target="_top" Color="Color.Inherit" Underline="Underline.None">@L["Nav_Public"]</MudLink>
+        <div class="d-none d-md-flex align-center">
+            <AuthorizeView>
+                <MudText Typo="Typo.body2" Class="mr-4">@context.User.Identity?.Name</MudText>
+            </AuthorizeView>
+            <MudLink Href="@($"/{Language}")" Target="_top" Color="Color.Inherit" Underline="Underline.None">@L["Nav_Public"]</MudLink>
+        </div>
+        <MudIconButton Class="d-md-none" Icon="@(drawerOpen ? Icons.Material.Filled.Close : Icons.Material.Filled.Menu)" Color="Color.Inherit" Edge="Edge.End"
+                       aria-label="@Shared["Menu_Open"]" aria-expanded="@(drawerOpen ? "true" : "false")" OnClick="@(() => drawerOpen = !drawerOpen)" data-admin-menu />
     </MudAppBar>
-    <MudDrawer Open="true" ClipMode="DrawerClipMode.Always" Elevation="0" Variant="DrawerVariant.Mini" OpenMiniOnHover="false">
+    <MudDrawer @bind-Open="drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="0" Variant="DrawerVariant.Responsive" Breakpoint="Breakpoint.Md">
         <MudNavMenu>
             <AuthorizeView Roles="@($"{Roles.Moderator},{Roles.Admin}")">
                 <MudNavLink Href="/admin" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.Dashboard">@L["Nav_Dashboard"]</MudNavLink>
@@ -58,6 +63,12 @@
                 </MudNavGroup>
             </AuthorizeView>
         </MudNavMenu>
+        <div class="d-md-none admin-drawer-account">
+            <AuthorizeView>
+                <MudText Typo="Typo.body2" Class="px-4 pt-3 mud-text-secondary">@context.User.Identity?.Name</MudText>
+            </AuthorizeView>
+            <MudNavLink Href="@($"/{Language}")" Target="_top" Icon="@Icons.Material.Outlined.Public">@L["Nav_Public"]</MudNavLink>
+        </div>
     </MudDrawer>
     <MudMainContent Class="admin-main">
         <MudContainer MaxWidth="MaxWidth.Large" Class="py-6">
@@ -68,6 +79,8 @@
 
 @code {
     private int susvOpen;
+
+    private bool drawerOpen = true;
 
     private string? userId;
 
