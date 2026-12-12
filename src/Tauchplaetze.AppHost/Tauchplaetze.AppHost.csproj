@@ -11,6 +11,7 @@
     <PackageReference Include="MessagePack" />
     <!-- Transitiv über die Projekte. 10.0.12 hat bekannte Lücken (siehe Directory.Packages.props). -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Tauchplaetze.Web/Tauchplaetze.Web.csproj" />
