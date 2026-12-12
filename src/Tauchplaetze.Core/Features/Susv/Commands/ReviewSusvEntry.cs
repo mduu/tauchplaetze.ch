@@ -89,6 +89,7 @@ internal class ReviewSusvEntryHandler(TauchplaetzeDbContext dbContext, AccountRo
         }
 
         entry.ReviewStatus = SusvReviewStatus.Confirmed;
+        entry.FirstConfirmedAt ??= time.GetUtcNow();
         entry.NoticeKind = command.Kind;
         entry.ValidFrom = command.ValidFrom;
         entry.ValidUntil = command.ValidUntil;

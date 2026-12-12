@@ -253,4 +253,19 @@ Descrizione, punto d'entrata e previsione d'immersione: link nella bio.
   <data name="Social_ChipEntryPoints" xml:space="preserve"><value>Punto d'entrata</value></data>
   <data name="Social_ChipSketch" xml:space="preserve"><value>Schizzo del sito</value></data>
   <data name="Social_ChipApproach" xml:space="preserve"><value>Come arrivare</value></data>
+  <data name="Social_SusvLabel" xml:space="preserve"><value>Avviso della FSSS · {0}</value></data>
+  <data name="Social_SusvSite" xml:space="preserve"><value>Sito</value></data>
+  <data name="Social_SusvSites" xml:space="preserve"><value>Siti</value></data>
+  <data name="Social_SusvMoreSites" xml:space="preserve"><value>e altri {0}</value></data>
+  <data name="Social_SusvSource" xml:space="preserve"><value>Fonte: Federazione Svizzera Sport Subacquei FSSS · susv.ch</value></data>
+  <data name="Social_SusvCaption" xml:space="preserve"><value>Avviso della FSSS: {0}
+
+{1}
+
+{2}: {3}
+
+Fonte: Federazione Svizzera Sport Subacquei FSSS, susv.ch
+Di più sul sito e previsione d'immersione: link nella bio.
+
+#immersione #immersionesvizzera #fsss</value></data>
 </root>

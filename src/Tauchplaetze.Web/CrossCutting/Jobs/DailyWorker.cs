@@ -10,14 +10,17 @@ internal abstract class DailyWorker(JobName job, IReadOnlyList<TimeOnly> runAt, 
     private CancellationToken stopping;
 
     /// <summary>Startet einen Lauf ausserhalb der Termine im Hintergrund. <c>false</c>, wenn gerade ein Lauf aktiv ist.</summary>
-    public bool StartNow()
+    public bool StartNow() => StartNow(Run);
+
+    /// <summary>Startet <paramref name="work"/> statt des üblichen Laufs, unter demselben Job. <c>false</c>, wenn gerade ein Lauf aktiv ist.</summary>
+    protected bool StartNow(Func<IServiceProvider, CancellationToken, Task<JobResult>> work)
     {
         if (!TryEnter())
         {
             return false;
         }
 
-        _ = Task.Run(() => RunEntered(stopping));
+        _ = Task.Run(() => RunEntered(work, stopping));
         return true;
     }
 
@@ -30,7 +33,7 @@ internal abstract class DailyWorker(JobName job, IReadOnlyList<TimeOnly> runAt, 
             await Task.Delay(next - time.GetUtcNow(), time, stoppingToken);
             if (TryEnter())
             {
-                await RunEntered(stoppingToken);
+                await RunEntered(Run, stoppingToken);
             }
         }
     }
@@ -40,11 +43,11 @@ internal abstract class DailyWorker(JobName job, IReadOnlyList<TimeOnly> runAt, 
 
     private bool TryEnter() => Interlocked.CompareExchange(ref running, 1, 0) == 0;
 
-    private async Task RunEntered(CancellationToken ct)
+    private async Task RunEntered(Func<IServiceProvider, CancellationToken, Task<JobResult>> work, CancellationToken ct)
     {
         try
         {
-            await runner.Run(job, Run, ct);
+            await runner.Run(job, work, ct);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {

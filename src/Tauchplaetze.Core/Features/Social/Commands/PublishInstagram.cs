@@ -11,16 +11,18 @@ using Tauchplaetze.Core.Features.Echolot;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.Forecasts.Queries;
 using Tauchplaetze.Core.Features.Media;
+using Tauchplaetze.Core.Features.Susv;
 using Tauchplaetze.Core.Features.WaterBodies;
 
 namespace Tauchplaetze.Core.Features.Social.Commands;
 
 /// <summary>
 /// Postet tagsüber die Story «Bester Platz heute» und am Freitag den Ausblick aufs Wochenende (Story 009),
-/// am Abend den nächsten Eintrag aus dem Echolot (Story 010).
-/// Pro Tag und Art höchstens ein Post: Ein späterer Termin holt nur nach, was vor dem Veröffentlichen scheiterte.
+/// am Abend den nächsten Eintrag aus dem Echolot (Story 010) und zu jeder Zeit neu bestätigte Einträge des SUSV (Story 013).
+/// Pro Tag und Art höchstens ein Post, beim SUSV einer pro Eintrag: Ein späterer Termin holt nur nach, was vor dem Veröffentlichen scheiterte.
 /// </summary>
-public record PublishInstagramCommand(SocialTexts Texts);
+/// <param name="OnlySusv">Nur die Einträge des SUSV, etwa gleich nach einer Bestätigung.</param>
+public record PublishInstagramCommand(SocialTexts Texts, bool OnlySusv = false);
 
 /// <summary>Die Texte aus den Ressourcen (Keys <c>Social_*</c> in `ForecastStrings`) in der Sprache des Kontos, mit den Platzhaltern der <c>.resx</c>.</summary>
 public record SocialTexts
@@ -91,6 +93,35 @@ public record SocialTexts
 
     public required string ChipApproach { get; init; }
 
+    public required string SusvLabel { get; init; }
+
+    public required string SusvSite { get; init; }
+
+    public required string SusvSites { get; init; }
+
+    public required string SusvMoreSites { get; init; }
+
+    public required string SusvSource { get; init; }
+
+    public required string SusvCaption { get; init; }
+
+    public required string SusvFrom { get; init; }
+
+    public required string SusvUntil { get; init; }
+
+    public required string SusvPeriod { get; init; }
+
+    public required string SusvYearly { get; init; }
+
+    /// <summary>Plakette einer Einschränkung nach Art, etwa «Gesperrt».</summary>
+    public required IReadOnlyDictionary<NoticeKind, string> SusvKinds { get; init; }
+
+    /// <summary>Plakette eines Projekts nach Thema, etwa «Defibrillator (AED)».</summary>
+    public required IReadOnlyDictionary<SusvTopic, string> SusvTopicBadges { get; init; }
+
+    /// <summary>Fester Satz eines Projekts wie auf der Platzseite (Story 004), etwa «Defibrillator (AED) am Platz».</summary>
+    public required IReadOnlyDictionary<SusvTopic, string> SusvTopicTexts { get; init; }
+
     /// <summary>Meterbereich je Stufe, etwa «6–10 m». Ohne Eintrag (unbekannt) fehlt die Sicht.</summary>
     public required IReadOnlyDictionary<VisibilityIndicator, string> Visibility { get; init; }
 
@@ -123,8 +154,9 @@ internal class PublishInstagramHandler(
         }
 
         var today = SwissTime.Today(time);
-        var due = await Due(today, ct);
-        if (due.Count == 0)
+        var due = command.OnlySusv ? [] : await Due(today, ct);
+        var susv = await SusvDue(today, ct);
+        if (due.Count == 0 && susv.Count == 0)
         {
             return new PublishInstagramResult(0, 0);
         }
@@ -132,6 +164,13 @@ internal class PublishInstagramHandler(
         var token = options.Value.AccessToken!;
         var (posted, skipped) = (0, 0);
         string? error = null;
+        void Count(SendResult result)
+        {
+            posted += result.Posted ? 1 : 0;
+            skipped += !result.Posted && result.Error is null ? 1 : 0;
+            error ??= result.Error;
+        }
+
         foreach (var kind in due)
         {
             var post = kind switch
@@ -141,18 +180,12 @@ internal class PublishInstagramHandler(
                 SocialPostKind.Echolot => await Echolot(command.Texts, today, ct),
                 _ => throw new ArgumentOutOfRangeException(nameof(command), kind, "Unknown post kind"),
             };
-            if (post is null)
-            {
-                skipped++;
-            }
-            else if (await Send(post, kind, today, token, ct) is { } failure)
-            {
-                error ??= failure;
-            }
-            else
-            {
-                posted++;
-            }
+            Count(post is null ? SendResult.Skipped : await Send(post, kind, today, token, ct));
+        }
+
+        foreach (var entryId in susv)
+        {
+            Count(await Send(await Susv(command.Texts, entryId, ct), SocialPostKind.Susv, today, token, ct));
         }
 
         await DeleteOldImages(ct);
@@ -175,19 +208,29 @@ internal class PublishInstagramHandler(
     /// Reserviert den Post vor dem Senden, damit nie ein Post doppelt erscheint. Scheitert ein Schritt vor dem Veröffentlichen,
     /// gibt der Job die Reservierung frei, und der nächste Termin versucht es erneut. Scheitert das Veröffentlichen selbst, bleibt sie stehen.
     /// </summary>
-    private async Task<string?> Send(RenderedPost post, SocialPostKind kind, DateOnly today, string token, CancellationToken ct)
+    /// <remarks>Hat ein gleichzeitiger Lauf den Post schon reserviert (Unique Index), lässt dieser Lauf ihn aus.</remarks>
+    private async Task<SendResult> Send(RenderedPost post, SocialPostKind kind, DateOnly today, string token, CancellationToken ct)
     {
         var reservation = new SocialPost
         {
             Date = today, Kind = kind, Subject = post.Subject, DiveSiteSlugs = string.Join(',', post.Slugs), MediaId = post.MediaId, PostedAt = time.GetUtcNow(),
         };
         dbContext.SocialPosts.Add(reservation);
-        await dbContext.SaveChangesAsync(ct);
+        try
+        {
+            await dbContext.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (!ct.IsCancellationRequested)
+        {
+            dbContext.Entry(reservation).State = EntityState.Detached;
+            logger.LogInformation(ex, "Instagram {Kind} {Subject} already reserved by another run", kind, post.Subject);
+            return SendResult.Skipped;
+        }
 
         PreparedPost prepared;
         try
         {
-            var url = await images.Save(today, kind, post.Jpeg, ct);
+            var url = await images.Save(today, kind, post.Subject, post.Jpeg, ct);
             prepared = await instagram.Prepare(token, url, kind, post.Caption, ct);
         }
         catch (Exception ex)
@@ -200,7 +243,7 @@ internal class PublishInstagramHandler(
             }
 
             logger.LogWarning(ex, "Instagram {Kind} not prepared, the next run time today retries", kind);
-            return ex.Message;
+            return new SendResult(false, ex.Message);
         }
 
         try
@@ -208,12 +251,12 @@ internal class PublishInstagramHandler(
             reservation.ExternalId = await instagram.Publish(token, prepared, ct);
             await dbContext.SaveChangesAsync(ct);
             logger.LogInformation("Instagram {Kind} posted for {Sites}", kind, reservation.DiveSiteSlugs);
-            return null;
+            return SendResult.Done;
         }
         catch (Exception ex) when (InstagramClient.IsFailure(ex, ct))
         {
             logger.LogError(ex, "Instagram {Kind} publish failed, the post may exist. No retry, to avoid a double post", kind);
-            return ex.Message;
+            return new SendResult(false, ex.Message);
         }
     }
 
@@ -225,6 +268,83 @@ internal class PublishInstagramHandler(
             : [SocialPostKind.Story];
         return [.. kinds.Except(done)];
     }
+
+    /// <summary>Neu bestätigte Einträge des SUSV ohne Post, die älteste Bestätigung zuerst, höchstens <see cref="SocialRules.SusvPerRun"/>.</summary>
+    private async Task<List<Guid>> SusvDue(DateOnly today, CancellationToken ct)
+    {
+        var from = SwissTime.ToUtc(SocialRules.SusvStart, 0);
+        var posted = (await dbContext.SocialPosts.AsNoTracking().Where(p => p.Kind == SocialPostKind.Susv).Select(p => p.Subject!).ToListAsync(ct)).ToHashSet();
+        var confirmed = await dbContext.SusvEntries.AsNoTracking()
+            .Where(e => e.ReviewStatus == SusvReviewStatus.Confirmed && e.RemovedAt == null && e.FirstConfirmedAt >= from)
+            .Where(e => e.Topic != SusvTopic.Restriction || e.NoticeKind != null)
+            .Where(e => e.Sites.Any(s => dbContext.DiveSites.Any(d => d.Id == s.DiveSiteId && d.Status == DiveSiteStatus.Published)))
+            .OrderBy(e => e.FirstConfirmedAt)
+            .Select(e => new { e.Id, e.Topic, e.ValidFrom, e.ValidUntil, e.RecursYearly, FirstConfirmedAt = e.FirstConfirmedAt!.Value })
+            .ToListAsync(ct);
+        return [.. confirmed
+            .Where(e => !posted.Contains(SocialRules.SusvSubject(e.Id)))
+            .Where(e => SocialRules.SusvDue(e.Topic, new NoticePeriod(e.ValidFrom, e.ValidUntil, e.RecursYearly), e.FirstConfirmedAt, today))
+            .Take(SocialRules.SusvPerRun)
+            .Select(e => e.Id)];
+    }
+
+    private async Task<RenderedPost> Susv(SocialTexts texts, Guid entryId, CancellationToken ct)
+    {
+        var entry = await dbContext.SusvEntries.AsNoTracking()
+            .Where(e => e.Id == entryId)
+            .Select(e => new
+            {
+                e.Topic, e.NoticeKind, e.ValidFrom, e.ValidUntil, e.RecursYearly, FirstConfirmedAt = e.FirstConfirmedAt!.Value,
+                Texts = e.Translations.Where(t => t.Culture == texts.Culture || t.Culture == "de").Select(t => new { t.Culture, t.Title, t.Text, t.Teaser }).ToList(),
+                SiteIds = e.Sites.Select(s => s.DiveSiteId).ToList(),
+            })
+            .SingleAsync(ct);
+        var sites = await dbContext.DiveSites.AsNoTracking()
+            .Where(d => entry.SiteIds.Contains(d.Id) && d.Status == DiveSiteStatus.Published)
+            .OrderBy(d => d.Name)
+            .Select(d => new { d.Slug, d.Name, d.WaterBody!.NameDe, d.WaterBody.NameEn, d.WaterBody.NameFr, d.WaterBody.NameIt })
+            .ToListAsync(ct);
+
+        var culture = CultureInfo.GetCultureInfo(texts.Culture);
+        var names = sites.Select(d => $"{d.Name} ({WaterBodyNames.In(texts.Culture, d.NameDe, d.NameEn, d.NameFr, d.NameIt)})").ToList();
+        var shown = string.Join(" · ", names.Take(SocialRules.SusvSitesShown));
+        if (names.Count > SocialRules.SusvSitesShown)
+        {
+            shown += " " + string.Format(culture, texts.SusvMoreSites, names.Count - SocialRules.SusvSitesShown);
+        }
+
+        var text = entry.Texts.FirstOrDefault(t => t.Culture == texts.Culture) ?? entry.Texts.First(t => t.Culture == "de");
+        var restriction = entry.Topic == SusvTopic.Restriction;
+        var body = restriction ? SusvRules.OneLine(text.Text ?? text.Teaser ?? "") : "";
+        var title = restriction ? SusvRules.OneLine(text.Title) : texts.SusvTopicTexts[entry.Topic];
+        var period = restriction ? Period(texts, new NoticePeriod(entry.ValidFrom, entry.ValidUntil, entry.RecursYearly), culture) : null;
+        var sitesLabel = sites.Count == 1 ? texts.SusvSite : texts.SusvSites;
+        var image = new SusvImage(
+            restriction ? texts.SusvKinds[entry.NoticeKind!.Value] : texts.SusvTopicBadges[entry.Topic],
+            entry.NoticeKind is NoticeKind.Closure or NoticeKind.Warning,
+            string.Format(culture, texts.SusvLabel, $"{SwissTime.DayOf(entry.FirstConfirmedAt):dd.MM.}"),
+            title,
+            period,
+            body.Length == 0 ? null : SusvRules.Shorten(body, SocialRules.SusvImageTextLength),
+            sitesLabel,
+            shown,
+            texts.SusvSource,
+            texts.NewSiteFooter);
+        var heading = period is null ? title : $"{title} ({period})";
+        var caption = string.Format(culture, texts.SusvCaption, heading, SusvRules.Shorten(body, SocialRules.SusvCaptionTextLength), sitesLabel, string.Join(", ", names))
+            .Replace("\n\n\n\n", "\n\n", StringComparison.Ordinal);
+        return new RenderedPost(renderer.Susv(image), caption, [.. sites.Select(d => d.Slug)], null, SocialRules.SusvSubject(entryId));
+    }
+
+    /// <summary>Zeitraum einer Einschränkung wie auf der Platzseite, <c>null</c> ohne Datum.</summary>
+    private static string? Period(SocialTexts texts, NoticePeriod period, CultureInfo culture) => period switch
+    {
+        { Yearly: true, From: { } from, Until: { } until } => string.Format(culture, texts.SusvYearly, $"{from:dd.MM.}", $"{until:dd.MM.}"),
+        { From: { } from, Until: { } until } => string.Format(culture, texts.SusvPeriod, $"{from:dd.MM.yyyy}", $"{until:dd.MM.yyyy}"),
+        { From: { } from } => string.Format(culture, texts.SusvFrom, $"{from:dd.MM.yyyy}"),
+        { Until: { } until } => string.Format(culture, texts.SusvUntil, $"{until:dd.MM.yyyy}"),
+        _ => null,
+    };
 
     private async Task<RenderedPost?> Story(SocialTexts texts, DateOnly today, CancellationToken ct)
     {
@@ -452,6 +572,13 @@ internal class PublishInstagramHandler(
     private static string Place(RankedSite site) => site.Municipality is { Length: > 0 } m ? $"{m} · {site.WaterBodyName}" : site.WaterBodyName;
 
     private static string Weekday(DateOnly date, CultureInfo culture) => culture.DateTimeFormat.GetAbbreviatedDayName(date.DayOfWeek).TrimEnd('.');
+
+    private record SendResult(bool Posted, string? Error)
+    {
+        public static readonly SendResult Done = new(true, null);
+
+        public static readonly SendResult Skipped = new(false, null);
+    }
 
     private record RenderedPost(byte[] Jpeg, string? Caption, IReadOnlyList<string> Slugs, Guid? MediaId, string? Subject);
 

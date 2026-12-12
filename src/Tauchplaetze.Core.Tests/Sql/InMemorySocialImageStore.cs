@@ -8,9 +8,9 @@ internal class InMemorySocialImageStore : ISocialImageStore
 {
     public ConcurrentDictionary<string, byte[]> Saved { get; } = new();
 
-    public Task<Uri> Save(DateOnly date, SocialPostKind kind, byte[] jpeg, CancellationToken ct)
+    public Task<Uri> Save(DateOnly date, SocialPostKind kind, string? subject, byte[] jpeg, CancellationToken ct)
     {
-        var name = $"{date:yyyy-MM-dd}-{kind}.jpg";
+        var name = $"{date:yyyy-MM-dd}-{kind}{(subject is null ? "" : "-" + subject)}.jpg";
         Saved[name] = jpeg;
         return Task.FromResult(new Uri($"https://social.test/{name}"));
     }

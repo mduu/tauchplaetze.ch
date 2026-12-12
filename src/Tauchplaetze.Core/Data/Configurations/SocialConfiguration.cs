@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Tauchplaetze.Core.Data.Entities;
+using Tauchplaetze.Core.Features.Social;
 
 namespace Tauchplaetze.Core.Data.Configurations;
 
@@ -14,7 +15,7 @@ internal class SocialPostConfiguration : IEntityTypeConfiguration<SocialPost>
         builder.Property(p => p.DiveSiteSlugs).HasMaxLength(400).IsUnicode(false);
         builder.Property(p => p.ExternalId).HasMaxLength(100).IsUnicode(false);
         builder.Property(p => p.Subject).HasMaxLength(100).IsUnicode(false);
-        builder.HasIndex(p => new { p.Date, p.Kind }).IsUnique();
+        builder.HasIndex(p => new { p.Date, p.Kind }).IsUnique().HasFilter($"[Kind] <> '{nameof(SocialPostKind.Susv)}'");
         builder.HasIndex(p => p.Subject).IsUnique().HasFilter("[Subject] IS NOT NULL");
     }
 }

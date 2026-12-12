@@ -41,6 +41,9 @@ internal class SusvEntry
 
     public DateTimeOffset? ReviewedAt { get; set; }
 
+    /// <summary>Erste Bestätigung. Ab ihr erscheint der Eintrag einmal auf Instagram (Story 013). Ändert sich bei späteren Prüfungen nicht.</summary>
+    public DateTimeOffset? FirstConfirmedAt { get; set; }
+
     public string? ReviewedBy { get; set; }
 
     /// <summary>Für die Detailseiten: Montag des letzten vollen Abrufs aller Texte.</summary>

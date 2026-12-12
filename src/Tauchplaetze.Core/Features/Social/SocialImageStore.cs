@@ -16,10 +16,10 @@ internal class SocialImageStore(BlobServiceClient blobs) : ISocialImageStore
 
     private static readonly TimeSpan KeepFor = TimeSpan.FromDays(14);
 
-    public async Task<Uri> Save(DateOnly date, SocialPostKind kind, byte[] jpeg, CancellationToken ct)
+    public async Task<Uri> Save(DateOnly date, SocialPostKind kind, string? subject, byte[] jpeg, CancellationToken ct)
     {
         var container = await BlobContainers.Ensure(blobs.GetBlobContainerClient(Container), ct, PublicAccessType.Blob);
-        var blob = container.GetBlobClient($"{date:yyyy-MM-dd}-{kind.ToString().ToLowerInvariant()}.jpg");
+        var blob = container.GetBlobClient($"{date:yyyy-MM-dd}-{kind.ToString().ToLowerInvariant()}{(subject is null ? "" : "-" + subject.Replace(':', '-'))}.jpg");
         await blob.UploadAsync(new BinaryData(jpeg), new BlobUploadOptions { HttpHeaders = new BlobHttpHeaders { ContentType = "image/jpeg" } }, ct);
         return blob.Uri;
     }
@@ -55,7 +55,7 @@ internal class SocialImageStore(BlobServiceClient blobs) : ISocialImageStore
 internal interface ISocialImageStore
 {
     /// <summary>Speichert das Bild eines Tages und gibt seine öffentliche URL zurück. Ein zweiter Aufruf überschreibt es.</summary>
-    Task<Uri> Save(DateOnly date, SocialPostKind kind, byte[] jpeg, CancellationToken ct);
+    Task<Uri> Save(DateOnly date, SocialPostKind kind, string? subject, byte[] jpeg, CancellationToken ct);
 
     /// <summary>Der Screenshot, den die CI für eine Neuigkeit abgelegt hat. <c>null</c>, wenn es keinen gibt.</summary>
     Task<byte[]?> LoadScreenshot(string newsId, CancellationToken ct);

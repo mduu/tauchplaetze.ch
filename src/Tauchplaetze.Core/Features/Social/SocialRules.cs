@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
 using Tauchplaetze.Core.CrossCutting.Time;
+using Tauchplaetze.Core.Features.DiveSites;
+using Tauchplaetze.Core.Features.Susv;
 using Tauchplaetze.Core.Features.Echolot;
 using Tauchplaetze.Core.Features.Forecasts.Queries;
 
@@ -41,6 +43,34 @@ public static partial class SocialRules
     public const int EcholotMaxAgeDays = 60;
 
     private const int TeaserLength = 220;
+
+    /// <summary>Start von Story 013: Nur Einträge des SUSV, die ab diesem Tag zum ersten Mal bestätigt wurden, erscheinen auf Instagram.</summary>
+    public static readonly DateOnly SusvStart = new(2026, 12, 12);
+
+    /// <summary>Höchstens so viele Posts des SUSV pro Lauf. Die übrigen folgen im nächsten Lauf.</summary>
+    public const int SusvPerRun = 5;
+
+    /// <summary>Höchstlänge des Texts des SUSV im Bildtext. Instagram erlaubt 2200 Zeichen.</summary>
+    public const int SusvCaptionTextLength = 1500;
+
+    /// <summary>Höchstlänge des Texts des SUSV im Bild, wie im Banner der Platzseite.</summary>
+    public const int SusvImageTextLength = 500;
+
+    /// <summary>Höchstens so viele Plätze nennt das Bild, die übrigen als Zahl.</summary>
+    public const int SusvSitesShown = 3;
+
+    /// <summary>Gegenstand des Posts zu einem Eintrag des SUSV.</summary>
+    public static string SusvSubject(Guid entryId) => $"susv:{entryId}";
+
+    /// <summary>
+    /// Ein Eintrag des SUSV erscheint, wenn ihn auch die Platzseite zeigt: ein Projekt immer, eine Einschränkung, solange ihr Zeitraum nicht vorbei ist.
+    /// Bestätigt vor <see cref="SusvStart"/> oder vor mehr als <see cref="EcholotMaxAgeDays"/> Tagen: nie.
+    /// </summary>
+    public static bool SusvDue(SusvTopic topic, NoticePeriod period, DateTimeOffset firstConfirmedAt, DateOnly today)
+    {
+        var confirmed = SwissTime.DayOf(firstConfirmedAt);
+        return confirmed >= SusvStart && confirmed >= EcholotOldest(today) && (topic != SusvTopic.Restriction || period.Timing(today) is not null);
+    }
 
     public static bool IsEvening(DateTimeOffset now) => SwissTime.TimeOf(now) >= EveningFrom;
 

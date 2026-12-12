@@ -8,6 +8,7 @@ using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.Media;
 using Tauchplaetze.Core.Features.Social;
 using Tauchplaetze.Core.Features.Social.Commands;
+using Tauchplaetze.Core.Features.Susv;
 using Tauchplaetze.Core.Features.WaterBodies;
 using Tauchplaetze.Core.Tests.Features.Media;
 using Tauchplaetze.Core.Tests.Sql;
@@ -29,7 +30,12 @@ public class PublishInstagramTests(SqlServer sql) : SqlTest(sql)
         Sources = "Daten: Eawag Alplakes", Caption = "{0}\n{1}", CaptionLine = "{0}: {1}, {2} – {3}",
         FeatureLabel = "Echolot · {0}", FeatureFooter = "Ausprobieren", FeatureCaption = "Neu: {0}\n{1}", NewSiteBadge = "Neuer Platz", NewSiteLabel = "Echolot · {0}",
         NewSiteFooter = "Zum Platz", NewSiteCaption = "Neu beschrieben: {0}, {1}\n{2}", ChipDepth = "bis {0} m", ChipEntryPoints = "Einstieg", ChipSketch = "Skizze",
-        ChipApproach = "Anfahrt",
+        ChipApproach = "Anfahrt", SusvLabel = "Meldung des SUSV · {0}", SusvSite = "Platz", SusvSites = "Plätze", SusvMoreSites = "und {0} weitere",
+        SusvSource = "Quelle: SUSV", SusvCaption = "Meldung des SUSV: {0}\n{1}\n{2}: {3}\nQuelle: SUSV, susv.ch", SusvFrom = "ab {0}", SusvUntil = "bis {0}",
+        SusvPeriod = "{0} bis {1}", SusvYearly = "jedes Jahr {0}–{1}",
+        SusvKinds = new Dictionary<NoticeKind, string> { [NoticeKind.Info] = "Hinweis", [NoticeKind.Warning] = "Warnung", [NoticeKind.Closure] = "Gesperrt" },
+        SusvTopicBadges = new Dictionary<SusvTopic, string> { [SusvTopic.Defibrillator] = "Defibrillator (AED)" },
+        SusvTopicTexts = new Dictionary<SusvTopic, string> { [SusvTopic.Defibrillator] = "Defibrillator (AED) am Platz" },
         Visibility = new Dictionary<VisibilityIndicator, string> { [VisibilityIndicator.Good] = "6–10 m" },
         ShortReasons = new Dictionary<ReasonCode, string>(),
     };
@@ -201,6 +207,53 @@ public class PublishInstagramTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal((1, 1), (evening.Posted, morning.Posted));
         var kinds = await Sql.Read(db => db.SocialPosts.OrderBy(p => p.Date).Select(p => new { p.Kind, p.Subject }).ToListAsync());
         Assert.Equal([(SocialPostKind.Echolot, "news:neu"), (SocialPostKind.Story, null)], kinds.Select(k => (k.Kind, k.Subject)));
+    }
+
+    [SqlFact]
+    public async Task Nach_der_Bestaetigung_postet_der_Job_jeden_neuen_Eintrag_des_SUSV_einmal_auch_mehrere_am_selben_Tag()
+    {
+        // Arrange: Sperrung und Defibrillator am 12.12. bestätigt. Nicht: vor dem Start bestätigt, Zeitraum vorbei, ignoriert.
+        Sql.Time.Now = new DateTimeOffset(2026, 12, 12, 9, 0, 0, TimeSpan.Zero);
+        var today = new DateTimeOffset(2026, 12, 12, 8, 0, 0, TimeSpan.Zero);
+        await Sql.Arrange(db =>
+        {
+            var lake = new WaterBody { Slug = "walensee", NameDe = "Walensee", WaterBodyType = WaterBodyType.Lake, Centroid = GeoPoints.Create(47.12, 9.2), IsActive = true };
+            var site = Described(lake, "muehlehorn", today.AddDays(-30));
+            db.DiveSites.Add(site);
+            db.SusvEntries.AddRange(
+                Susv(1, SusvTopic.Restriction, site.Id, today, NoticeKind.Closure, until: new DateOnly(2026, 12, 31)),
+                Susv(2, SusvTopic.Defibrillator, site.Id, today.AddMinutes(5)),
+                Susv(3, SusvTopic.Restriction, site.Id, today.AddDays(-1), NoticeKind.Warning),
+                Susv(4, SusvTopic.Restriction, site.Id, today, NoticeKind.Info, until: new DateOnly(2026, 12, 1)),
+                Susv(5, SusvTopic.Defibrillator, site.Id, today, status: SusvReviewStatus.Ignored));
+            return Seed(db, 8.1m, day: new DateOnly(2026, 12, 12));
+        });
+        Sql.Sources.Overrides[Instagram] = Answer;
+
+        // Act
+        var first = await Command<PublishInstagramCommand, PublishInstagramResult>(new PublishInstagramCommand(Texts, OnlySusv: true));
+        var second = await Command<PublishInstagramCommand, PublishInstagramResult>(new PublishInstagramCommand(Texts, OnlySusv: true));
+
+        // Assert
+        Assert.Equal((2, 0), (first.Posted, second.Posted));
+        var posts = await Sql.Read(db => db.SocialPosts.OrderBy(p => p.Id).Select(p => new { p.Kind, p.DiveSiteSlugs }).ToListAsync());
+        Assert.All(posts, p => Assert.Equal((SocialPostKind.Susv, "muehlehorn"), (p.Kind, p.DiveSiteSlugs)));
+        var captions = Sql.Sources.Posts.Where(p => p.Url.EndsWith("/42/media", StringComparison.Ordinal)).Select(p => Uri.UnescapeDataString(p.Body.Replace('+', ' '))).ToList();
+        var caption = Assert.Single(captions, c => c.Contains("caption=Meldung des SUSV: Tauchverbot 1 (bis 31.12.2026)", StringComparison.Ordinal));
+        Assert.Contains("Platz: muehlehorn (Walensee)", caption, StringComparison.Ordinal);
+        Assert.Contains("Quelle: SUSV, susv.ch", caption, StringComparison.Ordinal);
+    }
+
+    private static SusvEntry Susv(int sourceId, SusvTopic topic, Guid siteId, DateTimeOffset confirmedAt, NoticeKind? kind = null, DateOnly? until = null, SusvReviewStatus status = SusvReviewStatus.Confirmed)
+    {
+        var id = Guid.CreateVersion7();
+        return new SusvEntry
+        {
+            Id = id, SourceId = sourceId, Topic = topic, Location = GeoPoints.Create(47.12, 9.2), ContentHash = "x", ReviewStatus = status,
+            NoticeKind = kind, ValidUntil = until, ReviewedAt = confirmedAt, FirstConfirmedAt = confirmedAt,
+            Translations = [new() { Culture = "de", Title = $"Tauchverbot {sourceId}", Text = "Tauchen ist verboten. Grund: Bauarbeiten.", DetailUrl = $"https://susv.ch/de/{sourceId}/" }],
+            Sites = [new() { EntryId = id, DiveSiteId = siteId }],
+        };
     }
 
     private static DiveSite Described(WaterBody lake, string slug, DateTimeOffset describedAt) => new()

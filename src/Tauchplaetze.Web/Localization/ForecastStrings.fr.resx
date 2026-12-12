@@ -253,4 +253,19 @@ Description, point d'entrée et prévision de plongée : lien dans la bio.
   <data name="Social_ChipEntryPoints" xml:space="preserve"><value>Point d'entrée</value></data>
   <data name="Social_ChipSketch" xml:space="preserve"><value>Croquis du site</value></data>
   <data name="Social_ChipApproach" xml:space="preserve"><value>Accès</value></data>
+  <data name="Social_SusvLabel" xml:space="preserve"><value>Avis de la FSSS · {0}</value></data>
+  <data name="Social_SusvSite" xml:space="preserve"><value>Site</value></data>
+  <data name="Social_SusvSites" xml:space="preserve"><value>Sites</value></data>
+  <data name="Social_SusvMoreSites" xml:space="preserve"><value>et {0} autres</value></data>
+  <data name="Social_SusvSource" xml:space="preserve"><value>Source : Fédération Suisse de Sports Subaquatiques FSSS · susv.ch</value></data>
+  <data name="Social_SusvCaption" xml:space="preserve"><value>Avis de la FSSS : {0}
+
+{1}
+
+{2} : {3}
+
+Source : Fédération Suisse de Sports Subaquatiques FSSS, susv.ch
+Plus sur le site et prévision de plongée : lien dans la bio.
+
+#plongee #plongeesuisse #fsss</value></data>
 </root>

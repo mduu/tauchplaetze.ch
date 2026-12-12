@@ -37,7 +37,7 @@ Die Moderation bestätigt jeden Eintrag einmal (ADR-013).
 
 - **Liste:** zuerst offene Einträge (`Pending`), dann bestätigte mit «geändert seit der Prüfung», dann die übrigen. Filter nach Thema und Status. Die Navigation der Moderation zeigt die Zahl der offenen und geänderten Einträge.
 - **Pro Eintrag:** Thema, Titel, Text, Datum der Quelle, Link auf susv.ch, die vorgeschlagenen Plätze (Umkreis 500 m, mit Distanz) und eine Karte zum Aufklappen («Karte zeigen»). Sie zeigt den Punkt des SUSV, den Umkreis und die vorgeschlagenen und gewählten Plätze. Ein Klick auf einen Platz wählt ihn an oder ab (Entscheid Marc, 26.11.2026).
-- **Bestätigen:** Plätze wählen (der nächste Vorschlag ist angekreuzt, Suche nach weiteren). Bei einer Einschränkung dazu Art (Pflicht), «gültig ab», «gültig bis» und «jedes Jahr». Mit Story 003 und 004 erscheint der Eintrag danach sofort auf den Platzseiten.
+- **Bestätigen:** Plätze wählen (der nächste Vorschlag ist angekreuzt, Suche nach weiteren). Bei einer Einschränkung dazu Art (Pflicht), «gültig ab», «gültig bis» und «jedes Jahr». Mit Story 003 und 004 erscheint der Eintrag danach sofort auf den Platzseiten, mit Story 013 auch als Post auf Instagram.
 - **Ignorieren:** für Einträge ohne Bezug zu einem Platz. Lässt sich zurücknehmen.
 - **Geändert seit der Prüfung:** Die Seite zeigt alten und neuen Text nebeneinander. «Gesehen» nimmt die Markierung weg. Art, Zeitraum und Plätze lassen sich dabei ändern.
 - **Entfernte Einträge** stehen 30 Tage in der Liste, mit «bei der Quelle entfernt». Danach löscht der Job sie.

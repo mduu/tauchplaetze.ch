@@ -253,4 +253,19 @@ Beschreibung, Einstieg und Tauchprognose: Link im Profil.
   <data name="Social_ChipEntryPoints" xml:space="preserve"><value>Einstieg</value></data>
   <data name="Social_ChipSketch" xml:space="preserve"><value>Tauchskizze</value></data>
   <data name="Social_ChipApproach" xml:space="preserve"><value>Anfahrt</value></data>
+  <data name="Social_SusvLabel" xml:space="preserve"><value>Meldung des SUSV · {0}</value></data>
+  <data name="Social_SusvSite" xml:space="preserve"><value>Platz</value></data>
+  <data name="Social_SusvSites" xml:space="preserve"><value>Plätze</value></data>
+  <data name="Social_SusvMoreSites" xml:space="preserve"><value>und {0} weitere</value></data>
+  <data name="Social_SusvSource" xml:space="preserve"><value>Quelle: Schweizer Unterwasser-Sport-Verband SUSV · susv.ch</value></data>
+  <data name="Social_SusvCaption" xml:space="preserve"><value>Meldung des SUSV: {0}
+
+{1}
+
+{2}: {3}
+
+Quelle: Schweizer Unterwasser-Sport-Verband SUSV, susv.ch
+Mehr zum Platz und Tauchprognose: Link im Profil.
+
+#tauchen #tauchenschweiz #susv</value></data>
 </root>

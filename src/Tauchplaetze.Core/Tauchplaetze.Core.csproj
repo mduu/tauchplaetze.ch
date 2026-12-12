@@ -38,5 +38,6 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Features/Social/Fonts/*.ttf" LogicalName="Social.Fonts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../assets/partner/susv/susv-logo-mit-namen.jpg" LogicalName="Social.Susv.logo.jpg" Link="Features/Social/susv-logo.jpg" />
   </ItemGroup>
 </Project>

@@ -1,9 +1,11 @@
 using System.Globalization;
 using Microsoft.Extensions.Localization;
 using Tauchplaetze.Core.CrossCutting.UseCases;
+using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.Jobs;
 using Tauchplaetze.Core.Features.Social.Commands;
+using Tauchplaetze.Core.Features.Susv;
 using Tauchplaetze.Web.CrossCutting.Jobs;
 using Tauchplaetze.Web.Localization;
 
@@ -15,11 +17,19 @@ internal class InstagramWorker(JobRunner runner, TimeProvider time, ILogger<Inst
 {
     private const string Culture = "de";
 
-    protected override async Task<JobResult> Run(IServiceProvider services, CancellationToken ct)
+    /// <summary>
+    /// Postet gleich nach einer Bestätigung die neuen Einträge des SUSV (Story 013), ohne Story, Ausblick und Echolot.
+    /// Läuft gerade ein Lauf, holt der nächste Termin den Eintrag nach.
+    /// </summary>
+    public void StartSusvNow() => StartNow((services, ct) => Publish(services, onlySusv: true, ct));
+
+    protected override Task<JobResult> Run(IServiceProvider services, CancellationToken ct) => Publish(services, onlySusv: false, ct);
+
+    private static async Task<JobResult> Publish(IServiceProvider services, bool onlySusv, CancellationToken ct)
     {
-        var texts = Texts(services.GetRequiredService<IStringLocalizer<ForecastStrings>>());
+        var texts = Texts(services.GetRequiredService<IStringLocalizer<ForecastStrings>>(), services.GetRequiredService<IStringLocalizer<DiveSiteStrings>>());
         var result = await services.GetRequiredService<ICommandHandler<PublishInstagramCommand, PublishInstagramResult>>()
-            .Handle(new PublishInstagramCommand(texts), ct);
+            .Handle(new PublishInstagramCommand(texts, onlySusv), ct);
         return result switch
         {
             { Error: { } error } => JobResult.Failed(error, ("posted", result.Posted)),
@@ -28,7 +38,9 @@ internal class InstagramWorker(JobRunner runner, TimeProvider time, ILogger<Inst
         };
     }
 
-    private static SocialTexts Texts(IStringLocalizer<ForecastStrings> strings)
+    private static readonly SusvTopic[] Projects = [.. Enum.GetValues<SusvTopic>().Where(topic => topic != SusvTopic.Restriction)];
+
+    private static SocialTexts Texts(IStringLocalizer<ForecastStrings> strings, IStringLocalizer<DiveSiteStrings> site)
     {
         var previous = CultureInfo.CurrentUICulture;
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(Culture);
@@ -69,6 +81,19 @@ internal class InstagramWorker(JobRunner runner, TimeProvider time, ILogger<Inst
                 ChipEntryPoints = strings["Social_ChipEntryPoints"],
                 ChipSketch = strings["Social_ChipSketch"],
                 ChipApproach = strings["Social_ChipApproach"],
+                SusvLabel = strings["Social_SusvLabel"],
+                SusvSite = strings["Social_SusvSite"],
+                SusvSites = strings["Social_SusvSites"],
+                SusvMoreSites = strings["Social_SusvMoreSites"],
+                SusvSource = strings["Social_SusvSource"],
+                SusvCaption = strings["Social_SusvCaption"],
+                SusvFrom = site["Notice_From"],
+                SusvUntil = site["Notice_Until"],
+                SusvPeriod = site["Notice_Period"],
+                SusvYearly = site["Notice_Yearly"],
+                SusvKinds = Enum.GetValues<NoticeKind>().ToDictionary(kind => kind, kind => site[$"Notice_{kind}"].Value),
+                SusvTopicBadges = Projects.ToDictionary(topic => topic, topic => site[$"Susv_Feature_{topic}"].Value),
+                SusvTopicTexts = Projects.ToDictionary(topic => topic, topic => site[$"Susv_{topic}"].Value),
                 Visibility = Enum.GetValues<VisibilityIndicator>()
                     .Where(level => level != VisibilityIndicator.Unknown)
                     .ToDictionary(level => level, level => strings[$"Social_Visibility_{level}"].Value),

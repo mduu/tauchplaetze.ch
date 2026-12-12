@@ -162,6 +162,7 @@ Eintrag des SUSV zu einem Tauchplatz, importiert vom Job `ImportSusvEntries` (AD
 | `ValidFrom`, `ValidUntil` | date, optional | nur `Restriction`, wie bei `DiveSiteNotice` |
 | `RecursYearly` | bool | nur mit beiden Daten. Es zählen Tag und Monat |
 | `ReviewedAt`, `ReviewedBy` | optional | letzte Prüfung durch die Moderation |
+| `FirstConfirmedAt` | DateTimeOffset, optional | erste Bestätigung, bleibt danach unverändert. Ab ihr erscheint der Eintrag einmal auf Instagram (Story 013). Die Migration setzte bei bestätigten Einträgen `ReviewedAt` |
 | `TextsFetchedOn` | date, optional | Tag des letzten vollen Abrufs der Detailseiten (montags, nur Einschränkungen) |
 
 Übersetzbar in `SusvEntryTranslation` (`EntryId`, `Culture`, `Title` string(200), `Teaser` string(300) optional, `Text` string(4000) optional, `DetailUrl` string(500), `IsMachineTranslated`, `ReviewedTitle` und `ReviewedText` (4000) optional: Stand der letzten Prüfung, für den Vergleich «geändert seit der Prüfung»). Deutsch ist Pflicht. `fr` und `it` kommen aus der Quelle, `en` aus der automatischen Übersetzung, mit dem deutschen `DetailUrl`.
@@ -213,14 +214,14 @@ Ein Lauf eines Jobs mit Arbeit (`cms.md`, «Jobs», seit 30.11.2026). Läufe ohn
 
 ### SocialPost
 
-Ein Post auf Instagram (Story 009, Story 010). Der Job reserviert die Zeile vor dem Senden. Was hier steht, postet er nie ein zweites Mal.
+Ein Post auf Instagram (Story 009, Story 010, Story 013). Der Job reserviert die Zeile vor dem Senden. Was hier steht, postet er nie ein zweites Mal.
 
 | Feld | Typ | Bemerkung |
 |---|---|---|
 | `Id` | long | Schlüssel (Identity) |
-| `Date` | date | Tag des Posts (Schweiz). Unique mit `Kind` |
-| `Kind` | enum (string(20)) | `Story` (täglich), `Weekend` (Freitag), `Echolot` (am Abend: neue Funktion oder neu beschriebener Platz) |
-| `Subject` | string(100), optional | Gegenstand eines Echolot-Posts: `news:{id}` (Eintrag in `news.json`) oder `site:{id}` (Platz). Unique (gefiltert): Nichts aus dem Echolot erscheint zweimal. Leer bei `Story` und `Weekend` |
+| `Date` | date | Tag des Posts (Schweiz). Unique mit `Kind`, ausser bei `Susv` (gefiltert) |
+| `Kind` | enum (string(20)) | `Story` (täglich), `Weekend` (Freitag), `Echolot` (am Abend: neue Funktion oder neu beschriebener Platz), `Susv` (nach der Bestätigung eines Eintrags des SUSV, auch mehrere pro Tag) |
+| `Subject` | string(100), optional | Gegenstand eines Posts: `news:{id}` (Eintrag in `news.json`), `site:{id}` (Platz) oder `susv:{id}` (Eintrag des SUSV). Unique (gefiltert): Nichts erscheint zweimal. Leer bei `Story` und `Weekend` |
 | `DiveSiteSlugs` | string(400) | Slugs der gezeigten Plätze, mit Komma |
 | `MediaId` | Guid, optional | gezeigtes Titelbild. Belegt, welches Foto mit welcher Erlaubnis erschien |
 | `ExternalId` | string(100), optional | ID des Posts bei Instagram. Leer: Das Veröffentlichen scheiterte oder läuft gerade, der Post ist vielleicht erschienen. Kein zweiter Versuch, damit nie ein Post doppelt erscheint |

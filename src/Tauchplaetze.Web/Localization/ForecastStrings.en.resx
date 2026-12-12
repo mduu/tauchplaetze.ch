@@ -253,4 +253,19 @@ Description, entry point and dive forecast: link in bio.
   <data name="Social_ChipEntryPoints" xml:space="preserve"><value>Entry point</value></data>
   <data name="Social_ChipSketch" xml:space="preserve"><value>Site sketch</value></data>
   <data name="Social_ChipApproach" xml:space="preserve"><value>Getting there</value></data>
+  <data name="Social_SusvLabel" xml:space="preserve"><value>SUSV notice · {0}</value></data>
+  <data name="Social_SusvSite" xml:space="preserve"><value>Site</value></data>
+  <data name="Social_SusvSites" xml:space="preserve"><value>Sites</value></data>
+  <data name="Social_SusvMoreSites" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="Social_SusvSource" xml:space="preserve"><value>Source: Swiss Underwater Sports Federation SUSV · susv.ch</value></data>
+  <data name="Social_SusvCaption" xml:space="preserve"><value>SUSV notice: {0}
+
+{1}
+
+{2}: {3}
+
+Source: Swiss Underwater Sports Federation SUSV, susv.ch
+More about the site and the dive forecast: link in bio.
+
+#diving #divingswitzerland #susv</value></data>
 </root>

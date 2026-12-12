@@ -11,4 +11,7 @@ public enum SocialPostKind
 
     /// <summary>Feed-Post am Abend: neue Funktion oder neu beschriebener Platz aus dem Echolot (Story 010).</summary>
     Echolot,
+
+    /// <summary>Feed-Post nach der Bestätigung eines Eintrags des SUSV, auch mehrere pro Tag (Story 013).</summary>
+    Susv,
 }

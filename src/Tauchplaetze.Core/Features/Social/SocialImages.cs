@@ -31,6 +31,9 @@ internal record WeekendRow(decimal Index, string Name, string Water, string Deta
 internal record FeatureImage(string Label, string Title, string Text, byte[]? Screenshot, string Footer);
 
 /// <summary>Feed-Post zu einem neu beschriebenen Platz (Story 010).</summary>
+/// <summary>Post zu einem Eintrag des SUSV (Story 013). <paramref name="Alert"/>: Sperrung oder Warnung, Plakette in der Signalfarbe.</summary>
+internal record SusvImage(string Badge, bool Alert, string Label, string Title, string? Period, string? Text, string SitesLabel, string Sites, string Source, string Footer);
+
 internal record NewSiteImage(string Badge, string Label, string Name, string Place, byte[]? Photo, string? PhotoCredit, string? Teaser, IReadOnlyList<string> Chips, string Footer);
 
 /// <summary>Zeichnet die Bilder für Instagram in den Farben und Schriften der App (`design-system.md`). JPEG, weil Instagram nur JPEG annimmt.</summary>
@@ -381,6 +384,69 @@ internal class SocialImageRenderer(SocialFonts fonts)
         DrawText(canvas, row.Details, x, card.Top + 160, fonts.Sans, Fit(row.Details, fonts.Sans, 30, width), Signal);
         DrawText(canvas, row.Day.ToUpperInvariant(), card.Right - 40, card.MidY + 10, fonts.Mono, 30, Muted, SKTextAlign.Right);
     }
+
+    public byte[] Susv(SusvImage entry)
+    {
+        using var surface = SKSurface.Create(new SKImageInfo(Width, FeedHeight));
+        var canvas = surface.Canvas;
+        canvas.Clear(Background);
+
+        DrawSusvLogo(canvas, new SKRect(Width - Margin - 400, 80, Width - Margin, 200));
+        DrawPill(canvas, entry.Badge.ToUpperInvariant(), Margin, 160, fonts.Mono, 30, Background, entry.Alert ? Signal : Accent, null, alignRight: false);
+        DrawText(canvas, entry.Label.ToUpperInvariant(), Margin, 300, fonts.Mono, 30, Accent);
+        var y = DrawWrapped(canvas, entry.Title, Margin, 400, Width - 2 * Margin, fonts.Display, 84, Text, maxLines: 3);
+        if (entry.Period is not null)
+        {
+            DrawText(canvas, entry.Period, Margin, y + 6, fonts.Sans, 40, entry.Alert ? Signal : TextSoft);
+            y += 60;
+        }
+
+        const float sitesAt = FeedHeight - 320;
+        if (entry.Text is not null)
+        {
+            const float textSize = 38;
+            const float lineHeight = 1.3f;
+            var textWidth = Width - 2 * Margin - 112;
+            var room = (int)((sitesAt - 90 - (y + 10) - 84) / (textSize * lineHeight));
+            if (room > 0)
+            {
+                var lines = Math.Min(Wrap(entry.Text, fonts.Sans, textSize, textWidth).Count, room);
+                var card = new SKRect(Margin, y + 10, Width - Margin, y + 10 + lines * textSize * lineHeight + 84);
+                DrawCard(canvas, card, Surface, 36);
+                DrawWrapped(canvas, entry.Text, card.Left + 56, card.Top + 88, textWidth, fonts.Sans, textSize, TextSoft, maxLines: lines, lineHeight);
+            }
+        }
+
+        DrawText(canvas, entry.SitesLabel.ToUpperInvariant(), Margin, sitesAt, fonts.Mono, 26, Muted);
+        DrawWrapped(canvas, entry.Sites, Margin, sitesAt + 56, Width - 2 * Margin, fonts.Sans, 38, Text, maxLines: 2, lineHeight: 1.25f);
+        DrawText(canvas, entry.Source, Margin, FeedHeight - 160, fonts.Sans, 24, Muted);
+        DrawFeedFooter(canvas, entry.Footer);
+        return Encode(surface);
+    }
+
+    /// <summary>Das Logo des SUSV mit Namen, unverändert auf einer hellen Fläche (Story 002, «Logo»).</summary>
+    private static void DrawSusvLogo(SKCanvas canvas, SKRect box)
+    {
+        if (SusvLogo.Value is not { } logo)
+        {
+            return;
+        }
+
+        using var paint = new SKPaint { IsAntialias = true, Color = SKColors.White };
+        canvas.DrawRoundRect(box, 20, 20, paint);
+        var inner = SKRect.Inflate(box, -20, -16);
+        var scale = Math.Min(inner.Width / logo.Width, inner.Height / logo.Height);
+        var size = new SKSize(logo.Width * scale, logo.Height * scale);
+        var target = SKRect.Create(inner.MidX - size.Width / 2, inner.MidY - size.Height / 2, size.Width, size.Height);
+        using var image = SKImage.FromBitmap(logo);
+        canvas.DrawImage(image, target, new SKSamplingOptions(SKCubicResampler.Mitchell));
+    }
+
+    private static readonly Lazy<SKBitmap?> SusvLogo = new(() =>
+    {
+        using var stream = typeof(SocialImageRenderer).Assembly.GetManifestResourceStream("Social.Susv.logo.jpg");
+        return stream is null ? null : SKBitmap.Decode(stream);
+    });
 
     private void DrawFooter(SKCanvas canvas, float y, string pill)
     {

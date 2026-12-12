@@ -1318,7 +1318,8 @@ namespace Tauchplaetze.Core.Data.Migrations
                         .HasFilter("[Subject] IS NOT NULL");
 
                     b.HasIndex("Date", "Kind")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[Kind] <> 'Susv'");
 
                     b.ToTable("SocialPosts", (string)null);
                 });
@@ -1337,6 +1338,9 @@ namespace Tauchplaetze.Core.Data.Migrations
                         .IsUnicode(false)
                         .HasColumnType("char(64)")
                         .IsFixedLength();
+
+                    b.Property<DateTimeOffset?>("FirstConfirmedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<DateTimeOffset>("FirstSeenAt")
                         .HasColumnType("datetimeoffset");
