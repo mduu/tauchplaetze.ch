@@ -227,7 +227,7 @@ Use-Case: stöbern nach See («Was ist los an meinem See?»). Die Suche nach Eig
 
 ### Moderation (`/admin`)
 
-- Nur Moderatoren und Admins. Eigenes Layout mit Seitenleiste, gleiche dunkle Farbwelt (MudBlazor). Bis 960 px Breite ersetzt ein Menü-Knopf (☰) rechts im Kopf die Seitenleiste wie auf der Website. Er öffnet die Seitenleiste über dem Inhalt, mit Name und «Zur Website» am Ende.
+- Nur Moderatoren und Admins. Eigenes Layout mit Seitenleiste, gleiche dunkle Farbwelt (MudBlazor). Bis 960 px Breite ersetzt ein Menü-Knopf (☰) rechts im Kopf die Seitenleiste wie auf der Website. Er öffnet die Seitenleiste von rechts über dem Inhalt, mit Name und «Zur Website» am Ende. Nach einem Link schliesst sie wieder.
 - Navigation: Übersicht, Plätze, Vorschläge, Meldungen, SUSV, für Moderatoren ohne Admin-Rolle «Konten» (sperren), dazu «Meine Vorschläge» (führt ins Profil der Website). Für Admins folgt die Gruppe «Plattform» (offen): Konten, Prognose, Jobs, Mail-Queue, Inhalt, Analyse.
 - Übersicht (`/admin`): Kacheln für Plätze und offene Vorschläge. Admins sehen darunter den Abschnitt «Plattform» mit Konten (Zahl der gesperrten), letztem Prognose-Lauf, Mail-Queue mit Dead-Letter und Jobs mit Fehler (Entscheid Marc, 09.12.2026: eine Übersicht statt zwei). Darunter der Verkehr der letzten 60 Minuten und der letzten 24 Stunden mit Markern für Deploys, neu geladen alle 30 Sekunden (Story 012), und ein Link zur Analyse, ohne Kachel.
 - Platzliste mit Ausbaustufe als Badge. Schnellerfassung mit Karte.

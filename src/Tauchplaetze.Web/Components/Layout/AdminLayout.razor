@@ -1,5 +1,5 @@
 @inherits LayoutComponentBase
-@implements IDisposable
+@implements IAsyncDisposable
 @using MudBlazor
 @using Tauchplaetze.Core.Features.Accounts
 @using Tauchplaetze.Web.Features.Accounts
@@ -7,6 +7,8 @@
 @inject IStringLocalizer<SharedStrings> Shared
 @inject IServiceScopeFactory Scopes
 @inject SusvReviewSignal SusvSignal
+@inject IBrowserViewportService Viewport
+@inject NavigationManager Navigation
 @using System.Security.Claims
 @using Tauchplaetze.Core.CrossCutting.UseCases
 @using Tauchplaetze.Core.Features.Susv.Queries
@@ -32,7 +34,7 @@
         <MudIconButton Class="d-md-none" Icon="@(drawerOpen ? Icons.Material.Filled.Close : Icons.Material.Filled.Menu)" Color="Color.Inherit" Edge="Edge.End"
                        aria-label="@Shared["Menu_Open"]" aria-expanded="@(drawerOpen ? "true" : "false")" OnClick="@(() => drawerOpen = !drawerOpen)" data-admin-menu />
     </MudAppBar>
-    <MudDrawer @bind-Open="drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="0" Variant="DrawerVariant.Responsive" Breakpoint="Breakpoint.Md">
+    <MudDrawer @bind-Open="drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="0" Variant="DrawerVariant.Responsive" Breakpoint="Breakpoint.Md" Anchor="@(narrow ? Anchor.End : Anchor.Start)">
         <MudNavMenu>
             <AuthorizeView Roles="@($"{Roles.Moderator},{Roles.Admin}")">
                 <MudNavLink Href="/admin" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.Dashboard">@L["Nav_Dashboard"]</MudNavLink>
@@ -82,6 +84,11 @@
 
     private bool drawerOpen = true;
 
+    /// <summary>Unter dem Breakpoint öffnet die Seitenleiste rechts, beim Menü-Knopf, und schliesst nach jedem Link.</summary>
+    private bool narrow;
+
+    private readonly Guid viewportId = Guid.NewGuid();
+
     private string? userId;
 
     [CascadingParameter]
@@ -102,6 +109,35 @@
         SusvSignal.Changed += RefreshSusv;
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            Navigation.LocationChanged += CloseOnNarrow;
+            await Viewport.SubscribeAsync(viewportId, ViewportChanged, fireImmediately: true);
+        }
+    }
+
+    private void ViewportChanged(BrowserViewportEventArgs args)
+    {
+        var nowNarrow = args.Breakpoint < Breakpoint.Md;
+        if (nowNarrow != narrow)
+        {
+            narrow = nowNarrow;
+            drawerOpen = !narrow;
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void CloseOnNarrow(object? sender, LocationChangedEventArgs args)
+    {
+        if (narrow && drawerOpen)
+        {
+            drawerOpen = false;
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
     private async Task<int> SusvOpen()
     {
         await using var scope = Scopes.CreateAsyncScope();
@@ -114,5 +150,16 @@
         await InvokeAsync(StateHasChanged);
     }
 
-    public void Dispose() => SusvSignal.Changed -= RefreshSusv;
+    public async ValueTask DisposeAsync()
+    {
+        SusvSignal.Changed -= RefreshSusv;
+        Navigation.LocationChanged -= CloseOnNarrow;
+        try
+        {
+            await Viewport.UnsubscribeAsync(viewportId);
+        }
+        catch (Microsoft.JSInterop.JSDisconnectedException)
+        {
+        }
+    }
 }
