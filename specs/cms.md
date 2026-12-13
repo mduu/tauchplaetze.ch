@@ -237,13 +237,6 @@ Dienst: Claude API mit dem Glossar aus `ubiquitous-language.md` als Kontext (Ent
 - Der Slug kommt aus Name und Gemeinde (`riff-williams-herrliberg`). Ein Platz mit vorhandenem Slug bleibt unverändert. Ein zweiter Lauf ändert nichts.
 - Lokal läuft der Import beim Start der Web-App (`Database:PrepareOnStartup`).
 
-### Erstbewertung (`/admin/erstbewertung`, Story 015)
-
-- Tabelle aller öffentlichen Plätze mit Vorschlägen für leere Bewertungen (Schwierigkeit, Steilwand, Strömung, Wracks, Höhle), sortiert nach Gewässer und Name, mit Suche. Pro Vorschlag Wert, Kurztext und Grund («30 m Tiefe nach 18 m», «Fluss»). Die Regeln stehen in `dive-site.md`, «Erstbewertung».
-- Vorausgewählt sind Schwierigkeit, Steilwand und Strömung sowie die Werte aus dem Wissen von Claude (ausser als unsicher markierte). Wrack und Höhle aus einem Wort im Namen oder Text wählt die Moderation selbst.
-- «Ausgewählte übernehmen» gilt nur für die Plätze, die die Suche zeigt, und schreibt pro Platz eine freigegebene Version auf der Basis der letzten freigegebenen Version (mit Fotos) mit der Notiz «Erstbewertung: Schätzung aus Seegrund und Gewässer». Gefüllt wird nur, was leer ist: Hat inzwischen jemand bewertet, bleibt dieser Wert. Ein zweites Übernehmen ändert nichts. Jeder Platz wird für sich gespeichert; ein Konflikt überspringt nur diesen Platz, die Seite meldet geänderte und übersprungene Plätze. Die Auswahl bleibt nach dem Übernehmen erhalten. Keine Mail an die Moderation.
-- Moderation und Admin. Die Seite liest die Höhenraster aus Blob Storage, ruft keine externe Quelle auf. Die Form pro Raster bleibt im Speicher der App (der Dateiname enthält den Hash).
-
 ### Vorschläge prüfen (Moderatoren)
 
 - Liste der offenen Vorschläge, älteste zuerst, mit Platz, Autor, Notiz und Alter der Basis.

@@ -103,22 +103,9 @@ Die Bewertung beschreibt die übliche Lage. Der aktuelle Abfluss kommt aus der P
 | 4 | schön | Wiese, Badeplatz oder schöne Aussicht. |
 | 5 | herausragend | Landschaft, die allein den Ausflug lohnt. |
 
-## Erstbewertung
+## Erstbewertung (Story 015)
 
-Viele Plätze haben keine Bewertung und fallen darum bei jedem Filter weg. Die Seite `/admin/erstbewertung` (`cms.md`, Story 015) schlägt Werte vor. Die Moderation prüft sie und übernimmt sie als freigegebene Version. Die Schätzung nutzt nur eigene Daten: das Gewässer und das Höhenraster der 3D-Ansicht (swissBATHY3D, `data-sources.md`).
-
-| Bewertung | Regel | Vorausgewählt |
-|---|---|---|
-| Schwierigkeit | Fluss: 4. See mit Raster: 4, wenn 30 m Tiefe höchstens 12 m vom Platz liegt; 3 bis 40 m oder mit mindestens 5 % steilem Grund; sonst 2. See ab 1000 m ü. M. (Höhentauchen, nicht «Bergsee» ab 700 m): mindestens 3, auch ohne Raster. See ohne Raster unter 1000 m: kein Vorschlag. | ja |
-| Steilwand | See mit Raster: 4 ab 5 % steilem Grund, 3 ab 1 %, sonst 2. | ja |
-| Strömung | Fluss: 4. See: 1. | ja |
-| Wracks | 3, wenn Name oder Beschreibung «Wrack» enthält (DE, EN, FR, IT). | nein (ausser aus dem Wissen von Claude) |
-| Höhle | wenn Name oder Beschreibung «Höhle» oder «Grotte» enthält. | nein (ausser aus dem Wissen von Claude) |
-
-- **Steiler Grund:** Anteil des Seegrunds zwischen 3 und 60 m Tiefe im Umkreis von 150 m um den Platz, der mindestens 45° steil ist (gemessen über 4 m).
-- **Geprüft** am 13.12.2026 an den 47 bewerteten Plätzen mit Raster: Die Schwierigkeit stimmte bei rund 70 % genau, sonst lag sie eine Stufe daneben. Typische Abweichung: Plätze mit Objekten in der Tiefe an sanftem Grund bekamen 2 statt 3. Die Steilwand liegt oft eine Stufe zu tief, wenn die Wand kurz ist.
-- **Wissen von Claude:** Für 16 bekannte Plätze, bei denen die Regel nichts weiss oder danebenliegt (Wracks, Höhlen, Altarme ohne Strömung, Engstellen), stehen Werte mit Begründung in `Features/Editorial/Seed/rating-knowledge.json` (Entscheid Marc, 13.12.2026). Sie ersetzen den Vorschlag der Regel für dasselbe Feld, erscheinen als «Wissen von Claude: …» und sind vorausgewählt, auch Wrack und Höhle; ausgenommen Einträge mit `unsure`. Die Moderation prüft sie wie alle Vorschläge.
-- Die Schätzung überschreibt nie einen Wert. Umgebung und UW-Leben schätzt sie nicht.
+Am 13.12.2026 hat die Moderation leere Bewertungen einmalig aus Vorschlägen übernommen: geschätzt aus Gewässer und Höhenraster, für 16 bekannte Plätze aus dem Wissen von Claude. Jede Übernahme ist eine freigegebene Version mit der Notiz «Erstbewertung: Schätzung aus Seegrund und Gewässer». Die Seite dafür ist wieder entfernt; Regeln und Ablauf stehen in `stories/015-erstbewertung.md`.
 
 ## Auch bekannt als
 

@@ -1,6 +1,6 @@
 # Story 015: Erstbewertung aus Seegrund und Gewässer
 
-**Status:** ✅ umgesetzt (13.12.2026)
+**Status:** ✅ umgesetzt und abgeschlossen (13.12.2026). Die Moderation hat die Vorschläge übernommen; Seite und Code sind danach wieder entfernt (Entscheid Marc). Der Code liegt in Commit `e59c7f9`.
 
 ## Ziel
 

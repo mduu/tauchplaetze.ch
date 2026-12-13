@@ -649,24 +649,4 @@
   <data name="Waters_Result_NotAllowed" xml:space="preserve"><value>Nur die Moderation darf das ändern.</value></data>
   <data name="Waters_Result_NotFound" xml:space="preserve"><value>Dieses Gewässer gibt es nicht mehr.</value></data>
   <data name="Waters_Result_TooLong" xml:space="preserve"><value>Ein Text ist zu lang (höchstens 600 Zeichen).</value></data>
-  <data name="Nav_Ratings" xml:space="preserve"><value>Erstbewertung</value></data>
-  <data name="Ratings_Title" xml:space="preserve"><value>Erstbewertung</value></data>
-  <data name="Ratings_Hint" xml:space="preserve"><value>Vorschläge für leere Bewertungen, geschätzt aus Seegrund (swissBATHY3D) und Gewässer. Übernommen wird nur, was angehakt ist, als freigegebene Version pro Platz. Bewertungen, die schon gesetzt sind, bleiben.</value></data>
-  <data name="Ratings_Apply" xml:space="preserve"><value>Ausgewählte übernehmen ({0})</value></data>
-  <data name="Ratings_None" xml:space="preserve"><value>Keine Vorschläge: Alle Plätze sind bewertet oder es fehlen Daten.</value></data>
-  <data name="Ratings_Search" xml:space="preserve"><value>Platz oder Gewässer</value></data>
-  <data name="Ratings_Count" xml:space="preserve"><value>{0} Plätze mit Vorschlägen</value></data>
-  <data name="Ratings_NotAllowed" xml:space="preserve"><value>Nur Moderation und Admin dürfen Bewertungen übernehmen.</value></data>
-  <data name="Ratings_Reason_River" xml:space="preserve"><value>Fluss</value></data>
-  <data name="Ratings_Reason_Lake" xml:space="preserve"><value>See</value></data>
-  <data name="Ratings_Reason_DeepAtShore" xml:space="preserve"><value>30 m Tiefe nach {0} m</value></data>
-  <data name="Ratings_Reason_DeepNearShore" xml:space="preserve"><value>30 m Tiefe nach {0} m</value></data>
-  <data name="Ratings_Reason_SteepSlopes" xml:space="preserve"><value>{0} % steiler Grund</value></data>
-  <data name="Ratings_Reason_SomeSteepSlopes" xml:space="preserve"><value>{0} % steiler Grund</value></data>
-  <data name="Ratings_Reason_GentleSlope" xml:space="preserve"><value>sanfter Grund ({0} % steil)</value></data>
-  <data name="Ratings_Reason_Altitude" xml:space="preserve"><value>See ab 1000 m ü. M.</value></data>
-  <data name="Ratings_Reason_Keyword" xml:space="preserve"><value>Wort im Namen oder Text</value></data>
-  <data name="Ratings_Reason_Knowledge" xml:space="preserve"><value>Wissen von Claude: {0}</value></data>
-  <data name="Ratings_Applied" xml:space="preserve"><value>{0} Plätze aktualisiert, {1} übersprungen.</value></data>
-  <data name="Ratings_Failed" xml:space="preserve"><value>Übernehmen ist gescheitert. Bitte die Seite neu laden: Sie zeigt dann, was schon gespeichert ist.</value></data>
 </root>

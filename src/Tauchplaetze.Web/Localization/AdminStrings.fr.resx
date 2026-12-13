@@ -649,24 +649,4 @@
   <data name="Waters_Result_NotAllowed" xml:space="preserve"><value>Seule la modération peut modifier cela.</value></data>
   <data name="Waters_Result_NotFound" xml:space="preserve"><value>Ces eaux n’existent plus.</value></data>
   <data name="Waters_Result_TooLong" xml:space="preserve"><value>Un texte est trop long (600 caractères au plus).</value></data>
-  <data name="Nav_Ratings" xml:space="preserve"><value>Évaluation initiale</value></data>
-  <data name="Ratings_Title" xml:space="preserve"><value>Évaluation initiale</value></data>
-  <data name="Ratings_Hint" xml:space="preserve"><value>Propositions pour les évaluations vides, estimées à partir du fond du lac (swissBATHY3D) et du plan d’eau. Seules les valeurs cochées sont reprises, en une version approuvée par site. Les évaluations existantes restent.</value></data>
-  <data name="Ratings_Apply" xml:space="preserve"><value>Reprendre la sélection ({0})</value></data>
-  <data name="Ratings_None" xml:space="preserve"><value>Aucune proposition : tous les sites sont évalués ou les données manquent.</value></data>
-  <data name="Ratings_Search" xml:space="preserve"><value>Site ou plan d’eau</value></data>
-  <data name="Ratings_Count" xml:space="preserve"><value>{0} sites avec propositions</value></data>
-  <data name="Ratings_NotAllowed" xml:space="preserve"><value>Seuls la modération et les admins peuvent reprendre des évaluations.</value></data>
-  <data name="Ratings_Reason_River" xml:space="preserve"><value>Rivière</value></data>
-  <data name="Ratings_Reason_Lake" xml:space="preserve"><value>Lac</value></data>
-  <data name="Ratings_Reason_DeepAtShore" xml:space="preserve"><value>30 m de profondeur après {0} m</value></data>
-  <data name="Ratings_Reason_DeepNearShore" xml:space="preserve"><value>30 m de profondeur après {0} m</value></data>
-  <data name="Ratings_Reason_SteepSlopes" xml:space="preserve"><value>{0} % de fond raide</value></data>
-  <data name="Ratings_Reason_SomeSteepSlopes" xml:space="preserve"><value>{0} % de fond raide</value></data>
-  <data name="Ratings_Reason_GentleSlope" xml:space="preserve"><value>fond doux ({0} % raide)</value></data>
-  <data name="Ratings_Reason_Altitude" xml:space="preserve"><value>Lac au-dessus de 1000 m</value></data>
-  <data name="Ratings_Reason_Keyword" xml:space="preserve"><value>Mot dans le nom ou le texte</value></data>
-  <data name="Ratings_Reason_Knowledge" xml:space="preserve"><value>Connaissance de Claude : {0}</value></data>
-  <data name="Ratings_Applied" xml:space="preserve"><value>{0} sites mis à jour, {1} ignorés.</value></data>
-  <data name="Ratings_Failed" xml:space="preserve"><value>La reprise a échoué. Veuillez recharger la page : elle montre alors ce qui est déjà enregistré.</value></data>
 </root>
