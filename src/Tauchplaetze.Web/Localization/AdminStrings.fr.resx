@@ -634,4 +634,19 @@
   <data name="Analytics_Page_Partner" xml:space="preserve"><value>Partenaires</value></data>
   <data name="Analytics_Page_Shipping" xml:space="preserve"><value>Navigation</value></data>
   <data name="Analytics_Page_Other" xml:space="preserve"><value>Autres</value></data>
+  <data name="Nav_Waters" xml:space="preserve"><value>Eaux</value></data>
+  <data name="Waters_Title" xml:space="preserve"><value>Eaux</value></data>
+  <data name="Waters_Search" xml:space="preserve"><value>Chercher des eaux</value></data>
+  <data name="Column_Sites" xml:space="preserve"><value>Sites</value></data>
+  <data name="Waters_NotFound" xml:space="preserve"><value>Ces eaux n’existent pas.</value></data>
+  <data name="Waters_FactsHint" xml:space="preserve"><value>Profondeur, superficie, affluents, émissaire et barrage viennent de Wikidata (water-bodies.json). Ici, tu modifies le fond et « connu pour ».</value></data>
+  <data name="Waters_Language_de" xml:space="preserve"><value>Allemand</value></data>
+  <data name="Waters_Language_en" xml:space="preserve"><value>Anglais</value></data>
+  <data name="Waters_Language_fr" xml:space="preserve"><value>Français</value></data>
+  <data name="Waters_Language_it" xml:space="preserve"><value>Italien</value></data>
+  <data name="Waters_Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Waters_Result_Saved" xml:space="preserve"><value>Enregistré. La page des eaux l’affiche tout de suite.</value></data>
+  <data name="Waters_Result_NotAllowed" xml:space="preserve"><value>Seule la modération peut modifier cela.</value></data>
+  <data name="Waters_Result_NotFound" xml:space="preserve"><value>Ces eaux n’existent plus.</value></data>
+  <data name="Waters_Result_TooLong" xml:space="preserve"><value>Un texte est trop long (600 caractères au plus).</value></data>
 </root>

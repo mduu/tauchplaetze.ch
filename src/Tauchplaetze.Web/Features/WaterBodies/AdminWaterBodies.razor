@@ -1,0 +1,36 @@
+@page "/admin/gewaesser"
+@layout AdminLayout
+@attribute [Authorize(Roles = "Moderator,Admin")]
+@inherits AdminPage
+@using Microsoft.AspNetCore.Authorization
+@using Tauchplaetze.Core.Features.WaterBodies
+@using Tauchplaetze.Core.Features.WaterBodies.Queries
+@using Tauchplaetze.Web.Features.Editorial
+
+<MudText Typo="Typo.h4" Class="mb-4">@L["Waters_Title"]</MudText>
+
+<MudTable Items="waters" Hover="true" Filter="Matches" Dense="true" Outlined="true" Elevation="0">
+    <ToolBarContent>
+        <MudTextField @bind-Value="search" Placeholder="@L["Waters_Search"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" Clearable="true" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh>@L["Column_Name"]</MudTh>
+        <MudTh>@L["Column_Sites"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd><MudLink Href="@($"/admin/gewaesser/{context.Slug}")">@context.Name</MudLink></MudTd>
+        <MudTd>@context.SiteCount</MudTd>
+    </RowTemplate>
+</MudTable>
+
+@code {
+    private IReadOnlyList<WaterBodySummary> waters = [];
+
+    private string search = "";
+
+    protected override async Task Load() =>
+        waters = await Query<GetWaterBodiesQuery, IReadOnlyList<WaterBodySummary>>(new GetWaterBodiesQuery(Language));
+
+    private bool Matches(WaterBodySummary water) =>
+        string.IsNullOrWhiteSpace(search) || water.Name.Contains(search, StringComparison.OrdinalIgnoreCase);
+}

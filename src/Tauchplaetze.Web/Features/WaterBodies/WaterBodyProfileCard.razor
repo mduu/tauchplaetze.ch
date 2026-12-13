@@ -1,0 +1,111 @@
+@using Tauchplaetze.Core.Features.WaterBodies
+@using Tauchplaetze.Core.Features.WaterBodies.Queries
+@inject IStringLocalizer<DiveSiteStrings> L
+@if (!Profile.HasDetails)
+{
+    @if (Facts.WikipediaUrl(Language) is { } link)
+    {
+        <p class="water-profile-source water-profile-link"><a href="@link" rel="noopener" target="_blank">@L["WaterProfile_Wikipedia"]</a></p>
+    }
+}
+else
+{
+    <div class="tile water-profile">
+        <div class="tile-label">@L["WaterProfile_Title"]</div>
+        <dl class="water-facts">
+            @if (Facts.MaxDepth is { } depth)
+            {
+                <dt>@L["WaterProfile_MaxDepth"]</dt>
+                <dd>@L["Symbol_Depth", depth]</dd>
+            }
+            @if (Facts.AreaKm2 is { } area)
+            {
+                <dt>@L["WaterProfile_Area"]</dt>
+                <dd>@L["WaterProfile_SquareKm", area.ToString(area < 10 ? "0.##" : "0.#", CultureInfo.CurrentCulture)]</dd>
+            }
+            @if (Profile.Elevation is { } elevation)
+            {
+                <dt>@L["WaterProfile_Elevation"]</dt>
+                <dd>@L["WaterProfile_AboveSea", elevation]</dd>
+            }
+            @if (Facts.Reservoir)
+            {
+                <dt>@L["WaterProfile_Reservoir"]</dt>
+                <dd>@Reservoir</dd>
+            }
+            @if (Rivers(Facts.Inflows) is { } inflows)
+            {
+                <dt>@L["WaterProfile_Inflows"]</dt>
+                <dd>@inflows</dd>
+            }
+            @if (Rivers(Facts.Outflows) is { } outflows)
+            {
+                <dt>@L["WaterProfile_Outflows"]</dt>
+                <dd>@outflows</dd>
+            }
+            @if (Profile.Bottom != WaterBodyBottom.None)
+            {
+                <dt>@L["WaterProfile_Bottom"]</dt>
+                <dd>@string.Join(", ", Bottoms.Select(b => (string)L[$"WaterBottom_{b}"]))</dd>
+            }
+        </dl>
+        @if (Profile.KnownFor is { } knownFor)
+        {
+            <p class="water-known-for"><strong>@L["WaterProfile_KnownFor"]</strong> @knownFor</p>
+        }
+        <p class="water-profile-source">
+            @if (Facts.WikipediaUrl(Language) is { } wikipedia)
+            {
+                <a href="@wikipedia" rel="noopener" target="_blank">@L["WaterProfile_Wikipedia"]</a>
+                <span aria-hidden="true"> · </span>
+            }
+            @if (Facts.WikidataId is not null)
+            {
+                <span>@L["WaterProfile_Source"]</span>
+            }
+        </p>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public WaterBodyProfile Profile { get; set; } = default!;
+
+    private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    private WaterBodyFacts Facts => Profile.Facts;
+
+    private IEnumerable<WaterBodyBottom> Bottoms => Enum.GetValues<WaterBodyBottom>().Where(b => b != WaterBodyBottom.None && Profile.Bottom.HasFlag(b));
+
+    private string Reservoir
+    {
+        get
+        {
+            var dam = Facts.Dam?.In(Language);
+            return (dam, Facts.DammedYear) switch
+            {
+                ({ } name, { } year) => L["WaterProfile_DamSince", name, year],
+                ({ } name, null) => name,
+                (null, { } year) => L["WaterProfile_DammedIn", year],
+                _ => L["WaterProfile_Yes"],
+            };
+        }
+    }
+
+    private string? Rivers(IReadOnlyList<LocalizedName>? rivers)
+    {
+        if (rivers is not { Count: > 0 })
+        {
+            return null;
+        }
+
+        var shown = string.Join(", ", rivers.Take(WaterBodyProfileRules.RiversShown).Select(r => r.In(Language)));
+        var more = rivers.Count - WaterBodyProfileRules.RiversShown;
+        return more switch
+        {
+            1 => $"{shown} {L["WaterProfile_MoreRiver"]}",
+            > 1 => $"{shown} {L["WaterProfile_MoreRivers", more]}",
+            _ => shown,
+        };
+    }
+}

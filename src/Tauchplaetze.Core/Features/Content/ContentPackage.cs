@@ -87,7 +87,10 @@ internal static class ContentPackage
 /// <summary>Kopf des Pakets.</summary>
 internal record PackageManifest(int FormatVersion, DateTimeOffset CreatedAt, string? Source, int WaterBodies, int DiveSites, int Photos);
 
-/// <summary>Ein Gewässer mit den Feldern des Seeds.</summary>
+/// <summary>
+/// Ein Gewässer mit den Feldern des Seeds und dem Steckbrief der Redaktion.
+/// <c>Profile</c> fehlt in Paketen von Prod vor dem Steckbrief.
+/// </summary>
 internal record PackageWaterBody(
     string Slug,
     string NameDe,
@@ -101,7 +104,11 @@ internal record PackageWaterBody(
     string? AlplakesModel3d,
     string? AlplakesSimstratKey,
     bool IsActive,
-    IReadOnlyList<PackageHydroStation> HydroStations);
+    IReadOnlyList<PackageHydroStation> HydroStations,
+    PackageWaterProfile? Profile = null);
+
+/// <summary>Grund und «bekannt für» eines Gewässers.</summary>
+internal record PackageWaterProfile(WaterBodyBottom Bottom, string? KnownForDe, string? KnownForEn, string? KnownForFr, string? KnownForIt);
 
 /// <summary>Eine Station des BAFU an einem Gewässer.</summary>
 internal record PackageHydroStation(string Id, string Name, HydroStationRole Role, decimal? Weight);

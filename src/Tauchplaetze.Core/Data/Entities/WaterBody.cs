@@ -38,5 +38,20 @@ internal class WaterBody
 
     public bool IsActive { get; set; }
 
+    /// <summary><see cref="WaterBodyFacts"/> als JSON, aus dem Seed. <c>null</c>: keine Angaben.</summary>
+    public string? Facts { get; set; }
+
+    /// <summary>Grund, gepflegt von der Moderation (Story 014).</summary>
+    public WaterBodyBottom Bottom { get; set; }
+
+    /// <summary>Wofür das Gewässer bei Tauchern bekannt ist, ein bis drei Sätze pro Sprache. Fehlt eine Sprache, gilt Deutsch.</summary>
+    public string? KnownForDe { get; set; }
+
+    public string? KnownForEn { get; set; }
+
+    public string? KnownForFr { get; set; }
+
+    public string? KnownForIt { get; set; }
+
     public List<WaterBodyHydroStation> HydroStations { get; set; } = [];
 }

@@ -1,0 +1,32 @@
+.water-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    margin: 14px 0 0;
+}
+
+.water-facts dt {
+    color: var(--color-text-muted);
+}
+
+.water-facts dd {
+    margin: 0;
+    color: var(--color-text);
+}
+
+.water-known-for strong {
+    color: var(--color-text);
+}
+
+.water-profile-source {
+    color: var(--color-text-subtle);
+    font-size: 14px;
+}
+
+.water-profile-source a {
+    color: var(--color-primary);
+}
+
+.water-profile-link {
+    margin: 0;
+}

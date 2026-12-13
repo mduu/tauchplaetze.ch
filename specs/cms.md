@@ -272,6 +272,7 @@ Abschnitt «Fotos» im Bearbeiten-Modus und Tab «Fotos» im Editor der Moderati
 - Shops und Buddy-Gruppen sind geplant (Phase 1), es gibt sie noch nicht.
 - Einfache Listen mit Bearbeiten-Dialog.
 - Seen enthalten zusätzlich die Alplakes-Zuordnung (`AlplakesLakeKey`, Modellnamen). Nur Admins ändern diese Felder.
+- **Gewässer (`/admin/gewaesser`, Story 014):** Liste mit Suche, pro Gewässer eine Seite für Grund (Auswahl, mehrere möglich) und «bekannt für» in vier Sprachen (je höchstens 600 Zeichen). Moderation und Admin. Ohne Revisionen: Die Texte sind kurz und betreffen keinen Platz. Die Fakten aus Wikidata stehen in `water-bodies.json` und lassen sich hier nicht ändern.
 
 ### Einträge des SUSV (`/admin/susv`)
 

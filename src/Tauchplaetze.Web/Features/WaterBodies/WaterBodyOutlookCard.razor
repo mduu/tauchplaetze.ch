@@ -1,0 +1,82 @@
+@using Tauchplaetze.Core.Features.Forecasts
+@using Tauchplaetze.Core.Features.Forecasts.Queries
+@using Tauchplaetze.Web.Features.Forecasts
+@inject IStringLocalizer<DiveSiteStrings> L
+@inject IStringLocalizer<ForecastStrings> F
+@inject TimeProvider Time
+
+@if (Outlook.Days.Count > 0)
+{
+    <div class="tile water-outlook">
+        <div class="outlook-head">
+            <div>
+                <div class="tile-label">@L["WaterOutlook_Title"]</div>
+                @if (Outlook.Trend is { } trend)
+                {
+                    <p class="outlook-trend" data-trend="@trend">@L[$"WaterOutlook_{trend}"]</p>
+                }
+            </div>
+            <div class="outlook-index" data-index-band="@ForecastFormat.IndexBand(Outlook.Days[0].MedianIndex)">
+                <span class="outlook-index-value">@ForecastFormat.Number(Outlook.Days[0].MedianIndex)</span>
+                <div class="outlook-index-side">
+                    @if (Outlook.Days.Count > 1)
+                    {
+                        <div class="outlook-spark">
+                            <LineChart Series="Series" Compact="true" ShowDots="false" AriaLabel="@L["WaterOutlook_Aria"]" />
+                        </div>
+                    }
+                    <span class="outlook-index-label">@L["WaterOutlook_Median"] · @DayName(Outlook.Days[0].Date)</span>
+                </div>
+            </div>
+        </div>
+
+        <ol class="outlook-days">
+            @foreach (var day in Outlook.Days)
+            {
+                <li>
+                    <div class="outlook-day-name">@DayName(day.Date)</div>
+                    <div class="outlook-day-index" data-index-band="@ForecastFormat.IndexBand(day.MedianIndex)">@ForecastFormat.Number(day.MedianIndex)</div>
+                    <div class="outlook-day-bar" data-index-band="@ForecastFormat.IndexBand(day.MedianIndex)" style="width: @Bar(day.MedianIndex)"></div>
+                    @if (day.Reason is { } reason)
+                    {
+                        <div class="outlook-day-word" title="@F[$"Reason_{reason}"]">@F[$"Reason_{reason}_Short"]</div>
+                    }
+                </li>
+            }
+        </ol>
+        <p class="outlook-note">@L["WaterOutlook_Note"]</p>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public WaterBodyOutlook Outlook { get; set; } = default!;
+
+    private DateOnly Today => DischargeFormat.Today(Time);
+
+    private string DayName(DateOnly date) => date == Today ? L["WaterOutlook_Today"] : ForecastFormat.Weekday(date);
+
+    private IReadOnlyList<ChartSeries> Series
+    {
+        get
+        {
+            var first = Outlook.Days[0].Date.DayNumber;
+            var span = Math.Max(1, Outlook.Days[^1].Date.DayNumber - first);
+            var (min, max) = Range([.. Outlook.Days.Select(d => (double)d.MedianIndex)]);
+            return [new("index", L["WaterOutlook_Median"], [.. Outlook.Days.Select(d => new ChartPoint((d.Date.DayNumber - first) / (double)span, null, (double)d.MedianIndex))], min, max)];
+        }
+    }
+
+    /// <summary>
+    /// Achse auf den Wertebereich zugeschnitten, damit die Linie ausschlägt, aber mindestens 2 Punkte hoch:
+    /// Ein Unterschied von 0.2 soll nicht wie ein Absturz aussehen.
+    /// </summary>
+    private static (double Min, double Max) Range(IReadOnlyList<double> values)
+    {
+        var middle = (values.Min() + values.Max()) / 2;
+        var half = Math.Max(1, (values.Max() - values.Min()) / 2 + 0.5);
+        return (Math.Max(HistoryCharts.IndexMin, middle - half), Math.Min(HistoryCharts.IndexMax, middle + half));
+    }
+
+    private static string Bar(decimal index) => $"{Math.Clamp(index * 10, 10, 100).ToString("0", CultureInfo.InvariantCulture)}%";
+}

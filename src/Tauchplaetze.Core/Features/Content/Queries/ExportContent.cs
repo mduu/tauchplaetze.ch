@@ -127,7 +127,8 @@ internal class ExportContentHandler(
                 w.AlplakesModel3d,
                 w.AlplakesSimstratKey,
                 w.IsActive,
-                [.. w.HydroStations.OrderBy(h => h.StationId, StringComparer.Ordinal).Select(h => new PackageHydroStation(h.StationId, h.Name, h.Role, h.Weight))]))];
+                [.. w.HydroStations.OrderBy(h => h.StationId, StringComparer.Ordinal).Select(h => new PackageHydroStation(h.StationId, h.Name, h.Role, h.Weight))],
+                new PackageWaterProfile(w.Bottom, w.KnownForDe, w.KnownForEn, w.KnownForFr, w.KnownForIt)))];
 
     private async Task<IReadOnlyList<PackagePhoto>> Photos(IReadOnlyList<Guid> siteIds, CancellationToken ct) =>
         [.. (await dbContext.MediaItems.AsNoTracking()

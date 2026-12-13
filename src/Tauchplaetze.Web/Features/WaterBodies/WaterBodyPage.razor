@@ -13,6 +13,7 @@
 @inject Microsoft.Extensions.Options.IOptions<Tauchplaetze.Core.CrossCutting.Mail.PublicSiteOptions> Site
 @inject IQueryHandler<GetWaterBodyQuery, WaterBodyDetails?> WaterBodyQuery
 @inject IQueryHandler<GetWaterBodyIndexHistoryQuery, WaterBodyIndexHistory> IndexHistory
+@inject IQueryHandler<GetWaterBodyOutlookQuery, WaterBodyOutlook> OutlookQuery
 @inject IQueryHandler<GetDiveSitesQuery, IReadOnlyList<DiveSiteListItem>> DiveSites
 @inject IQueryHandler<FindDiveSitesQuery, FoundDiveSites> Finder
 @inject IStringLocalizer<SharedStrings> Shared
@@ -31,6 +32,17 @@
         <p class="eyebrow">@L[$"WaterBody_{water.Type}"]</p>
         <h1 class="water-name">@water.Name</h1>
     </UnderwaterHero>
+
+    @if (water.Profile is { IsEmpty: false } || outlook.Days.Count > 0)
+    {
+        <section class="page-section water-intro @(outlook.Days.Count > 0 && water.Profile is { HasDetails: true } ? "water-intro-split" : null)">
+            <WaterBodyOutlookCard Outlook="outlook" />
+            @if (water.Profile is { } profile)
+            {
+                <WaterBodyProfileCard Profile="profile" />
+            }
+        </section>
+    }
 
     <section class="page-section">
         <SiteMap Sites="found.MapSites" Latitude="water.Latitude" Longitude="water.Longitude" Zoom="11" />
@@ -79,6 +91,8 @@
 
     private WaterBodyIndexHistory? history;
 
+    private WaterBodyOutlook outlook = new([], null);
+
     [Parameter]
     public string Slug { get; set; } = "";
 
@@ -116,5 +130,6 @@
             Sort: FinderUrl.Sort(SortKey) is SiteSort.Name ? SiteSort.Name : SiteSort.Index,
             Page: FinderUrl.Page(PageText)));
         history = await IndexHistory.Handle(new GetWaterBodyIndexHistoryQuery(water.Id));
+        outlook = await OutlookQuery.Handle(new GetWaterBodyOutlookQuery(water.Id));
     }
 }

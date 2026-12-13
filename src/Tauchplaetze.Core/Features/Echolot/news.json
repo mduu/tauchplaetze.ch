@@ -1,5 +1,28 @@
 [
   {
+    "id": "gewaesser-steckbrief",
+    "date": "2026-12-13",
+    "screenshot": { "path": "/de/gewaesser/zuerichsee", "selector": ".water-intro" },
+    "texts": {
+      "de": {
+        "title": "Steckbrief und Ausblick für jeden See",
+        "text": "Die Seite eines Sees zeigt jetzt Tiefe, Fläche, Zu- und Abflüsse und bei Stauseen das Jahr der Stauung. Dazu siehst du, ob es in den nächsten Tagen eher besser oder schlechter wird."
+      },
+      "en": {
+        "title": "Profile and outlook for every lake",
+        "text": "A lake’s page now shows depth, area, inflows and outflow, and for reservoirs the year they were dammed. You also see whether the next days are getting better or worse."
+      },
+      "fr": {
+        "title": "Fiche et aperçu pour chaque lac",
+        "text": "La page d’un lac montre maintenant la profondeur, la superficie, les affluents et l’émissaire, et pour les lacs de barrage l’année de mise en eau. Tu vois aussi si les prochains jours seront plutôt meilleurs ou moins bons."
+      },
+      "it": {
+        "title": "Scheda e previsione per ogni lago",
+        "text": "La pagina di un lago mostra ora profondità, superficie, immissari ed emissario e, per i laghi artificiali, l'anno dell'invaso. Vedi anche se i prossimi giorni tendono a migliorare o a peggiorare."
+      }
+    }
+  },
+  {
     "id": "mehr-filter",
     "date": "2026-12-13",
     "screenshot": { "path": "/de/gewaesser/zuerichsee?schwierigkeit=einsteiger", "selector": "#plaetze" },

@@ -20,3 +20,15 @@
 .water-filter-empty {
     color: var(--color-text-muted);
 }
+
+.water-intro {
+    display: grid;
+    gap: 16px;
+}
+
+@media (min-width: 960px) {
+    .water-intro-split {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: start;
+    }
+}

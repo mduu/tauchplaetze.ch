@@ -10,6 +10,7 @@ using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Editorial;
 using Tauchplaetze.Core.Features.Media;
+using Tauchplaetze.Core.Features.WaterBodies;
 
 namespace Tauchplaetze.Core.Features.Content;
 
@@ -93,10 +94,15 @@ internal class ContentImporter(
                 local.HydroStations.AddRange(water.HydroStations
                     .Where(s => local.HydroStations.All(h => h.StationId != s.Id))
                     .Select(s => new WaterBodyHydroStation { StationId = s.Id, Name = s.Name, Role = s.Role, Weight = s.Weight }));
+                if (HasNoProfile(local))
+                {
+                    ApplyProfile(local, water.Profile);
+                }
+
                 continue;
             }
 
-            dbContext.WaterBodies.Add(new WaterBody
+            var created = new WaterBody
             {
                 Slug = water.Slug,
                 NameDe = water.NameDe,
@@ -111,12 +117,28 @@ internal class ContentImporter(
                 AlplakesSimstratKey = water.AlplakesSimstratKey,
                 IsActive = water.IsActive,
                 HydroStations = [.. water.HydroStations.Select(s => new WaterBodyHydroStation { StationId = s.Id, Name = s.Name, Role = s.Role, Weight = s.Weight })],
-            });
+            };
+            ApplyProfile(created, water.Profile);
+            dbContext.WaterBodies.Add(created);
             added++;
         }
 
         await dbContext.SaveChangesAsync(ct);
         return added;
+    }
+
+    private static bool HasNoProfile(WaterBody water) =>
+        water.Bottom == WaterBodyBottom.None && water.KnownForDe is null && water.KnownForEn is null && water.KnownForFr is null && water.KnownForIt is null;
+
+    private static void ApplyProfile(WaterBody water, PackageWaterProfile? profile)
+    {
+        if (profile is null)
+        {
+            return;
+        }
+
+        water.Bottom = profile.Bottom;
+        (water.KnownForDe, water.KnownForEn, water.KnownForFr, water.KnownForIt) = (profile.KnownForDe, profile.KnownForEn, profile.KnownForFr, profile.KnownForIt);
     }
 
     /// <summary>Ein lesbarer, gültiger Platz mit bekanntem Gewässer. Sonst <c>null</c> und eine Warnung im Log.</summary>

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Tauchplaetze.Core.Data.Entities;
+using Tauchplaetze.Core.Features.WaterBodies;
 
 namespace Tauchplaetze.Core.Data.Configurations;
 
@@ -22,5 +23,10 @@ internal class WaterBodyConfiguration : IEntityTypeConfiguration<WaterBody>
         builder.Property(w => w.AlplakesLakeKey).HasMaxLength(50);
         builder.Property(w => w.AlplakesModel3d).HasMaxLength(50);
         builder.Property(w => w.AlplakesSimstratKey).HasMaxLength(50);
+        builder.Property(w => w.Bottom).HasConversion<int>();
+        builder.Property(w => w.KnownForDe).HasMaxLength(WaterBodyProfileRules.KnownForLength);
+        builder.Property(w => w.KnownForEn).HasMaxLength(WaterBodyProfileRules.KnownForLength);
+        builder.Property(w => w.KnownForFr).HasMaxLength(WaterBodyProfileRules.KnownForLength);
+        builder.Property(w => w.KnownForIt).HasMaxLength(WaterBodyProfileRules.KnownForLength);
     }
 }

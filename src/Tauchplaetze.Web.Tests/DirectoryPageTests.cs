@@ -2,6 +2,7 @@ using System.Net;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.DiveSites.Queries;
 using Tauchplaetze.Core.Features.WaterBodies;
+using Tauchplaetze.Core.Features.Forecasts.Queries;
 using Tauchplaetze.Core.Features.WaterBodies.Queries;
 
 namespace Tauchplaetze.Web.Tests;
@@ -224,6 +225,32 @@ public class DirectoryPageTests : IClassFixture<WebApp>
         // Assert
         Assert.Contains("href=\"/de/gewaesser/zuerichsee?tiefe=40&amp;sort=name&amp;page=2\"", html);
         Assert.Contains("Was bedeuten die Symbole?", VisibleText.Of(html));
+    }
+
+    [Fact]
+    public async Task Die_Gewaesserseite_zeigt_Steckbrief_und_Ausblick_in_der_Sprache_der_Seite()
+    {
+        // Arrange
+        var facts = new WaterBodyFacts("Q14407", 136, 88.66m, Inflows: [new("Linth", "Linth", "Linth", "Linth"), new("Jona", "Jona", "Jona", "Jona"), new("Aabach", "Aabach", "Aabach", "Aabach"), new("Hornbach", "Hornbach", "Hornbach", "Hornbach"), new("Wolfbach", "Wolfbach", "Wolfbach", "Wolfbach")],
+            Wikipedia: new Dictionary<string, string> { ["de"] = "Zürichsee", ["fr"] = "Lac de Zurich" });
+        app.WaterBody.Answer = query => query.Slug == "zuerichsee"
+            ? new WaterBodyDetails(1, "zuerichsee", "lac de Zurich", WaterBodyType.Lake, 47.26, 8.68, new WaterBodyProfile(facts, 406, WaterBodyBottom.Wall | WaterBodyBottom.Mud, "Épaves et tombants."))
+            : null;
+        app.WaterBodyOutlook.Answer = _ => new WaterBodyOutlook([new OutlookDay(new DateOnly(2026, 10, 17), 5.0m, 3), new OutlookDay(new DateOnly(2026, 10, 19), 6.5m, 2)], OutlookTrend.Better);
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync("/fr/eaux/zuerichsee", TestContext.Current.CancellationToken);
+
+        // Assert
+        var text = VisibleText.Of(html);
+        Assert.Contains("136 m", text);
+        Assert.Contains("Linth, Jona, Aabach, Hornbach et 1 autre", text);
+        Assert.Contains("tombants, vase", text);
+        Assert.Contains("Connu pour : Épaves et tombants.", text);
+        Assert.Contains("href=\"https://fr.wikipedia.org/wiki/Lac_de_Zurich\"", html);
+        Assert.Contains("Plutôt meilleur", text);
+        Assert.Contains(6.5m.ToString("0.0", new System.Globalization.CultureInfo("fr-CH")), text);
     }
 
     [Fact]

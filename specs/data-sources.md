@@ -283,6 +283,13 @@ Erstbestand des Verzeichnisses: alle Punkte mit `sport=scuba_diving` in der Schw
 
 Der Schweizer Unterwasser-Sport-Verband veröffentlicht Einschränkungen und Projekte pro Tauchplatz. Ein Job übernimmt sie täglich über die Karten-Schnittstelle von susv.ch, mit Zusage des SUSV. Endpunkt, Eigenheiten, Job und Bedingungen stehen in `stories/002-susv-import-und-moderation.md`.
 
+## Wikidata
+
+Steckbrief der Gewässer (Story 014): maximale Tiefe (`P4511`), Fläche (`P2046`), Zuflüsse (`P200`), Abfluss (`P201`), Staumauer (`P4792`), Jahr der Stauung (`P571`, nur bei Stauseen `Q131681`) und die Titel der Wikipedia-Artikel in vier Sprachen. Einmal abgerufen am 13.12.2026 über die API (`wbgetentities`), von Hand geprüft und in `water-bodies.json` übernommen. Korrigiert: Flächen in Hektaren statt km² (Burgäschisee, Champfèrersee, Lac de Taney), natürliche Seen mit Flag «Stausee» (Davosersee, Engstlensee, Lac Brenet, Lago di Cadagno), falsche Zu- und Abflüsse und Titel von Wikipedia statt Namen. Lange Listen gekürzt auf die grossen Flüsse. Ein Test prüft die Werte auf Plausibilität. Kein Abruf im Betrieb. 74 von 83 Gewässern haben eine Wikidata-ID, die übrigen zeigen keinen Steckbrief aus Wikidata.
+
+- **Rechtliches:** Wikidata steht unter CC0, ohne Auflage. Die Seite nennt trotzdem «Fakten: Wikidata». Texte aus Wikipedia (CC BY-SA) übernehmen wir nicht, nur den Link.
+- **Aktualisieren:** Die Werte ändern sich kaum. Bei Bedarf erneut abrufen und den Seed anpassen.
+
 ## Schifffahrt
 
 Für die Ebene «Schifffahrt» der Platzkarte (`stories/005-tauchen-und-schifffahrt.md`). Geprüft am 24.11.2026. Das Skript `tools/shipping/` holt die Daten einmalig und schreibt den Seed. Die App ruft keine dieser Quellen auf. Ein zweiter Lauf pro Jahr genügt.

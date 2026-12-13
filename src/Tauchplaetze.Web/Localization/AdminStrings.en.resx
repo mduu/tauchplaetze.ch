@@ -634,4 +634,19 @@
   <data name="Analytics_Page_Partner" xml:space="preserve"><value>Partners</value></data>
   <data name="Analytics_Page_Shipping" xml:space="preserve"><value>Shipping</value></data>
   <data name="Analytics_Page_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Nav_Waters" xml:space="preserve"><value>Waters</value></data>
+  <data name="Waters_Title" xml:space="preserve"><value>Waters</value></data>
+  <data name="Waters_Search" xml:space="preserve"><value>Search waters</value></data>
+  <data name="Column_Sites" xml:space="preserve"><value>Sites</value></data>
+  <data name="Waters_NotFound" xml:space="preserve"><value>This water does not exist.</value></data>
+  <data name="Waters_FactsHint" xml:space="preserve"><value>Depth, area, inflows, outflow and reservoir come from Wikidata (water-bodies.json). Here you edit the bottom and “known for”.</value></data>
+  <data name="Waters_Language_de" xml:space="preserve"><value>German</value></data>
+  <data name="Waters_Language_en" xml:space="preserve"><value>English</value></data>
+  <data name="Waters_Language_fr" xml:space="preserve"><value>French</value></data>
+  <data name="Waters_Language_it" xml:space="preserve"><value>Italian</value></data>
+  <data name="Waters_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Waters_Result_Saved" xml:space="preserve"><value>Saved. The water page shows it right away.</value></data>
+  <data name="Waters_Result_NotAllowed" xml:space="preserve"><value>Only moderators may change this.</value></data>
+  <data name="Waters_Result_NotFound" xml:space="preserve"><value>This water no longer exists.</value></data>
+  <data name="Waters_Result_TooLong" xml:space="preserve"><value>A text is too long (at most 600 characters).</value></data>
 </root>

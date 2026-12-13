@@ -1,0 +1,93 @@
+@page "/admin/gewaesser/{Slug}"
+@layout AdminLayout
+@attribute [Authorize(Roles = "Moderator,Admin")]
+@inherits AdminPage
+@using Microsoft.AspNetCore.Authorization
+@using Tauchplaetze.Core.Features.WaterBodies
+@using Tauchplaetze.Core.Features.WaterBodies.Commands
+@using Tauchplaetze.Core.Features.WaterBodies.Queries
+@using Tauchplaetze.Web.Features.Editorial
+@inject IStringLocalizer<DiveSiteStrings> Site
+
+@if (water is null)
+{
+    <MudAlert Severity="Severity.Warning">@L["Waters_NotFound"]</MudAlert>
+}
+else
+{
+    <MudText Typo="Typo.h4" Class="mb-1">@water.Name</MudText>
+    <MudText Typo="Typo.body2" Class="mb-4">@L["Waters_FactsHint"]</MudText>
+
+    @if (message is not null)
+    {
+        <MudAlert Severity="@(saved ? Severity.Success : Severity.Error)" Class="mb-4" data-result>@message</MudAlert>
+    }
+
+    <MudText Typo="Typo.h6">@Site["WaterProfile_Bottom"]</MudText>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        @foreach (var bottom in Enum.GetValues<WaterBodyBottom>().Where(b => b != WaterBodyBottom.None))
+        {
+            <MudCheckBox T="bool" Value="@bottoms.HasFlag(bottom)" ValueChanged="@(on => Toggle(bottom, on))" Label="@Site[$"WaterBottom_{bottom}"]" data-bottom="@bottom" />
+        }
+    </div>
+
+    <MudText Typo="Typo.h6">@Site["WaterProfile_KnownFor"]</MudText>
+    @foreach (var language in Languages)
+    {
+        <MudTextField T="string" @bind-Value="knownFor[language]" Label="@L[$"Waters_Language_{language}"]" Lines="3" Sizing="InputSizing.Auto"
+                      MaxLength="WaterBodyProfileRules.KnownForLength" Counter="WaterBodyProfileRules.KnownForLength" Class="mb-3" data-known-for="@language" />
+    }
+
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save" Disabled="saving" data-save>@L["Waters_Save"]</MudButton>
+}
+
+@code {
+    private static readonly string[] Languages = ["de", "en", "fr", "it"];
+
+    private WaterBodyDetails? water;
+
+    private WaterBodyBottom bottoms;
+
+    private Dictionary<string, string?> knownFor = [];
+
+    private string? message;
+
+    private bool saved;
+
+    private bool saving;
+
+    [Parameter]
+    public string Slug { get; set; } = "";
+
+    protected override async Task Load()
+    {
+        water = await Query<GetWaterBodyQuery, WaterBodyDetails?>(new GetWaterBodyQuery(Slug, Language));
+        var profile = water?.Profile;
+        bottoms = profile?.Bottom ?? WaterBodyBottom.None;
+        knownFor = new()
+        {
+            ["de"] = profile?.KnownForDe,
+            ["en"] = profile?.KnownForEn,
+            ["fr"] = profile?.KnownForFr,
+            ["it"] = profile?.KnownForIt,
+        };
+    }
+
+    private void Toggle(WaterBodyBottom bottom, bool on) => bottoms = on ? bottoms | bottom : bottoms & ~bottom;
+
+    private async Task Save()
+    {
+        saving = true;
+        try
+        {
+            var result = await Command<UpdateWaterBodyProfileCommand, UpdateWaterBodyProfileResult>(
+                new UpdateWaterBodyProfileCommand(UserId, water!.Id, bottoms, knownFor["de"], knownFor["en"], knownFor["fr"], knownFor["it"]));
+            saved = result == UpdateWaterBodyProfileResult.Saved;
+            message = L[$"Waters_Result_{result}"];
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

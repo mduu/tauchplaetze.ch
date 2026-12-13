@@ -634,4 +634,19 @@
   <data name="Analytics_Page_Partner" xml:space="preserve"><value>Partner</value></data>
   <data name="Analytics_Page_Shipping" xml:space="preserve"><value>Navigazione</value></data>
   <data name="Analytics_Page_Other" xml:space="preserve"><value>Altro</value></data>
+  <data name="Nav_Waters" xml:space="preserve"><value>Acque</value></data>
+  <data name="Waters_Title" xml:space="preserve"><value>Acque</value></data>
+  <data name="Waters_Search" xml:space="preserve"><value>Cerca acque</value></data>
+  <data name="Column_Sites" xml:space="preserve"><value>Siti</value></data>
+  <data name="Waters_NotFound" xml:space="preserve"><value>Queste acque non esistono.</value></data>
+  <data name="Waters_FactsHint" xml:space="preserve"><value>Profondità, superficie, immissari, emissario e diga vengono da Wikidata (water-bodies.json). Qui modifichi il fondale e «noto per».</value></data>
+  <data name="Waters_Language_de" xml:space="preserve"><value>Tedesco</value></data>
+  <data name="Waters_Language_en" xml:space="preserve"><value>Inglese</value></data>
+  <data name="Waters_Language_fr" xml:space="preserve"><value>Francese</value></data>
+  <data name="Waters_Language_it" xml:space="preserve"><value>Italiano</value></data>
+  <data name="Waters_Save" xml:space="preserve"><value>Salva</value></data>
+  <data name="Waters_Result_Saved" xml:space="preserve"><value>Salvato. La pagina delle acque lo mostra subito.</value></data>
+  <data name="Waters_Result_NotAllowed" xml:space="preserve"><value>Solo la moderazione può modificarlo.</value></data>
+  <data name="Waters_Result_NotFound" xml:space="preserve"><value>Queste acque non esistono più.</value></data>
+  <data name="Waters_Result_TooLong" xml:space="preserve"><value>Un testo è troppo lungo (al massimo 600 caratteri).</value></data>
 </root>

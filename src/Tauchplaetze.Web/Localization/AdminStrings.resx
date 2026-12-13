@@ -634,4 +634,19 @@
   <data name="Analytics_Page_Partner" xml:space="preserve"><value>Partner</value></data>
   <data name="Analytics_Page_Shipping" xml:space="preserve"><value>Schifffahrt</value></data>
   <data name="Analytics_Page_Other" xml:space="preserve"><value>Andere</value></data>
+  <data name="Nav_Waters" xml:space="preserve"><value>Gewässer</value></data>
+  <data name="Waters_Title" xml:space="preserve"><value>Gewässer</value></data>
+  <data name="Waters_Search" xml:space="preserve"><value>Gewässer suchen</value></data>
+  <data name="Column_Sites" xml:space="preserve"><value>Plätze</value></data>
+  <data name="Waters_NotFound" xml:space="preserve"><value>Dieses Gewässer gibt es nicht.</value></data>
+  <data name="Waters_FactsHint" xml:space="preserve"><value>Tiefe, Fläche, Zu- und Abflüsse und Stausee kommen aus Wikidata (water-bodies.json). Hier pflegst du Grund und «bekannt für».</value></data>
+  <data name="Waters_Language_de" xml:space="preserve"><value>Deutsch</value></data>
+  <data name="Waters_Language_en" xml:space="preserve"><value>Englisch</value></data>
+  <data name="Waters_Language_fr" xml:space="preserve"><value>Französisch</value></data>
+  <data name="Waters_Language_it" xml:space="preserve"><value>Italienisch</value></data>
+  <data name="Waters_Save" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Waters_Result_Saved" xml:space="preserve"><value>Gespeichert. Die Gewässerseite zeigt es sofort.</value></data>
+  <data name="Waters_Result_NotAllowed" xml:space="preserve"><value>Nur die Moderation darf das ändern.</value></data>
+  <data name="Waters_Result_NotFound" xml:space="preserve"><value>Dieses Gewässer gibt es nicht mehr.</value></data>
+  <data name="Waters_Result_TooLong" xml:space="preserve"><value>Ein Text ist zu lang (höchstens 600 Zeichen).</value></data>
 </root>

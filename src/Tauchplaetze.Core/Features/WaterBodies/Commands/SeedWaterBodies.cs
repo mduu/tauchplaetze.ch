@@ -11,6 +11,7 @@ namespace Tauchplaetze.Core.Features.WaterBodies.Commands;
 /// <summary>
 /// Legt die Gewässer und BAFU-Stationen aus `Seed/water-bodies.json` an, die noch fehlen. Bestehende bleiben unverändert,
 /// nur leere Angaben kommen dazu: die Lage einer Station, die Schlüssel für Alplakes und der Satellitenpunkt.
+/// Der Steckbrief (<see cref="WaterBodyFacts"/>) gilt immer so, wie er im Seed steht.
 /// </summary>
 public record SeedWaterBodiesCommand;
 
@@ -43,6 +44,7 @@ internal class SeedWaterBodiesHandler(TauchplaetzeDbContext dbContext) : IComman
         AddMissingStationLocations(seeds, existing);
         RemoveRetiredStations(seeds, existing);
         AddMissingAlplakesKeys(seeds, existing);
+        UpdateFacts(seeds, existing);
 
         await dbContext.SaveChangesAsync(ct);
 
@@ -92,6 +94,16 @@ internal class SeedWaterBodiesHandler(TauchplaetzeDbContext dbContext) : IComman
         }
     }
 
+    private static void UpdateFacts(IReadOnlyList<WaterBodySeed> seeds, Dictionary<string, WaterBody> existing)
+    {
+        foreach (var seed in seeds.Where(s => existing.ContainsKey(s.Slug)))
+        {
+            existing[seed.Slug].Facts = FactsJson(seed);
+        }
+    }
+
+    private static string? FactsJson(WaterBodySeed seed) => seed.Facts is null ? null : JsonSerializer.Serialize(seed.Facts, JsonOptions);
+
     private static async Task<IReadOnlyList<WaterBodySeed>> ReadSeed(CancellationToken ct)
     {
         await using var stream = typeof(SeedWaterBodiesHandler).Assembly.GetManifestResourceStream(ResourceName)
@@ -113,6 +125,7 @@ internal class SeedWaterBodiesHandler(TauchplaetzeDbContext dbContext) : IComman
         AlplakesModel3d = seed.AlplakesModel3d,
         AlplakesSimstratKey = seed.AlplakesSimstratKey,
         Elevation = seed.Elevation,
+        Facts = FactsJson(seed),
         IsActive = true,
         HydroStations = [.. (seed.HydroStations ?? []).Select(s => s.ToEntity())],
     };
@@ -131,7 +144,8 @@ internal class SeedWaterBodiesHandler(TauchplaetzeDbContext dbContext) : IComman
         string? AlplakesSimstratKey,
         IReadOnlyList<HydroStationSeed>? HydroStations,
         IReadOnlyList<string>? RemovedHydroStations = null,
-        int? Elevation = null);
+        int? Elevation = null,
+        WaterBodyFacts? Facts = null);
 
     private sealed record HydroStationSeed(
         string Id, string Name, string Role, double? Latitude, double? Longitude, double? MouthLatitude = null, double? MouthLongitude = null)

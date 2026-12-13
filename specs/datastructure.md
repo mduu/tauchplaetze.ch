@@ -17,7 +17,7 @@ Diese Spec beschreibt die Entitäten in Azure SQL. Entitäten und Felder heissen
 
 ### WaterBody
 
-Stammdaten der Gewässer, schweizweit: Seen und Flüsse (Entscheid Marc, 17.10.2026). Tabelle `WaterBodies`. Der Seed steht vorerst in `Features/WaterBodies/Seed/water-bodies.json` (Gewässer mit Plätzen; die Schlüssel für Alplakes seit 19.10.2026 für alle Seen mit Plätzen, die Alplakes abdeckt). Der Command `SeedWaterBodies` legt fehlende Gewässer an. Bei bestehenden füllt er nur leere Angaben: Lage einer Station, `AlplakesLakeKey`, `AlplakesModel3d`, `AlplakesSimstratKey`, `SatellitePoint`, `Elevation`. Ein gesetzter Wert bleibt. Später kommt der Seed aus dem Gewässernetz von swisstopo (swissTLM3D, `data-sources.md`).
+Stammdaten der Gewässer, schweizweit: Seen und Flüsse (Entscheid Marc, 17.10.2026). Tabelle `WaterBodies`. Der Seed steht vorerst in `Features/WaterBodies/Seed/water-bodies.json` (Gewässer mit Plätzen; die Schlüssel für Alplakes seit 19.10.2026 für alle Seen mit Plätzen, die Alplakes abdeckt). Der Command `SeedWaterBodies` legt fehlende Gewässer an. Bei bestehenden füllt er nur leere Angaben: Lage einer Station, `AlplakesLakeKey`, `AlplakesModel3d`, `AlplakesSimstratKey`, `SatellitePoint`, `Elevation`. Ein gesetzter Wert bleibt. Nur `Facts` gilt immer so, wie er im Seed steht. Später kommt der Seed aus dem Gewässernetz von swisstopo (swissTLM3D, `data-sources.md`).
 
 | Feld | Typ | Bemerkung |
 |---|---|---|
@@ -35,6 +35,9 @@ Stammdaten der Gewässer, schweizweit: Seen und Flüsse (Entscheid Marc, 17.10.2
 | `SatellitePoint` | geography (Point), optional | Standardpunkt seewärts für Satellitenwerte |
 | `Elevation` | int, optional | Höhe des Seespiegels in m ü. M., gerundet. Einmalig aus swissALTI3D über den Höhendienst von swisstopo am Satellitenpunkt bzw. in der Mitte bestimmt (20.10.2026, Seed). Flüsse ohne Wert. Grundlage für die Notiz «Bergsee» ab 700 m (`forecast.md`, «Rangliste»). |
 | `IsActive` | bool | |
+| `Facts` | nvarchar(max), optional | Steckbrief als JSON (`WaterBodyFacts`): Wikidata-ID, maximale Tiefe, Fläche, Stausee mit Staumauer und Jahr, Zu- und Abflüsse (Namen in vier Sprachen), Titel der Wikipedia-Artikel. Aus dem Seed, der Seed überschreibt ihn bei jedem Start (Story 014). |
+| `Bottom` | int (Flags) | Grund: Steilwände, Hang, flacher Grund, Stein und Fels, Kies, Schlick, Pflanzen. Pflegt die Moderation. |
+| `KnownForDe/En/Fr/It` | nvarchar(600), optional | Wofür das Gewässer bei Tauchern bekannt ist. Fehlt eine Sprache, gilt Deutsch. Pflegt die Moderation, ohne Revisionen. |
 
 ### WaterBodyHydroStation
 
@@ -491,7 +494,7 @@ Austausch der öffentlichen Inhalte von Prod nach lokal (ADR-011). ZIP mit JSON 
 | Eintrag | Inhalt |
 |---|---|
 | `manifest.json` | `formatVersion` (1), `createdAt`, `source` (`PublicSite:BaseUri`), Zahl der Gewässer, Plätze, Fotos |
-| `water-bodies.json` | Gewässer mit Slug, Namen, Typ, Mittelpunkt, Satellitenpunkt, Schlüsseln von Alplakes, `isActive` und Stationen des BAFU |
+| `water-bodies.json` | Gewässer mit Slug, Namen, Typ, Mittelpunkt, Satellitenpunkt, Schlüsseln von Alplakes, `isActive`, Stationen des BAFU und `profile` (Grund, «bekannt für» in vier Sprachen; fehlt in älteren Paketen) |
 | `dive-sites/{id}.json` | Platz (höchstens 50 MB entpackt, wie jede JSON-Datei): `id`, Gewässer als Slug, `status` (Published, Archived), `oldSlugs`, `content` im Format der Versionen (`DiveSiteRevision`, inkl. Einstiege, Skizze, Hinweise, weitere Namen, Zuordnung der Medien, Titelbild) |
 | `photos.json` | Öffentliche Fotos der Plätze: Id, Platz, Bereich, Einstieg, Art, Grösse, Aufnahmedatum, Tiefe, Fotograf, Links, Reihenfolge, Legende und Alternativtext pro Sprache |
 | `photos/{id}/{breite}.webp` | Öffentliche Bildgrössen, höchstens 20 MB je Datei. Keine Originale. Fehlt eine Grösse, übernimmt der Import das Foto nicht |

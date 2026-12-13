@@ -390,4 +390,37 @@
   <data name="Recent_IndexToday" xml:space="preserve"><value>Tauch-Index heute</value></data>
   <data name="Recent_Previous" xml:space="preserve"><value>Vorherige Plätze</value></data>
   <data name="Recent_Next" xml:space="preserve"><value>Weitere Plätze</value></data>
+  <data name="WaterProfile_Title" xml:space="preserve"><value>Steckbrief</value></data>
+  <data name="WaterProfile_MaxDepth" xml:space="preserve"><value>Maximale Tiefe</value></data>
+  <data name="WaterProfile_Area" xml:space="preserve"><value>Fläche</value></data>
+  <data name="WaterProfile_SquareKm" xml:space="preserve"><value>{0} km²</value></data>
+  <data name="WaterProfile_Elevation" xml:space="preserve"><value>Seespiegel</value></data>
+  <data name="WaterProfile_AboveSea" xml:space="preserve"><value>{0} m ü. M.</value></data>
+  <data name="WaterProfile_Reservoir" xml:space="preserve"><value>Stausee</value></data>
+  <data name="WaterProfile_DamSince" xml:space="preserve"><value>{0}, gestaut {1}</value></data>
+  <data name="WaterProfile_DammedIn" xml:space="preserve"><value>gestaut {0}</value></data>
+  <data name="WaterProfile_Yes" xml:space="preserve"><value>ja</value></data>
+  <data name="WaterProfile_Inflows" xml:space="preserve"><value>Zuflüsse</value></data>
+  <data name="WaterProfile_Outflows" xml:space="preserve"><value>Abfluss</value></data>
+  <data name="WaterProfile_MoreRiver" xml:space="preserve"><value>und 1 weiterer</value></data>
+  <data name="WaterProfile_MoreRivers" xml:space="preserve"><value>und {0} weitere</value></data>
+  <data name="WaterProfile_Bottom" xml:space="preserve"><value>Grund</value></data>
+  <data name="WaterProfile_KnownFor" xml:space="preserve"><value>Bekannt für:</value></data>
+  <data name="WaterProfile_Wikipedia" xml:space="preserve"><value>Mehr auf Wikipedia</value></data>
+  <data name="WaterProfile_Source" xml:space="preserve"><value>Fakten: Wikidata</value></data>
+  <data name="WaterBottom_Wall" xml:space="preserve"><value>Steilwände</value></data>
+  <data name="WaterBottom_Slope" xml:space="preserve"><value>Hang</value></data>
+  <data name="WaterBottom_Flat" xml:space="preserve"><value>flacher Grund</value></data>
+  <data name="WaterBottom_Rock" xml:space="preserve"><value>Stein und Fels</value></data>
+  <data name="WaterBottom_Gravel" xml:space="preserve"><value>Kies</value></data>
+  <data name="WaterBottom_Mud" xml:space="preserve"><value>Schlick</value></data>
+  <data name="WaterBottom_Plants" xml:space="preserve"><value>Pflanzen</value></data>
+  <data name="WaterOutlook_Title" xml:space="preserve"><value>Die nächsten Tage</value></data>
+  <data name="WaterOutlook_Better" xml:space="preserve"><value>Eher besser</value></data>
+  <data name="WaterOutlook_Same" xml:space="preserve"><value>Etwa gleich</value></data>
+  <data name="WaterOutlook_Worse" xml:space="preserve"><value>Eher schlechter</value></data>
+  <data name="WaterOutlook_Note" xml:space="preserve"><value>Median des Tauch-Index aller Plätze am Gewässer, nur Tage mit Index.</value></data>
+  <data name="WaterOutlook_Today" xml:space="preserve"><value>Heute</value></data>
+  <data name="WaterOutlook_Median" xml:space="preserve"><value>Median</value></data>
+  <data name="WaterOutlook_Aria" xml:space="preserve"><value>Median des Tauch-Index der nächsten Tage, 0 bis 10</value></data>
 </root>

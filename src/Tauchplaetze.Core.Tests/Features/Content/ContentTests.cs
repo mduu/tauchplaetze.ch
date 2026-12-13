@@ -15,6 +15,7 @@ using Tauchplaetze.Core.Features.Editorial.Commands;
 using Tauchplaetze.Core.Features.Editorial.Queries;
 using Tauchplaetze.Core.Features.Media;
 using Tauchplaetze.Core.Features.Media.Commands;
+using Tauchplaetze.Core.Features.WaterBodies;
 using Tauchplaetze.Core.Features.WaterBodies.Commands;
 using Tauchplaetze.Core.Tests.Features.Media;
 using Tauchplaetze.Core.Tests.Sql;
@@ -318,6 +319,37 @@ public class ContentTests(SqlServer sql) : SqlTest(sql)
 
         // Assert
         Assert.Equal((null, 0, 2), (result.Error, result.SitesAdded, result.SitesSkipped));
+    }
+
+    [SqlFact]
+    public async Task Den_Steckbrief_aus_Prod_uebernimmt_der_Import_nur_fuer_Gewaesser_ohne_eigenen_Steckbrief()
+    {
+        // Arrange
+        var (admin, _, _, _) = await Prepare();
+        await SetProfile("zuerichsee", WaterBodyBottom.Wall, "Wände bei Herrliberg");
+        await SetProfile("thunersee", WaterBodyBottom.Rock, "Von Prod");
+        var (_, bytes) = await ExportBytes(admin);
+        await Sql.Reset();
+        await Command<SeedWaterBodiesCommand, SeedWaterBodiesResult>(new SeedWaterBodiesCommand());
+        await SetProfile("thunersee", WaterBodyBottom.Mud, "Lokal");
+
+        // Act
+        await Import(await Admin(), bytes);
+
+        // Assert
+        Assert.Equal((WaterBodyBottom.Wall, "Wände bei Herrliberg"), await Profile("zuerichsee"));
+        Assert.Equal((WaterBodyBottom.Mud, "Lokal"), await Profile("thunersee"));
+    }
+
+    private Task SetProfile(string slug, WaterBodyBottom bottom, string knownFor) =>
+        Sql.Arrange(db => db.WaterBodies.Where(w => w.Slug == slug)
+            .ExecuteUpdateAsync(w => w.SetProperty(x => x.Bottom, bottom).SetProperty(x => x.KnownForDe, knownFor)));
+
+    private async Task<(WaterBodyBottom, string?)> Profile(string slug)
+    {
+        (WaterBodyBottom, string?) profile = default;
+        await Sql.Arrange(async db => profile = await db.WaterBodies.Where(w => w.Slug == slug).Select(w => ValueTuple.Create(w.Bottom, w.KnownForDe)).SingleAsync());
+        return profile;
     }
 
     private static byte[] Rewrite(byte[] package, Action<ZipArchive> change)

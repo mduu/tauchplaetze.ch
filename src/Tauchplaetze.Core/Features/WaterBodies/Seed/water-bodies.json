@@ -40,7 +40,52 @@
         "latitude": 47.2248,
         "longitude": 8.9401
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14407",
+      "maxDepth": 136,
+      "areaKm2": 88.66,
+      "inflows": [
+        {
+          "de": "Linth",
+          "en": "Linth",
+          "fr": "Linth",
+          "it": "Linth"
+        },
+        {
+          "de": "Jona",
+          "en": "Jona",
+          "fr": "Jona",
+          "it": "Jona"
+        },
+        {
+          "de": "Wägitaler Aa",
+          "en": "Wägitaler Aa",
+          "fr": "Wägitaler Aa",
+          "it": "Wägitaler Aa"
+        },
+        {
+          "de": "Aabach",
+          "en": "Aabach",
+          "fr": "Aabach",
+          "it": "Aabach"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Limmat",
+          "en": "Limmat",
+          "fr": "Limmat",
+          "it": "Limmat"
+        }
+      ],
+      "wikipedia": {
+        "de": "Zürichsee",
+        "en": "Lake Zurich",
+        "fr": "Lac de Zurich",
+        "it": "Lago di Zurigo"
+      }
+    }
   },
   {
     "slug": "zugersee",
@@ -76,7 +121,34 @@
         "latitude": 47.1679,
         "longitude": 8.5143
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14436",
+      "maxDepth": 198,
+      "areaKm2": 38.3,
+      "inflows": [
+        {
+          "de": "Lorze",
+          "en": "Lorze",
+          "fr": "Lorze",
+          "it": "Lorze"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Lorze",
+          "en": "Lorze",
+          "fr": "Lorze",
+          "it": "Lorze"
+        }
+      ],
+      "wikipedia": {
+        "de": "Zugersee",
+        "en": "Lake Zug",
+        "fr": "Lac de Zoug",
+        "it": "Lago di Zugo"
+      }
+    }
   },
   {
     "slug": "rhein",
@@ -104,7 +176,16 @@
         "latitude": 47.6815,
         "longitude": 8.6263
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q584",
+      "wikipedia": {
+        "de": "Rhein",
+        "en": "Rhine",
+        "fr": "Rhin",
+        "it": "Reno"
+      }
+    }
   },
   {
     "slug": "aare",
@@ -146,7 +227,16 @@
         "latitude": 46.9331,
         "longitude": 7.448
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q1675",
+      "wikipedia": {
+        "de": "Aare",
+        "en": "Aare",
+        "fr": "Aar",
+        "it": "Aar (fiume)"
+      }
+    }
   },
   {
     "slug": "aegerisee",
@@ -175,7 +265,34 @@
         "latitude": 47.138,
         "longitude": 8.5918
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14507",
+      "maxDepth": 83,
+      "areaKm2": 7.3,
+      "inflows": [
+        {
+          "de": "Hüribach",
+          "en": "Hüribach",
+          "fr": "Hüribach",
+          "it": "Hüribach"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Lorze",
+          "en": "Lorze",
+          "fr": "Lorze",
+          "it": "Lorze"
+        }
+      ],
+      "wikipedia": {
+        "de": "Ägerisee",
+        "en": "Ägerisee",
+        "fr": "Lac d'Ägeri",
+        "it": "Lago di Ägeri"
+      }
+    }
   },
   {
     "slug": "alter-rhein",
@@ -188,7 +305,15 @@
       "latitude": 47.3897,
       "longitude": 9.6728
     },
-    "elevation": 411
+    "elevation": 411,
+    "facts": {
+      "wikidataId": "Q382489",
+      "wikipedia": {
+        "de": "Alter Rhein (Fußacher Durchstich)",
+        "en": "Alter Rhein",
+        "fr": "Alter Rhein"
+      }
+    }
   },
   {
     "slug": "arnensee",
@@ -202,7 +327,18 @@
       "longitude": 7.2168
     },
     "alplakesLakeKey": "arnen",
-    "elevation": 1541
+    "elevation": 1541,
+    "facts": {
+      "wikidataId": "Q390449",
+      "maxDepth": 50,
+      "areaKm2": 0.45,
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Arnensee",
+        "en": "Arnensee",
+        "fr": "Lac d'Arnon"
+      }
+    }
   },
   {
     "slug": "arnisee",
@@ -215,7 +351,17 @@
       "latitude": 46.7718,
       "longitude": 8.6434
     },
-    "elevation": 1368
+    "elevation": 1368,
+    "facts": {
+      "wikidataId": "Q2386062",
+      "areaKm2": 0.04,
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Arnisee",
+        "en": "Arnisee",
+        "fr": "Lac d'Arni"
+      }
+    }
   },
   {
     "slug": "baldeggersee",
@@ -243,7 +389,34 @@
         "latitude": 47.2099,
         "longitude": 8.2664
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14509",
+      "maxDepth": 66,
+      "areaKm2": 5.22,
+      "inflows": [
+        {
+          "de": "Ron",
+          "en": "Ron",
+          "fr": "Ron",
+          "it": "Ron"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Aabach",
+          "en": "Aabach",
+          "fr": "Aabach",
+          "it": "Aabach"
+        }
+      ],
+      "wikipedia": {
+        "de": "Baldeggersee",
+        "en": "Lake Baldegg",
+        "fr": "Lac de Baldegg",
+        "it": "Lago di Baldegg"
+      }
+    }
   },
   {
     "slug": "bielersee",
@@ -281,7 +454,58 @@
         "latitude": 47.0917,
         "longitude": 7.1531
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14429",
+      "maxDepth": 74,
+      "areaKm2": 39.3,
+      "inflows": [
+        {
+          "de": "Aare",
+          "en": "Aare",
+          "fr": "Aar",
+          "it": "Aar"
+        },
+        {
+          "de": "Zihlkanal",
+          "en": "Zihlkanal",
+          "fr": "canal de la Thielle",
+          "it": "Zihlkanal"
+        },
+        {
+          "de": "Schüss",
+          "en": "Suze",
+          "fr": "Suze",
+          "it": "Suze"
+        },
+        {
+          "de": "Twannbach",
+          "en": "Twannbach",
+          "fr": "La Douanne",
+          "it": "Twannbach"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Nidau-Büren-Kanal",
+          "en": "Nidau-Büren Canal",
+          "fr": "canal de Nidau-Büren",
+          "it": "Nidau-Büren-Kanal"
+        },
+        {
+          "de": "Aare",
+          "en": "Aare",
+          "fr": "Aar",
+          "it": "Aar"
+        }
+      ],
+      "wikipedia": {
+        "de": "Bielersee",
+        "en": "Lake Biel",
+        "fr": "Lac de Bienne",
+        "it": "Lago di Bienne"
+      }
+    }
   },
   {
     "slug": "blausee",
@@ -294,7 +518,18 @@
       "latitude": 46.5325,
       "longitude": 7.6648
     },
-    "elevation": 887
+    "elevation": 887,
+    "facts": {
+      "wikidataId": "Q689873",
+      "maxDepth": 12,
+      "areaKm2": 0.01,
+      "wikipedia": {
+        "de": "Blausee (Berner Oberland)",
+        "en": "Blausee",
+        "fr": "Blausee (Berne)",
+        "it": "Blausee"
+      }
+    }
   },
   {
     "slug": "brienzersee",
@@ -340,7 +575,46 @@
         "latitude": 46.7299,
         "longitude": 7.9755
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14442",
+      "maxDepth": 260,
+      "areaKm2": 29.8,
+      "inflows": [
+        {
+          "de": "Aare",
+          "en": "Aare",
+          "fr": "Aar",
+          "it": "Aar"
+        },
+        {
+          "de": "Lütschine",
+          "en": "Lütschine",
+          "fr": "Lütschine",
+          "it": "Lütschine"
+        },
+        {
+          "de": "Giessbach",
+          "en": "Giessbach",
+          "fr": "chutes de Giessbach",
+          "it": "Giessbach"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Aare",
+          "en": "Aare",
+          "fr": "Aar",
+          "it": "Aar"
+        }
+      ],
+      "wikipedia": {
+        "de": "Brienzersee",
+        "en": "Lake Brienz",
+        "fr": "Lac de Brienz",
+        "it": "Lago di Brienz"
+      }
+    }
   },
   {
     "slug": "burgaeschisee",
@@ -355,7 +629,16 @@
     },
     "alplakesLakeKey": "burgaschisee",
     "alplakesSimstratKey": "burgaschisee",
-    "elevation": 465
+    "elevation": 465,
+    "facts": {
+      "wikidataId": "Q689876",
+      "areaKm2": 0.21,
+      "wikipedia": {
+        "de": "Burgäschisee",
+        "en": "Burgäschisee",
+        "fr": "Lac de Burgäschi"
+      }
+    }
   },
   {
     "slug": "caumasee",
@@ -368,7 +651,16 @@
       "latitude": 46.8202,
       "longitude": 9.2951
     },
-    "elevation": 997
+    "elevation": 997,
+    "facts": {
+      "wikidataId": "Q692270",
+      "areaKm2": 0.1,
+      "wikipedia": {
+        "de": "Caumasee",
+        "en": "Caumasee",
+        "it": "Lago di Cauma"
+      }
+    }
   },
   {
     "slug": "champferersee",
@@ -383,7 +675,31 @@
     },
     "alplakesLakeKey": "champfer",
     "alplakesSimstratKey": "champfer",
-    "elevation": 1815
+    "elevation": 1815,
+    "facts": {
+      "wikidataId": "Q695596",
+      "areaKm2": 0.51,
+      "inflows": [
+        {
+          "de": "Inn",
+          "en": "Inn",
+          "fr": "Inn",
+          "it": "Inn"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Inn",
+          "en": "Inn",
+          "fr": "Inn",
+          "it": "Inn"
+        }
+      ],
+      "wikipedia": {
+        "de": "Lej da Champfèr",
+        "fr": "Lac de Champfèr"
+      }
+    }
   },
   {
     "slug": "davosersee",
@@ -397,7 +713,17 @@
       "longitude": 9.8527
     },
     "alplakesLakeKey": "davoser",
-    "elevation": 1558
+    "elevation": 1558,
+    "facts": {
+      "wikidataId": "Q690359",
+      "maxDepth": 54,
+      "areaKm2": 0.59,
+      "wikipedia": {
+        "de": "Davosersee",
+        "en": "Lake Davos",
+        "fr": "Lac de Davos"
+      }
+    }
   },
   {
     "slug": "engstlensee",
@@ -411,7 +737,23 @@
       "longitude": 8.3557
     },
     "alplakesLakeKey": "engstlen",
-    "elevation": 1850
+    "elevation": 1850,
+    "facts": {
+      "wikidataId": "Q366275",
+      "areaKm2": 0.44,
+      "outflows": [
+        {
+          "de": "Gentalwasser",
+          "en": "Gentalwasser",
+          "fr": "Gentalwasser",
+          "it": "Gentalwasser"
+        }
+      ],
+      "wikipedia": {
+        "de": "Engstlensee",
+        "en": "Engstlensee"
+      }
+    }
   },
   {
     "slug": "espi",
@@ -482,7 +824,52 @@
         "latitude": 46.2186,
         "longitude": 6.1524
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q6403",
+      "maxDepth": 309,
+      "areaKm2": 581.3,
+      "inflows": [
+        {
+          "de": "Rhone",
+          "en": "Rhône",
+          "fr": "Rhône",
+          "it": "Rodano"
+        },
+        {
+          "de": "Dranse",
+          "en": "Dranse",
+          "fr": "Dranse",
+          "it": "Dranse"
+        },
+        {
+          "de": "Venoge",
+          "en": "Venoge",
+          "fr": "Venoge",
+          "it": "Venoge"
+        },
+        {
+          "de": "Aubonne",
+          "en": "Aubonne",
+          "fr": "Aubonne",
+          "it": "Aubonne"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Rhone",
+          "en": "Rhône",
+          "fr": "Rhône",
+          "it": "Rodano"
+        }
+      ],
+      "wikipedia": {
+        "de": "Genfersee",
+        "en": "Lake Geneva",
+        "fr": "Léman",
+        "it": "Lago Lemano"
+      }
+    }
   },
   {
     "slug": "greifensee",
@@ -502,7 +889,40 @@
     "alplakesLakeKey": "greifensee",
     "alplakesModel3d": "delft3d-flow",
     "alplakesSimstratKey": "greifensee",
-    "elevation": 435
+    "elevation": 435,
+    "facts": {
+      "wikidataId": "Q14497",
+      "maxDepth": 34,
+      "areaKm2": 8.4,
+      "inflows": [
+        {
+          "de": "Aabach",
+          "en": "Aabach",
+          "fr": "Aabach",
+          "it": "Aabach"
+        },
+        {
+          "de": "Mönchaltorfer Aa",
+          "en": "Mönchaltorfer Aa",
+          "fr": "Aa de Mönchaltorf",
+          "it": "Mönchaltorfer Aa"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Glatt",
+          "en": "Glatt",
+          "fr": "Glatt",
+          "it": "Glatt"
+        }
+      ],
+      "wikipedia": {
+        "de": "Greifensee (Gewässer)",
+        "en": "Greifensee (lake)",
+        "fr": "Lac de Greifen",
+        "it": "Lago di Greifen"
+      }
+    }
   },
   {
     "slug": "greyerzersee",
@@ -528,7 +948,47 @@
         "mouthLatitude": 46.612,
         "mouthLongitude": 7.088
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q682189",
+      "maxDepth": 75,
+      "areaKm2": 9.6,
+      "inflows": [
+        {
+          "de": "Saane",
+          "en": "Sarine",
+          "fr": "Sarine",
+          "it": "Sarina"
+        },
+        {
+          "de": "Jaunbach",
+          "en": "Jogne",
+          "fr": "Jogne",
+          "it": "Jaunbach"
+        },
+        {
+          "de": "Sionge",
+          "en": "Sionge",
+          "fr": "Sionge",
+          "it": "Sionge"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Saane",
+          "en": "Sarine",
+          "fr": "Sarine",
+          "it": "Sarina"
+        }
+      ],
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Greyerzersee",
+        "en": "Lake of Gruyère",
+        "fr": "Lac de la Gruyère",
+        "it": "Lago della Gruyère"
+      }
+    }
   },
   {
     "slug": "hagneckkanal",
@@ -540,6 +1000,13 @@
     "centroid": {
       "latitude": 47.0604,
       "longitude": 7.1751
+    },
+    "facts": {
+      "wikidataId": "Q1568716",
+      "wikipedia": {
+        "de": "Hagneckkanal",
+        "fr": "Canal de Hagneck"
+      }
     }
   },
   {
@@ -572,7 +1039,34 @@
         "latitude": 47.2958,
         "longitude": 8.2203
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14465",
+      "maxDepth": 48,
+      "areaKm2": 10.2,
+      "inflows": [
+        {
+          "de": "Aabach",
+          "en": "Aabach",
+          "fr": "Aabach",
+          "it": "Aabach"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Aabach",
+          "en": "Aabach",
+          "fr": "Aabach",
+          "it": "Aabach"
+        }
+      ],
+      "wikipedia": {
+        "de": "Hallwilersee",
+        "en": "Lake Hallwil",
+        "fr": "Lac de Hallwil",
+        "it": "Lago di Hallwil"
+      }
+    }
   },
   {
     "slug": "heidsee",
@@ -585,7 +1079,16 @@
       "latitude": 46.7388,
       "longitude": 9.5511
     },
-    "elevation": 1484
+    "elevation": 1484,
+    "facts": {
+      "wikidataId": "Q383633",
+      "areaKm2": 0.41,
+      "wikipedia": {
+        "de": "Heidsee",
+        "en": "Heidsee",
+        "it": "Heidsee"
+      }
+    }
   },
   {
     "slug": "kloentalersee",
@@ -600,7 +1103,35 @@
     },
     "alplakesLakeKey": "klontalersee",
     "alplakesSimstratKey": "klontalersee",
-    "elevation": 841
+    "elevation": 841,
+    "facts": {
+      "wikidataId": "Q664441",
+      "maxDepth": 49,
+      "areaKm2": 3.3,
+      "inflows": [
+        {
+          "de": "Chlü",
+          "en": "Chlü",
+          "fr": "Chlü",
+          "it": "Chlü"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Löntsch",
+          "en": "Löntsch",
+          "fr": "Löntsch",
+          "it": "Löntsch"
+        }
+      ],
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Klöntalersee",
+        "en": "Klöntalersee",
+        "fr": "Lac du Klöntal",
+        "it": "Lago di Klöntal"
+      }
+    }
   },
   {
     "slug": "l-areuse",
@@ -621,7 +1152,15 @@
         "latitude": 46.949,
         "longitude": 6.839
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q111680",
+      "wikipedia": {
+        "de": "Areuse",
+        "en": "Areuse",
+        "fr": "Areuse"
+      }
+    }
   },
   {
     "slug": "lac-brenet",
@@ -636,7 +1175,26 @@
     },
     "alplakesLakeKey": "brenet",
     "alplakesSimstratKey": "brenet",
-    "elevation": 1002
+    "elevation": 1002,
+    "facts": {
+      "wikidataId": "Q14482",
+      "maxDepth": 18,
+      "areaKm2": 0.96,
+      "inflows": [
+        {
+          "de": "Orbe",
+          "en": "Orbe",
+          "fr": "Orbe",
+          "it": "Orbe"
+        }
+      ],
+      "wikipedia": {
+        "de": "Lac Brenet",
+        "en": "Lac Brenet",
+        "fr": "Lac Brenet",
+        "it": "Lago Brenet"
+      }
+    }
   },
   {
     "slug": "lac-de-geronde",
@@ -649,7 +1207,17 @@
       "latitude": 46.2888,
       "longitude": 7.5426
     },
-    "elevation": 521
+    "elevation": 521,
+    "facts": {
+      "wikidataId": "Q2728344",
+      "areaKm2": 0.06,
+      "wikipedia": {
+        "de": "Lac de Géronde",
+        "en": "Lac de Géronde",
+        "fr": "Lac de Géronde",
+        "it": "Lago di Géronde"
+      }
+    }
   },
   {
     "slug": "lac-de-l-hongrin",
@@ -663,7 +1231,35 @@
       "longitude": 7.0504
     },
     "alplakesLakeKey": "hongrin",
-    "elevation": 1260
+    "elevation": 1260,
+    "facts": {
+      "wikidataId": "Q680900",
+      "maxDepth": 105,
+      "areaKm2": 1.6,
+      "inflows": [
+        {
+          "de": "Hongrin",
+          "en": "Hongrin",
+          "fr": "Hongrin",
+          "it": "Hongrin"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Hongrin",
+          "en": "Hongrin",
+          "fr": "Hongrin",
+          "it": "Hongrin"
+        }
+      ],
+      "reservoir": true,
+      "dammedYear": 1971,
+      "wikipedia": {
+        "de": "Lac de l’Hongrin",
+        "en": "Lac de l'Hongrin",
+        "fr": "Lac de l'Hongrin"
+      }
+    }
   },
   {
     "slug": "lac-de-moiry",
@@ -677,7 +1273,26 @@
       "longitude": 7.5709
     },
     "alplakesLakeKey": "moiry",
-    "elevation": 2248
+    "elevation": 2248,
+    "facts": {
+      "wikidataId": "Q870046",
+      "maxDepth": 148,
+      "areaKm2": 1.32,
+      "outflows": [
+        {
+          "de": "Gougra",
+          "en": "Gougra",
+          "fr": "Gougra",
+          "it": "Gougra"
+        }
+      ],
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Lac de Moiry",
+        "en": "Lac de Moiry",
+        "it": "Lago di Moiry"
+      }
+    }
   },
   {
     "slug": "lac-de-montsalvens",
@@ -691,7 +1306,34 @@
       "longitude": 7.1468
     },
     "alplakesLakeKey": "montsalvens",
-    "elevation": 806
+    "elevation": 806,
+    "facts": {
+      "wikidataId": "Q667249",
+      "maxDepth": 50,
+      "areaKm2": 0.74,
+      "inflows": [
+        {
+          "de": "Jaunbach",
+          "en": "Jogne",
+          "fr": "Jogne",
+          "it": "Jaunbach"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Jaunbach",
+          "en": "Jogne",
+          "fr": "Jogne",
+          "it": "Jaunbach"
+        }
+      ],
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Lac de Montsalvens",
+        "en": "Lac de Montsalvens",
+        "fr": "Lac de Montsalvens"
+      }
+    }
   },
   {
     "slug": "lac-de-taney",
@@ -705,7 +1347,16 @@
       "longitude": 6.84
     },
     "alplakesLakeKey": "taney",
-    "elevation": 1405
+    "elevation": 1405,
+    "facts": {
+      "wikidataId": "Q3215563",
+      "areaKm2": 0.15,
+      "wikipedia": {
+        "de": "Lac de Tanay",
+        "en": "Lac de Taney",
+        "fr": "Lac de Taney"
+      }
+    }
   },
   {
     "slug": "lac-lioson",
@@ -720,7 +1371,25 @@
     },
     "alplakesLakeKey": "lioson",
     "alplakesSimstratKey": "lioson",
-    "elevation": 1847
+    "elevation": 1847,
+    "facts": {
+      "wikidataId": "Q970497",
+      "maxDepth": 28,
+      "areaKm2": 0.07,
+      "outflows": [
+        {
+          "de": "Hongrin",
+          "en": "Hongrin",
+          "fr": "Hongrin",
+          "it": "Hongrin"
+        }
+      ],
+      "wikipedia": {
+        "de": "Lac Lioson",
+        "en": "Lac Lioson",
+        "fr": "Lac Lioson"
+      }
+    }
   },
   {
     "slug": "laghetto-moesola",
@@ -733,7 +1402,22 @@
       "latitude": 46.4932,
       "longitude": 9.1706
     },
-    "elevation": 2063
+    "elevation": 2063,
+    "facts": {
+      "wikidataId": "Q1800366",
+      "areaKm2": 0.06,
+      "outflows": [
+        {
+          "de": "Moesa",
+          "en": "Moesa",
+          "fr": "Moesa",
+          "it": "Moesa"
+        }
+      ],
+      "wikipedia": {
+        "de": "Laghetto Moesola"
+      }
+    }
   },
   {
     "slug": "lago-del-sambuco",
@@ -747,7 +1431,33 @@
       "longitude": 8.6471
     },
     "alplakesLakeKey": "sambuco",
-    "elevation": 1458
+    "elevation": 1458,
+    "facts": {
+      "wikidataId": "Q673053",
+      "areaKm2": 1.1,
+      "inflows": [
+        {
+          "de": "Maggia",
+          "en": "Maggia",
+          "fr": "Maggia",
+          "it": "Maggia"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Maggia",
+          "en": "Maggia",
+          "fr": "Maggia",
+          "it": "Maggia"
+        }
+      ],
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Lago del Sambuco",
+        "en": "Lago del Sambuco",
+        "it": "Lago del Sambuco"
+      }
+    }
   },
   {
     "slug": "lago-di-cadagno",
@@ -762,7 +1472,17 @@
     },
     "alplakesLakeKey": "cadagno",
     "alplakesSimstratKey": "cadagno",
-    "elevation": 1921
+    "elevation": 1921,
+    "facts": {
+      "wikidataId": "Q666439",
+      "maxDepth": 20,
+      "areaKm2": 0.26,
+      "wikipedia": {
+        "de": "Lago di Cadagno",
+        "en": "Lake Cadagno",
+        "it": "Lago di Cadagno"
+      }
+    }
   },
   {
     "slug": "lago-di-tome",
@@ -777,7 +1497,11 @@
     },
     "alplakesLakeKey": "tome",
     "alplakesSimstratKey": "tome",
-    "elevation": 1693
+    "elevation": 1693,
+    "facts": {
+      "wikidataId": "Q141691202",
+      "areaKm2": 0.06
+    }
   },
   {
     "slug": "lago-di-vogorno",
@@ -791,7 +1515,40 @@
       "longitude": 8.8527
     },
     "alplakesLakeKey": "vogorno",
-    "elevation": 758
+    "elevation": 758,
+    "facts": {
+      "wikidataId": "Q668659",
+      "maxDepth": 204,
+      "areaKm2": 1.45,
+      "inflows": [
+        {
+          "de": "Verzasca",
+          "en": "Verzasca",
+          "fr": "Verzasca",
+          "it": "Verzasca"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Verzasca",
+          "en": "Verzasca",
+          "fr": "Verzasca",
+          "it": "Verzasca"
+        }
+      ],
+      "reservoir": true,
+      "dam": {
+        "de": "Talsperre Contra",
+        "en": "Contra Dam",
+        "fr": "barrage de Contra",
+        "it": "diga di Contra"
+      },
+      "wikipedia": {
+        "de": "Lago di Vogorno",
+        "en": "Lago di Vogorno",
+        "it": "Lago di Vogorno"
+      }
+    }
   },
   {
     "slug": "lago-maggiore",
@@ -847,7 +1604,52 @@
     ],
     "removedHydroStations": [
       "2068"
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14379",
+      "maxDepth": 372,
+      "areaKm2": 212.5,
+      "inflows": [
+        {
+          "de": "Tessin",
+          "en": "Ticino",
+          "fr": "Tessin",
+          "it": "Ticino"
+        },
+        {
+          "de": "Maggia",
+          "en": "Maggia",
+          "fr": "Maggia",
+          "it": "Maggia"
+        },
+        {
+          "de": "Toce",
+          "en": "Toce",
+          "fr": "Toce",
+          "it": "Toce"
+        },
+        {
+          "de": "Tresa",
+          "en": "Tresa",
+          "fr": "Tresa",
+          "it": "Tresa"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Tessin",
+          "en": "Ticino",
+          "fr": "Tessin",
+          "it": "Ticino"
+        }
+      ],
+      "wikipedia": {
+        "de": "Lago Maggiore",
+        "en": "Lake Maggiore",
+        "fr": "Lac Majeur",
+        "it": "Lago Maggiore"
+      }
+    }
   },
   {
     "slug": "lago-scuro",
@@ -872,6 +1674,13 @@
     "centroid": {
       "latitude": 47.3963,
       "longitude": 7.0272
+    },
+    "facts": {
+      "wikidataId": "Q1139802",
+      "wikipedia": {
+        "de": "Creux-Genat",
+        "fr": "Creugenat"
+      }
     }
   },
   {
@@ -885,7 +1694,14 @@
       "latitude": 46.4702,
       "longitude": 9.728
     },
-    "elevation": 2270
+    "elevation": 2270,
+    "facts": {
+      "wikidataId": "Q40700226",
+      "areaKm2": 0.03,
+      "wikipedia": {
+        "de": "Lej da las Culuonnas"
+      }
+    }
   },
   {
     "slug": "limmat",
@@ -906,7 +1722,16 @@
         "latitude": 47.4757,
         "longitude": 8.3094
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14338",
+      "wikipedia": {
+        "de": "Limmat",
+        "en": "Limmat",
+        "fr": "Limmat",
+        "it": "Limmat"
+      }
+    }
   },
   {
     "slug": "luganersee",
@@ -960,7 +1785,40 @@
         "latitude": 45.9663,
         "longitude": 8.9489
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14418",
+      "maxDepth": 288,
+      "areaKm2": 48.7,
+      "inflows": [
+        {
+          "de": "Vedeggio",
+          "en": "Vedeggio",
+          "fr": "Vedeggio",
+          "it": "Vedeggio"
+        },
+        {
+          "de": "Cassarate",
+          "en": "Cassarate",
+          "fr": "Cassarate",
+          "it": "Cassarate"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Tresa",
+          "en": "Tresa",
+          "fr": "Tresa",
+          "it": "Tresa"
+        }
+      ],
+      "wikipedia": {
+        "de": "Luganersee",
+        "en": "Lake Lugano",
+        "fr": "Lac de Lugano",
+        "it": "Lago di Lugano"
+      }
+    }
   },
   {
     "slug": "lungerersee",
@@ -975,7 +1833,35 @@
     },
     "alplakesLakeKey": "lungern",
     "alplakesSimstratKey": "lungern",
-    "elevation": 701
+    "elevation": 701,
+    "facts": {
+      "wikidataId": "Q14527",
+      "maxDepth": 68,
+      "areaKm2": 2.01,
+      "inflows": [
+        {
+          "de": "Sarner Aa",
+          "en": "Sarner Aa",
+          "fr": "Aa de Sarnen",
+          "it": "Aa di Sarnen"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Sarner Aa",
+          "en": "Sarner Aa",
+          "fr": "Aa de Sarnen",
+          "it": "Aa di Sarnen"
+        }
+      ],
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Lungerersee",
+        "en": "Lake Lungern",
+        "fr": "Lac de Lungern",
+        "it": "Lago di Lungern"
+      }
+    }
   },
   {
     "slug": "maggia",
@@ -1003,7 +1889,16 @@
         "latitude": 46.3383,
         "longitude": 8.6081
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q516140",
+      "wikipedia": {
+        "de": "Maggia (Fluss)",
+        "en": "Maggia (river)",
+        "fr": "Maggia (rivière)",
+        "it": "Maggia (fiume)"
+      }
+    }
   },
   {
     "slug": "marmorerasee",
@@ -1017,7 +1912,35 @@
       "longitude": 9.6362
     },
     "alplakesLakeKey": "marmorera",
-    "elevation": 1676
+    "elevation": 1676,
+    "facts": {
+      "wikidataId": "Q669889",
+      "maxDepth": 65,
+      "areaKm2": 1.41,
+      "inflows": [
+        {
+          "de": "Julia",
+          "en": "Julia",
+          "fr": "Julia",
+          "it": "Giulia"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Julia",
+          "en": "Julia",
+          "fr": "Julia",
+          "it": "Giulia"
+        }
+      ],
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Lai da Marmorera",
+        "en": "Lai da Marmorera",
+        "fr": "Lac de Marmorera",
+        "it": "Diga di Marmorera"
+      }
+    }
   },
   {
     "slug": "melchsee",
@@ -1031,7 +1954,26 @@
       "longitude": 8.2726
     },
     "alplakesLakeKey": "melch",
-    "elevation": 1892
+    "elevation": 1892,
+    "facts": {
+      "wikidataId": "Q675997",
+      "maxDepth": 18,
+      "areaKm2": 0.54,
+      "outflows": [
+        {
+          "de": "Grosse Melchaa",
+          "en": "Grosse Melchaa",
+          "fr": "Grosse Melchaa",
+          "it": "Grosse Melchaa"
+        }
+      ],
+      "wikipedia": {
+        "de": "Melchsee",
+        "en": "Melchsee",
+        "fr": "Melchsee",
+        "it": "Lago di Melch"
+      }
+    }
   },
   {
     "slug": "muslen-stausee",
@@ -1098,7 +2040,70 @@
         "latitude": 46.9965,
         "longitude": 6.951
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14375",
+      "maxDepth": 152,
+      "areaKm2": 217.9,
+      "inflows": [
+        {
+          "de": "Areuse",
+          "en": "Areuse",
+          "fr": "Areuse",
+          "it": "Areuse"
+        },
+        {
+          "de": "Zihl",
+          "en": "Thielle",
+          "fr": "Thièle",
+          "it": "Zihl"
+        },
+        {
+          "de": "Broye",
+          "en": "Broye",
+          "fr": "Broye",
+          "it": "Broye"
+        },
+        {
+          "de": "Mentue",
+          "en": "Menthue",
+          "fr": "Menthue",
+          "it": "Mentue"
+        },
+        {
+          "de": "Seyon",
+          "en": "Seyon",
+          "fr": "Seyon",
+          "it": "Seyon"
+        },
+        {
+          "de": "Arnon",
+          "en": "Arnon",
+          "fr": "Arnon",
+          "it": "Arnon"
+        },
+        {
+          "de": "Buron",
+          "en": "Buron",
+          "fr": "Buron",
+          "it": "Buron"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Zihlkanal",
+          "en": "Zihlkanal",
+          "fr": "canal de la Thielle",
+          "it": "Zihlkanal"
+        }
+      ],
+      "wikipedia": {
+        "de": "Neuenburgersee",
+        "en": "Lake Neuchâtel",
+        "fr": "Lac de Neuchâtel",
+        "it": "Lago di Neuchâtel"
+      }
+    }
   },
   {
     "slug": "oeschinensee",
@@ -1113,7 +2118,18 @@
     },
     "alplakesLakeKey": "oeschinensee",
     "alplakesSimstratKey": "oeschinensee",
-    "elevation": 1575
+    "elevation": 1575,
+    "facts": {
+      "wikidataId": "Q14533",
+      "maxDepth": 56,
+      "areaKm2": 1.1,
+      "wikipedia": {
+        "de": "Oeschinensee",
+        "en": "Oeschinen Lake",
+        "fr": "Lac d'Oeschinen",
+        "it": "Lago di Oeschinen"
+      }
+    }
   },
   {
     "slug": "orbe-inferieure",
@@ -1153,7 +2169,26 @@
     },
     "alplakesLakeKey": "pfaffikon",
     "alplakesSimstratKey": "pfaffikon",
-    "elevation": 537
+    "elevation": 537,
+    "facts": {
+      "wikidataId": "Q14514",
+      "maxDepth": 36,
+      "areaKm2": 3.3,
+      "outflows": [
+        {
+          "de": "Aabach",
+          "en": "Aabach",
+          "fr": "Aabach",
+          "it": "Aabach"
+        }
+      ],
+      "wikipedia": {
+        "de": "Pfäffikersee",
+        "en": "Pfäffikersee",
+        "fr": "Lac de Pfäffikon",
+        "it": "Lago di Pfäffikon"
+      }
+    }
   },
   {
     "slug": "pumpspeicherkraftwerk-mapragg",
@@ -1192,7 +2227,18 @@
       "longitude": 8.6912
     },
     "alplakesLakeKey": "ritom",
-    "elevation": 1848
+    "elevation": 1848,
+    "facts": {
+      "wikidataId": "Q680999",
+      "maxDepth": 69,
+      "areaKm2": 1.49,
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Lago Ritóm",
+        "en": "Lago Ritom",
+        "it": "Lago Ritom"
+      }
+    }
   },
   {
     "slug": "sanetschsee",
@@ -1206,7 +2252,32 @@
       "longitude": 7.2946
     },
     "alplakesLakeKey": "sanetsch",
-    "elevation": 2033
+    "elevation": 2033,
+    "facts": {
+      "wikidataId": "Q5823927",
+      "areaKm2": 0.29,
+      "inflows": [
+        {
+          "de": "Saane",
+          "en": "Sarine",
+          "fr": "Sarine",
+          "it": "Sarina"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Saane",
+          "en": "Sarine",
+          "fr": "Sarine",
+          "it": "Sarina"
+        }
+      ],
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Sanetschsee",
+        "en": "Lac de Sanetsch"
+      }
+    }
   },
   {
     "slug": "sarnersee",
@@ -1234,7 +2305,40 @@
         "latitude": 46.8877,
         "longitude": 8.2424
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14505",
+      "maxDepth": 51,
+      "areaKm2": 7.5,
+      "inflows": [
+        {
+          "de": "Sarner Aa",
+          "en": "Sarner Aa",
+          "fr": "Aa de Sarnen",
+          "it": "Aa di Sarnen"
+        },
+        {
+          "de": "Grosse Melchaa",
+          "en": "Grosse Melchaa",
+          "fr": "Grosse Melchaa",
+          "it": "Grosse Melchaa"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Sarner Aa",
+          "en": "Sarner Aa",
+          "fr": "Aa de Sarnen",
+          "it": "Aa di Sarnen"
+        }
+      ],
+      "wikipedia": {
+        "de": "Sarnersee",
+        "en": "Lake Sarnen",
+        "fr": "Lac de Sarnen",
+        "it": "Lago di Sarnen"
+      }
+    }
   },
   {
     "slug": "schiffenensee",
@@ -1259,7 +2363,34 @@
         "mouthLatitude": 46.818,
         "mouthLongitude": 7.17
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q670622",
+      "maxDepth": 38,
+      "areaKm2": 4.25,
+      "inflows": [
+        {
+          "de": "Saane",
+          "en": "Sarine",
+          "fr": "Sarine",
+          "it": "Sarina"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Saane",
+          "en": "Sarine",
+          "fr": "Sarine",
+          "it": "Sarina"
+        }
+      ],
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Schiffenensee",
+        "en": "Schiffenensee",
+        "fr": "Lac de Schiffenen"
+      }
+    }
   },
   {
     "slug": "schwarzsee",
@@ -1273,7 +2404,25 @@
       "longitude": 7.2818
     },
     "alplakesLakeKey": "schwarz",
-    "elevation": 1045
+    "elevation": 1045,
+    "facts": {
+      "wikidataId": "Q675238",
+      "maxDepth": 10,
+      "areaKm2": 0.47,
+      "outflows": [
+        {
+          "de": "Sense",
+          "en": "Sense",
+          "fr": "Singine",
+          "it": "Sense"
+        }
+      ],
+      "wikipedia": {
+        "de": "Schwarzsee (See im Kanton Freiburg)",
+        "en": "Schwarzsee",
+        "fr": "Lac Noir (Fribourg)"
+      }
+    }
   },
   {
     "slug": "seealpsee",
@@ -1287,7 +2436,25 @@
       "longitude": 9.4012
     },
     "alplakesLakeKey": "seealp",
-    "elevation": 1142
+    "elevation": 1142,
+    "facts": {
+      "wikidataId": "Q870267",
+      "maxDepth": 15,
+      "areaKm2": 0.14,
+      "outflows": [
+        {
+          "de": "Schwendibach",
+          "en": "Schwendibach",
+          "fr": "Schwendibach",
+          "it": "Schwendibach"
+        }
+      ],
+      "wikipedia": {
+        "de": "Seealpsee (Appenzeller Alpen)",
+        "en": "Seealpsee",
+        "it": "Seealpsee"
+      }
+    }
   },
   {
     "slug": "sihlsee",
@@ -1306,7 +2473,35 @@
     },
     "alplakesLakeKey": "sihlsee",
     "alplakesSimstratKey": "sihlsee",
-    "elevation": 889
+    "elevation": 889,
+    "facts": {
+      "wikidataId": "Q688846",
+      "maxDepth": 23,
+      "areaKm2": 11.3,
+      "inflows": [
+        {
+          "de": "Sihl",
+          "en": "Sihl",
+          "fr": "Sihl",
+          "it": "Sihl"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Sihl",
+          "en": "Sihl",
+          "fr": "Sihl",
+          "it": "Sihl"
+        }
+      ],
+      "reservoir": true,
+      "dammedYear": 1937,
+      "wikipedia": {
+        "de": "Sihlsee",
+        "en": "Sihlsee",
+        "fr": "Lac de Sihl"
+      }
+    }
   },
   {
     "slug": "silsersee",
@@ -1330,7 +2525,34 @@
         "latitude": 46.4344,
         "longitude": 9.7532
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14512",
+      "maxDepth": 71,
+      "areaKm2": 4.1,
+      "inflows": [
+        {
+          "de": "Inn",
+          "en": "Inn",
+          "fr": "Inn",
+          "it": "Inn"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Inn",
+          "en": "Inn",
+          "fr": "Inn",
+          "it": "Inn"
+        }
+      ],
+      "wikipedia": {
+        "de": "Silsersee",
+        "en": "Lake Sils",
+        "fr": "Lac de Sils",
+        "it": "Lago di Sils"
+      }
+    }
   },
   {
     "slug": "silvaplanersee",
@@ -1358,7 +2580,40 @@
         "latitude": 46.4601,
         "longitude": 9.8024
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14515",
+      "maxDepth": 77,
+      "areaKm2": 3.1,
+      "inflows": [
+        {
+          "de": "Inn",
+          "en": "Inn",
+          "fr": "Inn",
+          "it": "Inn"
+        },
+        {
+          "de": "Fedacla",
+          "en": "Fedacla",
+          "fr": "Fedacla",
+          "it": "Fedacla"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Inn",
+          "en": "Inn",
+          "fr": "Inn",
+          "it": "Inn"
+        }
+      ],
+      "wikipedia": {
+        "de": "Silvaplanersee",
+        "en": "Lake Silvaplana",
+        "fr": "Lac de Silvaplana",
+        "it": "Lago di Silvaplana"
+      }
+    }
   },
   {
     "slug": "stausee-garichti",
@@ -1386,7 +2641,16 @@
       "longitude": 9.3742
     },
     "alplakesLakeKey": "gigerwald",
-    "elevation": 1333
+    "elevation": 1333,
+    "facts": {
+      "wikidataId": "Q668465",
+      "areaKm2": 0.68,
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Gigerwaldsee",
+        "en": "Gigerwaldsee"
+      }
+    }
   },
   {
     "slug": "steinenbach",
@@ -1398,6 +2662,12 @@
     "centroid": {
       "latitude": 47.2243,
       "longitude": 8.9841
+    },
+    "facts": {
+      "wikidataId": "Q23559246",
+      "wikipedia": {
+        "de": "Steinenbach (Limmat)"
+      }
     }
   },
   {
@@ -1425,7 +2695,32 @@
       "longitude": 9.3666
     },
     "alplakesLakeKey": "sufner",
-    "elevation": 1398
+    "elevation": 1398,
+    "facts": {
+      "wikidataId": "Q671184",
+      "areaKm2": 0.81,
+      "inflows": [
+        {
+          "de": "Hinterrhein",
+          "en": "Hinterrhein",
+          "fr": "Rhin postérieur",
+          "it": "Reno Posteriore"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Hinterrhein",
+          "en": "Hinterrhein",
+          "fr": "Rhin postérieur",
+          "it": "Reno Posteriore"
+        }
+      ],
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Sufnersee",
+        "en": "Sufnersee"
+      }
+    }
   },
   {
     "slug": "talalpsee",
@@ -1438,7 +2733,15 @@
       "latitude": 47.0955,
       "longitude": 9.1335
     },
-    "elevation": 1084
+    "elevation": 1084,
+    "facts": {
+      "wikidataId": "Q5824237",
+      "areaKm2": 0.04,
+      "wikipedia": {
+        "de": "Talalpsee",
+        "en": "Talalpsee"
+      }
+    }
   },
   {
     "slug": "tannensee",
@@ -1452,7 +2755,16 @@
       "longitude": 8.3069
     },
     "alplakesLakeKey": "tannen",
-    "elevation": 1977
+    "elevation": 1977,
+    "facts": {
+      "wikidataId": "Q492704",
+      "areaKm2": 0.35,
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Tannensee (Obwalden)",
+        "en": "Tannensee"
+      }
+    }
   },
   {
     "slug": "thunersee",
@@ -1501,7 +2813,40 @@
     ],
     "removedHydroStations": [
       "2469"
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14426",
+      "maxDepth": 217,
+      "areaKm2": 43.8,
+      "inflows": [
+        {
+          "de": "Aare",
+          "en": "Aare",
+          "fr": "Aar",
+          "it": "Aar"
+        },
+        {
+          "de": "Kander",
+          "en": "Kander",
+          "fr": "Kander",
+          "it": "Kander"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Aare",
+          "en": "Aare",
+          "fr": "Aar",
+          "it": "Aar"
+        }
+      ],
+      "wikipedia": {
+        "de": "Thunersee",
+        "en": "Lake Thun",
+        "fr": "Lac de Thoune",
+        "it": "Lago di Thun"
+      }
+    }
   },
   {
     "slug": "toess",
@@ -1522,7 +2867,16 @@
         "latitude": 47.5188,
         "longitude": 8.653
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q688107",
+      "wikipedia": {
+        "de": "Töss (Fluss)",
+        "en": "Töss (river)",
+        "fr": "Töss",
+        "it": "Töss (fiume)"
+      }
+    }
   },
   {
     "slug": "trueebsee",
@@ -1535,7 +2889,15 @@
       "latitude": 46.7937,
       "longitude": 8.3902
     },
-    "elevation": 1764
+    "elevation": 1764,
+    "facts": {
+      "wikidataId": "Q670173",
+      "areaKm2": 0.3,
+      "wikipedia": {
+        "de": "Trüebsee",
+        "en": "Trübsee"
+      }
+    }
   },
   {
     "slug": "tuerlersee",
@@ -1550,7 +2912,31 @@
     },
     "alplakesLakeKey": "turlersee",
     "alplakesSimstratKey": "turlersee",
-    "elevation": 644
+    "elevation": 644,
+    "facts": {
+      "wikidataId": "Q676682",
+      "areaKm2": 0.49,
+      "inflows": [
+        {
+          "de": "Reppisch",
+          "en": "Reppisch",
+          "fr": "Reppisch",
+          "it": "Reppisch"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Reppisch",
+          "en": "Reppisch",
+          "fr": "Reppisch",
+          "it": "Reppisch"
+        }
+      ],
+      "wikipedia": {
+        "de": "Türlersee",
+        "en": "Türlersee"
+      }
+    }
   },
   {
     "slug": "verzasca",
@@ -1571,7 +2957,16 @@
         "latitude": 46.249,
         "longitude": 8.8446
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q601671",
+      "wikipedia": {
+        "de": "Verzasca (Fluss)",
+        "en": "Verzasca (river)",
+        "fr": "Verzasca",
+        "it": "Verzasca (fiume)"
+      }
+    }
   },
   {
     "slug": "vierwaldstaettersee",
@@ -1625,7 +3020,52 @@
         "latitude": 47.0549,
         "longitude": 8.3198
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14381",
+      "maxDepth": 214,
+      "areaKm2": 113.6,
+      "inflows": [
+        {
+          "de": "Reuss",
+          "en": "Reuss",
+          "fr": "Reuss",
+          "it": "Reuss"
+        },
+        {
+          "de": "Muota",
+          "en": "Muota",
+          "fr": "Muota",
+          "it": "Muota"
+        },
+        {
+          "de": "Engelberger Aa",
+          "en": "Engelberger Aa",
+          "fr": "Aa d'Engelberg",
+          "it": "Aa di Engelberg"
+        },
+        {
+          "de": "Sarner Aa",
+          "en": "Sarner Aa",
+          "fr": "Aa de Sarnen",
+          "it": "Aa di Sarnen"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Reuss",
+          "en": "Reuss",
+          "fr": "Reuss",
+          "it": "Reuss"
+        }
+      ],
+      "wikipedia": {
+        "de": "Vierwaldstättersee",
+        "en": "Lake Lucerne",
+        "fr": "Lac des Quatre-Cantons",
+        "it": "Lago dei Quattro Cantoni"
+      }
+    }
   },
   {
     "slug": "waegitalersee",
@@ -1638,7 +3078,17 @@
       "latitude": 47.0869,
       "longitude": 8.9152
     },
-    "elevation": 914
+    "elevation": 914,
+    "facts": {
+      "wikidataId": "Q675610",
+      "areaKm2": 4.1,
+      "reservoir": true,
+      "wikipedia": {
+        "de": "Wägitalersee",
+        "en": "Wägitalersee",
+        "fr": "Wägitalersee"
+      }
+    }
   },
   {
     "slug": "walensee",
@@ -1684,7 +3134,40 @@
         "latitude": 47.1134,
         "longitude": 9.21
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14444",
+      "maxDepth": 151,
+      "areaKm2": 24.0,
+      "inflows": [
+        {
+          "de": "Linth",
+          "en": "Linth",
+          "fr": "Linth",
+          "it": "Linth"
+        },
+        {
+          "de": "Seez",
+          "en": "Seez",
+          "fr": "Seez",
+          "it": "Seez"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Linth",
+          "en": "Linth",
+          "fr": "Linth",
+          "it": "Linth"
+        }
+      ],
+      "wikipedia": {
+        "de": "Walensee",
+        "en": "Walensee",
+        "fr": "Lac de Walenstadt",
+        "it": "Lago di Walenstadt"
+      }
+    }
   },
   {
     "slug": "bodensee-obersee",
@@ -1739,7 +3222,51 @@
         "latitude": 47.5644,
         "longitude": 9.381
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q319041",
+      "maxDepth": 253,
+      "areaKm2": 473.0,
+      "inflows": [
+        {
+          "de": "Alpenrhein",
+          "en": "Alpine Rhine",
+          "fr": "Rhin alpin",
+          "it": "Alpenrhein"
+        },
+        {
+          "de": "Bregenzerach",
+          "en": "Bregenzerach",
+          "fr": "Bregenzer Ach",
+          "it": "Bregenzer Ach"
+        },
+        {
+          "de": "Argen",
+          "en": "Argen",
+          "fr": "Argen",
+          "it": "Argen"
+        },
+        {
+          "de": "Schussen",
+          "en": "Schussen",
+          "fr": "Schussen",
+          "it": "Schussen"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Seerhein",
+          "en": "Seerhein",
+          "fr": "Seerhein",
+          "it": "Seerhein"
+        }
+      ],
+      "wikipedia": {
+        "de": "Obersee (Bodensee)",
+        "en": "Obersee (Lake Constance)",
+        "fr": "Obersee"
+      }
+    }
   },
   {
     "slug": "bodensee-untersee",
@@ -1767,7 +3294,39 @@
         "latitude": 47.6754,
         "longitude": 9.0177
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q565637",
+      "maxDepth": 40,
+      "areaKm2": 63.0,
+      "inflows": [
+        {
+          "de": "Seerhein",
+          "en": "Seerhein",
+          "fr": "Seerhein",
+          "it": "Seerhein"
+        },
+        {
+          "de": "Radolfzeller Aach",
+          "en": "Radolfzeller Aach",
+          "fr": "Radolfzeller Aach",
+          "it": "Radolfzeller Aach"
+        }
+      ],
+      "outflows": [
+        {
+          "de": "Hochrhein",
+          "en": "High Rhine",
+          "fr": "Haut-Rhin",
+          "it": "Alto Reno"
+        }
+      ],
+      "wikipedia": {
+        "de": "Untersee (Bodensee)",
+        "en": "Untersee (Lake Constance)",
+        "fr": "Untersee"
+      }
+    }
   },
   {
     "slug": "thur",
@@ -1802,6 +3361,15 @@
         "latitude": 47.5966,
         "longitude": 8.6818
       }
-    ]
+    ],
+    "facts": {
+      "wikidataId": "Q14339",
+      "wikipedia": {
+        "de": "Thur (Rhein)",
+        "en": "Thur (Rhine)",
+        "fr": "Thur (Suisse)",
+        "it": "Thur (Svizzera)"
+      }
+    }
   }
 ]

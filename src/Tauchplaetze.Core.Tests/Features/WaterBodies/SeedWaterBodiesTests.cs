@@ -69,6 +69,35 @@ public class SeedWaterBodiesTests(SqlServer sql) : SqlTest(sql)
         Assert.Empty(unknown);
     }
 
+    [Fact]
+    public void Die_Fakten_im_Seed_sind_plausibel()
+    {
+        // Arrange
+        using var seed = JsonDocument.Parse(SeedJson());
+
+        // Act
+        var implausible = seed.RootElement.EnumerateArray()
+            .Where(w => w.TryGetProperty("facts", out _))
+            .Where(w => !Plausible(w))
+            .Select(w => w.GetProperty("slug").GetString())
+            .ToList();
+
+        // Assert
+        Assert.Empty(implausible);
+    }
+
+    /// <remarks>Grenzen der Schweiz: Genfersee 581 km², Lago Maggiore 372 m tief. Ein Bergsee ab 1000 m ist kleiner als 10 km².</remarks>
+    private static bool Plausible(JsonElement waterBody)
+    {
+        var facts = waterBody.GetProperty("facts");
+        var area = facts.TryGetProperty("areaKm2", out var a) ? a.GetDecimal() : (decimal?)null;
+        var depth = facts.TryGetProperty("maxDepth", out var d) ? d.GetInt32() : (int?)null;
+        var elevation = waterBody.TryGetProperty("elevation", out var e) ? e.GetInt32() : (int?)null;
+        return area is null or (> 0 and <= 600)
+            && depth is null or (> 0 and <= 400)
+            && !(elevation >= 1000 && area >= 10);
+    }
+
     private static IEnumerable<string> Problems(JsonElement waterBody, HashSet<string> models3d, HashSet<string> simstrat, JsonElement remoteSensing)
     {
         var slug = waterBody.GetProperty("slug").GetString();

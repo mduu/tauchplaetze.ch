@@ -18,7 +18,7 @@ namespace Tauchplaetze.Core.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -1773,6 +1773,9 @@ namespace Tauchplaetze.Core.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("Bottom")
+                        .HasColumnType("int");
+
                     b.Property<Point>("Centroid")
                         .IsRequired()
                         .HasColumnType("geography");
@@ -1780,8 +1783,27 @@ namespace Tauchplaetze.Core.Data.Migrations
                     b.Property<int?>("Elevation")
                         .HasColumnType("int");
 
+                    b.Property<string>("Facts")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
+
+                    b.Property<string>("KnownForDe")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("KnownForEn")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("KnownForFr")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("KnownForIt")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
 
                     b.Property<string>("NameDe")
                         .IsRequired()

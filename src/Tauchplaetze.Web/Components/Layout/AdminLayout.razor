@@ -39,6 +39,7 @@
             <AuthorizeView Roles="@($"{Roles.Moderator},{Roles.Admin}")">
                 <MudNavLink Href="/admin" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.Dashboard">@L["Nav_Dashboard"]</MudNavLink>
                 <MudNavLink Href="/admin/plaetze" Icon="@Icons.Material.Outlined.Place">@L["Nav_Sites"]</MudNavLink>
+                <MudNavLink Href="/admin/gewaesser" Icon="@Icons.Material.Outlined.Water">@L["Nav_Waters"]</MudNavLink>
                 <MudNavLink Href="/admin/vorschlaege" Icon="@Icons.Material.Outlined.FactCheck">@L["Nav_Pending"]</MudNavLink>
                 <MudNavLink Href="/admin/meldungen" Icon="@Icons.Material.Outlined.Visibility">@L["Nav_Reports"]</MudNavLink>
                 <MudNavLink Href="/admin/susv" Icon="@Icons.Material.Outlined.Flag">
