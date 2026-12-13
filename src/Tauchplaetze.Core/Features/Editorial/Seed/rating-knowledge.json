@@ -1,0 +1,18 @@
+[
+  { "slug": "die-jura-wrack-bottighofen", "difficulty": 4, "wrecks": 5, "note": "Raddampfer, 1864 nach einer Kollision gesunken, liegt rund 40 m tief. Hauptgrund für den Tauchgang." },
+  { "slug": "lac-leman-hirondelle-la-tour-de-peilz", "difficulty": 4, "note": "Dampferwrack von 1862 in grosser Tiefe, deutlich unter 40 m." },
+  { "slug": "teufelstisch-konstanz", "difficulty": 5, "wall": 5, "note": "Felsnadel, die bis knapp unter die Oberfläche reicht und senkrecht sehr tief abfällt. Bekannt für schwere Unfälle; ein Tauchverbot ist zu prüfen." },
+  { "slug": "grotte-de-vallorbe-vallorbe", "difficulty": 5, "cave": true, "note": "Höhlentauchen in den Grotten der Orbe. Nur mit Ausbildung im Höhlentauchen." },
+  { "slug": "creugenat-haute-ajoie", "difficulty": 5, "cave": true, "note": "Karstquelle mit überfluteten Gängen. Höhlentauchen, nur mit Ausbildung." },
+  { "slug": "diepoldsau-sportplatz-diepoldsau", "difficulty": 2, "current": 1, "note": "Alter Rhein: Altarm ohne Strömung, klares Grundwasser, beliebt für die Ausbildung." },
+  { "slug": "diepoldsau-strandbad-diepoldsau", "difficulty": 2, "current": 1, "note": "Alter Rhein: Altarm ohne Strömung, klares Grundwasser, beliebt für die Ausbildung." },
+  { "slug": "matz-diepoldsau", "difficulty": 2, "current": 1, "note": "Alter Rhein: Altarm ohne Strömung, klares Grundwasser, beliebt für die Ausbildung." },
+  { "slug": "schmitter-zoll-diepoldsau", "difficulty": 2, "current": 1, "note": "Alter Rhein: Altarm ohne Strömung, klares Grundwasser, beliebt für die Ausbildung." },
+  { "slug": "wird-rottenschwil", "difficulty": 2, "current": 1, "unsure": true, "note": "Stille Reuss: Altarm der Reuss mit kaum Strömung. Weniger sicher als die übrigen Einträge." },
+  { "slug": "lopper-acheregg-hergiswil-nw", "current": 3, "note": "Engstelle bei der Achereggbrücke zwischen Vierwaldstätter- und Alpnachersee: oft Strömung, je nach Abfluss." },
+  { "slug": "lopper-kaenzeli-hergiswil-nw", "difficulty": 3, "wall": 4, "note": "Felswand am Lopper, wie beim schon bewerteten Platz «Lopper 1» (Schwierigkeit 3, Wand 4)." },
+  { "slug": "lopper-rote-route-1-hergiswil-nw", "difficulty": 3, "wall": 4, "note": "Felswand am Lopper, wie beim schon bewerteten Platz «Lopper 1» (Schwierigkeit 3, Wand 4)." },
+  { "slug": "schillerstein-seelisberg", "difficulty": 4, "note": "Der Fels fällt sehr steil in grosse Tiefe ab." },
+  { "slug": "lago-di-lugano-parete-di-caslano-caslano", "wall": 4, "note": "Wand («parete») am Ufer bei Caslano." },
+  { "slug": "lago-di-lugano-parete-di-riva-riva-san-vitale", "wall": 4, "note": "Wand («parete») am Ufer bei Riva San Vitale." }
+]

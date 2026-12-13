@@ -649,4 +649,24 @@
   <data name="Waters_Result_NotAllowed" xml:space="preserve"><value>Solo la moderazione può modificarlo.</value></data>
   <data name="Waters_Result_NotFound" xml:space="preserve"><value>Queste acque non esistono più.</value></data>
   <data name="Waters_Result_TooLong" xml:space="preserve"><value>Un testo è troppo lungo (al massimo 600 caratteri).</value></data>
+  <data name="Nav_Ratings" xml:space="preserve"><value>Valutazione iniziale</value></data>
+  <data name="Ratings_Title" xml:space="preserve"><value>Valutazione iniziale</value></data>
+  <data name="Ratings_Hint" xml:space="preserve"><value>Proposte per le valutazioni vuote, stimate dal fondale (swissBATHY3D) e dalle acque. Vengono riprese solo le voci selezionate, come versione approvata per ogni sito. Le valutazioni esistenti restano.</value></data>
+  <data name="Ratings_Apply" xml:space="preserve"><value>Applica selezione ({0})</value></data>
+  <data name="Ratings_None" xml:space="preserve"><value>Nessuna proposta: tutti i siti sono valutati o mancano i dati.</value></data>
+  <data name="Ratings_Search" xml:space="preserve"><value>Sito o acque</value></data>
+  <data name="Ratings_Count" xml:space="preserve"><value>{0} siti con proposte</value></data>
+  <data name="Ratings_NotAllowed" xml:space="preserve"><value>Solo moderazione e admin possono applicare le valutazioni.</value></data>
+  <data name="Ratings_Reason_River" xml:space="preserve"><value>Fiume</value></data>
+  <data name="Ratings_Reason_Lake" xml:space="preserve"><value>Lago</value></data>
+  <data name="Ratings_Reason_DeepAtShore" xml:space="preserve"><value>30 m di profondità dopo {0} m</value></data>
+  <data name="Ratings_Reason_DeepNearShore" xml:space="preserve"><value>30 m di profondità dopo {0} m</value></data>
+  <data name="Ratings_Reason_SteepSlopes" xml:space="preserve"><value>{0} % di fondale ripido</value></data>
+  <data name="Ratings_Reason_SomeSteepSlopes" xml:space="preserve"><value>{0} % di fondale ripido</value></data>
+  <data name="Ratings_Reason_GentleSlope" xml:space="preserve"><value>fondale dolce ({0} % ripido)</value></data>
+  <data name="Ratings_Reason_Altitude" xml:space="preserve"><value>Lago oltre 1000 m</value></data>
+  <data name="Ratings_Reason_Keyword" xml:space="preserve"><value>Parola nel nome o nel testo</value></data>
+  <data name="Ratings_Reason_Knowledge" xml:space="preserve"><value>Conoscenza di Claude: {0}</value></data>
+  <data name="Ratings_Applied" xml:space="preserve"><value>{0} siti aggiornati, {1} saltati.</value></data>
+  <data name="Ratings_Failed" xml:space="preserve"><value>L’applicazione non è riuscita. Ricarica la pagina: mostrerà ciò che è già salvato.</value></data>
 </root>

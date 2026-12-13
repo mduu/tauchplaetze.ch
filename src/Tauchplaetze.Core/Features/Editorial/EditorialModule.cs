@@ -12,5 +12,6 @@ internal class EditorialModule : ICoreModule
         services.AddScoped<RevisionWriter>();
         services.AddScoped<EditorialNotifications>();
         services.AddScoped<RevisionNames>();
+        services.AddSingleton<TerrainShapeCache>();
     }
 }
