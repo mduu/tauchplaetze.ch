@@ -182,12 +182,23 @@
   <data name="Finder_Search_Placeholder" xml:space="preserve"><value>e.g. Riff Williams, Herrliberg, Lake Thun</value></data>
   <data name="Finder_Submit" xml:space="preserve"><value>Search</value></data>
   <data name="Finder_Near" xml:space="preserve"><value>Near me</value></data>
-  <data name="Finder_Near_Active" xml:space="preserve"><value>Near you</value></data>
+  <data name="Finder_Near_Active" xml:space="preserve"><value>Nearby</value></data>
+  <data name="Finder_Near_Place" xml:space="preserve"><value>Near {0}</value></data>
   <data name="Finder_Remove" xml:space="preserve"><value>Remove {0}</value></data>
   <data name="Finder_Traits" xml:space="preserve"><value>Features</value></data>
-  <data name="Trait_Wall" xml:space="preserve"><value>Wall</value></data>
+  <data name="Filter_Apply" xml:space="preserve"><value>Filter</value></data>
+  <data name="WaterBody_Filter_Reset" xml:space="preserve"><value>Show all sites</value></data>
+  <data name="Filter_Toggle" xml:space="preserve"><value>Filters</value></data>
+  <data name="Filter_Toggle_Count" xml:space="preserve"><value>Filters ({0})</value></data>
+  <data name="Filter_Labeled" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Filter_AtLeast" xml:space="preserve"><value>{0} at least “{1}”</value></data>
+  <data name="Filter_Current_Weak" xml:space="preserve"><value>none or weak</value></data>
+  <data name="Filter_Current_Moderate" xml:space="preserve"><value>moderate</value></data>
+  <data name="Filter_Current_Strong" xml:space="preserve"><value>strong</value></data>
+  <data name="Filter_Depth" xml:space="preserve"><value>Depth</value></data>
+  <data name="Filter_Depth_UpTo" xml:space="preserve"><value>up to {0} m</value></data>
+  <data name="Filter_Depth_Deeper" xml:space="preserve"><value>deeper than {0} m</value></data>
   <data name="Trait_Wreck" xml:space="preserve"><value>Wreck</value></data>
-  <data name="Trait_Beginner" xml:space="preserve"><value>Beginners</value></data>
   <data name="Trait_Training" xml:space="preserve"><value>Training</value></data>
   <data name="Trait_River" xml:space="preserve"><value>River</value></data>
   <data name="Trait_Cave" xml:space="preserve"><value>Cave</value></data>

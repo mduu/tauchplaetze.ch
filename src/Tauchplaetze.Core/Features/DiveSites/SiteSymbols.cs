@@ -76,7 +76,7 @@ internal static class SiteSymbolRules
         Add(items, SiteSymbol.Inclusive, facts.SusvProjects.Contains(SusvTopic.InclusiveSite));
         Add(items, SiteSymbol.Training, facts.Features.HasFlag(DiveSiteFeatures.Training));
         Add(items, SiteSymbol.Wall, facts.Wall >= 3);
-        Add(items, SiteSymbol.Wreck, facts.Wrecks >= 3);
+        Add(items, SiteSymbol.Wreck, facts.Wrecks >= 2);
         Add(items, SiteSymbol.River, facts.WaterBodyType == WaterBodyType.River || facts.Features.HasFlag(DiveSiteFeatures.River));
         var mountainLake = MountainLakes.Elevation(facts.WaterBodyType, facts.Elevation);
         Add(items, SiteSymbol.MountainLake, mountainLake is not null);
@@ -89,7 +89,7 @@ internal static class SiteSymbolRules
             items);
     }
 
-    private static DifficultyBand? Band(byte? difficulty) => difficulty switch
+    internal static DifficultyBand? Band(byte? difficulty) => difficulty switch
     {
         1 or 2 => DifficultyBand.Beginner,
         3 => DifficultyBand.Advanced,

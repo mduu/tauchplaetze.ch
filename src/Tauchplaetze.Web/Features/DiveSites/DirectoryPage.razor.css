@@ -58,8 +58,7 @@
     border-color: var(--color-primary);
 }
 
-.active-filters,
-.traits {
+.active-filters {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
@@ -79,57 +78,6 @@
     color: var(--color-bg);
     font-weight: 600;
     text-decoration: none;
-}
-
-.trait {
-    position: relative;
-}
-
-.trait input {
-    position: absolute;
-    opacity: 0;
-    inset: 0;
-    cursor: pointer;
-}
-
-.trait span {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 0 16px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-pill);
-    color: var(--color-text-muted);
-}
-
-.trait input:checked + span {
-    border-color: var(--color-primary);
-    background: var(--color-primary);
-    color: var(--color-bg);
-    font-weight: 600;
-}
-
-.trait input:focus-visible + span {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-}
-
-.sort-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    color: var(--color-text-muted);
-}
-
-.sort-row select {
-    min-height: 40px;
-    padding: 0 12px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-tile-sm);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font: inherit;
 }
 
 .browse {
@@ -173,23 +121,6 @@
 .empty {
     padding: 24px 0;
     color: var(--color-text-muted);
-}
-
-.pager {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 20px 0;
-    border-top: 1px solid var(--color-divider);
-    color: var(--color-text-muted);
-}
-
-.pager a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--color-primary);
 }
 
 @media (min-width: 960px) {

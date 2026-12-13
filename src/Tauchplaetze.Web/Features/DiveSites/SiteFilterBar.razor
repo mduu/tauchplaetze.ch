@@ -1,0 +1,69 @@
+@using Tauchplaetze.Core.Features.DiveSites
+@using Tauchplaetze.Core.Features.DiveSites.Queries
+@inject IStringLocalizer<DiveSiteStrings> L
+@* Filter der Platzlisten: Eigenschaften als Chips, Bewertungen und Tiefe als Auswahl. Schmal hinter dem Knopf «Filter». *@
+<div class="site-filter">
+    <input type="checkbox" id="site-filter-open" class="filter-open" checked="@(!Selection.IsEmpty)" />
+    <label for="site-filter-open" class="filter-open-label">@(Selection.IsEmpty ? L["Filter_Toggle"] : L["Filter_Toggle_Count", Selection.Count])</label>
+    <div class="filter-panel">
+        <fieldset class="traits">
+            <legend class="visually-hidden">@L["Finder_Traits"]</legend>
+            @foreach (var trait in SiteFilterSelection.Chips)
+            {
+                <label class="trait">
+                    <input type="checkbox" name="f" value="@SiteFilterSelection.TraitKey(trait)" checked="@Selection.Traits.Contains(trait)" />
+                    <span>@L[$"Trait_{trait}"]</span>
+                </label>
+            }
+        </fieldset>
+        @foreach (var choice in Choices)
+        {
+            <select name="@choice.Name" aria-label="@choice.Label" class="filter-select" data-active="@(choice.Selected is not null)">
+                <option value="">@choice.Label</option>
+                @foreach (var (value, text) in choice.Options)
+                {
+                    <option value="@value" selected="@(value == choice.Selected)">@text</option>
+                }
+            </select>
+        }
+        @if (ShowApply)
+        {
+            <noscript><button type="submit" class="filter-apply">@L["Filter_Apply"]</button></noscript>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public SiteFilterSelection Selection { get; set; } = default!;
+
+    /// <summary>Knopf ohne JavaScript, wenn das Formular sonst keinen hat.</summary>
+    [Parameter]
+    public bool ShowApply { get; set; }
+
+    private record Choice(string Name, string Label, string? Selected, IReadOnlyList<(string Value, string Text)> Options);
+
+    private IEnumerable<Choice> Choices
+    {
+        get
+        {
+            var ratings = Selection.Ratings;
+            yield return Labeled("schwierigkeit", L["Rating_Difficulty"], SiteFilterSelection.Key(SiteFilterSelection.Difficulties, ratings.Difficulty),
+                SiteFilterSelection.Difficulties.Select(d => (d.Key, (string)L[$"Symbol_Difficulty_{d.Value}"])));
+            yield return Labeled("stroemung", L["Rating_Current"], SiteFilterSelection.Key(SiteFilterSelection.Currents, ratings.Current),
+                SiteFilterSelection.Currents.Select(c => (c.Key, (string)L[$"Filter_Current_{c.Value}"])));
+            yield return Quality("leben", "MarineLife", ratings.MarineLife);
+            yield return Quality("wand", "Wall", ratings.Wall);
+            yield return Quality("umgebung", "Surroundings", ratings.Surroundings);
+            yield return Labeled("tiefe", L["Filter_Depth"], SiteFilterSelection.Key(SiteFilterSelection.Depths, ratings.Depth),
+                [("20", L["Filter_Depth_UpTo", 20]), ("40", L["Filter_Depth_UpTo", 40]), ("tief", L["Filter_Depth_Deeper", 40])]);
+        }
+    }
+
+    private Choice Labeled(string name, string label, string? selected, IEnumerable<(string Value, string Text)> options) =>
+        new(name, label, selected, [.. options.Select(o => (o.Value, (string)L["Filter_Labeled", label, o.Text]))]);
+
+    private Choice Quality(string name, string scale, byte? value) =>
+        new(name, L[$"Rating_{scale}"], value?.ToString(CultureInfo.InvariantCulture),
+            [.. SiteFilterSelection.Minimums.Select(m => (m.ToString(CultureInfo.InvariantCulture), (string)L["Filter_AtLeast", L[$"Rating_{scale}"], L[$"Rating_{scale}_{m}"]]))]);
+}

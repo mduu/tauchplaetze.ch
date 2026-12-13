@@ -156,6 +156,39 @@ public class FindDiveSitesTests(SqlServer sql) : SqlTest(sql)
 
     private Task<FoundDiveSites> Find(FindDiveSitesQuery query) => Query<FindDiveSitesQuery, FoundDiveSites>(query);
 
+    [SqlFact]
+    public async Task Die_Auswahl_nach_Bewertungen_und_Tiefe_laesst_nur_passende_Plaetze_und_nie_unbewertete_zu()
+    {
+        // Arrange
+        await Sql.Arrange(db =>
+        {
+            var lake = new WaterBody { Slug = "zuerichsee", NameDe = "Zürichsee", WaterBodyType = WaterBodyType.Lake, Centroid = GeoPoints.Create(47.26, 8.68), IsActive = true };
+            db.DiveSites.AddRange(
+                Rated(lake, "Passt", difficulty: 2, marineLife: 3, depth: 18),
+                Rated(lake, "Zu schwer", difficulty: 3, marineLife: 4, depth: 18),
+                Rated(lake, "Zu wenig Leben", difficulty: 1, marineLife: 2, depth: 18),
+                Rated(lake, "Zu tief", difficulty: 2, marineLife: 3, depth: 30),
+                Rated(lake, "Unbewertet", difficulty: null, marineLife: null, depth: null));
+            return Task.CompletedTask;
+        });
+
+        // Act
+        var found = await Find(new FindDiveSitesQuery("de", Ratings: new RatingFilter(DifficultyBand.Beginner, MarineLife: 3, Depth: DepthBand.UpTo20)));
+
+        // Assert
+        Assert.Equal(["Passt"], found.Sites.Select(s => s.Name));
+        Assert.Equal(["Passt"], found.MapSites.Select(s => s.Name));
+    }
+
+    private static DiveSite Rated(WaterBody lake, string name, byte? difficulty, byte? marineLife, int? depth)
+    {
+        var site = Site(lake, name, null, 47.3, 8.6, DiveSiteStatus.Published);
+        site.DifficultyRating = difficulty;
+        site.MarineLifeRating = marineLife;
+        site.MaxDepth = depth;
+        return site;
+    }
+
     private static Task Seed(TauchplaetzeDbContext db)
     {
         var lake = new WaterBody { Slug = "zuerichsee", NameDe = "Zürichsee", NameFr = "lac de Zurich", WaterBodyType = WaterBodyType.Lake, Centroid = GeoPoints.Create(47.26, 8.68), IsActive = true };

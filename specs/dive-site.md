@@ -79,7 +79,7 @@ Ab Wert 3 zeigt die Seite den Tag «Wand».
 | 4 | sehenswert | Ein bekanntes Wrack oder viele Gegenstände (z.B. Statuen). |
 | 5 | herausragend | Grosses Wrack oder aussergewöhnliche Objekte. Der Hauptgrund für den Tauchgang. |
 
-Ab Wert 3 zeigt die Seite den Tag «Wrack».
+Ab Wert 2 zeigt die Seite den Tag «Wrack» (Entscheid Marc, 13.12.2026: alles über «keine»).
 
 ### Strömung (`CurrentRating`)
 

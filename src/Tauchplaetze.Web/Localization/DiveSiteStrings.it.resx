@@ -182,12 +182,23 @@
   <data name="Finder_Search_Placeholder" xml:space="preserve"><value>p. es. Riff Williams, Herrliberg, lago di Thun</value></data>
   <data name="Finder_Submit" xml:space="preserve"><value>Cerca</value></data>
   <data name="Finder_Near" xml:space="preserve"><value>Vicino a me</value></data>
-  <data name="Finder_Near_Active" xml:space="preserve"><value>Vicino a te</value></data>
+  <data name="Finder_Near_Active" xml:space="preserve"><value>Nelle vicinanze</value></data>
+  <data name="Finder_Near_Place" xml:space="preserve"><value>Vicino a {0}</value></data>
   <data name="Finder_Remove" xml:space="preserve"><value>Rimuovi {0}</value></data>
   <data name="Finder_Traits" xml:space="preserve"><value>Caratteristiche</value></data>
-  <data name="Trait_Wall" xml:space="preserve"><value>Parete</value></data>
+  <data name="Filter_Apply" xml:space="preserve"><value>Filtra</value></data>
+  <data name="WaterBody_Filter_Reset" xml:space="preserve"><value>Mostra tutti i siti</value></data>
+  <data name="Filter_Toggle" xml:space="preserve"><value>Filtri</value></data>
+  <data name="Filter_Toggle_Count" xml:space="preserve"><value>Filtri ({0})</value></data>
+  <data name="Filter_Labeled" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Filter_AtLeast" xml:space="preserve"><value>{0} almeno «{1}»</value></data>
+  <data name="Filter_Current_Weak" xml:space="preserve"><value>nessuna o debole</value></data>
+  <data name="Filter_Current_Moderate" xml:space="preserve"><value>moderata</value></data>
+  <data name="Filter_Current_Strong" xml:space="preserve"><value>forte</value></data>
+  <data name="Filter_Depth" xml:space="preserve"><value>Profondità</value></data>
+  <data name="Filter_Depth_UpTo" xml:space="preserve"><value>fino a {0} m</value></data>
+  <data name="Filter_Depth_Deeper" xml:space="preserve"><value>oltre {0} m</value></data>
   <data name="Trait_Wreck" xml:space="preserve"><value>Relitto</value></data>
-  <data name="Trait_Beginner" xml:space="preserve"><value>Principianti</value></data>
   <data name="Trait_Training" xml:space="preserve"><value>Formazione</value></data>
   <data name="Trait_River" xml:space="preserve"><value>Fiume</value></data>
   <data name="Trait_Cave" xml:space="preserve"><value>Grotta</value></data>

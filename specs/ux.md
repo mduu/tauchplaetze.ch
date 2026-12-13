@@ -191,8 +191,10 @@ Die Seite «Tauchplätze» ist der **Finder**: «Welcher Platz passt zu mir, ode
 
 - **Kopf:** Titel, «{n} Plätze an {m} Gewässern», ein Satz zur Suche.
 - **Suche:** ein Feld für Name, weitere Namen, Gemeinde und Gewässer (alle Sprachen, ohne Gross-/Kleinschreibung, Umlaute und Akzente: «zurich» findet «Zürichsee»). Ein GET-Formular, die Seite bleibt Static SSR.
-- **In meiner Nähe:** Knopf nur mit JavaScript und Standort im Browser. Die Koordinate kommt auf zwei Dezimalen gerundet (rund 1 km) in die URL (`lat`, `lng`). Die Liste sortiert dann nach Distanz und zeigt sie. Ein Chip «In deiner Nähe ×» entfernt den Standort.
-- **Eigenschaften als Chips:** Steilwand (Bewertung ≥ 3), Wrack (Wracks ≥ 3), Einsteiger (Schwierigkeit ≤ 2), Ausbildung, Fluss, Höhle. Mehrere gelten zusammen. Mit JavaScript schickt ein Klick das Formular gleich ab.
+- **In meiner Nähe:** Knopf nur mit JavaScript und Standort im Browser. Die Koordinate kommt auf zwei Dezimalen gerundet (rund 1 km) in die URL (`lat`, `lng`). Die Liste sortiert dann nach Distanz und zeigt sie. Ein Chip «In der Nähe ×» entfernt den Standort. Er sagt nicht «deiner», weil ein geteilter Link den Standort eines anderen trägt. Mit `ort` nennt er den Ort: `?lat=47.38&lng=8.54&ort=Zürich` zeigt «In der Nähe von Zürich ×» (höchstens 60 Zeichen). So lassen sich Antworten wie «Einsteiger-Plätze um Zürich» als Link teilen.
+- **Eigenschaften als Chips:** Wrack (Wracks ≥ 2), Ausbildung, Fluss, Höhle, Inklusion. Mehrere gelten zusammen. Mit JavaScript schickt ein Klick das Formular gleich ab.
+- **Auswahl nach Bewertungen** (Entscheid Marc, 13.12.2026), je «alle» oder ein Wert: Schwierigkeit (Einsteiger, Fortgeschrittene, Erfahrene), Strömung (keine oder schwach, mässig, stark), UW-Leben, Steilwand und Umgebung (ab dem Kurztext von Stufe 2, 3 oder 4, z.B. «ab «typisch»»), maximale Tiefe (bis 20 m, bis 40 m, tiefer als 40 m). Ein Platz ohne den Wert fällt weg. Parameter: `schwierigkeit`, `stroemung`, `leben`, `wand`, `umgebung`, `tiefe`; leere Felder lässt JavaScript aus der URL weg. Alte Links mit `f=wall` gelten als Steilwand ab 3, `f=beginner` als Einsteiger.
+- **Schmal** (bis 640 px) liegen Chips und Auswahl hinter dem Knopf «Filter» (mit Zahl der aktiven Filter). Mit aktiven Filtern ist er offen.
 - **Sortierung:** Index heute (ohne Index am Ende), alphabetisch, mit Standort Distanz.
 - **Liste:** 30 Plätze pro Seite mit Name (dazu dezent die weiteren Namen), Gemeinde · Gewässer, Eigenschaften und Tiefe, Index heute, Distanz (mit Standort), Badge «Gesperrt» oder «Warnung». Seitenlinks behalten Suche und Filter.
 - **Karte:** alle Treffer, nahe Plätze als Gruppe mit Anzahl (Leaflet.markercluster). Desktop rechts neben der Liste und beim Scrollen sichtbar, schmal per Umschalter «Liste | Karte».
@@ -222,8 +224,8 @@ Use-Case: stöbern nach See («Was ist los an meinem See?»). Die Suche nach Eig
 - Kopf mit See-Name und aktueller Oberflächentemperatur.
 - Temperaturverlauf und Klarheitstrend.
 - «Jahr über Jahr» (unter der Karte): Median des Tauch-Index aller Plätze pro Tag, Januar bis Dezember, eine Linie pro Jahr (gemittelt über 7 Tage). Das aktuelle Jahr in `--color-primary`, frühere in `--color-border-strong`. Ohne zwei Werte fehlt der Abschnitt.
-- Alle Plätze des Sees mit Index, sortierbar.
-- Karte mit allen Plätzen.
+- Die Plätze des Gewässers wie im Verzeichnis (eine spezialisierte Platzliste, Entscheid Marc, 13.12.2026): dieselben Filter, Legende der Symbole, Sortierung nach Index heute oder Name, Kacheln mit Symbolen, 30 pro Seite mit Seitenlinks. Parameter wie im Verzeichnis (`?schwierigkeit=einsteiger&f=wreck&sort=name`). Liste und Karte zeigen nur die passenden Plätze. Ohne Treffer «Keine Plätze gefunden.» und ein Link zu allen Plätzen. Ohne JavaScript ein Knopf «Filtern». Canonical ohne Filter.
+- Karte mit den Plätzen der Liste.
 
 ### Moderation (`/admin`)
 

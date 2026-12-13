@@ -8,6 +8,7 @@
 @inject IQueryHandler<FindDiveSitesQuery, FoundDiveSites> Finder
 @inject IStringLocalizer<SharedStrings> Shared
 @inject IStringLocalizer<DiveSiteStrings> L
+@inject NavigationManager Navigation
 
 <PageTitle>@SeoText.PageTitle(L["Directory_Title"], Shared["Brand"])</PageTitle>
 <HeadContent>
@@ -34,7 +35,11 @@
                 {
                     <input type="hidden" name="lat" value="@Invariant(Lat!.Value)" />
                     <input type="hidden" name="lng" value="@Invariant(Lng!.Value)" />
-                    <a class="active-chip" href="@Url(dropLocation: true)" aria-label="@L["Finder_Remove", L["Finder_Near_Active"]]">@L["Finder_Near_Active"] <span aria-hidden="true">×</span></a>
+                    @if (Place is not null)
+                    {
+                        <input type="hidden" name="ort" value="@Place" />
+                    }
+                    <a class="active-chip" href="@Url(dropLocation: true)" aria-label="@L["Finder_Remove", NearLabel]">@NearLabel <span aria-hidden="true">×</span></a>
                 }
                 @if (KnownWaterBody)
                 {
@@ -44,31 +49,9 @@
             </div>
         }
 
-        <fieldset class="traits">
-            <legend class="visually-hidden">@L["Finder_Traits"]</legend>
-            @foreach (var trait in Enum.GetValues<SiteTrait>())
-            {
-                <label class="trait">
-                    <input type="checkbox" name="f" value="@TraitKey(trait)" checked="@Traits.Contains(trait)" />
-                    <span>@L[$"Trait_{trait}"]</span>
-                </label>
-            }
-        </fieldset>
-
-        <SiteSymbolLegend />
-
-        <div class="sort-row">
-            <label for="finder-sort">@L["Finder_Sort"]</label>
-            <select id="finder-sort" name="sort">
-                <option value="index" selected="@(found.Sort == SiteSort.Index)">@L["Sort_Index"]</option>
-                <option value="name" selected="@(found.Sort == SiteSort.Name)">@L["Sort_Name"]</option>
-                @if (HasLocation)
-                {
-                    <option value="distance" selected="@(found.Sort == SiteSort.Distance)">@L["Sort_Distance"]</option>
-                }
-            </select>
+        <FinderOptions Selection="selection" Sort="found.Sort" HasLocation="HasLocation">
             <a class="browse" href="/@Language/@PublicRoutes.WaterBodies[Language]">@L["Finder_Browse"] →</a>
-        </div>
+        </FinderOptions>
     </form>
 </section>
 
@@ -95,20 +78,7 @@
             else
             {
                 <FinderResults Sites="found.Sites" />
-                @if (found.PageCount > 1)
-                {
-                    <nav class="pager" aria-label="@L["Finder_Pages"]">
-                        @if (found.Page > 1)
-                        {
-                            <a href="@Url(page: found.Page - 1)" rel="prev">← @L["Finder_Previous"]</a>
-                        }
-                        <span>@L["Finder_Page", found.Page, found.PageCount]</span>
-                        @if (found.Page < found.PageCount)
-                        {
-                            <a href="@Url(page: found.Page + 1)" rel="next">@L["Finder_Next"] →</a>
-                        }
-                    </nav>
-                }
+                <FinderPager Found="found" Url="page => Url(page: page)" />
             }
         </div>
         <div class="finder-map">
@@ -118,24 +88,12 @@
 </section>
 
 @code {
-    private static readonly Dictionary<string, SiteTrait> TraitKeys = new()
-    {
-        ["wall"] = SiteTrait.Wall,
-        ["wreck"] = SiteTrait.Wreck,
-        ["beginner"] = SiteTrait.Beginner,
-        ["training"] = SiteTrait.Training,
-        ["river"] = SiteTrait.River,
-        ["cave"] = SiteTrait.Cave,
-        ["inclusive"] = SiteTrait.Inclusive,
-    };
+    private SiteFilterSelection selection = new(new HashSet<SiteTrait>(), new());
 
     private FoundDiveSites found = new([], 0, 1, 1, SiteSort.Index, [], 0, 0, null);
 
     [SupplyParameterFromQuery(Name = "q")]
     public string? Q { get; set; }
-
-    [SupplyParameterFromQuery(Name = "f")]
-    public string[]? F { get; set; }
 
     [SupplyParameterFromQuery(Name = "sort")]
     public string? SortKey { get; set; }
@@ -149,6 +107,10 @@
     [SupplyParameterFromQuery(Name = "lng")]
     public string? LngText { get; set; }
 
+    /// <summary>Name des Orts zum Standort für den Chip (`?ort=Zürich`), etwa in einem geteilten Link.</summary>
+    [SupplyParameterFromQuery(Name = "ort")]
+    public string? Ort { get; set; }
+
     /// <summary>Alter Filter nach Gewässer (`?gewaesser=slug`). Links von früher funktionieren weiter.</summary>
     [SupplyParameterFromQuery(Name = "gewaesser")]
     public string? Gewaesser { get; set; }
@@ -161,35 +123,29 @@
 
     private double? Lng => Coordinate(LngText, 180);
 
-    private int PageNumber => int.TryParse(PageText, NumberStyles.None, CultureInfo.InvariantCulture, out var page) && page > 0 ? page : 1;
+    private string? Place => Ort?.Trim() is { Length: > 0 and <= 60 } place ? place : null;
+
+    private string NearLabel => Place is null ? L["Finder_Near_Active"] : L["Finder_Near_Place", Place];
 
     private bool HasLocation => Lat is not null && Lng is not null;
 
     private bool KnownWaterBody => Gewaesser is not null && found.WaterBodyName is not null;
 
-    private HashSet<SiteTrait> Traits => [.. (F ?? []).Where(TraitKeys.ContainsKey).Select(k => TraitKeys[k])];
-
     protected override async Task OnInitializedAsync()
     {
-        var sort = SortKey switch
-        {
-            "index" => SiteSort.Index,
-            "name" => SiteSort.Name,
-            "distance" => SiteSort.Distance,
-            _ => (SiteSort?)null,
-        };
+        selection = SiteFilterSelection.From(Navigation.Uri);
+        var sort = FinderUrl.Sort(SortKey);
         found = await Finder.Handle(new FindDiveSitesQuery(
             Language,
             string.IsNullOrWhiteSpace(Q) ? null : Q.Trim(),
             HasLocation ? Lat : null,
             HasLocation ? Lng : null,
-            Traits: Traits,
+            Traits: selection.Traits,
+            Ratings: selection.Ratings,
             WaterBodySlug: string.IsNullOrWhiteSpace(Gewaesser) ? null : Gewaesser,
             Sort: sort,
-            Page: PageNumber));
+            Page: FinderUrl.Page(PageText)));
     }
-
-    private static string TraitKey(SiteTrait trait) => TraitKeys.First(k => k.Value == trait).Key;
 
     private string Url(int? page = null, bool dropLocation = false, bool dropWaterBody = false)
     {
@@ -199,7 +155,7 @@
             query.Add(new("q", Q.Trim()));
         }
 
-        query.AddRange(Traits.Select(t => new KeyValuePair<string, string>("f", TraitKey(t))));
+        query.AddRange(selection.Query());
         if (SortKey is { Length: > 0 } sort && !(dropLocation && sort == "distance"))
         {
             query.Add(new("sort", sort));
@@ -209,6 +165,10 @@
         {
             query.Add(new("lat", Invariant(Lat!.Value)));
             query.Add(new("lng", Invariant(Lng!.Value)));
+            if (Place is not null)
+            {
+                query.Add(new("ort", Place));
+            }
         }
 
         if (KnownWaterBody && !dropWaterBody)
@@ -221,7 +181,7 @@
             query.Add(new("page", page.Value.ToString(CultureInfo.InvariantCulture)));
         }
 
-        return query.Count == 0 ? BasePath : $"{BasePath}?{string.Join("&", query.Select(p => $"{p.Key}={Uri.EscapeDataString(p.Value)}"))}";
+        return FinderUrl.Of(BasePath, query);
     }
 
     private static string Invariant(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);

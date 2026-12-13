@@ -9,3 +9,14 @@
     letter-spacing: -0.02em;
     margin-bottom: 12px;
 }
+
+.water-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.water-filter-empty {
+    color: var(--color-text-muted);
+}

@@ -1,0 +1,116 @@
+.trait {
+    position: relative;
+}
+
+.trait input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+}
+
+.trait span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+}
+
+.trait input:checked + span {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-bg);
+    font-weight: 600;
+}
+
+.trait input:focus-visible + span {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.filter-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.traits {
+    display: contents;
+}
+
+.filter-select {
+    min-height: 40px;
+    padding: 0 32px 0 16px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23A9C2BE' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 14px center;
+    color: var(--color-text-muted);
+    font: inherit;
+    appearance: none;
+    field-sizing: content;
+    max-width: 100%;
+    cursor: pointer;
+}
+
+.filter-select[data-active="True"] {
+    border-color: var(--color-primary);
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.filter-select:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.filter-apply {
+    margin-top: 12px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+    color: var(--color-bg);
+    font: inherit;
+    font-weight: 600;
+}
+
+.filter-open {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.filter-open-label {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .filter-open-label {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 16px;
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--radius-pill);
+        color: var(--color-text);
+        cursor: pointer;
+    }
+
+    .filter-open:focus-visible + .filter-open-label {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+
+    .filter-open:not(:checked) ~ .filter-panel {
+        display: none;
+    }
+
+    .filter-panel {
+        margin-top: 8px;
+    }
+}

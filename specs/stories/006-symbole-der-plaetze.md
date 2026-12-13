@@ -24,7 +24,7 @@ Ein Symbol erscheint nur, wenn die Daten es belegen. Fehlt es, heisst das «unbe
 | 8 | Inklusion | Inklusions-Tauchplatz | bestätigter Eintrag `InclusiveSite` des SUSV |
 | 9 | Ausbildung | geeignet für Ausbildung | Eigenschaft `Training` |
 | 10 | Steilwand | Steilwand ab Bewertung 3 | `WallRating` |
-| 11 | Wrack | Wracks und Gegenstände ab Bewertung 3 | `WrecksRating` |
+| 11 | Wrack | Wracks und Gegenstände ab Bewertung 2 (Entscheid Marc, 13.12.2026) | `WrecksRating` |
 | 12 | Fluss | Platz an einem Fluss | Gewässertyp oder Eigenschaft `River` |
 | 13 | Bergsee | See ab 700 m ü. M. | `WaterBody.Elevation` (`MountainLakes.FromMetres`) |
 

@@ -93,13 +93,28 @@
   });
 })();
 
-// Verzeichnis: Filter und Sortierung schicken das Formular gleich ab. Ohne JavaScript bleibt der Knopf «Suchen».
+// Platzlisten: Filter und Sortierung schicken das Formular gleich ab. Ohne JavaScript bleibt der Knopf «Suchen» oder «Filtern».
+// Leere Felder fallen aus der URL, damit geteilte Links kurz bleiben.
 (function () {
   document.addEventListener('change', function (event) {
     const form = event.target.closest && event.target.closest('form[data-autosubmit]');
-    if (form && event.target.matches('input[type="checkbox"], select')) {
+    if (form && event.target.matches('input[type="checkbox"][name], select')) {
       form.requestSubmit();
     }
+  });
+  document.addEventListener('submit', function (event) {
+    if (event.target.matches('form[data-autosubmit]')) {
+      event.target.querySelectorAll('[name]').forEach(function (field) {
+        if ((field.tagName === 'SELECT' || field.type === 'search') && field.value === '') {
+          field.disabled = true;
+        }
+      });
+    }
+  });
+  window.addEventListener('pageshow', function () {
+    document.querySelectorAll('form[data-autosubmit] [name]:disabled').forEach(function (field) {
+      field.disabled = false;
+    });
   });
 })();
 
@@ -123,7 +138,7 @@
           const form = button.closest('form');
           const url = new URL(form.action, window.location.origin);
           new FormData(form).forEach(function (value, key) {
-            if (key !== 'lat' && key !== 'lng' && key !== 'sort' && value !== '') {
+            if (key !== 'lat' && key !== 'lng' && key !== 'ort' && key !== 'sort' && value !== '') {
               url.searchParams.append(key, value);
             }
           });

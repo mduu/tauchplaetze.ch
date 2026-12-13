@@ -58,12 +58,28 @@ public class DirectoryPageTests : IClassFixture<WebApp>
         using var browser = app.Browser();
 
         // Act
-        await browser.GetStringAsync("/de/tauchplaetze?q=zurich&f=wall&f=beginner&f=unbekannt&sort=name&page=2", TestContext.Current.CancellationToken);
+        await browser.GetStringAsync("/de/tauchplaetze?q=zurich&f=wreck&f=cave&f=unbekannt&stroemung=schwach&leben=3&umgebung=4&tiefe=tief&sort=name&page=2", TestContext.Current.CancellationToken);
 
         // Assert
         var query = app.Finder.LastQuery!;
         Assert.Equal(("zurich", SiteSort.Name, 2), (query.Text, query.Sort, query.Page));
-        Assert.Equal([SiteTrait.Wall, SiteTrait.Beginner], query.Traits!.Order());
+        Assert.Equal([SiteTrait.Wreck, SiteTrait.Cave], query.Traits!.Order());
+        Assert.Equal(new RatingFilter(Current: CurrentBand.Weak, MarineLife: 3, Surroundings: 4, Depth: DepthBand.Deeper), query.Ratings);
+    }
+
+    [Fact]
+    public async Task Alte_Links_mit_Steilwand_und_Einsteiger_als_Eigenschaft_gelten_als_Auswahl()
+    {
+        // Arrange
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync("/de/tauchplaetze?f=wall&f=beginner", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Empty(app.Finder.LastQuery!.Traits!);
+        Assert.Equal(new RatingFilter(DifficultyBand.Beginner, Wall: 3), app.Finder.LastQuery.Ratings);
+        Assert.Contains("value=\"einsteiger\" selected", html);
     }
 
     [Fact]
@@ -137,10 +153,10 @@ public class DirectoryPageTests : IClassFixture<WebApp>
         using var browser = app.Browser();
 
         // Act
-        var html = await browser.GetStringAsync("/de/tauchplaetze?q=see&f=wall", TestContext.Current.CancellationToken);
+        var html = await browser.GetStringAsync("/de/tauchplaetze?q=see&tiefe=20&f=wreck&schwierigkeit=einsteiger&wand=4", TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Contains("href=\"/de/tauchplaetze?q=see&amp;f=wall&amp;page=2\"", html);
+        Assert.Contains("href=\"/de/tauchplaetze?q=see&amp;f=wreck&amp;schwierigkeit=einsteiger&amp;wand=4&amp;tiefe=20&amp;page=2\"", html);
         Assert.Contains("Seite 1 von 2", VisibleText.Of(html));
     }
 
@@ -157,6 +173,57 @@ public class DirectoryPageTests : IClassFixture<WebApp>
         // Assert
         Assert.Contains("Riff Williams", VisibleText.Of(html));
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("?lat=47.38&lng=8.54", "In der Nähe ×")]
+    [InlineData("?lat=47.38&lng=8.54&ort=Z%C3%BCrich", "In der Nähe von Zürich ×")]
+    public async Task Der_Chip_zum_Standort_nennt_den_Ort_aus_dem_Link_und_nie_den_Standort_des_Lesers(string query, string chip)
+    {
+        // Arrange
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync($"/de/tauchplaetze{query}&f=wreck", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Contains(chip, VisibleText.Of(html));
+        Assert.DoesNotContain("In deiner Nähe", VisibleText.Of(html));
+        Assert.Contains("href=\"/de/tauchplaetze?f=wreck\"", html);
+    }
+
+    [Fact]
+    public async Task Die_Gewaesserseite_sucht_mit_Filtern_Sortierung_und_Seite_aus_der_URL_und_bietet_ohne_Treffer_alle_Plaetze_an()
+    {
+        // Arrange
+        app.Finder.Answer = query => new FoundDiveSites([], 0, 1, 1, SiteSort.Name, [], 318, 80, "Zürichsee");
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync("/de/gewaesser/zuerichsee?f=cave&f=unbekannt&schwierigkeit=einsteiger&leben=9&sort=name&page=2", TestContext.Current.CancellationToken);
+
+        // Assert
+        var query = app.Finder.LastQuery!;
+        Assert.Equal(("zuerichsee", SiteSort.Name, 2), (query.WaterBodySlug, query.Sort, query.Page));
+        Assert.Equal([SiteTrait.Cave], query.Traits!);
+        Assert.Equal(new RatingFilter(DifficultyBand.Beginner), query.Ratings);
+        Assert.Contains("value=\"cave\" checked", html);
+        Assert.Contains("Keine Plätze gefunden.", VisibleText.Of(html));
+        Assert.Contains("href=\"/de/gewaesser/zuerichsee\"", html);
+    }
+
+    [Fact]
+    public async Task Die_Seitenlinks_der_Gewaesserseite_behalten_Filter_und_Sortierung()
+    {
+        // Arrange
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync("/de/gewaesser/zuerichsee?tiefe=40&sort=name", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Contains("href=\"/de/gewaesser/zuerichsee?tiefe=40&amp;sort=name&amp;page=2\"", html);
+        Assert.Contains("Was bedeuten die Symbole?", VisibleText.Of(html));
     }
 
     [Fact]

@@ -24,6 +24,7 @@ public record FindDiveSitesQuery(
     double? Longitude = null,
     double? RadiusKm = null,
     IReadOnlyCollection<SiteTrait>? Traits = null,
+    RatingFilter? Ratings = null,
     string? WaterBodySlug = null,
     SiteSort? Sort = null,
     int Page = 1,
@@ -35,7 +36,7 @@ public enum SiteTrait
     /// <summary>Steilwand ab Bewertung 3.</summary>
     Wall,
 
-    /// <summary>Wracks und Gegenstände ab Bewertung 3.</summary>
+    /// <summary>Wracks und Gegenstände ab Bewertung 2.</summary>
     Wreck,
 
     /// <summary>Schwierigkeit höchstens 2.</summary>
@@ -127,6 +128,9 @@ internal class FindDiveSitesHandler(TauchplaetzeDbContext dbContext, PublicSusvD
                 d.WallRating,
                 d.WrecksRating,
                 d.DifficultyRating,
+                d.CurrentRating,
+                d.MarineLifeRating,
+                d.SurroundingsRating,
                 d.Features,
                 d.WaterBody!.Slug,
                 d.WaterBody.NameDe,
@@ -146,14 +150,16 @@ internal class FindDiveSitesHandler(TauchplaetzeDbContext dbContext, PublicSusvD
         var origin = hasLocation ? GeoPoints.Create(query.Latitude!.Value, query.Longitude!.Value) : null;
         var search = SearchText.Of(query.Text);
         var traits = query.Traits ?? [];
+        var ratings = query.Ratings ?? new RatingFilter();
         var waterSlug = rows.Any(r => r.WaterSlug == query.WaterBodySlug) ? query.WaterBodySlug : null;
 
         var matches = rows
-            .Select(r => (Row: r, Traits: TraitsOf(r), Distance: origin is null ? (double?)null : Distance.Km(origin, GeoPoints.Create(r.Latitude, r.Longitude))))
+            .Select(r => (Row: r, Traits: SiteTraits.Of(r.Symbols, r.Features), Distance: origin is null ? (double?)null : Distance.Km(origin, GeoPoints.Create(r.Latitude, r.Longitude))))
             .Where(m => waterSlug is null || m.Row.WaterSlug == waterSlug)
             .Where(m => search.Length == 0
                 || SearchText.Matches(search, [m.Row.Name, m.Row.Municipality, m.Row.NameDe, m.Row.NameEn, m.Row.NameFr, m.Row.NameIt, .. otherNames[m.Row.Slug]]))
             .Where(m => traits.All(m.Traits.Contains))
+            .Where(m => ratings.Matches(new RatedSite(m.Row.Difficulty, m.Row.Current, m.Row.MarineLife, m.Row.Wall, m.Row.Surroundings, m.Row.MaxDepth)))
             .Where(m => query.RadiusKm is null || m.Distance is null || m.Distance <= query.RadiusKm)
             .ToList();
 
@@ -204,29 +210,6 @@ internal class FindDiveSitesHandler(TauchplaetzeDbContext dbContext, PublicSusvD
             waterName);
     }
 
-    /// <remarks>Steilwand, Wrack, Ausbildung, Fluss und Inklusion kommen aus den Symbolen, damit Filter und Kachel dieselbe Regel haben.</remarks>
-    private static IReadOnlyList<SiteTrait> TraitsOf(Row row)
-    {
-        var items = row.Symbols.Items;
-        var traits = new List<SiteTrait>();
-        Add(traits, SiteTrait.Wall, items.Contains(SiteSymbol.Wall));
-        Add(traits, SiteTrait.Wreck, items.Contains(SiteSymbol.Wreck));
-        Add(traits, SiteTrait.Beginner, row.Symbols.Difficulty == DifficultyBand.Beginner);
-        Add(traits, SiteTrait.Training, items.Contains(SiteSymbol.Training));
-        Add(traits, SiteTrait.River, items.Contains(SiteSymbol.River));
-        Add(traits, SiteTrait.Cave, row.Features.HasFlag(DiveSiteFeatures.Cave));
-        Add(traits, SiteTrait.Inclusive, items.Contains(SiteSymbol.Inclusive));
-        return traits;
-    }
-
-    private static void Add(List<SiteTrait> traits, SiteTrait trait, bool applies)
-    {
-        if (applies)
-        {
-            traits.Add(trait);
-        }
-    }
-
     private static string WaterName(Row row, string culture) => WaterBodyNames.In(culture, row.NameDe, row.NameEn, row.NameFr, row.NameIt);
 
     private sealed record Row(
@@ -242,6 +225,9 @@ internal class FindDiveSitesHandler(TauchplaetzeDbContext dbContext, PublicSusvD
         byte? Wall,
         byte? Wrecks,
         byte? Difficulty,
+        byte? Current,
+        byte? MarineLife,
+        byte? Surroundings,
         DiveSiteFeatures Features,
         string WaterSlug,
         string NameDe,

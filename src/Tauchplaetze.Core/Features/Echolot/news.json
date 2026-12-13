@@ -1,5 +1,28 @@
 [
   {
+    "id": "mehr-filter",
+    "date": "2026-12-13",
+    "screenshot": { "path": "/de/gewaesser/zuerichsee?schwierigkeit=einsteiger", "selector": "#plaetze" },
+    "texts": {
+      "de": {
+        "title": "Mehr Filter für Tauchplätze",
+        "text": "Plätze lassen sich jetzt nach Schwierigkeit, Strömung, Unterwasserleben, Steilwand, Umgebung und Tiefe filtern, auch auf der Seite jedes Sees. Den Link mit den Filtern kannst du teilen."
+      },
+      "en": {
+        "title": "More filters for dive sites",
+        "text": "You can now filter sites by difficulty, current, underwater life, wall, surroundings and depth, also on the page of each lake. You can share the link with the filters."
+      },
+      "fr": {
+        "title": "Plus de filtres pour les sites de plongée",
+        "text": "Tu peux maintenant filtrer les sites par difficulté, courant, vie subaquatique, tombant, environnement et profondeur, aussi sur la page de chaque lac. Tu peux partager le lien avec les filtres."
+      },
+      "it": {
+        "title": "Più filtri per i siti di immersione",
+        "text": "Ora puoi filtrare i siti per difficoltà, corrente, vita subacquea, parete, ambiente e profondità, anche sulla pagina di ogni lago. Puoi condividere il link con i filtri."
+      }
+    }
+  },
+  {
     "id": "zuletzt-angesehen",
     "date": "2026-12-07",
     "texts": {

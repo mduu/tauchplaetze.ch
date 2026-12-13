@@ -182,12 +182,23 @@
   <data name="Finder_Search_Placeholder" xml:space="preserve"><value>p. ex. Riff Williams, Herrliberg, lac de Thoune</value></data>
   <data name="Finder_Submit" xml:space="preserve"><value>Chercher</value></data>
   <data name="Finder_Near" xml:space="preserve"><value>Près de moi</value></data>
-  <data name="Finder_Near_Active" xml:space="preserve"><value>Près de toi</value></data>
+  <data name="Finder_Near_Active" xml:space="preserve"><value>À proximité</value></data>
+  <data name="Finder_Near_Place" xml:space="preserve"><value>Près de {0}</value></data>
   <data name="Finder_Remove" xml:space="preserve"><value>Retirer {0}</value></data>
   <data name="Finder_Traits" xml:space="preserve"><value>Caractéristiques</value></data>
-  <data name="Trait_Wall" xml:space="preserve"><value>Tombant</value></data>
+  <data name="Filter_Apply" xml:space="preserve"><value>Filtrer</value></data>
+  <data name="WaterBody_Filter_Reset" xml:space="preserve"><value>Afficher tous les sites</value></data>
+  <data name="Filter_Toggle" xml:space="preserve"><value>Filtres</value></data>
+  <data name="Filter_Toggle_Count" xml:space="preserve"><value>Filtres ({0})</value></data>
+  <data name="Filter_Labeled" xml:space="preserve"><value>{0} : {1}</value></data>
+  <data name="Filter_AtLeast" xml:space="preserve"><value>{0} au moins « {1} »</value></data>
+  <data name="Filter_Current_Weak" xml:space="preserve"><value>nul ou faible</value></data>
+  <data name="Filter_Current_Moderate" xml:space="preserve"><value>modéré</value></data>
+  <data name="Filter_Current_Strong" xml:space="preserve"><value>fort</value></data>
+  <data name="Filter_Depth" xml:space="preserve"><value>Profondeur</value></data>
+  <data name="Filter_Depth_UpTo" xml:space="preserve"><value>jusqu’à {0} m</value></data>
+  <data name="Filter_Depth_Deeper" xml:space="preserve"><value>plus de {0} m</value></data>
   <data name="Trait_Wreck" xml:space="preserve"><value>Épave</value></data>
-  <data name="Trait_Beginner" xml:space="preserve"><value>Débutants</value></data>
   <data name="Trait_Training" xml:space="preserve"><value>Formation</value></data>
   <data name="Trait_River" xml:space="preserve"><value>Rivière</value></data>
   <data name="Trait_Cave" xml:space="preserve"><value>Grotte</value></data>

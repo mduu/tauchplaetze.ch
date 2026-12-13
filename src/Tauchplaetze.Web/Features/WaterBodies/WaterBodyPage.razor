@@ -14,6 +14,7 @@
 @inject IQueryHandler<GetWaterBodyQuery, WaterBodyDetails?> WaterBodyQuery
 @inject IQueryHandler<GetWaterBodyIndexHistoryQuery, WaterBodyIndexHistory> IndexHistory
 @inject IQueryHandler<GetDiveSitesQuery, IReadOnlyList<DiveSiteListItem>> DiveSites
+@inject IQueryHandler<FindDiveSitesQuery, FoundDiveSites> Finder
 @inject IStringLocalizer<SharedStrings> Shared
 @inject IStringLocalizer<DiveSiteStrings> L
 @inject NavigationManager Navigation
@@ -32,7 +33,7 @@
     </UnderwaterHero>
 
     <section class="page-section">
-        <SiteMap Sites="sites" Latitude="water.Latitude" Longitude="water.Longitude" Zoom="11" />
+        <SiteMap Sites="found.MapSites" Latitude="water.Latitude" Longitude="water.Longitude" Zoom="11" />
     </section>
 
     @if (history is not null)
@@ -40,7 +41,7 @@
         <WaterBodyYearsChart History="history" />
     }
 
-    <section class="page-section">
+    <section class="page-section" id="plaetze">
         <h2 class="practical-title">@L["WaterBody_Sites"]</h2>
         @if (sites.Count == 0)
         {
@@ -48,7 +49,21 @@
         }
         else
         {
-            <DiveSiteList Sites="sites" />
+            <form method="get" action="@Path" class="water-filter" data-autosubmit>
+                <FinderOptions Selection="selection" Sort="found.Sort" ShowApply="true" />
+            </form>
+            @if (found.Total == 0)
+            {
+                <div class="water-filter-empty">
+                    <p>@L["Finder_Empty"]</p>
+                    <p><a href="@Path">@L["WaterBody_Filter_Reset"]</a></p>
+                </div>
+            }
+            else
+            {
+                <FinderResults Sites="found.Sites" />
+                <FinderPager Found="found" Url="Url" />
+            }
         }
     </section>
 }
@@ -58,12 +73,29 @@
 
     private IReadOnlyList<DiveSiteListItem> sites = [];
 
+    private FoundDiveSites found = new([], 0, 1, 1, SiteSort.Index, [], 0, 0, null);
+
+    private SiteFilterSelection selection = new(new HashSet<SiteTrait>(), new());
+
     private WaterBodyIndexHistory? history;
 
     [Parameter]
     public string Slug { get; set; } = "";
 
+    [SupplyParameterFromQuery(Name = "sort")]
+    public string? SortKey { get; set; }
+
+    [SupplyParameterFromQuery(Name = "page")]
+    public string? PageText { get; set; }
+
     private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    private string Url(int page) => FinderUrl.Of(Path, [
+        .. selection.Query(),
+        .. SortKey is "index" or "name" ? [new KeyValuePair<string, string>("sort", SortKey)] : Array.Empty<KeyValuePair<string, string>>(),
+        .. page > 1 ? [new KeyValuePair<string, string>("page", page.ToString(CultureInfo.InvariantCulture))] : Array.Empty<KeyValuePair<string, string>>()]);
+
+    private string Path => $"/{Language}/{PublicRoutes.WaterBodies[Language]}/{water!.Slug}";
 
     protected override async Task OnInitializedAsync()
     {
@@ -75,6 +107,14 @@
         }
 
         sites = await DiveSites.Handle(new GetDiveSitesQuery(Language, Slug));
+        selection = SiteFilterSelection.From(Navigation.Uri);
+        found = await Finder.Handle(new FindDiveSitesQuery(
+            Language,
+            Traits: selection.Traits,
+            Ratings: selection.Ratings,
+            WaterBodySlug: Slug,
+            Sort: FinderUrl.Sort(SortKey) is SiteSort.Name ? SiteSort.Name : SiteSort.Index,
+            Page: FinderUrl.Page(PageText)));
         history = await IndexHistory.Handle(new GetWaterBodyIndexHistoryQuery(water.Id));
     }
 }

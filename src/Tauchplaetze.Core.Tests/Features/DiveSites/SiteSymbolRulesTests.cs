@@ -80,10 +80,11 @@ public class SiteSymbolRulesTests
     }
 
     [Theory]
-    [InlineData((byte)2, false)]
-    [InlineData((byte)3, true)]
-    [InlineData(null, false)]
-    public void Steilwand_und_Wrack_ab_Bewertung_3(byte? rating, bool expected)
+    [InlineData((byte)1, false, false)]
+    [InlineData((byte)2, false, true)]
+    [InlineData((byte)3, true, true)]
+    [InlineData(null, false, false)]
+    public void Steilwand_ab_Bewertung_3_und_Wrack_ab_Bewertung_2(byte? rating, bool wall, bool wreck)
     {
         // Arrange
         var facts = Facts() with { Wall = rating, Wrecks = rating };
@@ -92,8 +93,8 @@ public class SiteSymbolRulesTests
         var symbols = SiteSymbolRules.Of(facts);
 
         // Assert
-        Assert.Equal(expected, symbols.Items.Contains(SiteSymbol.Wall));
-        Assert.Equal(expected, symbols.Items.Contains(SiteSymbol.Wreck));
+        Assert.Equal(wall, symbols.Items.Contains(SiteSymbol.Wall));
+        Assert.Equal(wreck, symbols.Items.Contains(SiteSymbol.Wreck));
     }
 
     [Theory]

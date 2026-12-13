@@ -1,0 +1,38 @@
+@using Tauchplaetze.Core.Features.DiveSites.Queries
+@inject IStringLocalizer<DiveSiteStrings> L
+@* Filter, Legende der Symbole und Sortierung einer Platzliste, im Formular der Seite. *@
+<SiteFilterBar Selection="Selection" ShowApply="ShowApply" />
+
+<SiteSymbolLegend />
+
+<div class="sort-row">
+    <label for="finder-sort">@L["Finder_Sort"]</label>
+    <select id="finder-sort" name="sort">
+        <option value="index" selected="@(Sort == SiteSort.Index)">@L["Sort_Index"]</option>
+        <option value="name" selected="@(Sort == SiteSort.Name)">@L["Sort_Name"]</option>
+        @if (HasLocation)
+        {
+            <option value="distance" selected="@(Sort == SiteSort.Distance)">@L["Sort_Distance"]</option>
+        }
+    </select>
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public SiteFilterSelection Selection { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public SiteSort Sort { get; set; }
+
+    [Parameter]
+    public bool HasLocation { get; set; }
+
+    /// <summary>Knopf ohne JavaScript, wenn das Formular sonst keinen hat.</summary>
+    [Parameter]
+    public bool ShowApply { get; set; }
+
+    /// <summary>Am Ende der Zeile der Sortierung, etwa ein Link.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}
