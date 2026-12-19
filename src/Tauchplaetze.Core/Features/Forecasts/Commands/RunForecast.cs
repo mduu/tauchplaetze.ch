@@ -10,6 +10,7 @@ using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Forecasts.Calculation;
+using Tauchplaetze.Core.Features.Forecasts.Sources.Alplakes;
 using Tauchplaetze.Core.Features.WaterBodies;
 
 namespace Tauchplaetze.Core.Features.Forecasts.Commands;
@@ -91,6 +92,16 @@ internal class RunForecastHandler(
         }
     }
 
+    private async Task<PreviousRun?> PreviousRun(ForecastRun run, DateOnly today, CancellationToken ct)
+    {
+        var path = await dbContext.ForecastRuns.AsNoTracking()
+            .Where(r => r.Id != run.Id && (r.Status == ForecastRunStatus.Succeeded || r.Status == ForecastRunStatus.PartiallySucceeded))
+            .OrderByDescending(r => r.StartedAt)
+            .Select(r => r.RawDataPath)
+            .FirstOrDefaultAsync(ct);
+        return string.IsNullOrEmpty(path) ? null : new PreviousRun(path, path.StartsWith($"{today:yyyy-MM-dd}/", StringComparison.Ordinal));
+    }
+
     /// <summary>Die Zeile, auf die der Alert `alert-forecast-missing` prüft. Ohne Trace-Kontext, damit kein Sampling des Laufs sie verwirft.</summary>
     private void LogFinished(ForecastRun run)
     {
@@ -120,6 +131,11 @@ internal class RunForecastHandler(
         var now = time.GetUtcNow();
         var forecastSites = sites.Where(s => !s.ForecastDisabled).ToList();
         await sources.PrepareWeather(forecastSites, recorder, ct);
+        if (forecastSites.Any(s => s.WaterBody is { AlplakesModel3d: not null, AlplakesLakeKey: not null }))
+        {
+            await sources.PrepareModels(await PreviousRun(run, today, ct), recorder, ct);
+        }
+
         var done = 0;
 
         foreach (var site in forecastSites)

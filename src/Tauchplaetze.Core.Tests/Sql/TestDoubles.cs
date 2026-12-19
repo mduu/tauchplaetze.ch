@@ -32,6 +32,8 @@ internal sealed class InMemoryRawDataStore : IRawDataStore
         Files[path] = content;
         return Task.CompletedTask;
     }
+
+    public Task<string?> Load(string path, CancellationToken ct) => Task.FromResult(Files.GetValueOrDefault(path));
 }
 
 internal sealed class InMemoryRunLock : IRunLock
@@ -56,6 +58,7 @@ internal sealed class FakeSources : HttpMessageHandler
 {
     private static readonly (string UrlPart, string Source, string File)[] Routes =
     [
+        ("simulations/metadata", "alplakes", "metadata-3d-20261019.json"),
         ("simulations/depthtime/", "alplakes", "depthtime-delft3d-flow-zurich.json"),
         ("simulations/1d/depthtime/", "alplakes", "depthtime-1d-simstrat-upperzurich.json"),
         ("/Zsd_lee/", "alplakes", "rs-timeseries-zurich-sentinel3-Zsd_lee-w1.json"),

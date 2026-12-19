@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using NetTopologySuite.Geometries;
+using Tauchplaetze.Core.CrossCutting.Storage;
 using Tauchplaetze.Core.CrossCutting.Time;
 using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.DiveSites;
@@ -38,8 +39,10 @@ internal record SiteData(
 
 /// <summary>Holt die Daten aller Quellen. Plätze und Gewässer mit denselben Abfragen teilen sich den Call.</summary>
 internal class ForecastSources(
-    AlplakesClient alplakes, OpenMeteoClient openMeteo, HydroClient hydro, ContourTiles contours, ILogger<ForecastSources> logger)
+    AlplakesClient alplakes, OpenMeteoClient openMeteo, HydroClient hydro, ContourTiles contours, IRawDataStore rawData, ILogger<ForecastSources> logger)
 {
+    public const string ModelStatesKey = "3d-metadata";
+
     public const int ForecastDays = 5;
 
     private const int PastWeatherDays = 3;
@@ -56,6 +59,8 @@ internal class ForecastSources(
 
     private Task<RemoteSensingProducts?>? products;
 
+    private ModelProfiles? profiles;
+
     /// <summary>Wettermodelle nach Vorrang, mit Vorlauf in Tagen (`data-sources.md`, «Wetter: Open-Meteo»).</summary>
     private static readonly (string Model, int Days)[] WeatherModels = [("meteoswiss_icon_ch1", 2), ("meteoswiss_icon_ch2", 5), ("icon_seamless", 7)];
 
@@ -64,6 +69,31 @@ internal class ForecastSources(
     private readonly Dictionary<string, Task<IReadOnlyList<ModelWeather>>> weather = [];
 
     private readonly Dictionary<string, Task<StationFlowRatio?>> stationFlows = [];
+
+    /// <summary>
+    /// Vor dem ersten Platz: holt den Stand der 3D-Modelle (ein Call) und merkt sich den letzten Lauf, damit <see cref="ForSite"/> Profile wiederverwenden kann.
+    /// Ohne diesen Aufruf holt jeder Platz sein Profil neu.
+    /// </summary>
+    public async Task PrepareModels(PreviousRun? previous, SourceRecorder recorder, CancellationToken ct)
+    {
+        var current = await recorder.Record(AlplakesClient.Source, ModelStatesKey, alplakes.GetModelStates(ct), ct, optional: true);
+        var earlier = previous is { SameDay: true } && await rawData.Load($"{previous.RawDataPath}/{AlplakesClient.Source}/{ModelStatesKey}.json", ct) is { } body
+            ? TryParseStates(body)
+            : null;
+        profiles = new ModelProfiles(alplakes, rawData, previous, current, earlier);
+    }
+
+    private static ModelStates? TryParseStates(string body)
+    {
+        try
+        {
+            return ModelStates.Parse(body);
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException or KeyNotFoundException)
+        {
+            return null;
+        }
+    }
 
     public async Task<WaterBodyData> ForWaterBody(WaterBody waterBody, DateOnly today, SourceRecorder recorder, CancellationToken ct)
     {
@@ -144,8 +174,8 @@ internal class ForecastSources(
         }
 
         var (start, end) = ModelPeriod(today);
-        var best = await recorder.Record(AlplakesClient.Source, $"3d-{model}-{site.Slug}",
-            alplakes.GetDepthTime(model, lake, start, end, site.Location.Y, site.Location.X, ct), ct);
+        profiles ??= new ModelProfiles(alplakes, rawData, null, null, null);
+        var best = await profiles.Get(model, lake, start, end, site.Location.Y, site.Location.X, $"3d-{model}-{site.Slug}", recorder, ct);
         var toward = Toward(site, waterBody);
         foreach (var meters in ModelPoint.SeawardMeters)
         {
@@ -155,8 +185,7 @@ internal class ForecastSources(
             }
 
             var point = SeawardPoint.Of(site.Location.Y, site.Location.X, toward.Y, toward.X, meters);
-            var seaward = await recorder.Record(AlplakesClient.Source, $"3d-{model}-{site.Slug}-{meters:0}m",
-                alplakes.GetDepthTime(model, lake, start, end, point.Latitude, point.Longitude, ct), ct);
+            var seaward = await profiles.Get(model, lake, start, end, point.Latitude, point.Longitude, $"3d-{model}-{site.Slug}-{meters:0}m", recorder, ct);
             best = ModelPoint.Deeper(best, seaward is null ? null : ModelPoint.FromSite(seaward, meters));
         }
 

@@ -26,7 +26,7 @@ internal class GetForecastRunsHandler(TauchplaetzeDbContext dbContext, AccountRo
         return runs.Select(r =>
             {
                 var calls = System.Text.Json.JsonSerializer.Deserialize<List<SourceCallStatus>>(r.SourceStatus, JsonOptions) ?? [];
-                return new ForecastRunSummary(r.Id, r.StartedAt, r.FinishedAt, r.Status, calls.Count,
+                return new ForecastRunSummary(r.Id, r.StartedAt, r.FinishedAt, r.Status, calls.Count(c => !c.Reused),
                     calls.Where(c => !c.Ok).Select(c => $"{c.Source}/{c.Key}: {c.StatusCode?.ToString() ?? "–"} {c.Error}").ToList());
             })
             .ToList();

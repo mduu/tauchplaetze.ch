@@ -14,8 +14,24 @@ internal record DepthTimeSeries(
     double?[,] Temperatures,
     double? DistanceToGridPoint,
     double?[,]? EastVelocity = null,
-    double?[,]? NorthVelocity = null)
+    double?[,]? NorthVelocity = null,
+    GridPoint? GridPoint = null)
 {
+    public static DepthTimeSeries Parse3d(string json) => Parse(json, "temperature");
+
+    /// <summary><c>null</c>, wenn sich die Antwort nicht lesen lässt.</summary>
+    public static DepthTimeSeries? TryParse3d(string json)
+    {
+        try
+        {
+            return Parse3d(json);
+        }
+        catch (Exception ex) when (ex is JsonException or FormatException or InvalidOperationException or KeyNotFoundException)
+        {
+            return null;
+        }
+    }
+
     /// <remarks>3D (`temperature`) und 1D (`T`) haben dieselbe Form: Zeilen pro Tiefe, ein Wert pro Zeitschritt. Nur das 3D-Modell kennt `distance`.</remarks>
     public static DepthTimeSeries Parse(string json, string variable)
     {
@@ -34,8 +50,15 @@ internal record DepthTimeSeries(
             ReadGrid(variables, variable, depths.Count, times.Count)!,
             ReadDistance(root),
             ReadGrid(variables, "u", depths.Count, times.Count),
-            ReadGrid(variables, "v", depths.Count, times.Count));
+            ReadGrid(variables, "v", depths.Count, times.Count),
+            ReadGridPoint(root));
     }
+
+    private static GridPoint? ReadGridPoint(JsonElement root) =>
+        root.TryGetProperty("lat", out var latitude) && latitude.ValueKind == JsonValueKind.Number
+        && root.TryGetProperty("lng", out var longitude) && longitude.ValueKind == JsonValueKind.Number
+            ? new GridPoint(latitude.GetDouble(), longitude.GetDouble())
+            : null;
 
     /// <summary>Werte [Tiefe, Zeit] einer Variable, <c>null</c> ohne Modellwert. Fehlt die Variable, ist das Ergebnis <c>null</c>, ausser es ist die verlangte Hauptvariable.</summary>
     private static double?[,]? ReadGrid(JsonElement variables, string name, int depthCount, int timeCount)
@@ -103,6 +126,37 @@ internal record DepthTimeSeries(
         var data = distance.ValueKind == JsonValueKind.Object ? distance.GetProperty("data") : distance;
         return data.ValueKind == JsonValueKind.Number ? data.GetDouble() : null;
     }
+}
+
+/// <summary>Mitte der Gitterzelle des 3D-Modells, aus der ein Profil stammt.</summary>
+internal record GridPoint(double Latitude, double Longitude);
+
+/// <summary>
+/// Stand der 3D-Modelle aus `simulations/metadata`: pro Modell und See der Zeitraum mit Daten. Ein neuer Modelllauf verschiebt das Ende.
+/// </summary>
+internal record ModelStates(IReadOnlyDictionary<(string Model, string Lake), string> States)
+{
+    public static ModelStates Parse(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var states = new Dictionary<(string, string), string>();
+        foreach (var model in document.RootElement.EnumerateArray())
+        {
+            foreach (var lake in model.GetProperty("lakes").EnumerateArray())
+            {
+                states[(model.GetProperty("model").GetString()!, lake.GetProperty("name").GetString()!)] =
+                    $"{Text(lake, "start_date")}|{Text(lake, "end_date")}|{(lake.TryGetProperty("missing_dates", out var missing) ? missing.GetRawText() : "")}";
+            }
+        }
+
+        return new ModelStates(states);
+    }
+
+    /// <summary>Beide Stände kennen das Modell des Sees, und er ist gleich.</summary>
+    public bool SameAs(ModelStates? other, string model, string lake) =>
+        other is not null && States.TryGetValue((model, lake), out var mine) && other.States.TryGetValue((model, lake), out var theirs) && mine == theirs;
+
+    private static string Text(JsonElement lake, string name) => lake.TryGetProperty(name, out var value) ? value.ToString() : "";
 }
 
 /// <summary>Statistik eines Satellitenprodukts in einem Fenster um einen Punkt.</summary>

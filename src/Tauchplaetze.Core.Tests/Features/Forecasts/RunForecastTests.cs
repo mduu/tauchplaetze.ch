@@ -60,6 +60,7 @@ public class RunForecastTests(SqlServer sql) : SqlTest(sql)
         await Command<RunForecastCommand, RunForecastResult>(new RunForecastCommand());
         var withoutCurrent = (await Query<GetSiteForecastQuery, SiteForecast>(new GetSiteForecastQuery(siteId))).Days[0];
         Sql.Sources.Overrides["simulations/depthtime/delft3d-flow/"] = WithCurrent(TestData.Read("alplakes", "depthtime-delft3d-flow-zurich.json"), east: 0.06, north: 0.08);
+        Sql.Sources.Overrides["simulations/metadata"] = NewModelRun(TestData.Read("alplakes", "metadata-3d-20261019.json"));
 
         // Act
         await Command<RunForecastCommand, RunForecastResult>(new RunForecastCommand());
@@ -250,6 +251,82 @@ public class RunForecastTests(SqlServer sql) : SqlTest(sql)
         var forecast = await Query<GetSiteForecastQuery, SiteForecast>(new GetSiteForecastQuery(siteId));
         Assert.Equal(5, forecast.Days.Count);
         Assert.Equal(120, forecast.HourList.Count);
+    }
+
+    [SqlFact]
+    public async Task Ohne_neuen_Stand_des_Seemodells_holt_ein_zweiter_Lauf_am_selben_Tag_kein_Profil_rechnet_dieselben_Werte_und_legt_die_Antwort_in_seinen_Ordner()
+    {
+        // Arrange
+        var siteId = await PrepareRiffWilliams();
+        await Command<RunForecastCommand, RunForecastResult>(new RunForecastCommand());
+        var first = (await Query<GetSiteForecastQuery, SiteForecast>(new GetSiteForecastQuery(siteId))).Days[0];
+        Sql.Sources.Requests.Clear();
+
+        // Act
+        var second = await Command<RunForecastCommand, RunForecastResult>(new RunForecastCommand());
+
+        // Assert
+        var today = (await Query<GetSiteForecastQuery, SiteForecast>(new GetSiteForecastQuery(siteId))).Days[0];
+        Assert.DoesNotContain(Sql.Sources.Requests, IsModelProfile);
+        Assert.Equal(ForecastRunStatus.Succeeded, second.Status);
+        Assert.Equal((first.DiveIndex, first.TemperatureAt20m, first.ThermoclineTop), (today.DiveIndex, today.TemperatureAt20m, today.ThermoclineTop));
+        Assert.Contains(Sql.RawData.Files.Keys, path => path.StartsWith($"2026-10-17/{second.RunId}/alplakes/3d-delft3d-flow-", StringComparison.Ordinal));
+    }
+
+    [SqlFact]
+    public async Task Mit_neuem_Stand_des_Seemodells_holt_ein_zweiter_Lauf_am_selben_Tag_das_Profil_neu()
+    {
+        // Arrange
+        await PrepareRiffWilliams();
+        await Command<RunForecastCommand, RunForecastResult>(new RunForecastCommand());
+        Sql.Sources.Requests.Clear();
+        Sql.Sources.Overrides["simulations/metadata"] = NewModelRun(TestData.Read("alplakes", "metadata-3d-20261019.json"));
+
+        // Act
+        await Command<RunForecastCommand, RunForecastResult>(new RunForecastCommand());
+
+        // Assert
+        Assert.Single(Sql.Sources.Requests, IsModelProfile);
+    }
+
+    [SqlFact]
+    public async Task Ist_der_Stand_der_Seemodelle_unlesbar_holt_der_Lauf_jedes_Profil_und_gilt_trotzdem_als_erfolgreich()
+    {
+        // Arrange
+        await PrepareRiffWilliams();
+        await Command<RunForecastCommand, RunForecastResult>(new RunForecastCommand());
+        Sql.Sources.Requests.Clear();
+        Sql.Sources.Overrides["simulations/metadata"] = "<html>Wartung</html>";
+
+        // Act
+        var run = await Command<RunForecastCommand, RunForecastResult>(new RunForecastCommand());
+
+        // Assert
+        Assert.Single(Sql.Sources.Requests, IsModelProfile);
+        Assert.Equal(ForecastRunStatus.Succeeded, run.Status);
+    }
+
+    [SqlFact]
+    public async Task Zwei_Plaetze_in_derselben_Gitterzelle_teilen_am_naechsten_Tag_einen_Call_und_der_zweite_Lauf_dieses_Tages_braucht_keinen()
+    {
+        // Arrange: Riff Williams liegt 99 m von der Mitte der Zelle, der Nachbar 42 m.
+        await PrepareRiffWilliams();
+        await AddSiteAtZuerichsee("Nachbar in der Zelle", 47.2843, 8.6074, "Herrliberg", "ZH");
+        Sql.Sources.Overrides["/47.2843/8.6074"] = WithDistance(TestData.Read("alplakes", "depthtime-delft3d-flow-zurich.json"), 41.6);
+        await Command<RunForecastCommand, RunForecastResult>(new RunForecastCommand());
+        var firstDay = Sql.Sources.Requests.Count(IsModelProfile);
+        Sql.Time.Now = Sql.Time.Now.AddDays(1);
+        Sql.Sources.Requests.Clear();
+
+        // Act
+        await Command<RunForecastCommand, RunForecastResult>(new RunForecastCommand());
+        var nextDay = Sql.Sources.Requests.Count(IsModelProfile);
+        Sql.Sources.Requests.Clear();
+        await Command<RunForecastCommand, RunForecastResult>(new RunForecastCommand());
+
+        // Assert
+        Assert.Equal((2, 1), (firstDay, nextDay));
+        Assert.DoesNotContain(Sql.Sources.Requests, IsModelProfile);
     }
 
     [SqlFact]
@@ -567,6 +644,18 @@ public class RunForecastTests(SqlServer sql) : SqlTest(sql)
         var admins = await Command<EnsureAdminsCommand, EnsureAdminsResult>(new EnsureAdminsCommand([new AdminAccount("admin@example.org", "Admin")]));
         return await AddRiffWilliams(admins.UserIds[0]);
     }
+
+    /// <summary>Der Stand der 3D-Modelle nach einem neuen Modelllauf: Das Ende des Zeitraums liegt einen Tag später.</summary>
+    private static string NewModelRun(string metadata) => metadata.Replace("\"end_date\":\"2026-10-23\"", "\"end_date\":\"2026-10-24\"", StringComparison.Ordinal);
+
+    private static string WithDistance(string json, double meters)
+    {
+        var root = JsonNode.Parse(json)!;
+        root["distance"]!["data"] = meters;
+        return root.ToJsonString();
+    }
+
+    private static bool IsModelProfile(string url) => url.Contains("simulations/depthtime/delft3d-flow/", StringComparison.Ordinal);
 
     private static string Older(string json, double hours)
     {

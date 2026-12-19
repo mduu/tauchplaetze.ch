@@ -232,15 +232,15 @@ Für Flussplätze gilt dieselbe Formel. Die Schichtung fällt weg (Fluss ist dur
 
 Der Job läuft als `BackgroundService` im Web-Host (ADR-006). Er ruft nur Handler des Core.
 
-- **Zeitplan:** täglich 04:30 Lokalzeit (vollständiger Lauf) und 13:00 Lokalzeit (nur Wetter und Messwerte neu). Konfigurierbar.
-- **Dauer:** Alplakes braucht 5–30 s pro Call. Ein voller Lauf mit 319 Plätzen dauert rund 22–25 Minuten. Die Drosselung von Open-Meteo auf 400 Punkte pro Minute kostet rund 1–2 Minuten zusätzlich, ein 429 wegen des Minutenlimits eine weitere Minute (`data-sources.md`, «Wetter: Open-Meteo»). Das ist für einen Job am frühen Morgen genug.
+- **Zeitplan:** täglich 04:30 und 13:00 Lokalzeit. Konfigurierbar. Der Lauf von 13:00 holt Wetter, Satellit und Messwerte neu. Die Profile des 3D-Modells holt er nur neu, wenn das Modell seit 04:30 einen neuen Stand hat («Seemodell wiederverwenden»).
+- **Dauer:** Alplakes braucht 5–30 s pro Call. Ein voller Lauf mit 319 Plätzen dauerte im Oktober rund 22–25 Minuten. Gemessen am 19.12.2026 mit 372 Plätzen: 54 Minuten, davon rund 45 Minuten für die Profile des 3D-Modells (rund 314 Calls nacheinander, `mitgcm` im Mittel 12 s, `delft3d-flow` 6 s). Darum spart der Lauf diese Calls, wo er kann («Seemodell wiederverwenden»). Die Drosselung von Open-Meteo auf 400 Punkte pro Minute kostet rund 1–2 Minuten zusätzlich, ein 429 wegen des Minutenlimits eine weitere Minute (`data-sources.md`, «Wetter: Open-Meteo»). Das ist für einen Job am frühen Morgen genug.
 - **Lock:** nur ein Lauf gleichzeitig (Blob Lease `locks/forecast`, 60 s, alle 20 s erneuert). Hält ein anderer Lauf den Lock, endet der zweite sofort.
 - **Lokal:** `Forecast__RunOnStartup` startet einen Lauf beim Start der Web-App (Aspire), ausser ein Lauf ohne Fehlschlag ist jünger als `Forecast__StartupMinAge` (Standard 6 h). So kostet nicht jeder Neustart rund 900 Calls.
 - **Profil eines Tages:** 12 Uhr Lokalzeit, höchstens 3 h vom nächsten Zeitschritt des Modells.
 - **Ablauf (Command `RunForecast`):**
   1. `ForecastRun` mit Status `Running` anlegen.
   2. Pro aktivem Gewässer: Abdeckung der Alplakes-Modelle laden (3D und 1D).
-  3. Pro Platz mit 3D-Abdeckung: Temperatur über Tiefe und Zeit mit **einem** Call holen (`depthtime`, ganzer Prognosezeitraum). Pro See ohne 3D: ein Call auf das 1D-Modell.
+  3. Pro Platz mit 3D-Abdeckung: Einmal pro Lauf den Stand der 3D-Modelle holen (`simulations/metadata`). Dann Temperatur über Tiefe und Zeit mit **einem** Call holen (`depthtime`, ganzer Prognosezeitraum), ausser die Antwort lässt sich wiederverwenden («Seemodell wiederverwenden»). Pro See ohne 3D: ein Call auf das 1D-Modell.
   4. Pro Satellitenpunkt: Secchi und Chlorophyll (Sentinel-3) der letzten 30 Tage. Einmal pro Lauf die Produkte pro See (`remotesensing/metadata`), dann pro Platz Secchi von Sentinel-2 in Ufernähe der letzten 30 Tage. Plätze am selben Punkt teilen den Call.
   5. Pro Gitterpunkt: Wetterprognose (Open-Meteo, ICON-CH1, ICON-CH2, DWD ICON, je 3 Tage zurück). Plätze im selben Gitterpunkt (zwei Dezimalen) teilen sich den Call. Pro zugeordneter Station: gemessener Wind und Regen (SwissMetNet). **Stand 18.10.2026:** SwissMetNet fehlt noch. Der Regen der vergangenen Tage kommt aus `past_days` von Open-Meteo.
   6. Pro Gewässer: Abfluss, Wassertemperatur und Trübung der zugeordneten BAFU-Stationen.
@@ -253,6 +253,18 @@ Der Job läuft als `BackgroundService` im Web-Host (ADR-006). Er ruft nur Handle
 - **Höflich gegenüber den Quellen:** höchstens 2 Anfragen pro Sekunde und Quelle. Wiederholung mit Backoff (Polly über `Microsoft.Extensions.Http.Resilience`). Eindeutiger `User-Agent` mit Kontaktadresse.
 - **Ausfall einer Quelle:** Der Lauf schreibt die übrigen Werte. Die letzten gültigen Werte der ausgefallenen Quelle bleiben bis zu 48 h gültig. Die Seite zeigt das Datenalter.
 
+
+### Seemodell wiederverwenden (19.12.2026, Entscheid Marc)
+
+Die Profile des 3D-Modells sind die teuersten Calls des Laufs und die langsamsten der Quelle. Der Lauf spart sie auf zwei Arten. Beide ändern kein Ergebnis.
+
+- **Kein neuer Stand, kein neuer Call:** Der Lauf holt einmal `simulations/metadata` und legt die Antwort als `alplakes/3d-metadata.json` zu den Rohdaten. Gibt es heute (Schweizer Kalendertag) schon einen durchgekommenen Lauf und nennt die Antwort für Modell und See denselben Zeitraum wie damals (`start_date`, `end_date`, `missing_dates`), gilt die Antwort jenes Laufs. Ein neuer Modelllauf verschiebt `end_date`. Annahme: Alplakes ändert die Werte eines Modells nicht, ohne den Zeitraum zu ändern. Trifft das nicht zu, rechnet der Lauf von 13:00 mit dem Profil von 04:30.
+- **Eine Gitterzelle, ein Call:** Jede Antwort nennt die Mitte der Gitterzelle (`lat`, `lng`) und die Distanz zum abgefragten Punkt. Der Lauf liest für jeden Punkt die Antwort des letzten durchgekommenen Laufs und kennt so seine Zelle, bevor er fragt. Hat er im selben Lauf schon ein Profil dieser Zelle, gilt es. Die Distanz zum Gitterpunkt bleibt die des eigenen Punkts. Das gilt auch für die Punkte 100 m und 250 m Richtung See.
+- **Schutz vor einer falschen Zuordnung:** Die frühere Antwort gilt nur, wenn ihre Distanz auf 5 m zum Punkt von heute passt. Nach einer verschobenen Koordinate fragt der Lauf neu.
+- **Rohdaten:** Eine wiederverwendete Antwort liegt auch im Ordner des neuen Laufs. Jeder Lauf bleibt für sich neu berechenbar. Bei einer geteilten Zelle trägt die Datei die Distanz des eigenen Punkts, alles andere ist unverändert. So erkennt der nächste Lauf sie als Antwort dieses Punkts.
+- **Zählung:** Im Status des Laufs trägt eine wiederverwendete Antwort `reused: true`. Sie zählt nicht als Call und nie als Fehler.
+- **Ohne Vorlauf:** Scheitert `simulations/metadata`, fehlt die frühere Antwort oder ist sie unlesbar, fragt der Lauf wie bisher. Ein Fehler von `simulations/metadata` steht im Status des Laufs, macht ihn aber nicht zum Teilerfolg: Es fehlen keine Daten.
+- **Nicht gemessen:** Wie viele Calls die geteilte Zelle spart, zeigt erst der Betrieb (Spalte «Calls» unter `/admin/plattform/prognose`).
 
 ### Abbruch und Nachholen (31.10.2026, Entscheid Marc)
 

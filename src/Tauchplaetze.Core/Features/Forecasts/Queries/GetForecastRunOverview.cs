@@ -88,6 +88,6 @@ internal class GetForecastRunOverviewHandler(
         var status = run.Status == ForecastRunStatus.Running && running is null && now - run.StartedAt > ForecastRunTimes.AbortedAfter ? ForecastRunStatus.Aborted : run.Status;
         return new ForecastRunRow(
             run.Id, run.StartedAt, run.FinishedAt - run.StartedAt, status, run.Sites,
-            running?.Calls ?? calls.Count, calls.Count(c => !c.Ok), RunFailures.Group(calls), running);
+            running?.Calls ?? calls.Count(c => !c.Reused), calls.Count(c => !c.Ok), RunFailures.Group(calls), running);
     }
 }

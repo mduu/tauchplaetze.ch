@@ -26,8 +26,12 @@ internal class AlplakesClient(HttpClient httpClient)
         SourceHttp.Get(
             httpClient,
             $"simulations/depthtime/{model}/{lake}/{FormatTime(start)}/{FormatTime(end)}/{SourceHttp.Format(latitude)}/{SourceHttp.Format(longitude)}",
-            json => DepthTimeSeries.Parse(json, "temperature"),
+            DepthTimeSeries.Parse3d,
             ct);
+
+    /// <summary>Stand der 3D-Modelle pro See.</summary>
+    public Task<SourceResult<ModelStates>> GetModelStates(CancellationToken ct) =>
+        SourceHttp.Get(httpClient, "simulations/metadata", ModelStates.Parse, ct);
 
     /// <summary>Temperatur über Tiefe und Zeit für den ganzen See (1D-Modell Simstrat).</summary>
     public Task<SourceResult<DepthTimeSeries>> GetLakeWideDepthTime(string lake, DateTimeOffset start, DateTimeOffset end, CancellationToken ct) =>
