@@ -59,6 +59,7 @@ builder.Services.AddHostedService<UsageFlushWorker>();
 builder.Services.Configure<OperatorOptions>(builder.Configuration.GetSection(OperatorOptions.Section));
 builder.Services.Configure<PartnerOptions>(builder.Configuration.GetSection(PartnerOptions.Section));
 builder.Services.AddRateLimits(builder.Configuration);
+builder.Services.AddPublicFiles(builder.Configuration);
 builder.Services.AddPublicPageCache();
 builder.Services.AddSecurityHeaders();
 builder.Services.AddCompression();

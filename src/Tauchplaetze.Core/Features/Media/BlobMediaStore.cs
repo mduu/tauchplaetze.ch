@@ -5,7 +5,7 @@ using Tauchplaetze.Core.CrossCutting.Storage;
 
 namespace Tauchplaetze.Core.Features.Media;
 
-/// <remarks>Die Container entstehen einmal pro Prozess. In Prod legt das Deployment `media` mit öffentlichem Lesezugriff an (`infrastructure.md`).</remarks>
+/// <remarks>Die Container entstehen einmal pro Prozess. Beide sind privat: Die App liefert die Bildgrössen selbst aus (`infrastructure.md`, «Fotos»).</remarks>
 internal class BlobMediaStore(BlobServiceClient blobs, IOptions<MediaOptions> options) : IMediaStore
 {
     public const string PendingContainer = "media-pending";
@@ -80,9 +80,12 @@ internal class BlobMediaStore(BlobServiceClient blobs, IOptions<MediaOptions> op
     private async Task EnsureContainers(CancellationToken ct)
     {
         await BlobContainers.Ensure(blobs.GetBlobContainerClient(PendingContainer), ct);
-        await BlobContainers.Ensure(blobs.GetBlobContainerClient(PublicContainer), ct, PublicAccessType.Blob);
+        await BlobContainers.Ensure(blobs.GetBlobContainerClient(PublicContainer), ct);
     }
 
-    public Uri PublicUri(Guid mediaId, string name) =>
-        new($"{(options.Value.PublicBaseUri ?? blobs.GetBlobContainerClient(PublicContainer).Uri).ToString().TrimEnd('/')}/{mediaId}/{name}");
+    public Uri PublicUri(Guid mediaId, string name)
+    {
+        var path = $"{MediaFiles.PublicPath}/{mediaId}/{name}";
+        return options.Value.PublicBaseUri is { } host ? new($"{host.ToString().TrimEnd('/')}{path}") : new(path, UriKind.Relative);
+    }
 }

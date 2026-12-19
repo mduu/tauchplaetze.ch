@@ -16,8 +16,17 @@ public static class MediaFiles
     public static IReadOnlyList<int> WidthsFor(int width) =>
         [.. Widths.Where(w => w < width).Append(Math.Min(width, Widths[^1])).Distinct().Order()];
 
+    /// <summary>Pfad, unter dem die App die öffentlichen Bildgrössen ausliefert: `/media/{id}/{datei}`.</summary>
+    public const string PublicPath = "/media";
+
     /// <summary>Dateiname einer Bildgrösse.</summary>
     public static string Rendition(int width) => $"{width}.webp";
+
+    /// <summary>Der Name ist eine Bildgrösse (`{breite}.webp`, höchstens 2400). Alles andere, auch das Original, liefert die App nie öffentlich aus.</summary>
+    public static bool IsRendition(string name) =>
+        name.EndsWith(".webp", StringComparison.Ordinal)
+        && int.TryParse(name[..^5], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var width)
+        && width > 0 && width <= Widths[^1] && Rendition(width) == name;
 
     /// <summary>MIME-Type nach Dateiendung.</summary>
     public static string ContentTypeOf(string name) => Path.GetExtension(name).ToLowerInvariant() switch

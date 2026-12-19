@@ -133,3 +133,7 @@ li {
 .recent-visual:not(.has-photo) .recent-fact {
     align-items: center;
 }
+
+.recent-visual.photo-unavailable img {
+    visibility: hidden;
+}

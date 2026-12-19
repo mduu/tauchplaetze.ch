@@ -12,6 +12,7 @@ internal static class RobotsTxt
         Disallow: /admin
         Disallow: /platform
         Disallow: /api
+        Disallow: /3d/
         Disallow: /de/account/
         Disallow: /en/account/
         Disallow: /fr/account/

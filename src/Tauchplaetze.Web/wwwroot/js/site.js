@@ -257,6 +257,29 @@ window.tauchplaetzeEdit = (function () {
   });
 })();
 
+// Ein Foto, das nicht lädt (Limit der Auslieferung, infrastructure.md, «Fotos und 3D»): Platzhalter statt des kaputten Bildes.
+// «error» und «load» steigen nicht auf, darum in der Capture-Phase. Lädt dasselbe Bild später (Lightbox), verschwindet der Platzhalter.
+// Das Titelbild kann scheitern, bevor dieses Skript läuft: Darum prüft der Start die Bilder, die schon fertig sind.
+(function () {
+  const holders = '.photo, .underwater-hero, .recent-visual, .lightbox-figure';
+
+  function mark(event, unavailable) {
+    const image = event.target;
+    const holder = image && image.tagName === 'IMG' && image.closest(holders);
+    if (holder) {
+      holder.classList.toggle('photo-unavailable', unavailable);
+    }
+  }
+
+  document.addEventListener('error', function (event) { mark(event, true); }, true);
+  document.addEventListener('load', function (event) { mark(event, false); }, true);
+  document.querySelectorAll('img').forEach(function (image) {
+    if (image.complete && image.currentSrc && image.naturalWidth === 0) {
+      mark({ target: image }, true);
+    }
+  });
+})();
+
 // Fotos auf der Detailseite (a[data-lightbox]) als Lightbox im Dialog. Ohne JavaScript öffnet der Link das Bild in einem neuen Tab.
 // Mit der Maus erhält der Dialog den Fokus (kein Fokusrahmen), mit der Tastatur der Knopf «Schliessen».
 (function () {

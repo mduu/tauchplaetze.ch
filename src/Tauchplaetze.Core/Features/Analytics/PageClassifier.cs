@@ -6,7 +6,7 @@ namespace Tauchplaetze.Core.Features.Analytics;
 /// <summary>Ordnet einen Pfad einer Art von öffentlicher Seite zu. Grundlage sind die Segmente aus <see cref="PublicPaths"/>.</summary>
 internal static class PageClassifier
 {
-    private static readonly string[] IgnoredPrefixes = ["/_framework", "/_content", "/_blazor", "/admin", "/platform", "/api", "/3d", "/health", "/alive", "/ready", "/error", "/not-found"];
+    private static readonly string[] IgnoredPrefixes = ["/_framework", "/_content", "/_blazor", "/admin", "/platform", "/api", "/3d", "/media", "/social", "/health", "/alive", "/ready", "/error", "/not-found"];
 
     private static readonly HashSet<string> ProbeExtensions = new(
         [".php", ".asp", ".aspx", ".jsp", ".cgi", ".env", ".sql", ".bak", ".old", ".zip", ".gz", ".tar", ".rar", ".xml", ".ini", ".log", ".yml", ".yaml", ".config"],

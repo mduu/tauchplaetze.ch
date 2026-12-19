@@ -31,6 +31,7 @@ using Tauchplaetze.Core.Features.Media.Queries;
 using Tauchplaetze.Core.Features.Forecasts.Queries;
 using Tauchplaetze.Core.Features.Jobs;
 using Tauchplaetze.Core.Features.Jobs.Queries;
+using Tauchplaetze.Core.Features.Social.Queries;
 using Tauchplaetze.Core.Features.Terrain.Queries;
 using Tauchplaetze.Core.Features.WaterBodies;
 using Tauchplaetze.Core.Features.WaterBodies.Queries;
@@ -75,6 +76,10 @@ public sealed class WebApp : WebApplicationFactory<Program>
     public FakeQuery<GetSiteReportsQuery, IReadOnlyList<SiteReport>> SiteReports { get; } = new(_ => []);
 
     public FakeQuery<GetTerrainFileQuery, byte[]?> TerrainFile { get; } = new(_ => new byte[201 * 201 * 2]);
+
+    public FakeQuery<GetPublicMediaFileQuery, MediaFile?> PublicMediaFile { get; } = new(_ => null);
+
+    public FakeQuery<GetSocialImageQuery, byte[]?> SocialImage { get; } = new(_ => null);
 
     public FakeQuery<SubmitReportCommand, ReportResult> SubmitReport { get; } = new(_ => new ReportResult([], Guid.NewGuid()));
 
@@ -183,6 +188,8 @@ public sealed class WebApp : WebApplicationFactory<Program>
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetForecastRunStateQuery, ForecastRunState>>(RunState));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetSiteReportsQuery, IReadOnlyList<SiteReport>>>(SiteReports));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetTerrainFileQuery, byte[]?>>(TerrainFile));
+            services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetPublicMediaFileQuery, MediaFile?>>(PublicMediaFile));
+            services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetSocialImageQuery, byte[]?>>(SocialImage));
             services.Replace(ServiceDescriptor.Singleton<ICommandHandler<SubmitReportCommand, ReportResult>>(SubmitReport));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetSitemapEntriesQuery, SitemapEntries>>(SitemapEntries));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetSiteForecastQuery, SiteForecast>>(Forecasts));

@@ -65,7 +65,7 @@ internal static class StructuredData
         };
         if (imageUrl is not null)
         {
-            place["image"] = imageUrl;
+            place["image"] = Uri.IsWellFormedUriString(imageUrl, UriKind.Absolute) ? imageUrl : site.Link(imageUrl);
         }
 
         return Serialize(new Dictionary<string, object>

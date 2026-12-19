@@ -61,6 +61,11 @@
     object-fit: cover;
 }
 
+.photo-unavailable .hero-photo,
+.photo-unavailable .hero-credit {
+    visibility: hidden;
+}
+
 .has-photo::after {
     content: "";
     position: absolute;

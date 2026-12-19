@@ -23,6 +23,7 @@ internal static class RateLimits
             ContentEndpoints.AddRateLimitPolicy(options);
             AccountFormsRateLimit.AddPolicy(options);
             ReportRateLimit.AddPolicy(options);
+            PublicFiles.AddRateLimitPolicy(options);
             options.OnRejected = Reject;
         });
 
@@ -44,12 +45,18 @@ internal static class RateLimits
         };
     }
 
-    /// <summary>Endpoints unter `/api` und Seiten bekommen 429, Formulare eine Umleitung mit Hinweis auf derselben Seite.</summary>
+    /// <summary>Endpoints unter `/api`, Fotos und Seiten bekommen 429, Formulare eine Umleitung mit Hinweis auf derselben Seite.</summary>
     private static ValueTask Reject(OnRejectedContext context, CancellationToken ct)
     {
         if (context.HttpContext.Request.Path.StartsWithSegments("/api"))
         {
             context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            return ValueTask.CompletedTask;
+        }
+
+        if (PublicFiles.Handles(context.HttpContext))
+        {
+            PublicFiles.Reject(context.HttpContext);
             return ValueTask.CompletedTask;
         }
 

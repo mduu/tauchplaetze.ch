@@ -216,7 +216,7 @@ Bei viel Traffic (Fotos) oder Missbrauch. Die DKIM-Einträge von Hostpoint vorhe
    Warum direkt nacheinander: Mit Proxy, aber ohne Schalter zählen alle Rate Limits die IP der Edge von Cloudflare. Wenige Besucher über dieselbe Edge sperren dann alle anderen (Kontakt, Anmeldung). Ohne Einschränkung wären WAF und Rate Limits zudem über `azurewebsites.net` umgehbar, und `CF-Connecting-IP` liesse sich fälschen.
 5. Die Weiterleitungen macht weiter die App (`HostRedirects`). Redirect Rules in Cloudflare sind optional, sie entlasten die App nur wenig.
 6. Bot-Regeln: Der Health Check aus GitHub Actions kommt von Rechenzentren. «Bot Fight Mode» oder eine Challenge kann ihn blockieren (HTTP 403 oder 503 im Schritt «Health»). Dann eine Custom Rule «Skip» für die Pfade `/alive` und `/health/ready` anlegen, nicht für die ganze Website.
-7. Später: `media.tauchplaetze.ch` vor dem Container `media` (infrastructure.md), dann `mediaPublicBaseUri` in `main.bicepparam` setzen.
+7. Fotos brauchen keinen eigenen Schritt: Die App liefert sie unter `/media` aus, Cloudflare hält sie damit im Cache (`immutable`).
 8. Das App Service Managed Certificate erneuert sich nicht immer hinter dem Proxy von Cloudflare. Schlägt die Erneuerung fehl: Cloudflare Origin Certificate (15 Jahre) erzeugen und in App Service hochladen.
 
 ## 10. Zurück auf eine frühere Version

@@ -6,6 +6,11 @@ namespace Tauchplaetze.Web.CrossCutting.Hosting;
 /// </summary>
 internal static class HeadRequests
 {
+    private static readonly object HeadKey = new();
+
+    /// <summary>Die Anfrage kam als HEAD. Danach heisst die Methode im Rest der Pipeline GET.</summary>
+    public static bool IsHead(HttpContext context) => context.Items.ContainsKey(HeadKey);
+
     public static IApplicationBuilder UseHeadAsGet(this IApplicationBuilder app) =>
         app.Use(async (context, next) =>
         {
@@ -15,6 +20,7 @@ internal static class HeadRequests
                 return;
             }
 
+            context.Items[HeadKey] = true;
             var body = context.Response.Body;
             context.Request.Method = HttpMethods.Get;
             context.Response.Body = Stream.Null;

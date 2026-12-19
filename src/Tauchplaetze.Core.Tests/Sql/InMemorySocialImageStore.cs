@@ -15,6 +15,8 @@ internal class InMemorySocialImageStore : ISocialImageStore
         return Task.FromResult(new Uri($"https://social.test/{name}"));
     }
 
+    public Task<byte[]?> Load(string file, CancellationToken ct) => Task.FromResult(Saved.GetValueOrDefault(file));
+
     public ConcurrentDictionary<string, byte[]> Screenshots { get; } = new();
 
     public Task<byte[]?> LoadScreenshot(string newsId, CancellationToken ct) => Task.FromResult(Screenshots.GetValueOrDefault(newsId));

@@ -1,12 +1,16 @@
-namespace Tauchplaetze.Core.Features.Analytics;
+namespace Tauchplaetze.Core.CrossCutting.Hosting;
 
-/// <summary>Erkennt Bots am User-Agent (Story 011, «Bots»). Bekannte Bots tragen ihren Namen, alle übrigen heissen <see cref="Other"/>.</summary>
+/// <summary>Erkennt Bots am User-Agent, für die Analyse (Story 011, «Bots») und die Höhenraster (`infrastructure.md`, «Fotos und 3D»). Bekannte Bots tragen ihren Namen, alle übrigen heissen <see cref="Other"/>.</summary>
 internal static class BotDetector
 {
     public const string Other = "other";
 
+    /// <summary>Die Screenshots neuer Funktionen aus der CI (Story 010). Sie zählen als Bot, bekommen aber das Höhenraster der 3D-Ansicht.</summary>
+    public const string Screenshots = "tauchplaetze-screenshots";
+
     private static readonly string[] Known =
     [
+        Screenshots,
         "Googlebot", "Google-InspectionTool", "Storebot-Google", "GoogleOther", "Bingbot", "DuckDuckBot", "YandexBot", "Baiduspider", "Applebot",
         "ChatGPT-User", "OAI-SearchBot", "GPTBot", "Claude-User", "Claude-SearchBot", "ClaudeBot", "PerplexityBot", "Perplexity-User", "CCBot",
         "facebookexternalhit", "meta-externalagent", "Bytespider", "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "PetalBot", "Amazonbot",

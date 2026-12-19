@@ -39,7 +39,7 @@ param mailFrom string = 'tauchplaetze.ch <noreply@tauchplaetze.ch>'
 @description('Öffentliche Adresse der Website, für Links in Mails.')
 param publicSiteBaseUri string = 'https://tauchplaetze.ch'
 
-@description('Adresse vor dem Container media (Cloudflare). Leer: die Adresse des Containers.')
+@description('Eigener Host für Fotos vor der App. Leer: der Pfad /media der Website.')
 param mediaPublicBaseUri string = ''
 
 @description('Anzeigename des ersten Admins. Die E-Mail steht im Key Vault (Accounts--Admins--0--Email).')
@@ -155,6 +155,7 @@ module alerts 'modules/alerts.bicep' = if (!empty(alertEmail)) {
     webAppId: webApp.outputs.id
     workspaceId: monitoring.outputs.workspaceId
     databaseId: sql.outputs.databaseId
+    storageId: storage.outputs.id
     freeOffer: sqlPlan == 'Free'
   }
 }

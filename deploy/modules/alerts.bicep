@@ -1,11 +1,15 @@
 // Alerts aus infrastructure.md (Betrieb): Health Check, Prognose-Lauf gescheitert oder ausgeblieben, Mail in der Dead-Letter-Queue, Tageslimit der Logs,
-// Kontingent des Free Offer. Log-Alerts prüfen stündlich (günstigste Stufe). Die Texte der Logs kommen aus ForecastWorker und ProcessMailQueue.
+// Kontingent des Free Offer, Egress von Storage und Web App (Kosten). Log-Alerts prüfen stündlich (günstigste Stufe). Die Texte der Logs kommen aus ForecastWorker und ProcessMailQueue.
 
 param actionGroupName string
 param alertEmail string
 param webAppId string
 param workspaceId string
 param databaseId string
+param storageId string
+
+@description('Ab so vielen GB Egress pro Stunde meldet der Alert. Ein normaler Tag bleibt weit darunter.')
+param egressGbPerHour int = 2
 param freeOffer bool
 
 resource actionGroup 'Microsoft.Insights/actionGroups@2023-01-01' = {
@@ -88,6 +92,57 @@ resource freeAmount 'Microsoft.Insights/metricAlerts@2018-03-01' = if (freeOffer
   }
 }
 
+// Egress kostet pro GB und hat in Azure keine Obergrenze. Das Budget meldet erst mit Stunden Verzögerung, die Metrik innert Minuten.
+// Die App begrenzt Fotos selbst (Media:Delivery). Der Alert fängt ab, was daran vorbeigeht.
+var egressAlerts = [
+  {
+    name: 'alert-egress-storage'
+    description: 'Der Storage Account sendet ungewöhnlich viele Daten. Die Container sind privat, meist liest die App selbst (Fotos, Export). Mit alert-egress-webapp vergleichen.'
+    scope: storageId
+    metricNamespace: 'Microsoft.Storage/storageAccounts'
+    metricName: 'Egress'
+  }
+  {
+    name: 'alert-egress-webapp'
+    description: 'Die Web App sendet ungewöhnlich viele Daten. Egress wird pro GB verrechnet.'
+    scope: webAppId
+    metricNamespace: 'Microsoft.Web/sites'
+    metricName: 'BytesSent'
+  }
+]
+
+resource egressRules 'Microsoft.Insights/metricAlerts@2018-03-01' = [for rule in egressAlerts: {
+  name: rule.name
+  location: 'global'
+  properties: {
+    description: rule.description
+    severity: 1
+    enabled: true
+    scopes: [rule.scope]
+    evaluationFrequency: 'PT15M'
+    windowSize: 'PT1H'
+    criteria: {
+      'odata.type': 'Microsoft.Azure.Monitor.SingleResourceMultipleMetricCriteria'
+      allOf: [
+        {
+          name: 'egress'
+          criterionType: 'StaticThresholdCriterion'
+          metricName: rule.metricName
+          metricNamespace: rule.metricNamespace
+          operator: 'GreaterThan'
+          threshold: egressGbPerHour * 1073741824
+          timeAggregation: 'Total'
+        }
+      ]
+    }
+    actions: [
+      {
+        actionGroupId: actionGroup.id
+      }
+    ]
+  }
+}]
+
 var logAlerts = [
   {
     name: 'alert-forecast-failed'
@@ -114,6 +169,15 @@ var logAlerts = [
     severity: 3
     window: 'PT1H'
     query: 'AppTraces | where Message has "moved to deadletter" or Message has "awaiting investigation"'
+    operator: 'GreaterThan'
+    threshold: 0
+  }
+  {
+    name: 'alert-photo-budget'
+    description: 'Das Tagesbudget für Fotos ist aufgebraucht (Media:Delivery:DailyBudgetGb). Fotos antworten bis Mitternacht UTC mit 503. Normaler Verkehr erreicht das nicht.'
+    severity: 1
+    window: 'PT1H'
+    query: 'AppTraces | where Message startswith "Daily budget for public files reached"'
     operator: 'GreaterThan'
     threshold: 0
   }

@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
+using Tauchplaetze.Core.CrossCutting.Hosting;
 using Tauchplaetze.Core.CrossCutting.Time;
 
 namespace Tauchplaetze.Core.Features.Analytics;

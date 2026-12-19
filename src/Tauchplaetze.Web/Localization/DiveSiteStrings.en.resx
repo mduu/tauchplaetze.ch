@@ -155,6 +155,7 @@
   <data name="SketchKind_Line" xml:space="preserve"><value>Guide line</value></data>
   <data name="SketchKind_PlantField" xml:space="preserve"><value>Plant field</value></data>
   <data name="Photos_Title" xml:space="preserve"><value>Photos</value></data>
+  <data name="Photo_Unavailable" xml:space="preserve"><value>Photo not available right now</value></data>
   <data name="PhotoSection_Underwater" xml:space="preserve"><value>Underwater</value></data>
   <data name="PhotoSection_Surroundings" xml:space="preserve"><value>Above water</value></data>
   <data name="PhotoSection_Approach" xml:space="preserve"><value>Getting there and parking</value></data>

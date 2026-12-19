@@ -1,3 +1,4 @@
+using Tauchplaetze.Core.CrossCutting.Hosting;
 using Tauchplaetze.Core.Features.Analytics;
 
 namespace Tauchplaetze.Core.Tests.Features.Analytics;

@@ -1,11 +1,14 @@
 // Storage Account für Blobs und Queues (infrastructure.md, Blob Storage, Storage Queues).
-// Zugriff nur über Entra (Managed Identity), kein Schlüssel. Öffentlich lesbar ist nur der Container media.
+// Zugriff nur über Entra (Managed Identity), kein Schlüssel. Kein Container ist öffentlich lesbar: Die App liefert Fotos selbst aus,
+// damit Rate Limit und Tagesbudget den Egress begrenzen (infrastructure.md, «Fotos»; Entscheid Marc, 19.12.2026).
 
 param location string
 param name string
 
 var privateContainers = [
+  'media'
   'media-pending'
+  'social'
   'revisions'
   'forecast-raw'
   'models'
@@ -29,7 +32,7 @@ resource account 'Microsoft.Storage/storageAccounts@2023-05-01' = {
     accessTier: 'Hot'
     minimumTlsVersion: 'TLS1_2'
     supportsHttpsTrafficOnly: true
-    allowBlobPublicAccess: true
+    allowBlobPublicAccess: false
     allowSharedKeyAccess: false
     defaultToOAuthAuthentication: true
   }
@@ -48,23 +51,6 @@ resource blobService 'Microsoft.Storage/storageAccounts/blobServices@2023-05-01'
       enabled: true
       days: 14
     }
-  }
-}
-
-resource media 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = {
-  parent: blobService
-  name: 'media'
-  properties: {
-    publicAccess: 'Blob'
-  }
-}
-
-// Bilder für Instagram (Story 009). Instagram lädt sie über die öffentliche URL.
-resource social 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = {
-  parent: blobService
-  name: 'social'
-  properties: {
-    publicAccess: 'Blob'
   }
 }
 
