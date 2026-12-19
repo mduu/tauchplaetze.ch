@@ -9,7 +9,7 @@ param databaseId string
 param storageId string
 
 @description('Ab so vielen GB Egress pro Stunde meldet der Alert. Ein normaler Tag bleibt weit darunter.')
-param egressGbPerHour int = 2
+param egressGbPerHour int = 1
 param freeOffer bool
 
 resource actionGroup 'Microsoft.Insights/actionGroups@2023-01-01' = {
@@ -93,7 +93,7 @@ resource freeAmount 'Microsoft.Insights/metricAlerts@2018-03-01' = if (freeOffer
 }
 
 // Egress kostet pro GB und hat in Azure keine Obergrenze. Das Budget meldet erst mit Stunden Verzögerung, die Metrik innert Minuten.
-// Die App begrenzt Fotos selbst (Media:Delivery). Der Alert fängt ab, was daran vorbeigeht.
+// Die App begrenzt sich selbst (Egress, Media:Delivery). Der Alert meldet eine schnelle Flut und fängt ab, was daran vorbeigeht.
 var egressAlerts = [
   {
     name: 'alert-egress-storage'
@@ -174,10 +174,10 @@ var logAlerts = [
   }
   {
     name: 'alert-photo-budget'
-    description: 'Das Tagesbudget für Fotos ist aufgebraucht (Media:Delivery:DailyBudgetGb). Fotos antworten bis Mitternacht UTC mit 503. Normaler Verkehr erreicht das nicht.'
+    description: 'Ein Tagesbudget ist aufgebraucht: für die ganze App (Egress:DailyBudgetGb) oder für Fotos und 3D (Media:Delivery:DailyBudgetGb). Bis Mitternacht UTC antworten sie mit 503. Normaler Verkehr erreicht das nicht.'
     severity: 1
     window: 'PT1H'
-    query: 'AppTraces | where Message startswith "Daily budget for public files reached"'
+    query: 'AppTraces | where Message startswith "Daily budget for"'
     operator: 'GreaterThan'
     threshold: 0
   }

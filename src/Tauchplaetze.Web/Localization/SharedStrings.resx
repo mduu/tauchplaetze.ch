@@ -76,4 +76,8 @@
   <data name="Footer_Social" xml:space="preserve"><value>Social Media</value></data>
   <data name="Footer_Instagram" xml:space="preserve"><value>Instagram</value></data>
   <data name="Footer_Instagram_Label" xml:space="preserve"><value>tauchplaetze.ch auf Instagram</value></data>
+  <data name="Limit_Client_Title" xml:space="preserve"><value>Kurz warten, bitte</value></data>
+  <data name="Limit_Client_Text" xml:space="preserve"><value>Von deiner Adresse kamen sehr viele Aufrufe. In ein paar Minuten geht es weiter.</value></data>
+  <data name="Limit_Daily_Title" xml:space="preserve"><value>Morgen geht es weiter</value></data>
+  <data name="Limit_Daily_Text" xml:space="preserve"><value>Die Website bekam heute ungewöhnlich viele Aufrufe und macht bis morgen Pause.</value></data>
 </root>

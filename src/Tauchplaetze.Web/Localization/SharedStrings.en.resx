@@ -76,4 +76,8 @@
   <data name="Footer_Social" xml:space="preserve"><value>Social media</value></data>
   <data name="Footer_Instagram" xml:space="preserve"><value>Instagram</value></data>
   <data name="Footer_Instagram_Label" xml:space="preserve"><value>tauchplaetze.ch on Instagram</value></data>
+  <data name="Limit_Client_Title" xml:space="preserve"><value>Please wait a moment</value></data>
+  <data name="Limit_Client_Text" xml:space="preserve"><value>Your address sent a very large number of requests. You can continue in a few minutes.</value></data>
+  <data name="Limit_Daily_Title" xml:space="preserve"><value>Back tomorrow</value></data>
+  <data name="Limit_Daily_Text" xml:space="preserve"><value>The website received an unusually large number of requests today and is taking a break until tomorrow.</value></data>
 </root>

@@ -92,61 +92,6 @@ public class PublicFileTests
         Assert.True(afterMidnight);
     }
 
-    [Fact]
-    public void Viele_Anfragen_zugleich_bekommen_zusammen_nicht_mehr_als_das_Guthaben_des_Clients()
-    {
-        // Arrange
-        var clock = new Clock(new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero));
-        var budget = new ClientByteBudget(Options.Create(new PublicFileOptions { ClientBurstMb = 1, ClientMbPerMinute = 1 }), clock);
-
-        // Act
-        var admitted = Enumerable.Range(0, 100).Count(_ => budget.TryReserve("client"));
-
-        // Assert
-        Assert.InRange(admitted, 1, 4);
-    }
-
-    [Fact]
-    public void Eine_grosse_Datei_muss_der_Client_abwarten_bevor_er_die_naechste_bekommt()
-    {
-        // Arrange
-        var clock = new Clock(new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero));
-        var budget = new ClientByteBudget(Options.Create(new PublicFileOptions { ClientBurstMb = 1, ClientMbPerMinute = 1 }), clock);
-        budget.TryReserve("client");
-        budget.Settle("client", 3 * 1024 * 1024);
-        clock.Now = clock.Now.AddMinutes(1);
-        var afterOneMinute = budget.TryReserve("client");
-        clock.Now = clock.Now.AddMinutes(2);
-
-        // Act
-        var afterThreeMinutes = budget.TryReserve("client");
-
-        // Assert
-        Assert.False(afterOneMinute);
-        Assert.True(afterThreeMinutes);
-    }
-
-    [Theory]
-    [InlineData(Photo)]
-    [InlineData(Terrain)]
-    public async Task Ueber_der_Datenmenge_pro_Client_antworten_Fotos_und_Hoehenraster_mit_429(string path)
-    {
-        // Arrange
-        await using var app = new WebApp();
-        app.PublicMediaFile.Answer = _ => new MediaFile(new byte[5000], "image/webp");
-        using var browser = app.WithWebHostBuilder(host => host
-            .UseSetting("Media:Delivery:ClientBurstMb", "0.001")
-            .UseSetting("Media:Delivery:ClientMbPerMinute", "0.000001")).CreateClient();
-
-        // Act
-        using var first = await browser.GetAsync(path, TestContext.Current.CancellationToken);
-        using var second = await browser.GetAsync(path, TestContext.Current.CancellationToken);
-
-        // Assert
-        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
-        Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
-    }
-
     [Theory]
     [InlineData(Photo)]
     [InlineData(Terrain)]

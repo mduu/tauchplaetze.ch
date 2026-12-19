@@ -76,4 +76,8 @@
   <data name="Footer_Social" xml:space="preserve"><value>Réseaux sociaux</value></data>
   <data name="Footer_Instagram" xml:space="preserve"><value>Instagram</value></data>
   <data name="Footer_Instagram_Label" xml:space="preserve"><value>tauchplaetze.ch sur Instagram</value></data>
+  <data name="Limit_Client_Title" xml:space="preserve"><value>Un instant, s’il te plaît</value></data>
+  <data name="Limit_Client_Text" xml:space="preserve"><value>Ton adresse a envoyé un très grand nombre de requêtes. Tu pourras continuer dans quelques minutes.</value></data>
+  <data name="Limit_Daily_Title" xml:space="preserve"><value>De retour demain</value></data>
+  <data name="Limit_Daily_Text" xml:space="preserve"><value>Le site a reçu aujourd’hui un nombre inhabituel de requêtes et fait une pause jusqu’à demain.</value></data>
 </root>

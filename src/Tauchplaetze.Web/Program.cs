@@ -60,6 +60,7 @@ builder.Services.Configure<OperatorOptions>(builder.Configuration.GetSection(Ope
 builder.Services.Configure<PartnerOptions>(builder.Configuration.GetSection(PartnerOptions.Section));
 builder.Services.AddRateLimits(builder.Configuration);
 builder.Services.AddPublicFiles(builder.Configuration);
+builder.Services.AddEgressLimits(builder.Configuration);
 builder.Services.AddPublicPageCache();
 builder.Services.AddSecurityHeaders();
 builder.Services.AddCompression();
@@ -88,6 +89,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHostRedirects();
 app.UseUsageCounting();
+app.UseEgressCounting();
 app.UseHeadAsGet();
 app.UseRouting();
 app.UseSecurityHeaders();
@@ -95,6 +97,7 @@ app.UseResponseCompression();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseRequestLocalization();
+app.UseEgressLimits();
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseAuthorization();
 app.UseOutputCache();
