@@ -1,0 +1,19 @@
+.passkeys {
+    margin: 24px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.passkeys li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.passkeys span {
+    overflow-wrap: anywhere;
+}

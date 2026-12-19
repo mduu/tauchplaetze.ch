@@ -85,4 +85,27 @@
   <data name="MyData_Reports" xml:space="preserve"><value>Signalements</value></data>
   <data name="MyData_ReportVisibility" xml:space="preserve"><value>visibilité {0} m</value></data>
   <data name="MyData_ReportHidden" xml:space="preserve"><value>masqué</value></data>
+  <data name="Passkeys_Title" xml:space="preserve"><value>Clés d’accès</value></data>
+  <data name="Passkeys_Lead" xml:space="preserve"><value>Avec une clé d’accès (passkey), tu te connectes par empreinte, visage ou code de l’appareil, sans mot de passe. Elle ne fonctionne que sur ce site. Un faux site ne peut pas l’intercepter.</value></data>
+  <data name="Passkeys_Missing" xml:space="preserve"><value>Ton compte peut valider ou gérer des contenus. Configure une clé d’accès. Ensuite, le mot de passe seul ne suffira plus.</value></data>
+  <data name="Passkeys_Required" xml:space="preserve"><value>Ton compte se connecte uniquement avec une clé d’accès. Configures-en de préférence deux, sur des appareils différents. Tu ne peux pas supprimer la dernière.</value></data>
+  <data name="Passkeys_None" xml:space="preserve"><value>Tu n’as pas encore de clé d’accès.</value></data>
+  <data name="Passkeys_AddedAt" xml:space="preserve"><value>ajoutée le {0}</value></data>
+  <data name="Passkeys_AddTitle" xml:space="preserve"><value>Ajouter une clé d’accès</value></data>
+  <data name="Passkeys_Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="Passkeys_Name_Help" xml:space="preserve"><value>Par exemple l’appareil ou le gestionnaire de mots de passe.</value></data>
+  <data name="Passkeys_Add" xml:space="preserve"><value>Ajouter la clé d’accès</value></data>
+  <data name="Passkeys_Remove" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Passkeys_RemoveName" xml:space="preserve"><value>Supprimer la clé d’accès « {0} »</value></data>
+  <data name="Passkeys_Added" xml:space="preserve"><value>La clé d’accès est enregistrée.</value></data>
+  <data name="Passkeys_Removed" xml:space="preserve"><value>La clé d’accès est supprimée. Supprime-la aussi sur ton appareil.</value></data>
+  <data name="Passkeys_Known" xml:space="preserve"><value>Cet appareil a déjà une clé d’accès pour ton compte.</value></data>
+  <data name="Passkey_Unsupported" xml:space="preserve"><value>Ton navigateur ne prend pas en charge les clés d’accès. Mets-le à jour ou utilises-en un autre.</value></data>
+  <data name="SignIn_Passkey" xml:space="preserve"><value>Se connecter avec une clé d’accès</value></data>
+  <data name="SignIn_PasskeyRequired" xml:space="preserve"><value>Ce compte se connecte avec une clé d’accès. Utilise le bouton « Se connecter avec une clé d’accès ».</value></data>
+  <data name="SignIn_PasskeyFailed" xml:space="preserve"><value>La connexion avec la clé d’accès n’a pas fonctionné. Réessaie.</value></data>
+  <data name="Error_PasskeyFailed" xml:space="preserve"><value>La clé d’accès n’a pas pu être configurée. Réessaie.</value></data>
+  <data name="Error_InvalidPasskeyName" xml:space="preserve"><value>Le nom doit comporter de 1 à 60 caractères.</value></data>
+  <data name="Error_TooManyPasskeys" xml:space="preserve"><value>Tu peux avoir au maximum 10 clés d’accès. Supprimes-en d’abord une.</value></data>
+  <data name="Error_LastPasskey" xml:space="preserve"><value>Tu ne peux pas supprimer la dernière clé d’accès. Ajoutes-en d’abord une autre.</value></data>
 </root>

@@ -34,6 +34,16 @@ internal class AccountRoles(UserManager<User> users)
         return new AccountRights(true, user.BlockedAt is not null, isAdmin || roles.Contains(Roles.Moderator), isAdmin);
     }
 
+    public async Task<bool> ShouldUsePasskey(User user)
+    {
+        var roles = await users.GetRolesAsync(user);
+        return roles.Contains(Roles.Admin) || roles.Contains(Roles.Moderator);
+    }
+
+    /// <summary>Das Passwort allein genügt nicht mehr: Admin oder Moderation mit mindestens einem Passkey. Ohne Passkey gilt das Passwort, sonst wäre das Konto ausgesperrt.</summary>
+    public async Task<bool> RequiresPasskey(User user) =>
+        await ShouldUsePasskey(user) && (await users.GetPasskeysAsync(user)).Count > 0;
+
     /// <summary>
     /// Das Konto ist der letzte aktive Admin: Admin, und kein anderes Admin-Konto ist frei von Sperre.
     /// Ohne aktiven Admin vergibt niemand mehr Rollen (`cms.md`, «Rollen»).

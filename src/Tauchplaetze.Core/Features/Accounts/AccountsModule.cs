@@ -18,6 +18,7 @@ internal class AccountsModule : ICoreModule
         services.AddDataProtection();
         services.AddIdentityCore<User>(options =>
             {
+                options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
                 options.User.RequireUniqueEmail = true;
                 options.SignIn.RequireConfirmedEmail = true;
                 options.Password.RequiredLength = 10;
@@ -32,6 +33,15 @@ internal class AccountsModule : ICoreModule
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<TauchplaetzeDbContext>()
             .AddTokenProvider<ProtectedTokenProvider>(TokenOptions.DefaultProvider);
+        services.Configure<IdentityPasskeyOptions>(options =>
+        {
+            options.ResidentKeyRequirement = "required";
+            options.UserVerificationRequirement = "required";
+            options.ValidateOrigin = PasskeyCeremony.IsOwnOrigin;
+        });
+        services.AddScoped<IPasskeyHandler<User>, PasskeyHandler<User>>();
+        services.AddScoped<PasskeyCeremony>();
+        services.AddScoped<AccountSignIn>();
         services.AddScoped<AccountRoles>();
         services.AddScoped<AccountDeletion>();
         services.AddSingleton<AccountMailCooldown>();

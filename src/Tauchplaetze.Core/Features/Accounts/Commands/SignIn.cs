@@ -7,10 +7,10 @@ namespace Tauchplaetze.Core.Features.Accounts.Commands;
 /// <summary>Prüft E-Mail und Passwort. Zählt Fehlversuche (Lockout) und merkt sich die letzte erfolgreiche Anmeldung. Das Cookie setzt die Web-App.</summary>
 public record SignInCommand(string Email, string Password);
 
-/// <summary>Status und, bei Erfolg, das Konto.</summary>
-public record SignInOutcome(SignInStatus Status, SignedInAccount? Account = null);
+/// <summary>Status und, bei Erfolg, das Konto. <see cref="PasskeyMissing"/>: Admin oder Moderation ohne Passkey.</summary>
+public record SignInOutcome(SignInStatus Status, SignedInAccount? Account = null, bool PasskeyMissing = false);
 
-internal class SignInHandler(UserManager<User> users, TimeProvider time) : ICommandHandler<SignInCommand, SignInOutcome>
+internal class SignInHandler(UserManager<User> users, AccountSignIn signIn) : ICommandHandler<SignInCommand, SignInOutcome>
 {
     public async Task<SignInOutcome> Handle(SignInCommand command, CancellationToken ct = default)
     {
@@ -33,19 +33,6 @@ internal class SignInHandler(UserManager<User> users, TimeProvider time) : IComm
 
         await users.ResetAccessFailedCountAsync(user);
 
-        if (user.BlockedAt is not null)
-        {
-            return new SignInOutcome(SignInStatus.Blocked);
-        }
-
-        if (!user.EmailConfirmed)
-        {
-            return new SignInOutcome(SignInStatus.NotConfirmed);
-        }
-
-        user.LastSignInAt = time.GetUtcNow();
-        await users.UpdateAsync(user);
-        var roles = await users.GetRolesAsync(user);
-        return new SignInOutcome(SignInStatus.Succeeded, new SignedInAccount(user.Id, user.DisplayName, user.PreferredCulture, [.. roles]));
+        return await signIn.Complete(user, withPasskey: false);
     }
 }

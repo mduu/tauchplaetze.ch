@@ -24,6 +24,9 @@ public static class CommandCacheEviction
     private static readonly HashSet<Type> WithoutPublicChange =
     [
         typeof(SignInCommand),
+        typeof(SignInWithPasskeyCommand),
+        typeof(AddPasskeyCommand),
+        typeof(RemovePasskeyCommand),
         typeof(PublishInstagramCommand),
         typeof(RegisterCommand),
         typeof(ConfirmEmailCommand),

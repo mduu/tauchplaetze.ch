@@ -52,4 +52,8 @@
   <data name="Susv_Removed" xml:space="preserve"><value>Rimosse dalla FSSS ({0}): {1}.</value></data>
   <data name="Susv_More" xml:space="preserve"><value>E altre {0}.</value></data>
   <data name="Susv_Button" xml:space="preserve"><value>Verifica le voci</value></data>
+  <data name="PasskeyAdded_Subject" xml:space="preserve"><value>Nuova passkey per il tuo account su tauchplaetze.ch</value></data>
+  <data name="PasskeyAdded_Text" xml:space="preserve"><value>Al tuo account è stata aggiunta una nuova passkey. Permette di accedere senza password.</value></data>
+  <data name="PasskeyAdded_Button" xml:space="preserve"><value>Vedi le passkey</value></data>
+  <data name="PasskeyAdded_Unknown" xml:space="preserve"><value>Non riconosci questa operazione? Rimuovi subito la passkey, imposta una nuova password e scrivici tramite il modulo di contatto.</value></data>
 </root>

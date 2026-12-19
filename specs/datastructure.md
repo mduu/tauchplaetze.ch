@@ -476,6 +476,8 @@ Eine unbrauchbare Antwort hat `SourceHash` und `ResultHash` aus Nullen und `Resu
 
 ASP.NET Core Identity im selben `DbContext`. Rollen: `Contributor`, `Moderator`, `Admin` (`cms.md`). Besucher brauchen kein Konto. Ein Konto braucht nur, wer beiträgt.
 
+`AspNetUserPasskeys` (Identity, Schema-Version 3): `CredentialId` (varbinary(1024), Schlüssel), `UserId` (FK, Löschen mit dem Konto), `Data` (JSON: Name, öffentlicher Schlüssel, Zähler, Datum). Regeln: `cms.md`, «Passkeys». Die Schema-Version 3 würde bestehende Spalten von Identity verengen. Die Konfiguration behält ihre Länge bei.
+
 Zusätzliche Felder am Benutzer:
 
 | Feld | Typ | Bemerkung |

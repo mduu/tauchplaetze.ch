@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Tauchplaetze.Core.CrossCutting.Caching;
 using Tauchplaetze.Core.CrossCutting.UseCases;
+using Tauchplaetze.Core.Features.Accounts.Commands;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Editorial;
 using Tauchplaetze.Core.Features.Editorial.Commands;
@@ -46,6 +47,25 @@ public class PublicPageCacheTests(WebApp app) : IClassFixture<WebApp>
         // Assert
         Assert.DoesNotContain("Zürichsee (neu)", VisibleText.Of(beforeCommand));
         Assert.Contains("Zürichsee (neu)", VisibleText.Of(afterCommand));
+    }
+
+    [Fact]
+    public async Task Eine_Anmeldung_mit_Passkey_laesst_den_Cache_stehen()
+    {
+        // Arrange
+        using var cached = WithCache();
+        using var browser = Browser(cached);
+        app.WaterBody.Answer = _ => Water("Zürichsee");
+        await browser.GetStringAsync(WaterPage, TestContext.Current.CancellationToken);
+        app.WaterBody.Answer = _ => Water("Zürichsee (neu)");
+
+        // Act
+        await cached.Services.GetRequiredService<ICommandHandler<SignInWithPasskeyCommand, SignInOutcome>>()
+            .Handle(new SignInWithPasskeyCommand("localhost", "", ""), TestContext.Current.CancellationToken);
+        var page = await browser.GetStringAsync(WaterPage, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.DoesNotContain("Zürichsee (neu)", VisibleText.Of(page));
     }
 
     [Fact]

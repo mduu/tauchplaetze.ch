@@ -12,6 +12,9 @@ internal record ResetPasswordMail(string DisplayName, string Link);
 /// <summary>Modell der Mail «Du hast schon ein Konto» bei einer Registrierung mit bekannter Adresse.</summary>
 internal record AccountExistsMail(string DisplayName, string Link);
 
+/// <summary>Modell der Mail «Neuer Passkey». Ohne den Namen des Passkeys: Den wählt auch eine fremde Person frei.</summary>
+internal record PasskeyAddedMail(string DisplayName, string Link);
+
 internal class ConfirmEmailTemplate : MailTemplate<ConfirmEmailMail>
 {
     public override string Name => "ConfirmEmail";
@@ -46,4 +49,16 @@ internal class AccountExistsTemplate : MailTemplate<AccountExistsMail>
         [T(culture, "Exists_Text")],
         new MailButton(T(culture, "Exists_Button"), model.Link),
         AfterButton: [T(culture, "Exists_Ignore")]);
+}
+
+internal class PasskeyAddedTemplate : MailTemplate<PasskeyAddedMail>
+{
+    public override string Name => "PasskeyAdded";
+
+    protected override MailContent Render(PasskeyAddedMail model, CultureInfo culture) => new(
+        T(culture, "PasskeyAdded_Subject"),
+        T(culture, "Greeting", model.DisplayName),
+        [T(culture, "PasskeyAdded_Text")],
+        new MailButton(T(culture, "PasskeyAdded_Button"), model.Link),
+        AfterButton: [T(culture, "PasskeyAdded_Unknown")]);
 }

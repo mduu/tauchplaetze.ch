@@ -52,4 +52,8 @@
   <data name="Susv_Removed" xml:space="preserve"><value>Removed by the SUSV ({0}): {1}.</value></data>
   <data name="Susv_More" xml:space="preserve"><value>And {0} more.</value></data>
   <data name="Susv_Button" xml:space="preserve"><value>Review entries</value></data>
+  <data name="PasskeyAdded_Subject" xml:space="preserve"><value>New passkey for your account on tauchplaetze.ch</value></data>
+  <data name="PasskeyAdded_Text" xml:space="preserve"><value>A new passkey was added to your account. It allows signing in without a password.</value></data>
+  <data name="PasskeyAdded_Button" xml:space="preserve"><value>View passkeys</value></data>
+  <data name="PasskeyAdded_Unknown" xml:space="preserve"><value>Wasn’t that you? Then remove the passkey right away, set a new password and write to us through the contact form.</value></data>
 </root>

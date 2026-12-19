@@ -97,6 +97,12 @@ public sealed class WebApp : WebApplicationFactory<Program>
 
     public FakeQuery<SignInCommand, SignInOutcome> SignIn { get; } = new(_ => new SignInOutcome(SignInStatus.Failed));
 
+    public FakeQuery<SignInWithPasskeyCommand, SignInOutcome> SignInWithPasskey { get; } = new(_ => new SignInOutcome(SignInStatus.PasskeyFailed));
+
+    public FakeQuery<AddPasskeyCommand, AccountResult> AddPasskey { get; } = new(_ => AccountResult.Ok);
+
+    public FakeQuery<GetPasskeysQuery, AccountPasskeys> Passkeys { get; } = new(_ => new AccountPasskeys([], false));
+
     public FakeQuery<SendContactMessageCommand, ContactResult> Contact { get; } = new(_ => new ContactResult([]));
 
     public FakeQuery<RegisterCommand, AccountResult> Register { get; } = new(_ => new AccountResult([]));
@@ -207,6 +213,9 @@ public sealed class WebApp : WebApplicationFactory<Program>
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetWaterBodyGroupsQuery, IReadOnlyList<WaterBodyGroup>>>(WaterBodyGroups));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetWaterBodyQuery, WaterBodyDetails?>>(WaterBody));
             services.Replace(ServiceDescriptor.Singleton<ICommandHandler<SignInCommand, SignInOutcome>>(SignIn));
+            services.Replace(ServiceDescriptor.Singleton<ICommandHandler<SignInWithPasskeyCommand, SignInOutcome>>(SignInWithPasskey));
+            services.Replace(ServiceDescriptor.Singleton<ICommandHandler<AddPasskeyCommand, AccountResult>>(AddPasskey));
+            services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetPasskeysQuery, AccountPasskeys>>(Passkeys));
             services.Replace(ServiceDescriptor.Singleton<ICommandHandler<SendContactMessageCommand, ContactResult>>(Contact));
             services.Replace(ServiceDescriptor.Singleton<ICommandHandler<RegisterCommand, AccountResult>>(Register));
             services.Replace(ServiceDescriptor.Singleton<ICommandHandler<SetPreferredCultureCommand, Unit>>(SetCulture));

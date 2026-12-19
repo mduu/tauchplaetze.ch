@@ -1,0 +1,108 @@
+@page "/{Lang}/account/passkeys"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Authorization
+@using Tauchplaetze.Core.CrossCutting.UseCases
+@using Tauchplaetze.Core.Features.Accounts
+@using Tauchplaetze.Core.Features.Accounts.Commands
+@using Tauchplaetze.Core.Features.Accounts.Queries
+@using Tauchplaetze.Web.Features.Editorial
+@inject IQueryHandler<GetPasskeysQuery, AccountPasskeys> Passkeys
+@inject IQueryHandler<GetSignedInAccountQuery, SignedInAccount?> SignedIn
+@inject ICommandHandler<AddPasskeyCommand, AccountResult> AddPasskey
+@inject ICommandHandler<RemovePasskeyCommand, AccountResult> RemovePasskey
+@inject IStringLocalizer<AccountStrings> L
+
+<AccountLayout Title="@L["Passkeys_Title"]" Lead="@L["Passkeys_Lead"]" Messages="messages" IsError="isError">
+    <AccountNav />
+    @if (passkeys is not null)
+    {
+        @if (passkeys.Expected)
+        {
+            <p data-passkey-expected>@(passkeys.Items.Count == 0 ? L["Passkeys_Missing"] : L["Passkeys_Required"])</p>
+        }
+        @if (passkeys.Items.Count == 0)
+        {
+            <p>@L["Passkeys_None"]</p>
+        }
+        else
+        {
+            <ul class="passkeys">
+                @foreach (var passkey in passkeys.Items)
+                {
+                    <li>
+                        <span><strong>@passkey.Name</strong> · @L["Passkeys_AddedAt", SwissClock.DateTime(passkey.CreatedAt)]</span>
+                        <form method="post" @formname="@($"remove-{passkey.Id}")" @onsubmit="() => Remove(passkey.Id)">
+                            <AntiforgeryToken />
+                            <button type="submit" class="button secondary" aria-label="@L["Passkeys_RemoveName", passkey.Name]">@L["Passkeys_Remove"]</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+
+        <h2 class="subtitle">@L["Passkeys_AddTitle"]</h2>
+        <form method="post" class="form" @formname="add-passkey" @onsubmit="Add"
+              data-passkey="create" data-options="@AccountPaths.PasskeyCreationOptions(Language)"
+              data-unsupported="@L["Passkey_Unsupported"]" data-failed="@L["Error_PasskeyFailed"]" data-known="@L["Passkeys_Known"]">
+            <AntiforgeryToken />
+            <input type="hidden" name="Credential" />
+            <label>@L["Passkeys_Name"] <input type="text" name="Name" required maxlength="60" /></label>
+            <p class="help">@L["Passkeys_Name_Help"]</p>
+            <p class="message error" role="alert" data-passkey-error hidden></p>
+            <button type="submit" class="button">@L["Passkeys_Add"]</button>
+        </form>
+    }
+</AccountLayout>
+
+@code {
+    private IReadOnlyList<string> messages = [];
+
+    private bool isError;
+
+    private AccountPasskeys? passkeys;
+
+    [Parameter]
+    public string? Lang { get; set; }
+
+    [SupplyParameterFromForm(FormName = "add-passkey")]
+    private string? Credential { get; set; }
+
+    [SupplyParameterFromForm(FormName = "add-passkey")]
+    private string? Name { get; set; }
+
+    [CascadingParameter]
+    public HttpContext HttpContext { get; set; } = default!;
+
+    private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    private string UserId => AccountCookie.UserId(HttpContext.User)!;
+
+    private bool WithPasskey => AccountCookie.WithPasskey(HttpContext.User);
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task Load() => passkeys = await Passkeys.Handle(new GetPasskeysQuery(UserId));
+
+    /// <remarks>Wer gerade einen Passkey angelegt hat, hat ihn auch benutzt. Das Cookie gilt darum neu als «mit Passkey», sonst wären Admin und Moderation gleich abgemeldet.</remarks>
+    private async Task Add()
+    {
+        var state = PasskeyChallengeCookie.Take(HttpContext);
+        var result = await AddPasskey.Handle(new AddPasskeyCommand(UserId, WithPasskey, HttpContext.Request.Host.Value!, Credential ?? "", state, Name ?? "", AccountPaths.Passkeys(Language)));
+        if (result.Succeeded && await SignedIn.Handle(new GetSignedInAccountQuery(UserId, WithPasskey: true)) is { } account)
+        {
+            await AccountCookie.SignIn(HttpContext, account);
+        }
+
+        await Show(result, "Passkeys_Added");
+    }
+
+    private async Task Remove(string id) =>
+        await Show(await RemovePasskey.Handle(new RemovePasskeyCommand(UserId, WithPasskey, id)), "Passkeys_Removed");
+
+    private async Task Show(AccountResult result, string success)
+    {
+        isError = !result.Succeeded;
+        messages = result.Succeeded ? [L[success]] : AccountText.Errors(L, result);
+        await Load();
+    }
+}

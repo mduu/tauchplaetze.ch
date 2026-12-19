@@ -14,6 +14,27 @@ internal class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasIndex(u => u.DisplayName).IsUnique();
         builder.Property(u => u.PreferredCulture).HasMaxLength(2).IsFixedLength();
         builder.Property(u => u.BlockedBy).HasMaxLength(450);
+        builder.Property(u => u.PhoneNumber).Metadata.SetMaxLength(null);
+    }
+}
+
+/// <remarks>Das Schema der Passkeys würde bestehende Spalten auf 128 Zeichen verengen. Sie behalten ihre Länge.</remarks>
+internal class UserLoginConfiguration : IEntityTypeConfiguration<IdentityUserLogin<string>>
+{
+    public void Configure(EntityTypeBuilder<IdentityUserLogin<string>> builder)
+    {
+        builder.Property(l => l.LoginProvider).Metadata.SetMaxLength(null);
+        builder.Property(l => l.ProviderKey).Metadata.SetMaxLength(null);
+    }
+}
+
+/// <inheritdoc cref="UserLoginConfiguration"/>
+internal class UserTokenConfiguration : IEntityTypeConfiguration<IdentityUserToken<string>>
+{
+    public void Configure(EntityTypeBuilder<IdentityUserToken<string>> builder)
+    {
+        builder.Property(t => t.LoginProvider).Metadata.SetMaxLength(null);
+        builder.Property(t => t.Name).Metadata.SetMaxLength(null);
     }
 }
 

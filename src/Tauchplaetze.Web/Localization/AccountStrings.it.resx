@@ -85,4 +85,27 @@
   <data name="MyData_Reports" xml:space="preserve"><value>Segnalazioni</value></data>
   <data name="MyData_ReportVisibility" xml:space="preserve"><value>visibilità {0} m</value></data>
   <data name="MyData_ReportHidden" xml:space="preserve"><value>nascosta</value></data>
+  <data name="Passkeys_Title" xml:space="preserve"><value>Passkey</value></data>
+  <data name="Passkeys_Lead" xml:space="preserve"><value>Con una passkey accedi con l’impronta, il volto o il PIN del dispositivo, senza password. Funziona solo su questo sito. Un sito falso non può intercettarla.</value></data>
+  <data name="Passkeys_Missing" xml:space="preserve"><value>Il tuo account può approvare o gestire contenuti. Configura una passkey. Dopo, la sola password non basterà più.</value></data>
+  <data name="Passkeys_Required" xml:space="preserve"><value>Il tuo account accede solo con una passkey. È meglio configurarne due, su dispositivi diversi. Non puoi rimuovere l’ultima.</value></data>
+  <data name="Passkeys_None" xml:space="preserve"><value>Non hai ancora una passkey.</value></data>
+  <data name="Passkeys_AddedAt" xml:space="preserve"><value>aggiunta il {0}</value></data>
+  <data name="Passkeys_AddTitle" xml:space="preserve"><value>Aggiungere una passkey</value></data>
+  <data name="Passkeys_Name" xml:space="preserve"><value>Nome</value></data>
+  <data name="Passkeys_Name_Help" xml:space="preserve"><value>Per esempio il dispositivo o il gestore di password.</value></data>
+  <data name="Passkeys_Add" xml:space="preserve"><value>Aggiungi passkey</value></data>
+  <data name="Passkeys_Remove" xml:space="preserve"><value>Rimuovi</value></data>
+  <data name="Passkeys_RemoveName" xml:space="preserve"><value>Rimuovi la passkey «{0}»</value></data>
+  <data name="Passkeys_Added" xml:space="preserve"><value>La passkey è salvata.</value></data>
+  <data name="Passkeys_Removed" xml:space="preserve"><value>La passkey è rimossa. Eliminala anche sul tuo dispositivo.</value></data>
+  <data name="Passkeys_Known" xml:space="preserve"><value>Questo dispositivo ha già una passkey per il tuo account.</value></data>
+  <data name="Passkey_Unsupported" xml:space="preserve"><value>Il tuo browser non supporta le passkey. Aggiornalo o usane un altro.</value></data>
+  <data name="SignIn_Passkey" xml:space="preserve"><value>Accedi con una passkey</value></data>
+  <data name="SignIn_PasskeyRequired" xml:space="preserve"><value>Questo account accede con una passkey. Usa il pulsante «Accedi con una passkey».</value></data>
+  <data name="SignIn_PasskeyFailed" xml:space="preserve"><value>L’accesso con la passkey non è riuscito. Riprova.</value></data>
+  <data name="Error_PasskeyFailed" xml:space="preserve"><value>Non è stato possibile configurare la passkey. Riprova.</value></data>
+  <data name="Error_InvalidPasskeyName" xml:space="preserve"><value>Il nome deve avere da 1 a 60 caratteri.</value></data>
+  <data name="Error_TooManyPasskeys" xml:space="preserve"><value>Puoi avere al massimo 10 passkey. Prima rimuovine una.</value></data>
+  <data name="Error_LastPasskey" xml:space="preserve"><value>Non puoi rimuovere l’ultima passkey. Prima aggiungine un’altra.</value></data>
 </root>

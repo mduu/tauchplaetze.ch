@@ -1,5 +1,28 @@
 [
   {
+    "id": "passkeys",
+    "date": "2026-12-19",
+    "instagram": false,
+    "texts": {
+      "de": {
+        "title": "Anmelden ohne Passwort",
+        "text": "Mit einem Passkey meldest du dich mit Fingerabdruck, Gesicht oder Geräte-PIN an. Du richtest ihn in deinem Konto unter «Passkeys» ein."
+      },
+      "en": {
+        "title": "Sign in without a password",
+        "text": "With a passkey you sign in with your fingerprint, face or device PIN. You set it up in your account under “Passkeys”."
+      },
+      "fr": {
+        "title": "Se connecter sans mot de passe",
+        "text": "Avec une clé d’accès, tu te connectes par empreinte, visage ou code de l’appareil. Tu la configures dans ton compte sous « Clés d’accès »."
+      },
+      "it": {
+        "title": "Accedere senza password",
+        "text": "Con una passkey accedi con l’impronta, il volto o il PIN del dispositivo. La configuri nel tuo account alla voce «Passkey»."
+      }
+    }
+  },
+  {
     "id": "gewaesser-steckbrief",
     "date": "2026-12-13",
     "screenshot": { "path": "/de/gewaesser/zuerichsee", "selector": ".water-intro" },

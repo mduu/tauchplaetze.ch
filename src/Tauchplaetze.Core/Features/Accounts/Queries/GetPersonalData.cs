@@ -26,14 +26,21 @@ public record PersonalData(
     IReadOnlyList<PhotoReference>? Photos = null,
     DateTimeOffset? CreatedAt = null,
     DateTimeOffset? LastSignInAt = null,
-    IReadOnlyList<ReportReference>? Reports = null)
+    IReadOnlyList<ReportReference>? Reports = null,
+    IReadOnlyList<PasskeyReference>? Passkeys = null)
 {
     [JsonIgnore]
     public IReadOnlyList<PhotoReference> PhotoList => Photos ?? [];
 
     [JsonIgnore]
     public IReadOnlyList<ReportReference> ReportList => Reports ?? [];
+
+    [JsonIgnore]
+    public IReadOnlyList<PasskeyReference> PasskeyList => Passkeys ?? [];
 }
+
+/// <summary>Ein Passkey: Name, den die Person gewählt hat, und Datum.</summary>
+public record PasskeyReference(string Name, DateTimeOffset CreatedAt);
 
 /// <summary>Eine eigene Meldung mit Platz, Datum, Werten und Kommentar.</summary>
 public record ReportReference(string SiteSlug, string SiteName, DateOnly Date, decimal Visibility, decimal? Temperature, int? TemperatureDepth, string? Comment, bool IsHidden);
@@ -70,7 +77,8 @@ internal class GetPersonalDataHandler(TauchplaetzeDbContext dbContext, UserManag
             await PhotosOf(user.Id, ct),
             user.CreatedAt,
             user.LastSignInAt,
-            await ReportsOf(user.Id, ct));
+            await ReportsOf(user.Id, ct),
+            [.. (await users.GetPasskeysAsync(user)).OrderBy(p => p.CreatedAt).Select(p => new PasskeyReference(p.Name ?? "", p.CreatedAt))]);
     }
 
     private async Task<IReadOnlyList<PhotoReference>> PhotosOf(string userId, CancellationToken ct)

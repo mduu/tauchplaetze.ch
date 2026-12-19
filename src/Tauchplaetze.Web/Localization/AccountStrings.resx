@@ -85,4 +85,27 @@
   <data name="MyData_Reports" xml:space="preserve"><value>Meldungen</value></data>
   <data name="MyData_ReportVisibility" xml:space="preserve"><value>Sicht {0} m</value></data>
   <data name="MyData_ReportHidden" xml:space="preserve"><value>ausgeblendet</value></data>
+  <data name="Passkeys_Title" xml:space="preserve"><value>Passkeys</value></data>
+  <data name="Passkeys_Lead" xml:space="preserve"><value>Mit einem Passkey meldest du dich mit Fingerabdruck, Gesicht oder Geräte-PIN an, ohne Passwort. Er funktioniert nur auf dieser Website. Gefälschte Seiten können ihn nicht abfangen.</value></data>
+  <data name="Passkeys_Missing" xml:space="preserve"><value>Dein Konto darf freigeben oder verwalten. Bitte richte einen Passkey ein. Danach genügt das Passwort allein nicht mehr.</value></data>
+  <data name="Passkeys_Required" xml:space="preserve"><value>Dein Konto meldet sich nur mit Passkey an. Richte am besten zwei ein, auf verschiedenen Geräten. Den letzten kannst du nicht entfernen.</value></data>
+  <data name="Passkeys_None" xml:space="preserve"><value>Du hast noch keinen Passkey.</value></data>
+  <data name="Passkeys_AddedAt" xml:space="preserve"><value>hinzugefügt am {0}</value></data>
+  <data name="Passkeys_AddTitle" xml:space="preserve"><value>Passkey hinzufügen</value></data>
+  <data name="Passkeys_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Passkeys_Name_Help" xml:space="preserve"><value>Zum Beispiel das Gerät oder der Passwort-Manager.</value></data>
+  <data name="Passkeys_Add" xml:space="preserve"><value>Passkey hinzufügen</value></data>
+  <data name="Passkeys_Remove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Passkeys_RemoveName" xml:space="preserve"><value>Passkey «{0}» entfernen</value></data>
+  <data name="Passkeys_Added" xml:space="preserve"><value>Der Passkey ist gespeichert.</value></data>
+  <data name="Passkeys_Removed" xml:space="preserve"><value>Der Passkey ist entfernt. Lösche ihn auch auf deinem Gerät.</value></data>
+  <data name="Passkeys_Known" xml:space="preserve"><value>Dieses Gerät hat schon einen Passkey für dein Konto.</value></data>
+  <data name="Passkey_Unsupported" xml:space="preserve"><value>Dein Browser kann keine Passkeys. Aktualisiere ihn oder nimm einen anderen.</value></data>
+  <data name="SignIn_Passkey" xml:space="preserve"><value>Mit Passkey anmelden</value></data>
+  <data name="SignIn_PasskeyRequired" xml:space="preserve"><value>Dieses Konto meldet sich mit Passkey an. Nimm den Knopf «Mit Passkey anmelden».</value></data>
+  <data name="SignIn_PasskeyFailed" xml:space="preserve"><value>Die Anmeldung mit Passkey hat nicht geklappt. Bitte versuche es nochmals.</value></data>
+  <data name="Error_PasskeyFailed" xml:space="preserve"><value>Der Passkey liess sich nicht einrichten. Bitte versuche es nochmals.</value></data>
+  <data name="Error_InvalidPasskeyName" xml:space="preserve"><value>Der Name braucht 1 bis 60 Zeichen.</value></data>
+  <data name="Error_TooManyPasskeys" xml:space="preserve"><value>Mehr als 10 Passkeys gehen nicht. Entferne zuerst einen.</value></data>
+  <data name="Error_LastPasskey" xml:space="preserve"><value>Den letzten Passkey kannst du nicht entfernen. Füge zuerst einen anderen hinzu.</value></data>
 </root>

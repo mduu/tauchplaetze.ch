@@ -24,6 +24,21 @@
             <dt>@L["MyData_LastSignInAt"]</dt><dd>@(data.LastSignInAt is { } last ? SwissClock.DateTime(last) : "–")</dd>
         </dl>
 
+        <h2 class="subtitle">@L["Passkeys_Title"]</h2>
+        @if (data.PasskeyList.Count == 0)
+        {
+            <p>@L["MyData_None"]</p>
+        }
+        else
+        {
+            <ul class="references">
+                @foreach (var passkey in data.PasskeyList)
+                {
+                    <li>@passkey.Name · @L["Passkeys_AddedAt", SwissClock.DateTime(passkey.CreatedAt)]</li>
+                }
+            </ul>
+        }
+
         <h2 class="subtitle">@L["MyData_Contributions"]</h2>
         <RevisionReferences Items="data.Contributions" />
 

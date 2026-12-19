@@ -39,7 +39,7 @@ flowchart LR
 | Storage | Azure Blob Storage (Medien, Rohdaten, ML-Modelle) |
 | Bilder | SkiaSharp (Grössen, WebP) |
 | HTTP-Clients | `IHttpClientFactory` mit `Microsoft.Extensions.Http.Resilience` |
-| Auth | ASP.NET Core Identity, Cookie, Passwort (Passkeys geplant) |
+| Auth | ASP.NET Core Identity, Cookie, Passwort und Passkeys (`cms.md`, «Passkeys») |
 | Lokale Entwicklung | .NET Aspire (`Tauchplaetze.AppHost`) mit SQL Server und Azurite im Container |
 | Observability | OpenTelemetry über `ServiceDefaults`, Application Insights in Produktion |
 | ML (Phase 2) | ML.NET mit LightGBM |
@@ -94,7 +94,7 @@ Später möglich: `Tauchplaetze.Cli` als zweite Fassade (Import, Training des Mo
 | `Editorial` | Commands `ImportDiveSites`, `ProposeDiveSite`, `ProposeChange`, `WithdrawRevision`, `ApproveRevision`, `RejectRevision`, `RedactRevision`, `ArchiveDiveSite`, `RestoreRevision`, `UploadMedia`; Queries `GetDiveSitesForEditing`, `GetDiveSiteForEditing`, `GetPendingRevisions`, `GetRevisions`, `CompareRevisions`, `GetMyProposals`; Speicher der Versionen in Blob Storage (`IRevisionStore`) | Bearbeiten-Modus auf der Website, «Meine Vorschläge» im Profil, Moderation unter `/admin`, Konten und Prognose unter `/admin/plattform` |
 | `Translations` | Command `TranslateSiteText`; Query `GetTranslationAllowance`; `ITextTranslator` mit der Claude API (`ClaudeTextTranslator`), `MarkdownStructure`, `TranslationQuota` | Button «Automatisch übersetzen» in den Sprach-Tabs von Bearbeiten-Modus und CMS |
 | `Media` | Queries `GetMediaVariant`; Bildverarbeitung | Endpunkt für Bildauslieferung (falls nicht direkt aus Blob) |
-| `Accounts` | Identity-Store, Commands `Register`, `ConfirmEmail`, `UpdateProfile`, `AssignRole`, `BlockAccount`, `DeleteAccount`, `DeleteUnconfirmedAccounts`, `EnsureAdmins`; Query `GetPersonalData` | Login, Registrierung, Passkeys, Profil, «Meine Daten» mit Download, `UnconfirmedAccountsWorker` |
+| `Accounts` | Identity-Store, Commands `Register`, `ConfirmEmail`, `UpdateProfile`, `AssignRole`, `BlockAccount`, `DeleteAccount`, `DeleteUnconfirmedAccounts`, `EnsureAdmins`, `SignInWithPasskey`, `AddPasskey`, `RemovePasskey`; Query `GetPersonalData` | Login, Registrierung, Passkeys, Profil, «Meine Daten» mit Download, `UnconfirmedAccountsWorker` |
 | `Reports` (Phase 1) | Commands `SubmitReport`, `HideReport`; Queries `GetReports` | Meldeformular, Admin-Liste |
 | `DiveShops` (Phase 1) | Commands, Queries für Tauchshops und Füllstationen | Admin-Seiten, Anzeige auf Platzseite |
 | `BuddyGroups` (Phase 1) | Commands, Queries | Admin-Seiten, Links |

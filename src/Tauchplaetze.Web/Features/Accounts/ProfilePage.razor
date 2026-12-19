@@ -69,7 +69,7 @@
 
         if (saved && await Reload.Handle(new GetPersonalDataQuery(UserId)) is { } data)
         {
-            await AccountCookie.SignIn(HttpContext, new SignedInAccount(UserId, data.DisplayName, data.PreferredCulture, data.Roles));
+            await AccountCookie.SignIn(HttpContext, new SignedInAccount(UserId, data.DisplayName, data.PreferredCulture, data.Roles, AccountCookie.WithPasskey(HttpContext.User)));
         }
     }
 

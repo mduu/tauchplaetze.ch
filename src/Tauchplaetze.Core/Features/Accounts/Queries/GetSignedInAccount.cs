@@ -6,11 +6,11 @@ namespace Tauchplaetze.Core.Features.Accounts.Queries;
 
 /// <summary>
 /// Das angemeldete Konto frisch aus der Datenbank, mit denselben Regeln wie die Anmeldung.
-/// null: Das Konto gibt es nicht mehr, oder es ist gesperrt oder unbestätigt. Die Web-App prüft damit ihr Cookie.
+/// null: Das Konto gibt es nicht mehr, es ist gesperrt oder unbestätigt, oder es verlangt einen Passkey. Die Web-App prüft damit ihr Cookie.
 /// </summary>
-public record GetSignedInAccountQuery(string UserId);
+public record GetSignedInAccountQuery(string UserId, bool WithPasskey = false);
 
-internal class GetSignedInAccountHandler(UserManager<User> users) : IQueryHandler<GetSignedInAccountQuery, SignedInAccount?>
+internal class GetSignedInAccountHandler(UserManager<User> users, AccountRoles roles) : IQueryHandler<GetSignedInAccountQuery, SignedInAccount?>
 {
     public async Task<SignedInAccount?> Handle(GetSignedInAccountQuery query, CancellationToken ct = default)
     {
@@ -19,6 +19,11 @@ internal class GetSignedInAccountHandler(UserManager<User> users) : IQueryHandle
             return null;
         }
 
-        return new SignedInAccount(user.Id, user.DisplayName, user.PreferredCulture, [.. await users.GetRolesAsync(user)]);
+        if (!query.WithPasskey && await roles.RequiresPasskey(user))
+        {
+            return null;
+        }
+
+        return new SignedInAccount(user.Id, user.DisplayName, user.PreferredCulture, [.. await users.GetRolesAsync(user)], query.WithPasskey);
     }
 }

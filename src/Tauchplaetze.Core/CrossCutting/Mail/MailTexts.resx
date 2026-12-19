@@ -52,4 +52,8 @@
   <data name="Susv_Removed" xml:space="preserve"><value>Beim SUSV entfernt ({0}): {1}.</value></data>
   <data name="Susv_More" xml:space="preserve"><value>Dazu {0} weitere.</value></data>
   <data name="Susv_Button" xml:space="preserve"><value>Einträge prüfen</value></data>
+  <data name="PasskeyAdded_Subject" xml:space="preserve"><value>Neuer Passkey für dein Konto auf tauchplaetze.ch</value></data>
+  <data name="PasskeyAdded_Text" xml:space="preserve"><value>Zu deinem Konto ist ein neuer Passkey hinzugekommen. Damit kann man sich ohne Passwort anmelden.</value></data>
+  <data name="PasskeyAdded_Button" xml:space="preserve"><value>Passkeys ansehen</value></data>
+  <data name="PasskeyAdded_Unknown" xml:space="preserve"><value>Warst du das nicht? Dann entferne den Passkey sofort, setze ein neues Passwort und schreib uns über das Kontaktformular.</value></data>
 </root>

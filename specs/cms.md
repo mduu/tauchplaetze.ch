@@ -124,7 +124,7 @@ Namen in einer öffentlichen History sind Personendaten (nDSG). Darum gilt **Dat
 
 Die Kontenliste verlinkt jedes Konto auf `/admin/plattform/konten/{id}` (nur Admins, Query `GetAccountDetails`, sonst «gibt es nicht oder keine Berechtigung»).
 
-- **Angaben:** E-Mail und ob bestätigt, Sprache, Name öffentlich, registriert am, letzte Anmeldung (bei alten Konten «unbekannt» bzw. «noch nie»), Anmeldemethoden (Passwort ja/nein, externe Logins aus Identity, Passkeys später), Fehlversuche und Lockout von Identity, Sperre mit Datum und Person, Beiträge (Versionen, davon offen, Fotos).
+- **Angaben:** E-Mail und ob bestätigt, Sprache, Name öffentlich, registriert am, letzte Anmeldung (bei alten Konten «unbekannt» bzw. «noch nie»), Anmeldemethoden (Passwort ja/nein, Anzahl Passkeys, externe Logins aus Identity), Fehlversuche und Lockout von Identity, Sperre mit Datum und Person, Beiträge (Versionen, davon offen, Fotos).
 - **Rollen:** Schalter pro Rolle (`SetRole`). Die eigene Rolle Admin ist gesperrt.
 - **Aktionen**, jede mit Meldung:
   - «E-Mail von Hand bestätigen» (`ConfirmEmailManually`), nur bei unbestätigten Konten.
@@ -137,7 +137,7 @@ Die Kontenliste verlinkt jedes Konto auf `/admin/plattform/konten/{id}` (nur Adm
 Jede Person hat ein Recht auf Auskunft (nDSG Art. 25) und auf Herausgabe ihrer Daten (Art. 28). Das Konto bietet beides selbst an, ohne Anfrage an uns. Grundlage sind die Seiten von ASP.NET Core Identity unter «Konto verwalten» (`Manage/PersonalData`), erweitert um die Beiträge.
 
 - **Seite «Meine Daten»:** zeigt alle gespeicherten Daten zum Konto:
-  - Konto: E-Mail, Anzeigename, Einwilligung zur öffentlichen Anzeige, Sprache, Rollen, registriert am, letzte Anmeldung, Sperre. Passkeys kommen dazu, sobald sie gebaut sind.
+  - Konto: E-Mail, Anzeigename, Einwilligung zur öffentlichen Anzeige, Sprache, Rollen, registriert am, letzte Anmeldung, Sperre. Passkeys mit Name und Datum, ohne Schlüssel.
   - **Beiträge:** alle Versionen, die die Person geschrieben hat, mit Platz, Datum, Status und Notiz. Jede Zeile hat einen Link auf die Version bzw. den Vergleich.
   - **Freigaben:** alle Versionen, die die Person freigegeben oder abgelehnt hat (nur Moderatoren und Admins), mit Link.
   - **Fotos:** alle hochgeladenen Fotos mit Platz, Status und Link.
@@ -158,7 +158,7 @@ Mails gehen über die Mail-Queue (ADR-010), formatiert mit gemeinsamem Layout un
 | Der Import des SUSV findet neue, geänderte oder entfernte Einträge (`ImportSusvEntries`) | alle Moderatoren und Admins, eine Mail pro Lauf | Zahl und Titel der Einträge pro Gruppe (neu, geändert, entfernt), Link auf `/admin/susv` |
 | Die Moderation ändert einen Platz direkt (speichern, neuer Platz, wiederherstellen) | alle übrigen Admins, solange `Notifications:NotifyAdminsOnModeratorChanges` gilt (Standard an, gedacht für die Anfangsphase) | Platz, Version, Link auf die Versionen |
 
-Konto-Mails (Bestätigung, Passwort) und das Kontaktformular nutzen dasselbe Layout.
+Konto-Mails (Bestätigung, Passwort, neuer Passkey) und das Kontaktformular nutzen dasselbe Layout.
 
 **Keine Mail beim Einreichen** (Entscheid Marc, 19.10.2026): Mitwirkende erfahren im CMS, dass ihr Vorschlag angekommen ist. Eine Mail bekommen sie erst bei Freigabe oder Ablehnung.
 
@@ -340,7 +340,18 @@ Die Moderation bestätigt jeden Eintrag des SUSV einmal: Plätze, bei einer Eins
 | `Moderator` | alles von `Contributor`, dazu Vorschläge freigeben oder ablehnen, eigene Änderungen direkt freigeben, archivieren, Konten sperren (ausser Admin-Konten), Meldungen ausblenden, Einträge des SUSV bestätigen |
 | `Admin` | alles, dazu Rollen vergeben, Admin-Konten sperren, Gewässer und Stationen zuordnen, Prognose-Lauf starten, Import des SUSV starten |
 
-- Anmeldung mit ASP.NET Core Identity: E-Mail plus Passwort. Passkeys sind geplant.
+- Anmeldung mit ASP.NET Core Identity: E-Mail plus Passwort oder Passkey.
+- **Passkeys** (WebAuthn, Entscheid Marc, 19.12.2026), Seite `/{sprache}/account/passkeys`:
+  - Jedes Konto kann bis zu 10 Passkeys anlegen, benennen und entfernen. Die Anmeldung braucht keine E-Mail-Adresse: Der Browser bietet die passenden Passkeys an. Fingerabdruck, Gesicht oder PIN des Geräts sind Pflicht (User Verification).
+  - **Admin und Moderation:** Sobald ein solches Konto einen Passkey hat, lehnt die Anmeldung das Passwort ab (`PasskeyRequired`), auch nach «Passwort vergessen». Cookies aus einer Anmeldung mit Passwort enden spätestens nach 5 Minuten, ein offener Admin-Bereich spätestens nach 10: `CircuitAuthentication` prüft die Blazor-Verbindung alle 5 Minuten und beendet sie bei einem Fehler der Datenbank erst beim dritten Mal in Folge. Die Anmeldung ganz abzulehnen ist nötig: Der Core liest die Rollen aus der Datenbank. Eine Sitzung ohne Passkey hätte sonst weiter alle Rechte.
+  - Bis ein altes Cookie endet, kann es keine Passkeys anlegen oder entfernen: `AddPasskey` und `RemovePasskey` verlangen dann selbst eine Sitzung mit Passkey.
+  - Ohne Passkey gilt für sie das Passwort, sonst wären sie ausgesperrt. Nach der Anmeldung landen sie auf der Seite «Passkeys».
+  - Jeder neue Passkey löst eine Mail an das Konto aus. Sie hilft, wenn eine fremde Person mit dem Passwort den ersten Passkey anlegt. Verhindern kann sie das nicht, darum richten Admin und Moderation ihren Passkey sofort ein.
+  - Den letzten Passkey können Admin und Moderation nicht entfernen (`LastPasskey`). Empfohlen sind zwei auf verschiedenen Geräten.
+  - **Alle Passkeys verloren:** Die Rows des Kontos in `AspNetUserPasskeys` in der Datenbank löschen. Danach gilt wieder das Passwort. Im CMS gibt es dafür keine Aktion.
+  - Eine Aufgabe (Challenge) gilt 5 Minuten. Ihr Zustand liegt verschlüsselt in einem Cookie. Die Antwort zählt nur vom eigenen Host über HTTPS.
+  - Ein Passkey gehört zum Host, auf dem er entstand. Ein Wechsel der Domain macht alle Passkeys ungültig.
+  - Der Lockout nach falschen Passwörtern sperrt die Anmeldung mit Passkey nicht.
 - **Selbstregistrierung** für Mitwirkende (Entscheid Marc, 17.10.2026): E-Mail bestätigen, Anzeigename wählen (Pseudonym erlaubt). Öffentlich erscheint der Anzeigename nur mit Einwilligung (siehe «Datenschutz in der History»). Gebaut. Ohne `Accounts:RegistrationOpen = true` ist sie zu (Standard). In Prod offen seit 23.10.2026 (Entscheid Marc, App Setting in `deploy/modules/webApp.bicep`). Lokal startet Aspire mit offener Registrierung.
 - **Schutz der Konten** (Security-Review, 20.10.2026):
   - **Keine Konto-Enumeration:** Die Registrierung prüft Anzeigename und Passwort zuerst, bei bekannter und neuer Adresse gleich. Danach meldet eine bekannte Adresse denselben Erfolg wie eine neue. Die Mail sagt «Du hast schon ein Konto», bei einem unbestätigten Konto kommt die Bestätigung noch einmal. Der bekannte Zweig rechnet einen Passwort-Hash wie ein neues Konto, damit die Antwortzeit nichts verrät. Die Registrierung sendet sofort (ADR-010), weil beide Zweige eine Mail senden. «Passwort vergessen» sendet über die Queue (5–30 s), weil nur der bekannte Zweig eine Mail hat und ein sofortiger Versand die Antwortzeit verlängern und so ein Konto verraten würde. Ein gesperrtes Konto (Lockout) bekommt bei der Anmeldung dieselbe Antwort wie ein falsches Passwort. «Passwort vergessen» antwortet immer gleich.
@@ -356,6 +367,7 @@ Die Moderation bestätigt jeden Eintrag des SUSV einmal: Plätze, bei einer Eins
 - `Features/Editorial/Commands`: `ProposeDiveSite`, `ProposeChange`, `WithdrawRevision`, `ApproveRevision`, `RejectRevision`, `ArchiveDiveSite`, `RestoreRevision`, `UploadMedia`.
 - `Features/Editorial/Queries`: `GetDiveSitesForEditing`, `GetDiveSiteForEditing`, `GetPendingRevisions`, `GetRevisions`, `CompareRevisions`, `GetMyContributions`.
 - `Features/Susv/Commands`: `ImportSusvEntries` (Job), `StartSusvImport` (Admin), `ReviewSusvEntry` (bestätigen, ändern, ignorieren, «gesehen»). `Features/Susv/Queries`: `GetSusvEntriesForReview` (Liste mit Vorschlägen), `GetSusvReviewCount` (Zahl in der Navigation). Die Platzseite bekommt die sichtbaren Einträge mit `GetDiveSite`, das Verzeichnis den Filter mit `GetDiveSites`.
+- `Features/Accounts/Commands`: `SignInWithPasskey`, `AddPasskey`, `RemovePasskey`. `Features/Accounts/Queries`: `GetPasskeys`, `GetPasskeySignInOptions`, `GetPasskeyCreationOptions` (Seite «Passkeys» und Anmeldung).
 - `Features/Accounts/Queries`: `GetPersonalData` (Seite «Meine Daten», Download und Auskunft durch einen Admin). Eine Query für alle drei Wege.
 - `Features/Analytics/Commands`: `RecordPageRequest` und `RecordResponse` (Middleware, nur im Arbeitsspeicher), `FlushUsage` (Worker, Summen pro Tag, Stunde und Minute in SQL), `RecordAppStart` (Start der App). `Features/Analytics/Queries`: `GetUsageReport` und `GetLiveUsage` (Seite «Analyse»).
 - `Features/DiveSites/Queries`: `GetPublicRevisions`, `ComparePublicRevisions` für die öffentliche History.

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Tauchplaetze.Core.CrossCutting.UseCases;
+using Tauchplaetze.Core.Features.Accounts;
 using Tauchplaetze.Core.Features.Accounts.Commands;
 using Tauchplaetze.Core.Features.Accounts.Queries;
 using Tauchplaetze.Web.CrossCutting.Localization;
@@ -54,6 +55,28 @@ internal static class AccountEndpoints
                 : Results.File(JsonSerializer.SerializeToUtf8Bytes(data, JsonOptions), "application/json", "tauchplaetze-meine-daten.json");
         }).RequireAuthorization();
 
+        endpoints.MapPost("/{lang}/account/sign-in/passkey-options", async (HttpContext context, IAntiforgery antiforgery, IQueryHandler<GetPasskeySignInOptionsQuery, PasskeyChallenge> options) =>
+            await antiforgery.IsRequestValidAsync(context)
+                ? Challenge(context, await options.Handle(new GetPasskeySignInOptionsQuery(context.Request.Host.Value!), context.RequestAborted))
+                : Results.BadRequest());
+
+        endpoints.MapPost("/{lang}/account/passkeys/options", async (HttpContext context, IAntiforgery antiforgery, IQueryHandler<GetPasskeyCreationOptionsQuery, PasskeyChallenge?> options) =>
+            await antiforgery.IsRequestValidAsync(context)
+                ? Challenge(context, await options.Handle(new GetPasskeyCreationOptionsQuery(AccountCookie.UserId(context.User)!, context.Request.Host.Value!), context.RequestAborted))
+                : Results.BadRequest()).RequireAuthorization();
+
         return endpoints;
+    }
+
+    private static IResult Challenge(HttpContext context, PasskeyChallenge? challenge)
+    {
+        if (challenge is null)
+        {
+            return Results.NotFound();
+        }
+
+        PasskeyChallengeCookie.Write(context, challenge.State);
+        context.Response.Headers.CacheControl = "no-store";
+        return Results.Content(challenge.OptionsJson, "application/json");
     }
 }

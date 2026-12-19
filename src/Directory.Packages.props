@@ -29,7 +29,6 @@
 
   <ItemGroup Label="Mail und Identity">
     <PackageVersion Include="MailKit" Version="5.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.DataProtection" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup Label="Betrieb in Azure: Entra-Anmeldung an SQL, Application Insights">

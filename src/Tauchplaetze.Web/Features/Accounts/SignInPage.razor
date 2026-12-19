@@ -4,6 +4,7 @@
 @using Tauchplaetze.Core.Features.Accounts
 @using Tauchplaetze.Core.Features.Accounts.Commands
 @inject ICommandHandler<SignInCommand, SignInOutcome> SignIn
+@inject ICommandHandler<SignInWithPasskeyCommand, SignInOutcome> SignInWithPasskey
 @inject IStringLocalizer<AccountStrings> L
 @inject NavigationManager Navigation
 
@@ -13,6 +14,14 @@
         <label>@L["Password"] <InputText type="password" autocomplete="current-password" required @bind-Value="Input!.Password" /></label>
         <button type="submit" class="button">@L["SignIn_Submit"]</button>
     </EditForm>
+    <form method="post" class="form" @formname="sign-in-passkey" @onsubmit="SubmitPasskey"
+          data-passkey="get" data-options="@AccountPaths.PasskeySignInOptions(Language)"
+          data-unsupported="@L["Passkey_Unsupported"]" data-failed="@L["SignIn_PasskeyFailed"]">
+        <AntiforgeryToken />
+        <input type="hidden" name="Credential" />
+        <p class="message error" role="alert" data-passkey-error hidden></p>
+        <button type="submit" class="button secondary">@L["SignIn_Passkey"]</button>
+    </form>
     <p class="links">
         <a href="@AccountPaths.Forgot(Language)">@L["SignIn_Forgot"]</a>
         <a href="@AccountPaths.Register(Language)">@L["SignIn_Register"]</a>
@@ -34,6 +43,9 @@
     [SupplyParameterFromForm]
     private SignInInput? Input { get; set; }
 
+    [SupplyParameterFromForm(FormName = "sign-in-passkey")]
+    private string? Credential { get; set; }
+
     [CascadingParameter]
     public HttpContext HttpContext { get; set; } = default!;
 
@@ -52,13 +64,21 @@
         }
     }
 
-    private async Task Submit()
+    private async Task Submit() => await Finish(await SignIn.Handle(new SignInCommand(Input!.Email, Input!.Password)));
+
+    private async Task SubmitPasskey()
     {
-        var outcome = await SignIn.Handle(new SignInCommand(Input!.Email, Input!.Password));
+        var state = PasskeyChallengeCookie.Take(HttpContext);
+        await Finish(await SignInWithPasskey.Handle(new SignInWithPasskeyCommand(HttpContext.Request.Host.Value!, Credential ?? "", state)));
+    }
+
+    /// <remarks>Admin und Moderation ohne Passkey landen zuerst auf der Seite, auf der sie einen anlegen.</remarks>
+    private async Task Finish(SignInOutcome outcome)
+    {
         if (outcome is { Status: SignInStatus.Succeeded, Account: { } account })
         {
             await AccountCookie.SignIn(HttpContext, account);
-            Navigation.NavigateTo(AccountCookie.SafeReturnUrl(ReturnUrl, $"/{Language}"));
+            Navigation.NavigateTo(outcome.PasskeyMissing ? AccountPaths.Passkeys(Language) : AccountCookie.SafeReturnUrl(ReturnUrl, $"/{Language}"));
             return;
         }
 

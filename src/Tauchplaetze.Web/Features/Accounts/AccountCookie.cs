@@ -45,6 +45,9 @@ internal static class AccountCookie
     /// <summary>So lange gilt ein geprüftes Cookie, bevor es wieder gegen die Datenbank geprüft wird.</summary>
     public static readonly TimeSpan RevalidateAfter = TimeSpan.FromMinutes(5);
 
+    /// <summary>Die Anmeldung lief mit Passkey. Admin und Moderation mit Passkey brauchen das (`cms.md`, «Passkeys»).</summary>
+    private const string PasskeyClaim = "passkey";
+
     private const string ValidatedAt = "validated";
 
     public static Task SignIn(HttpContext context, SignedInAccount account) =>
@@ -62,9 +65,8 @@ internal static class AccountCookie
             return;
         }
 
-        var account = UserId(context.Principal!) is { } id
-            ? await context.HttpContext.RequestServices.GetRequiredService<IQueryHandler<GetSignedInAccountQuery, SignedInAccount?>>().Handle(new GetSignedInAccountQuery(id))
-            : null;
+        var signedIn = context.HttpContext.RequestServices.GetRequiredService<IQueryHandler<GetSignedInAccountQuery, SignedInAccount?>>();
+        var account = await CurrentAccount(context.Principal!, signedIn, context.HttpContext.RequestAborted);
         if (account is null)
         {
             context.RejectPrincipal();
@@ -77,6 +79,10 @@ internal static class AccountCookie
         context.ShouldRenew = true;
     }
 
+    /// <summary>Das Konto, wenn die Anmeldung noch gilt. null: Sie ist zu beenden.</summary>
+    public static async Task<SignedInAccount?> CurrentAccount(ClaimsPrincipal user, IQueryHandler<GetSignedInAccountQuery, SignedInAccount?> signedIn, CancellationToken ct) =>
+        UserId(user) is { } id ? await signedIn.Handle(new GetSignedInAccountQuery(id, WithPasskey(user)), ct) : null;
+
     private static ClaimsPrincipal Principal(SignedInAccount account)
     {
         Claim[] claims =
@@ -85,11 +91,14 @@ internal static class AccountCookie
             new(ClaimTypes.Name, account.DisplayName),
             new(CultureClaim, account.Culture),
             .. account.Roles.Select(role => new Claim(ClaimTypes.Role, role)),
+            .. account.WithPasskey ? [new Claim(PasskeyClaim, "true")] : Array.Empty<Claim>(),
         ];
         return new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
     }
 
     public static string? UserId(ClaimsPrincipal user) => user.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    public static bool WithPasskey(ClaimsPrincipal user) => user.HasClaim(PasskeyClaim, "true");
 
     /// <summary>Sprache aus dem Profil der angemeldeten Person. null: nicht angemeldet.</summary>
     public static string? Culture(ClaimsPrincipal user) => user.FindFirstValue(CultureClaim);
@@ -100,7 +109,8 @@ internal static class AccountCookie
             UserId(context.User)!,
             context.User.FindFirstValue(ClaimTypes.Name) ?? "",
             language,
-            [.. context.User.FindAll(ClaimTypes.Role).Select(role => role.Value)]));
+            [.. context.User.FindAll(ClaimTypes.Role).Select(role => role.Value)],
+            WithPasskey(context.User)));
 
     /// <summary>
     /// Nur lokale Pfade als Ziel nach der Anmeldung oder dem Sprachwechsel. Ein fremder Host wäre eine offene Weiterleitung.
@@ -128,6 +138,14 @@ internal static class AccountPaths
     public static string Profile(string language) => $"/{language}/account/profile";
 
     public static string MyData(string language) => $"/{language}/account/my-data";
+
+    public static string Passkeys(string language) => $"/{language}/account/passkeys";
+
+    /// <summary>Aufgabe für einen neuen Passkey (POST).</summary>
+    public static string PasskeyCreationOptions(string language) => $"/{language}/account/passkeys/options";
+
+    /// <summary>Aufgabe für die Anmeldung mit Passkey (POST).</summary>
+    public static string PasskeySignInOptions(string language) => $"/{language}/account/sign-in/passkey-options";
 
     public static string Proposals(string language) => $"/{language}/account/proposals";
 

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components.Authorization;
 using MudBlazor.Services;
 using Tauchplaetze.Core;
 using Tauchplaetze.Core.Features.Forecasts;
@@ -33,6 +34,7 @@ builder.AddTauchplaetzeCore();
 builder.Services.AddPublicLocalization();
 builder.Services.AddAccountCookie();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+builder.Services.AddScoped<AuthenticationStateProvider, CircuitAuthentication>();
 builder.Services.AddMudServices();
 builder.Services.AddMemoryCache();
 builder.Services.Configure<BathymetryOptions>(options =>

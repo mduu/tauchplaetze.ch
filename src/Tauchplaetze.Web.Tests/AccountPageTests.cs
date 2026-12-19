@@ -145,6 +145,54 @@ public class AccountPageTests : IClassFixture<WebApp>
         Assert.Contains("E-Mail oder Passwort stimmt nicht.", text);
     }
 
+    [Fact]
+    public async Task Die_Anmeldung_mit_Passkey_bleibt_auch_nach_dem_Sprachwechsel_eine_mit_Passkey()
+    {
+        // Arrange
+        app.SignInWithPasskey.Answer = _ => new SignInOutcome(SignInStatus.Succeeded, new SignedInAccount("mod-1", "Anna", "de", [Roles.Moderator], WithPasskey: true));
+        app.SignedIn.Answer = query => query.WithPasskey ? new SignedInAccount(query.UserId, "Anna", "en", [Roles.Moderator], WithPasskey: true) : null;
+        using var browser = app.Browser();
+
+        // Act
+        using var signIn = await WebApp.Submit(browser, "/de/account/sign-in", "sign-in-passkey", new() { ["Credential"] = "{}" }, TestContext.Current.CancellationToken);
+        using var switched = await browser.GetAsync("/en/account/language?returnUrl=%2Fen", TestContext.Current.CancellationToken);
+        using var passkeys = await browser.GetAsync("/en/account/passkeys", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, passkeys.StatusCode);
+    }
+
+    [Fact]
+    public async Task Moderation_ohne_Passkey_landet_nach_dem_Passwort_auf_der_Seite_zum_Einrichten()
+    {
+        // Arrange
+        app.SignIn.Answer = _ => new SignInOutcome(SignInStatus.Succeeded, new SignedInAccount("mod-1", "Anna", "de", [Roles.Moderator]), PasskeyMissing: true);
+        app.Passkeys.Answer = _ => new AccountPasskeys([], Expected: true);
+        using var browser = app.Browser();
+
+        // Act
+        using var response = await SignIn(browser, "/de/account/sign-in?returnUrl=%2Fadmin", "egal");
+        using var page = await browser.GetAsync(response.Headers.Location, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.EndsWith("/de/account/passkeys", response.Headers.Location?.OriginalString);
+        Assert.Contains("Bitte richte einen Passkey ein.", VisibleText.Of(await page.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)));
+    }
+
+    [Fact]
+    public async Task Eine_Passkey_Aufgabe_ohne_Antiforgery_Token_gibt_es_nicht()
+    {
+        // Arrange
+        using var browser = app.Browser();
+
+        // Act
+        using var response = await browser.PostAsync("/de/account/sign-in/passkey-options", new FormUrlEncodedContent([]), TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Theory]
     [InlineData("/de/tauchplaetze", "/de/tauchplaetze")]
     [InlineData("https://boese.example/", "/de")]

@@ -85,4 +85,27 @@
   <data name="MyData_Reports" xml:space="preserve"><value>Reports</value></data>
   <data name="MyData_ReportVisibility" xml:space="preserve"><value>visibility {0} m</value></data>
   <data name="MyData_ReportHidden" xml:space="preserve"><value>hidden</value></data>
+  <data name="Passkeys_Title" xml:space="preserve"><value>Passkeys</value></data>
+  <data name="Passkeys_Lead" xml:space="preserve"><value>With a passkey you sign in with your fingerprint, face or device PIN, without a password. It works only on this website. Fake sites cannot intercept it.</value></data>
+  <data name="Passkeys_Missing" xml:space="preserve"><value>Your account can approve or manage content. Please set up a passkey. After that, the password alone is no longer enough.</value></data>
+  <data name="Passkeys_Required" xml:space="preserve"><value>Your account signs in with a passkey only. It is best to set up two, on different devices. You cannot remove the last one.</value></data>
+  <data name="Passkeys_None" xml:space="preserve"><value>You have no passkey yet.</value></data>
+  <data name="Passkeys_AddedAt" xml:space="preserve"><value>added on {0}</value></data>
+  <data name="Passkeys_AddTitle" xml:space="preserve"><value>Add a passkey</value></data>
+  <data name="Passkeys_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Passkeys_Name_Help" xml:space="preserve"><value>For example the device or the password manager.</value></data>
+  <data name="Passkeys_Add" xml:space="preserve"><value>Add passkey</value></data>
+  <data name="Passkeys_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Passkeys_RemoveName" xml:space="preserve"><value>Remove passkey “{0}”</value></data>
+  <data name="Passkeys_Added" xml:space="preserve"><value>The passkey is saved.</value></data>
+  <data name="Passkeys_Removed" xml:space="preserve"><value>The passkey is removed. Delete it on your device too.</value></data>
+  <data name="Passkeys_Known" xml:space="preserve"><value>This device already has a passkey for your account.</value></data>
+  <data name="Passkey_Unsupported" xml:space="preserve"><value>Your browser does not support passkeys. Update it or use another one.</value></data>
+  <data name="SignIn_Passkey" xml:space="preserve"><value>Sign in with a passkey</value></data>
+  <data name="SignIn_PasskeyRequired" xml:space="preserve"><value>This account signs in with a passkey. Use the button “Sign in with a passkey”.</value></data>
+  <data name="SignIn_PasskeyFailed" xml:space="preserve"><value>Signing in with the passkey did not work. Please try again.</value></data>
+  <data name="Error_PasskeyFailed" xml:space="preserve"><value>The passkey could not be set up. Please try again.</value></data>
+  <data name="Error_InvalidPasskeyName" xml:space="preserve"><value>The name needs 1 to 60 characters.</value></data>
+  <data name="Error_TooManyPasskeys" xml:space="preserve"><value>You can have at most 10 passkeys. Remove one first.</value></data>
+  <data name="Error_LastPasskey" xml:space="preserve"><value>You cannot remove the last passkey. Add another one first.</value></data>
 </root>

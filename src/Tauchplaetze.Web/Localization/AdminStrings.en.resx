@@ -649,4 +649,5 @@
   <data name="Waters_Result_NotAllowed" xml:space="preserve"><value>Only moderators may change this.</value></data>
   <data name="Waters_Result_NotFound" xml:space="preserve"><value>This water no longer exists.</value></data>
   <data name="Waters_Result_TooLong" xml:space="preserve"><value>A text is too long (at most 600 characters).</value></data>
+  <data name="Account_Passkeys" xml:space="preserve"><value>Passkeys: {0}</value></data>
 </root>

@@ -52,4 +52,8 @@
   <data name="Susv_Removed" xml:space="preserve"><value>Supprimées par la FSSS ({0}) : {1}.</value></data>
   <data name="Susv_More" xml:space="preserve"><value>Et {0} autres.</value></data>
   <data name="Susv_Button" xml:space="preserve"><value>Vérifier les entrées</value></data>
+  <data name="PasskeyAdded_Subject" xml:space="preserve"><value>Nouvelle clé d’accès pour ton compte sur tauchplaetze.ch</value></data>
+  <data name="PasskeyAdded_Text" xml:space="preserve"><value>Une nouvelle clé d’accès a été ajoutée à ton compte. Elle permet de se connecter sans mot de passe.</value></data>
+  <data name="PasskeyAdded_Button" xml:space="preserve"><value>Voir les clés d’accès</value></data>
+  <data name="PasskeyAdded_Unknown" xml:space="preserve"><value>Ce n’était pas toi ? Supprime tout de suite la clé d’accès, définis un nouveau mot de passe et écris-nous via le formulaire de contact.</value></data>
 </root>

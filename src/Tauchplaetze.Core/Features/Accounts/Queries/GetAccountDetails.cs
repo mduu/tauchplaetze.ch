@@ -32,7 +32,8 @@ public record AccountDetails(
     string? BlockedByName,
     int Revisions,
     int PendingProposals,
-    int Photos);
+    int Photos,
+    int Passkeys = 0);
 
 internal class GetAccountDetailsHandler(TauchplaetzeDbContext dbContext, UserManager<User> users, AccountRoles roles) : IQueryHandler<GetAccountDetailsQuery, AccountDetails?>
 {
@@ -64,6 +65,7 @@ internal class GetAccountDetailsHandler(TauchplaetzeDbContext dbContext, UserMan
             blockedBy,
             await revisions.CountAsync(ct),
             await revisions.CountAsync(r => r.Status == RevisionStatus.Pending, ct),
-            await dbContext.MediaItems.CountAsync(m => m.UploadedBy == user.Id, ct));
+            await dbContext.MediaItems.CountAsync(m => m.UploadedBy == user.Id, ct),
+            (await users.GetPasskeysAsync(user)).Count);
     }
 }

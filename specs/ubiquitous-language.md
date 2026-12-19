@@ -38,6 +38,7 @@ Diese Liste legt die Fachbegriffe fest. Code verwendet den englischen Begriff. D
 | Freigabe | `Approval` | approval | validation | approvazione | Entscheid eines Moderators, dass eine Version online geht. |
 | Mitwirkende | `Contributor` | contributor | contributeur, contributrice | collaboratore, collaboratrice | Person mit Konto, die Änderungen vorschlägt. |
 | Moderation | `Moderator` | moderator | modérateur, modératrice | moderatore, moderatrice | Person, die Vorschläge prüft und freigibt. |
+| Passkey | `Passkey` | passkey | clé d’accès | passkey | Anmeldung ohne Passwort, mit Fingerabdruck, Gesicht oder PIN des Geräts. |
 | Füllstation | `FillingStation` | filling station | station de gonflage | stazione di ricarica | Ort, an dem man Flaschen füllen lässt (meist ein Tauchshop). |
 | Buddy-Gruppe | `BuddyGroup` | buddy group | groupe de binômes | gruppo buddy | Verlinkte WhatsApp-Gruppe einer Region. |
 

@@ -2,22 +2,22 @@
     max-width: 640px;
 }
 
-.message {
+.account ::deep .message {
     margin-top: 24px;
     padding: 14px 18px;
     border-radius: var(--radius-tile-sm);
     border: 1px solid var(--color-border);
 }
 
-.message p {
+.account ::deep .message p {
     margin: 0;
 }
 
-.message.error {
+.account ::deep .message.error {
     border-color: var(--color-signal);
     color: var(--color-text);
 }
 
-.message.ok {
+.account ::deep .message.ok {
     border-color: var(--color-primary);
 }

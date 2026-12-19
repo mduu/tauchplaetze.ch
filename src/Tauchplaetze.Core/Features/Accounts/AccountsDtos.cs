@@ -33,6 +33,18 @@ public enum AccountError
     /// <summary>Die Aktion liesse keinen aktiven Admin übrig.</summary>
     LastAdmin,
 
+    /// <summary>Der Browser hat keinen gültigen Passkey geliefert, oder die Aufgabe ist abgelaufen.</summary>
+    PasskeyFailed,
+
+    /// <summary>Der Name des Passkeys ist leer oder zu lang (höchstens 60 Zeichen).</summary>
+    InvalidPasskeyName,
+
+    /// <summary>Das Konto hat schon 10 Passkeys.</summary>
+    TooManyPasskeys,
+
+    /// <summary>Admin und Moderation behalten mindestens einen Passkey.</summary>
+    LastPasskey,
+
     /// <summary>Unbekannter Fehler von Identity.</summary>
     Other,
 }
@@ -47,8 +59,8 @@ public record AccountResult(IReadOnlyList<AccountError> Errors)
     public static AccountResult Fail(params AccountError[] errors) => new(errors);
 }
 
-/// <summary>Ein angemeldetes Konto: Werte für das Cookie der Web-App.</summary>
-public record SignedInAccount(string UserId, string DisplayName, string Culture, IReadOnlyList<string> Roles);
+/// <summary>Ein angemeldetes Konto: Werte für das Cookie der Web-App. <see cref="WithPasskey"/>: mit Passkey angemeldet, nicht mit Passwort.</summary>
+public record SignedInAccount(string UserId, string DisplayName, string Culture, IReadOnlyList<string> Roles, bool WithPasskey = false);
 
 /// <summary>Ergebnis der Anmeldung.</summary>
 public enum SignInStatus
@@ -67,4 +79,10 @@ public enum SignInStatus
 
     /// <summary>Konto von Moderation oder Admin gesperrt.</summary>
     Blocked,
+
+    /// <summary>Das Passwort stimmt, aber dieses Konto meldet sich nur mit Passkey an.</summary>
+    PasskeyRequired,
+
+    /// <summary>Der Passkey ist ungültig oder unbekannt, oder die Aufgabe ist abgelaufen.</summary>
+    PasskeyFailed,
 }
