@@ -107,6 +107,7 @@ public sealed class SqlServer : IAsyncLifetime
             [$"ConnectionStrings:{CoreRegistration.DatabaseConnectionName}"] = ConnectionString(),
             [$"ConnectionStrings:{CoreRegistration.BlobsConnectionName}"] = "UseDevelopmentStorage=true",
             ["Accounts:RegistrationOpen"] = "true",
+            ["Accounts:RegistrationMailsPerHour"] = "100000",
             ["PublicSite:BaseUri"] = "https://tauchplaetze.test",
             ["Operator:Email"] = "betreiber@example.org",
             ["Content:ImportEnabled"] = "true",

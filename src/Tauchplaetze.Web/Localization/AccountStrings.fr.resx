@@ -64,6 +64,7 @@
   <data name="Nav_SignOut" xml:space="preserve"><value>Déconnexion</value></data>
   <data name="Nav_Account" xml:space="preserve"><value>Compte</value></data>
   <data name="Error_RegistrationClosed" xml:space="preserve"><value>Les inscriptions ne sont pas encore ouvertes.</value></data>
+  <data name="Error_TooManyRegistrations" xml:space="preserve"><value>Trop de personnes s’inscrivent en ce moment. Réessaie dans une heure.</value></data>
   <data name="Error_InvalidEmail" xml:space="preserve"><value>Cette adresse e-mail n'est pas valide.</value></data>
   <data name="Error_EmailTaken" xml:space="preserve"><value>Un compte existe déjà pour cette adresse e-mail.</value></data>
   <data name="Error_InvalidDisplayName" xml:space="preserve"><value>Le nom affiché doit avoir 1 à 60 caractères.</value></data>

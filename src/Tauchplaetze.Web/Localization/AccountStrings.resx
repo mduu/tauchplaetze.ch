@@ -64,6 +64,7 @@
   <data name="Nav_SignOut" xml:space="preserve"><value>Abmelden</value></data>
   <data name="Nav_Account" xml:space="preserve"><value>Konto</value></data>
   <data name="Error_RegistrationClosed" xml:space="preserve"><value>Die Registrierung ist noch nicht offen.</value></data>
+  <data name="Error_TooManyRegistrations" xml:space="preserve"><value>Im Moment registrieren sich zu viele Leute. Bitte versuche es in einer Stunde nochmals.</value></data>
   <data name="Error_InvalidEmail" xml:space="preserve"><value>Diese E-Mail-Adresse ist ungültig.</value></data>
   <data name="Error_EmailTaken" xml:space="preserve"><value>Zu dieser E-Mail-Adresse gibt es schon ein Konto.</value></data>
   <data name="Error_InvalidDisplayName" xml:space="preserve"><value>Der Anzeigename braucht 1 bis 60 Zeichen.</value></data>

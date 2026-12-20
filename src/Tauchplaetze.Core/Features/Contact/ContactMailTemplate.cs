@@ -14,7 +14,7 @@ internal class ContactMailTemplate : MailTemplate<ContactMail>
 
     protected override MailContent Render(ContactMail model, CultureInfo culture) => new(
         T(culture, "Contact_Subject", model.Topic),
-        T(culture, "Contact_Greeting"),
+        T(culture, "Greeting_WithoutName"),
         [
             T(culture, "Contact_Intro"),
             $"{T(culture, "Contact_From", model.Name ?? T(culture, "Contact_NoName"), model.Email)} · {model.SenderCulture.ToUpperInvariant()}",

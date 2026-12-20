@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Tauchplaetze.Core.CrossCutting.Mail;
 using Tauchplaetze.Core.CrossCutting.UseCases;
@@ -14,7 +15,7 @@ namespace Tauchplaetze.Core.Features.Accounts.Commands;
 /// </summary>
 public record RegisterCommand(string Email, string Password, string DisplayName, string Culture, string ConfirmPathTemplate, string SignInPath = "/de/account/sign-in");
 
-internal class RegisterHandler(UserManager<User> users, MailDispatcher mail, IOptions<AccountsOptions> options, IOptions<PublicSiteOptions> site, TimeProvider time, AccountMailCooldown cooldown) : ICommandHandler<RegisterCommand, AccountResult>
+internal class RegisterHandler(UserManager<User> users, MailDispatcher mail, IOptions<AccountsOptions> options, IOptions<PublicSiteOptions> site, TimeProvider time, AccountMailCooldown cooldown, RegistrationMailLimit mailLimit, ILogger<RegisterHandler> logger) : ICommandHandler<RegisterCommand, AccountResult>
 {
     public async Task<AccountResult> Handle(RegisterCommand command, CancellationToken ct = default)
     {
@@ -40,6 +41,12 @@ internal class RegisterHandler(UserManager<User> users, MailDispatcher mail, IOp
             return weak;
         }
 
+        if (!mailLimit.TryStart())
+        {
+            logger.LogWarning("Registration refused: {Limit} registration mails per hour reached", options.Value.RegistrationMailsPerHour);
+            return AccountResult.Fail(AccountError.TooManyRegistrations);
+        }
+
         if (await users.FindByEmailAsync(user.Email) is { Email: { } known } existing)
         {
             await AnswerKnownAddress(existing, known, command, ct);
@@ -55,7 +62,7 @@ internal class RegisterHandler(UserManager<User> users, MailDispatcher mail, IOp
         await users.AddToRoleAsync(user, Roles.Contributor);
         cooldown.TryStart(user.Id, AccountMailCooldown.Registration);
         var token = await users.GenerateEmailConfirmationTokenAsync(user);
-        await mail.SendNow(user.Email, user.PreferredCulture, new ConfirmEmailMail(displayName, site.Value.Link(AccountLinks.Build(command.ConfirmPathTemplate, user.Id, token))), ct);
+        await mail.SendNow(user.Email, user.PreferredCulture, new ConfirmEmailMail(site.Value.Link(AccountLinks.Build(command.ConfirmPathTemplate, user.Id, token))), ct);
         return AccountResult.Ok;
     }
 
@@ -85,6 +92,6 @@ internal class RegisterHandler(UserManager<User> users, MailDispatcher mail, IOp
         }
 
         var token = await users.GenerateEmailConfirmationTokenAsync(existing);
-        await mail.SendNow(email, existing.PreferredCulture, new ConfirmEmailMail(existing.DisplayName, site.Value.Link(AccountLinks.Build(command.ConfirmPathTemplate, existing.Id, token))), ct);
+        await mail.SendNow(email, existing.PreferredCulture, new ConfirmEmailMail(site.Value.Link(AccountLinks.Build(command.ConfirmPathTemplate, existing.Id, token))), ct);
     }
 }

@@ -37,7 +37,7 @@
   <data name="Contact_From" xml:space="preserve"><value>From: {0} &lt;{1}&gt;</value></data>
   <data name="Contact_About" xml:space="preserve"><value>About: {0}</value></data>
   <data name="Contact_Reply" xml:space="preserve"><value>Reply directly to this mail; the answer goes to the sender.</value></data>
-  <data name="Contact_Greeting" xml:space="preserve"><value>Hello</value></data>
+  <data name="Greeting_WithoutName" xml:space="preserve"><value>Hello</value></data>
   <data name="Contact_NoName" xml:space="preserve"><value>(no name)</value></data>
   <data name="Contact_General" xml:space="preserve"><value>General</value></data>
   <data name="Layout_Footer_Operator" xml:space="preserve"><value>This message came in through the contact form on tauchplaetze.ch. The website does not store it.</value></data>

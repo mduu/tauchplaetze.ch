@@ -45,5 +45,6 @@ internal class AccountsModule : ICoreModule
         services.AddScoped<AccountRoles>();
         services.AddScoped<AccountDeletion>();
         services.AddSingleton<AccountMailCooldown>();
+        services.AddSingleton<RegistrationMailLimit>();
     }
 }

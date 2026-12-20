@@ -6,6 +6,9 @@ public enum AccountError
     /// <summary>Die Registrierung ist geschlossen.</summary>
     RegistrationClosed,
 
+    /// <summary>Zu viele Registrierungen in der letzten Stunde, über alle Clients.</summary>
+    TooManyRegistrations,
+
     /// <summary>Die E-Mail-Adresse ist ungültig.</summary>
     InvalidEmail,
 

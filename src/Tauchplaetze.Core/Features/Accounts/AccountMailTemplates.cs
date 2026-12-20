@@ -3,8 +3,8 @@ using Tauchplaetze.Core.CrossCutting.Mail.Templates;
 
 namespace Tauchplaetze.Core.Features.Accounts;
 
-/// <summary>Modell der Mail «E-Mail-Adresse bestätigen».</summary>
-internal record ConfirmEmailMail(string DisplayName, string Link);
+/// <summary>Modell der Mail «E-Mail-Adresse bestätigen». Ohne den Anzeigenamen: Die Adresse kann einer fremden Person gehören, und der Name ist frei wählbar.</summary>
+internal record ConfirmEmailMail(string Link);
 
 /// <summary>Modell der Mail «Neues Passwort».</summary>
 internal record ResetPasswordMail(string DisplayName, string Link);
@@ -21,7 +21,7 @@ internal class ConfirmEmailTemplate : MailTemplate<ConfirmEmailMail>
 
     protected override MailContent Render(ConfirmEmailMail model, CultureInfo culture) => new(
         T(culture, "Confirm_Subject"),
-        T(culture, "Greeting", model.DisplayName),
+        T(culture, "Greeting_WithoutName"),
         [T(culture, "Confirm_Text")],
         new MailButton(T(culture, "Confirm_Button"), model.Link),
         AfterButton: [T(culture, "Confirm_Ignore")]);

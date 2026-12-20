@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Tauchplaetze.Core.CrossCutting.Mail;
 using Tauchplaetze.Core.CrossCutting.UseCases;
@@ -59,13 +60,7 @@ public class AccountTests(SqlServer sql) : SqlTest(sql)
     {
         // Arrange
         await using var scope = Sql.Services.CreateAsyncScope();
-        var handler = new RegisterHandler(
-            scope.ServiceProvider.GetRequiredService<UserManager<User>>(),
-            scope.ServiceProvider.GetRequiredService<MailDispatcher>(),
-            Options.Create(new AccountsOptions { RegistrationOpen = false }),
-            Options.Create(new PublicSiteOptions()),
-            Sql.Time,
-            new AccountMailCooldown(Sql.Time));
+        var handler = RegisterWith(scope.ServiceProvider, new AccountsOptions { RegistrationOpen = false });
 
         // Act
         var result = await handler.Handle(new RegisterCommand(Email, Password, "Anna", "de", ConfirmTemplate), TestContext.Current.CancellationToken);
@@ -73,6 +68,46 @@ public class AccountTests(SqlServer sql) : SqlTest(sql)
         // Assert
         Assert.Equal([AccountError.RegistrationClosed], result.Errors);
         Assert.Empty(Sql.Mail.Sent);
+    }
+
+    [SqlFact]
+    public async Task Die_Mail_zur_Bestaetigung_enthaelt_den_frei_waehlbaren_Anzeigenamen_nicht()
+    {
+        // Arrange
+        const string name = "Gewinn auf www.beispiel.example";
+
+        // Act
+        await Register(name);
+
+        // Assert
+        var mail = Sql.Mail.Sent.Last(m => m.To == Email);
+        Assert.DoesNotContain("beispiel.example", mail.Subject + mail.Body + mail.Html, StringComparison.Ordinal);
+    }
+
+    [SqlFact]
+    public async Task Ist_die_Obergrenze_pro_Stunde_erreicht_gibt_es_kein_Konto_und_keine_Mail_bis_die_Stunde_um_ist()
+    {
+        // Arrange
+        await RegisterAndConfirm();
+        Sql.Time.Now += AccountMailCooldown.Cooldown;
+        await using var scope = Sql.Services.CreateAsyncScope();
+        var handler = RegisterWith(scope.ServiceProvider, new AccountsOptions { RegistrationOpen = true, RegistrationMailsPerHour = 1 });
+        var ct = TestContext.Current.CancellationToken;
+        await handler.Handle(new RegisterCommand("bert@example.org", Password, "Bert", "de", ConfirmTemplate), ct);
+        var before = Sql.Mail.Sent.Count;
+
+        // Act
+        var unknown = await handler.Handle(new RegisterCommand("carla@example.org", Password, "Carla", "de", ConfirmTemplate), ct);
+        var known = await handler.Handle(new RegisterCommand(Email, Password, "Carla", "de", ConfirmTemplate), ct);
+        var afterRefusals = Sql.Mail.Sent.Count;
+        Sql.Time.Now += RegistrationMailLimit.Window;
+        var later = await handler.Handle(new RegisterCommand("carla@example.org", Password, "Carla", "de", ConfirmTemplate), ct);
+
+        // Assert
+        Assert.Equal([AccountError.TooManyRegistrations], unknown.Errors);
+        Assert.Equal(unknown.Errors, known.Errors);
+        Assert.Equal(before, afterRefusals);
+        Assert.True(later.Succeeded);
     }
 
     [SqlFact]
@@ -257,6 +292,16 @@ public class AccountTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal(SignInStatus.Succeeded, (await Command<SignInCommand, SignInOutcome>(new SignInCommand("bert@example.org", Password))).Status);
         Assert.Equal(SignInStatus.NotConfirmed, (await Command<SignInCommand, SignInOutcome>(new SignInCommand("carla@example.org", Password))).Status);
     }
+
+    private RegisterHandler RegisterWith(IServiceProvider services, AccountsOptions accounts) => new(
+        services.GetRequiredService<UserManager<User>>(),
+        services.GetRequiredService<MailDispatcher>(),
+        Options.Create(accounts),
+        services.GetRequiredService<IOptions<PublicSiteOptions>>(),
+        Sql.Time,
+        new AccountMailCooldown(Sql.Time),
+        new RegistrationMailLimit(Options.Create(accounts), Sql.Time),
+        NullLogger<RegisterHandler>.Instance);
 
     private Task<AccountResult> Register(string displayName) =>
         Command<RegisterCommand, AccountResult>(new RegisterCommand(Email, Password, displayName, "de", ConfirmTemplate));
