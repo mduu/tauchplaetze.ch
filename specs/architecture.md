@@ -229,7 +229,7 @@ Stand 23.10.2026 (Entscheid Marc): Output Cache für die öffentlichen Seiten in
 
 ## Security-Header
 
-Jede Antwort trägt `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (Standort nur für die eigene Seite) und eine schmale CSP `frame-ancestors 'none'; object-src 'none'; base-uri 'self'` (`SecurityHeaders`, Security-Review 20.10.2026). HSTS ein Jahr ausserhalb von Development. Blazor setzt keine eigene CSP, Antiforgery kein eigenes `X-Frame-Options`. Eine volle CSP mit `script-src` braucht wegen der Inline-Skripte von Blazor und MudBlazor Nonces und kommt später.
+Jede Antwort trägt `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (Standort nur für die eigene Seite) und eine CSP `script-src 'self' 'sha256-…'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'` (`SecurityHeaders`, `ContentSecurityPolicy`, Security-Review 20.10.2026). HSTS ein Jahr ausserhalb von Development. Blazor setzt keine eigene CSP, Antiforgery kein eigenes `X-Frame-Options`. **Skripte** laufen nur aus eigenen Dateien (Entscheid Marc, 20.12.2026). Eingeschleuster Code läuft so nicht, auch nicht im Admin-Bereich. Einzige Ausnahme ist die Import Map von Blazor. Sie steht inline und ist pro Build gleich, darum genügt ihr Hash, und der Output Cache funktioniert ohne Nonce. JSON-LD ist kein ausführbares Skript und braucht keine Erlaubnis. Ein neues Inline-Skript, `onclick` im HTML oder ein Skript von einem fremden Host bleibt blockiert: Code gehört in eine Datei unter `wwwroot/js`. Stile begrenzt die CSP nicht, MudBlazor und Leaflet setzen sie inline.
 
 ## Background Worker
 
