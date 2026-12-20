@@ -148,10 +148,26 @@ Die App meldet sich mit ihrer Managed Identity an. Als SQL-Admin einmal ausführ
 
 ```sql
 CREATE USER [app-tauchplaetze-prod] FROM EXTERNAL PROVIDER;
-ALTER ROLE db_owner ADD MEMBER [app-tauchplaetze-prod];
+ALTER ROLE db_datareader ADD MEMBER [app-tauchplaetze-prod];
+ALTER ROLE db_datawriter ADD MEMBER [app-tauchplaetze-prod];
+ALTER ROLE db_ddladmin ADD MEMBER [app-tauchplaetze-prod];
 ```
 
-`db_owner`, weil die App beim Start migriert (`Database__PrepareOnStartup`). Das ist bewusst so (Security-Review 20.10.2026): Ein eigener Migrations-Benutzer bräuchte Zugang aus GitHub durch die SQL-Firewall.
+`db_ddladmin`, weil die App beim Start migriert (`Database__PrepareOnStartup`). Ein eigener Migrations-Benutzer bräuchte Zugang aus GitHub durch die SQL-Firewall. `db_owner` braucht es nicht: Die SQL-Tests laufen mit denselben drei Rollen.
+
+**Bestehender Benutzer mit `db_owner`** (bis 20.12.2026): zuerst die drei Rollen oben geben, dann `db_owner` entziehen und prüfen. Die App läuft dabei weiter.
+
+```sql
+ALTER ROLE db_owner DROP MEMBER [app-tauchplaetze-prod];
+
+SELECT r.name
+FROM sys.database_role_members m
+JOIN sys.database_principals r ON r.principal_id = m.role_principal_id
+JOIN sys.database_principals u ON u.principal_id = m.member_principal_id
+WHERE u.name = 'app-tauchplaetze-prod';
+```
+
+Das Ergebnis nennt genau die drei Rollen. Danach die App einmal neu starten und `/health/ready` prüfen: So zeigt sich gleich, ob die App mit den engeren Rechten startet. Tabellen ändert erst die nächste Migration, das sichern die SQL-Tests ab. Zurück: `ALTER ROLE db_owner ADD MEMBER [app-tauchplaetze-prod];`.
 
 ## 7. Mail über Hostpoint
 

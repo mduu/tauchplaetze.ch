@@ -43,6 +43,10 @@ public sealed class SqlServer : IAsyncLifetime
 
     private static readonly string[] SeededTables = ["AspNetRoles", "__EFMigrationsHistory"];
 
+    private const string AppUser = "app";
+
+    private static readonly string[] AppRoles = ["db_datareader", "db_datawriter", "db_ddladmin"];
+
     internal const string IndexNowKey = "0123456789abcdef0123456789abcdef";
 
     private MsSqlContainer? container;
@@ -95,6 +99,7 @@ public sealed class SqlServer : IAsyncLifetime
 
         container = new MsSqlBuilder(Image).WithName($"tauchplaetze-tests-sqlserver-{Guid.NewGuid().ToString("N")[..8]}").Build();
         await container.StartAsync();
+        await CreateDatabaseWithAppUser();
 
         var builder = Host.CreateApplicationBuilder();
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
@@ -218,8 +223,35 @@ public sealed class SqlServer : IAsyncLifetime
         Queries.Clear();
     }
 
+    /// <summary>Die Tests laufen mit den Rollen der App auf prod (doc/go-live.md, «SQL-Benutzer für die App»). Braucht eine Migration mehr Rechte, scheitert sie hier.</summary>
+    private async Task CreateDatabaseWithAppUser()
+    {
+        var admin = new SqlConnectionStringBuilder(container!.GetConnectionString());
+        await using var connection = new SqlConnection(admin.ConnectionString);
+        await connection.OpenAsync();
+        await Execute($"CREATE DATABASE [{CoreRegistration.DatabaseConnectionName}]");
+        await Execute($"ALTER DATABASE [{CoreRegistration.DatabaseConnectionName}] SET READ_COMMITTED_SNAPSHOT ON");
+        await Execute($"CREATE LOGIN [{AppUser}] WITH PASSWORD = '{admin.Password.Replace("'", "''")}'");
+        await connection.ChangeDatabaseAsync(CoreRegistration.DatabaseConnectionName);
+        await Execute($"CREATE USER [{AppUser}] FOR LOGIN [{AppUser}]");
+        foreach (var role in AppRoles)
+        {
+            await Execute($"ALTER ROLE [{role}] ADD MEMBER [{AppUser}]");
+        }
+
+        async Task Execute(string sql)
+        {
+            await using var command = new SqlCommand(sql, connection);
+            await command.ExecuteNonQueryAsync();
+        }
+    }
+
     private string ConnectionString() =>
-        new SqlConnectionStringBuilder(container!.GetConnectionString()) { InitialCatalog = CoreRegistration.DatabaseConnectionName }.ConnectionString;
+        new SqlConnectionStringBuilder(container!.GetConnectionString())
+        {
+            InitialCatalog = CoreRegistration.DatabaseConnectionName,
+            UserID = AppUser,
+        }.ConnectionString;
 }
 
 [CollectionDefinition(SqlServer.Collection)]
