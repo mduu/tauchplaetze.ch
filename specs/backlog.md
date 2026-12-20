@@ -2,21 +2,6 @@
 
 Ideen, die noch nicht eingeplant sind. Neue Einträge oben. Geplante Arbeit steht in [stories/](stories/).
 
-## Standorte der Füllstationen
-- Nicht nach Seen gegliedert.
-- Eventuell als separater Navigationspunkt
-- Schweizer Karte mit allen Füllstationen
-- Kosten für das Füllen der Flaschen (abhängig vom Gas)
-- Öffnungszeiten
-- Verfügbare Gasgemische zum Füllen (Pressluft, Nitrox, Trimix, Argon)
-- Anfahrt
-- Bilder der Füllstation, Anleitung, Preisliste, Anfahrt/Parking
-- Anleitung zur jeweiligen Füllstation
-- Filter-/Suchbar nach Region und Gas
-- Absprung in Kartenapps (Google, Apple) um zur jeweiligen Füllstation zu navigieren
-- Offen: von wo bekommen wir die aktuellen Füllstationen her ohne alles einzeln Recherchieren und eintragen zu müssen?
-- TBD: können wir das mit Jobs automatisieren? Neue Anlagen, Preisänderungen, sonstige Änderungen
-
 ## iOS-App mit erweitertem watchOS-Support
 
 **Stand:** Idee, 05.12.2026 (Marc). Android später, das Konto ist noch nicht freigeschaltet.
