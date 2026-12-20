@@ -42,6 +42,24 @@ public class LanguageTests(WebApp app) : IClassFixture<WebApp>
     }
 
     [Theory]
+    [InlineData("/de/prognose", "/de")]
+    [InlineData("/en/forecast?ort=schweiz", "/en?ort=schweiz")]
+    [InlineData("/fr/prevision", "/fr")]
+    [InlineData("/it/previsione", "/it")]
+    public async Task Die_Adresse_der_Prognose_fuehrt_auf_die_Startseite_der_Sprache(string path, string expected)
+    {
+        // Arrange
+        using var browser = app.Browser();
+
+        // Act
+        using var response = await browser.GetAsync(path, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.MovedPermanently, response.StatusCode);
+        Assert.Equal(expected, response.Headers.Location?.OriginalString);
+    }
+
+    [Theory]
     [InlineData("de", "Wo tauchen wir heute?")]
     [InlineData("en", "Where shall we dive today?")]
     [InlineData("fr", "Où plonger aujourd'hui ?")]

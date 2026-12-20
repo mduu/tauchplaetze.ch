@@ -15,7 +15,7 @@ Die Oberfläche beantwortet zuerst die Frage «Wo soll ich tauchen gehen?». Dan
 
 ```
 /{lang}                         Start = Prognose «Wo tauchen wir heute?»
-/{lang}/prognose                (Alias der Startseite, Ziel von sichtweiten.ch)
+/{lang}/prognose                301 auf die Startseite (übersetzt, siehe `i18n.md`)
 /{lang}/tauchplaetze            Verzeichnis (Liste + Karte, Filter)
 /{lang}/tauchplaetze/{slug}     Tauchplatzseite
 /{lang}/tauchplaetze/{slug}/versionen   Versionen des Platzes (noindex)

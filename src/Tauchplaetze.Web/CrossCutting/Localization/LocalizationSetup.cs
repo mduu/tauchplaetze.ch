@@ -22,6 +22,7 @@ internal static class LocalizationSetup
     /// <summary>
     /// `/` leitet auf die Sprache im Profil der angemeldeten Person weiter, sonst nach `Accept-Language`, sonst nach `/de` (`i18n.md`).
     /// `/{lang}/site/{slug}` führt auf den Platz mit dem Pfad der Sprache (Links in Mails und im CMS).
+    /// `/de/prognose` und seine Übersetzungen führen auf die Startseite, sie ist die Prognose (`ux.md`).
     /// </summary>
     public static IEndpointRouteBuilder MapLanguageRedirect(this IEndpointRouteBuilder endpoints)
     {
@@ -30,6 +31,11 @@ internal static class LocalizationSetup
 
         endpoints.MapGet("/{lang}/site/{slug}", (string lang, string slug) =>
             Languages.IsSupported(lang) ? Results.Redirect(PublicRoutes.DiveSite(lang, slug), permanent: true) : Results.NotFound());
+
+        foreach (var (language, forecast) in PublicRoutes.Forecast)
+        {
+            endpoints.MapGet($"/{language}/{forecast}", (HttpRequest request) => Results.Redirect($"/{language}{request.QueryString}", permanent: true));
+        }
 
         return endpoints;
     }
