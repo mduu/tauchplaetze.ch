@@ -1,0 +1,52 @@
+@using Tauchplaetze.Core.Features.FillingStations
+@using Tauchplaetze.Web.Features.DiveSites
+@inject IStringLocalizer<FillingStationStrings> S
+
+<div class="tile nearby-stations" data-nearby-stations="@Stations.Count">
+    <div class="tile-label">@S["Tile_Title"]</div>
+    @if (Stations.Count == 0)
+    {
+        <p>@S["Tile_None"]</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var station in Stations)
+            {
+                <li>
+                    <div class="nearby-name">
+                        <a href="@PublicRoutes.FillingStation(Language, station.Slug)">@station.Name</a>
+                        <span class="distance">@(station.DistanceKm?.ToString("0.0", CultureInfo.CurrentCulture)) km</span>
+                    </div>
+                    <StationChips Operator="station.Operator" HasOutdoorFilling="station.HasOutdoorFilling" Access="station.Access" Gases="station.Gases" />
+                    <StationSusvCredit Credit="station.Susv" Compact="true" />
+                </li>
+            }
+        </ul>
+    }
+    <p class="nearby-all"><a href="@AllUrl">@S["Tile_All"] →</a></p>
+</div>
+
+@code {
+    /// <summary>Die nächsten Stationen im Umkreis von 10 km (Story 016, «Platzseite»).</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<FillingStationListItem> Stations { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public double Latitude { get; set; }
+
+    [Parameter, EditorRequired]
+    public double Longitude { get; set; }
+
+    /// <summary>Name des Platzes für den Chip auf der Seite «Füllstationen».</summary>
+    [Parameter, EditorRequired]
+    public string Place { get; set; } = "";
+
+    private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    private string AllUrl => FinderUrl.Of(PublicRoutes.FillingStationsPage(Language), [
+        new("lat", Latitude.ToString("0.###", CultureInfo.InvariantCulture)),
+        new("lng", Longitude.ToString("0.###", CultureInfo.InvariantCulture)),
+        new("ort", Place.Length <= 60 ? Place : Place[..60]),
+    ]);
+}

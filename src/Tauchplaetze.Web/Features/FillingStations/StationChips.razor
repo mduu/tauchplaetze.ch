@@ -1,0 +1,39 @@
+@using Tauchplaetze.Core.Features.FillingStations
+@inject IStringLocalizer<FillingStationStrings> S
+
+<ul class="station-chips">
+    <li class="station-chip" data-operator="@Operator">@S[$"Operator_{Operator}"]</li>
+    @if (HasOutdoorFilling)
+    {
+        <li class="station-chip" data-outdoor>@S["Outdoor"]</li>
+    }
+    <li class="station-chip" data-access="@Access">@S[$"Access_{Access}"]</li>
+    @if (ShowGases)
+    {
+        @if (Gases.Count == 0)
+        {
+            <li class="station-chip station-chip-empty">@S["Gases_None"]</li>
+        }
+        @foreach (var gas in Gases)
+        {
+            <li class="station-chip station-chip-gas" data-gas="@gas">@S[$"Gas_{gas}"]</li>
+        }
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired]
+    public FillingStationOperator Operator { get; set; }
+
+    [Parameter]
+    public bool HasOutdoorFilling { get; set; }
+
+    [Parameter]
+    public FillingStationAccess Access { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<FillingGas> Gases { get; set; } = [];
+
+    [Parameter]
+    public bool ShowGases { get; set; } = true;
+}

@@ -70,6 +70,7 @@ internal sealed class FakeSources : HttpMessageHandler
         ("models=meteoswiss_icon_ch2", "open-meteo", "forecast-meteoswiss_icon_ch2.json"),
         ("models=icon_seamless", "open-meteo", "forecast-icon_seamless.json"),
         ("parameters=flow", "hydro", "daterange-2104-flow.json"),
+        ("MapServer/identify", "swisstopo", "identify-canton-zh.json"),
     ];
 
     public ConcurrentBag<string> Requests { get; } = [];
@@ -112,6 +113,7 @@ internal sealed class FakeSources : HttpMessageHandler
         ["12629"] = "mobiletoilet",
         ["12628"] = "supportproject",
         ["70259"] = "inclusivesite",
+        ["15726"] = "fillingstation",
     };
 
     private HttpResponseMessage Answer(string url, string? body)

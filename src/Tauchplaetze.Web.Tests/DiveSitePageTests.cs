@@ -889,6 +889,28 @@ public class DiveSitePageTests : IClassFixture<WebApp>
     }
 
     [Fact]
+    public async Task Die_Kachel_naechste_Fuellstation_zeigt_die_Stationen_im_Umkreis_sonst_den_Hinweis_mit_Link_nach_Distanz()
+    {
+        // Arrange
+        using var browser = app.Browser();
+        var station = new Tauchplaetze.Core.Features.FillingStations.FillingStationListItem(
+            "tsk-zuerich", "TSK Zürich", "Zürich", "ZH", Tauchplaetze.Core.Features.FillingStations.FillingStationOperator.Shop, false,
+            Tauchplaetze.Core.Features.FillingStations.FillingStationAccess.Public, [], Tauchplaetze.Core.Features.FillingStations.SusvCredit.None, 47.37, 8.53, 6.2);
+
+        // Act
+        var none = await browser.GetStringAsync("/de/tauchplaetze/" + Slug, TestContext.Current.CancellationToken);
+        app.NearbyStations.Answer = _ => [station];
+        var near = await browser.GetStringAsync("/en/dive-sites/" + Slug, TestContext.Current.CancellationToken);
+        app.NearbyStations.Answer = _ => [];
+
+        // Assert
+        Assert.Contains("Keine Füllstation im Umkreis von 10 km.", VisibleText.Of(none));
+        Assert.Contains("/de/fuellstationen?lat=", none);
+        Assert.Contains("href=\"/en/filling-stations/tsk-zuerich\"", near);
+        Assert.Contains("6.2 km", VisibleText.Of(near));
+    }
+
+    [Fact]
     public async Task Ein_Platz_am_See_zeigt_keinen_Abfluss()
     {
         // Arrange

@@ -1,0 +1,10 @@
+.checked-line {
+    margin: 10px 0 0;
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+.checked-line[data-stale="true"] {
+    color: var(--color-signal);
+}

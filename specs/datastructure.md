@@ -464,9 +464,42 @@ Eine bezahlte maschinelle Übersetzung der Texte eines Platzes (`cms.md`, «Auto
 
 Eine unbrauchbare Antwort hat `SourceHash` und `ResultHash` aus Nullen und `ResultJson` `{}`. Sie zählt für Limit und Budget, ist aber weder Cache noch Beleg.
 
-### DiveShop (Phase 1)
+### FillingStation (Story 016)
 
-`DiveShop`: `Id`, `Name`, `WebsiteUrl`, `Address`, `Location` (geography), `Phone`, `HasFillingStation`. Die Platzseite zeigt die nächste Füllstation nach Distanz. Es gibt keine bezahlten Einträge (`vision.md`, «Finanzierung»).
+Ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Es gibt keine bezahlten Einträge (`vision.md`, «Finanzierung»).
+
+`FillingStations`:
+
+| Feld | Typ | Bedeutung |
+|---|---|---|
+| `Id` | Guid | |
+| `Slug` | string(200), eindeutig | aus dem Namen des SUSV, bei Gleichheit mit `-2` … |
+| `Name` | string(200) | |
+| `Operator` | string(20) | `Shop`, `Club`, `Other` |
+| `HasOutdoorFilling` | bool | Aussenfüllanlage |
+| `Access` | string(20) | `Unknown`, `Public`, `MembersOnly` |
+| `MembershipUrl` | string(500)? | Seite «Mitglied werden» |
+| `Location` | geography | |
+| `PostalCode`, `Locality` | string(10)?, string(100)? | PLZ und Ort |
+| `Canton` | char(2)? | von swisstopo zur Koordinate, `null` ausserhalb der Schweiz |
+| `WebsiteUrl`, `PriceListUrl` | string(500)? | |
+| `Phone` | string(30)? | Telefon der Station |
+| `SusvId` | int?, eindeutig | Nummer des Eintrags beim SUSV |
+| `SusvName`, `SusvLocality`, `SusvWebsiteUrl`, `SusvAccess` | | Stand des SUSV beim letzten Abgleich. Weicht ein Feld der Station davon ab, hat die Redaktion es geändert: Vermerk «Grundlage: SUSV», und der Abgleich überschreibt es nicht. |
+| `SusvMissedRuns`, `SusvRemovedAt` | byte, datetimeoffset? | wie bei `SusvEntry` |
+| `SusvAttributionRemoved` | bool | Vermerk entfernt, nur Admin |
+| `Status` | string(20) | `Published`, `Hidden` |
+| `IsInitialStock` | bool | Erstbestand, nicht auf Instagram |
+| `FirstPublishedAt` | datetimeoffset? | erste Freigabe |
+| `CheckedAt` | date? | letzte Prüfung von Preisen und Zeiten |
+| `CrawlEnabled` | bool | «nicht abrufen» setzt `false` |
+| `CreatedAt`, `UpdatedAt`, `RowVersion` | | |
+
+`FillingStationGases`: Schlüssel (`StationId`, `Gas`), `Gas` string(20) (`Air`, `Nitrox`, `Trimix`, `Oxygen`, `Argon`), `Price` string(200)? als Text. Eine Row heisst: Das Gas gibt es.
+
+`FillingStationTranslations`: Schlüssel (`StationId`, `Culture`). `SusvDescription` und `SusvDetailUrl` aus dem SUSV, dazu `FillingHours`, `ShopHours`, `AccessDetails`, `Requirements`, `Instructions`, `Directions` (je string(4000)?). Fehlt ein Text in der Sprache der Seite, gilt der deutsche.
+
+Versionen, Stand des Abrufs der Websites und Übersetzung der Preise kommen mit den Etappen 2 und 4 der Story.
 
 ### BuddyGroup (Phase 1)
 

@@ -96,7 +96,7 @@ Später möglich: `Tauchplaetze.Cli` als zweite Fassade (Import, Training des Mo
 | `Media` | Queries `GetMediaVariant`; Bildverarbeitung | Endpunkt für Bildauslieferung (falls nicht direkt aus Blob) |
 | `Accounts` | Identity-Store, Commands `Register`, `ConfirmEmail`, `UpdateProfile`, `AssignRole`, `BlockAccount`, `DeleteAccount`, `DeleteUnconfirmedAccounts`, `EnsureAdmins`, `SignInWithPasskey`, `AddPasskey`, `RemovePasskey`; Query `GetPersonalData` | Login, Registrierung, Passkeys, Profil, «Meine Daten» mit Download, `UnconfirmedAccountsWorker` |
 | `Reports` (Phase 1) | Commands `SubmitReport`, `HideReport`; Queries `GetReports` | Meldeformular, Admin-Liste |
-| `DiveShops` (Phase 1) | Commands, Queries für Tauchshops und Füllstationen | Admin-Seiten, Anzeige auf Platzseite |
+| `FillingStations` | Import aus dem SUSV, Queries für die Seite «Füllstationen», die Seite einer Station und die Kachel der Platzseite (Story 016) | Seiten «Füllstationen», Kachel auf der Platzseite |
 | `BuddyGroups` (Phase 1) | Commands, Queries | Admin-Seiten, Links |
 | `Seo` | Query `GetSitemapEntries` (im Slice `DiveSites`) | `sitemap.xml` (`Sitemap`), `robots.txt` (`RobotsTxt`) und die Weiterleitungen nach Host (`HostRedirects`) liegen in `CrossCutting/Hosting` |
 | `Mail` | Commands `ProcessMailQueue`, `ReplayDeadLetters`, `DeleteDeadLetters`, `CheckDeadLetters`; Query `GetMailQueueStatus`. Queue, Dispatcher, Vorlagen und Layout in `CrossCutting/Mail` (ADR-010) | `MailQueueWorker`, `DeadLetterMonitorWorker`, Seite `/admin/plattform/queues` |

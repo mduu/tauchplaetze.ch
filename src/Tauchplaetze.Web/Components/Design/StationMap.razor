@@ -1,0 +1,29 @@
+@using System.Text.Json
+@using Tauchplaetze.Core.Features.FillingStations
+@inject IStringLocalizer<DiveSiteStrings> L
+@inject IStringLocalizer<FillingStationStrings> S
+
+<div class="site-map" data-map data-stations="@Json" data-cluster="@(Stations.Count > 1 ? "true" : null)" data-single-zoom="14" data-lat="46.8" data-lng="8.2" data-zoom="8" data-layer-map="@L["Map_Layer_Map"]" data-layer-grey="@L["Map_Layer_Grey"]" data-layer-photo="@L["Map_Layer_Photo"]"
+     role="region" aria-label="@S["Map_Label"]"></div>
+
+@code {
+    /// <summary>Füllstationen als Punkte, Farbe nach Zugang (Story 016).</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<FillingStationListItem> Stations { get; set; } = [];
+
+    private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    private string Json => JsonSerializer.Serialize(Stations.Select(s => new
+    {
+        lat = s.Latitude,
+        lng = s.Longitude,
+        name = s.Name,
+        url = PublicRoutes.FillingStation(Language, s.Slug),
+        access = s.Access switch
+        {
+            FillingStationAccess.Public => "public",
+            FillingStationAccess.MembersOnly => "members",
+            _ => "unknown",
+        },
+    }));
+}

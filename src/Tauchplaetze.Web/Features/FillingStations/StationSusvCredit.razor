@@ -1,0 +1,27 @@
+@using Tauchplaetze.Web.Features.DiveSites
+@using Tauchplaetze.Core.Features.FillingStations
+@inject IStringLocalizer<FillingStationStrings> S
+
+@if (Credit.Attribution != SusvAttribution.None)
+{
+    <p class="station-susv" data-susv-attribution="@Credit.Attribution">
+        @if (!Compact)
+        {
+            <span>@S[$"Susv_{Credit.Attribution}"]</span>
+        }
+        @if (Credit.Url is { } url)
+        {
+            <SusvBadge Url="@url" />
+        }
+    </p>
+}
+
+@code {
+    /// <summary>Vermerk des SUSV einer Station (Story 016, «Kennzeichnung»): Wortlaut nach Herkunft, Signet mit Link auf den Eintrag.</summary>
+    [Parameter, EditorRequired]
+    public SusvCredit Credit { get; set; } = SusvCredit.None;
+
+    /// <summary>Nur das Signet mit Link, etwa in der Liste.</summary>
+    [Parameter]
+    public bool Compact { get; set; }
+}

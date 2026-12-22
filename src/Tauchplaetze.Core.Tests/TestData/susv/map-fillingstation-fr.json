@@ -1,0 +1,2641 @@
+{
+ "content": {
+  "entries": [
+   {
+    "slug": "7oceansgmbh",
+    "detailUrl": "https://susv.ch/fr/supporter/7oceans-gmbh/",
+    "title": "7Oceans GmbH",
+    "id": 15728,
+    "date": {
+     "date": "2025-04-04 17:08:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.2606658",
+    "lng": "8.5974425",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "installationderemplissagepublique",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "zurich"
+    ],
+    "teaserText": "",
+    "zip": "8810",
+    "location": "Horgen",
+    "website": "https://www.7oceans.ch",
+    "websiteShort": "7oceans.ch",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Installation de remplissage publique",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Zurich"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     293,
+     14444,
+     14456
+    ]
+   },
+   {
+    "slug": "abyssclubdeplongee",
+    "detailUrl": "https://susv.ch/fr/club/abyss-club-de-plongee/",
+    "title": "ABYSS - Club de Plongée",
+    "id": 16277,
+    "date": {
+     "date": "2025-04-04 23:40:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.064346069465614",
+    "lng": "6.759711228835944",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "romandierom",
+     "troislacs"
+    ],
+    "teaserText": "",
+    "zip": "2400",
+    "location": "Le Locle",
+    "website": "",
+    "websiteShort": "",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Romandie (ROM)",
+     "Trois-Lacs"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14445,
+     15942
+    ]
+   },
+   {
+    "slug": "adventuresportsag",
+    "detailUrl": "https://susv.ch/fr/supporter/adventure-sports-ag/",
+    "title": "Adventure Sports AG / Divecorner",
+    "id": 23799,
+    "date": {
+     "date": "2025-06-05 18:44:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.509067",
+    "lng": "8.720782",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "plongee",
+     "apneefreediving",
+     "mermaiding",
+     "suissealemaniqueetromanchedrs",
+     "zurich",
+     "padi",
+     "ssi"
+    ],
+    "teaserText": "",
+    "zip": "8400",
+    "location": "Winterthur",
+    "website": "https://divecorner.ch",
+    "websiteShort": "divecorner.ch",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Plongée",
+     "Apnée / Freediving",
+     "Mermaiding",
+     "Suisse alémanique et romanche (DRS)",
+     "Zurich",
+     "PADI",
+     "SSI"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     293,
+     294,
+     313,
+     14444,
+     14456,
+     323,
+     324
+    ]
+   },
+   {
+    "slug": "bikedivegmbh",
+    "detailUrl": "https://susv.ch/fr/supporter/bike-dive-gmbh/",
+    "title": "Bike & Dive GmbH",
+    "id": 23806,
+    "date": {
+     "date": "2025-06-05 18:46:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.2116429",
+    "lng": "8.3633231",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "installationderemplissagepublique",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suissedunordouest"
+    ],
+    "teaserText": "",
+    "zip": "5644",
+    "location": "Auw",
+    "website": "https://bikeanddive.ch/",
+    "websiteShort": "bikeanddive.ch",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Installation de remplissage publique",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse du Nord-Ouest"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     293,
+     14444,
+     15936
+    ]
+   },
+   {
+    "slug": "cssv",
+    "detailUrl": "https://susv.ch/fr/club/cssv/",
+    "title": "CSSV",
+    "id": 14224,
+    "date": {
+     "date": "2025-03-27 12:58:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.46743",
+    "lng": "6.83263",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "romandierom",
+     "leman"
+    ],
+    "teaserText": "",
+    "zip": "1802",
+    "location": "Corseaux",
+    "website": "https://cssv.ch",
+    "websiteShort": "cssv.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Romandie (ROM)",
+     "Léman"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14445,
+     15939
+    ]
+   },
+   {
+    "slug": "centreinternationaldeplongeecip",
+    "detailUrl": "https://susv.ch/fr/club/centre-international-de-plongee-cip/",
+    "title": "Centre International de Plongée/CIP",
+    "id": 331,
+    "date": {
+     "date": "2024-12-11 05:59:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.9942362",
+    "lng": "6.9454086",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "romandierom"
+    ],
+    "teaserText": "",
+    "zip": "2000",
+    "location": "Neuchâtel",
+    "website": "https://www.cip-ne.ch/",
+    "websiteShort": "cip-ne.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Romandie (ROM)"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14445
+    ]
+   },
+   {
+    "slug": "clubdenatationdauphinsgeneve",
+    "detailUrl": "https://susv.ch/fr/club/club-de-natation-dauphins-geneve/",
+    "title": "Club Dauphins Genève",
+    "id": 14327,
+    "date": {
+     "date": "2025-03-27 13:39:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.229685011382",
+    "lng": "6.0736436130081",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "nageavecpalmes",
+     "romandierom"
+    ],
+    "teaserText": "",
+    "zip": "1217",
+    "location": "Meyrin",
+    "website": "https://www.dauphins.ch/",
+    "websiteShort": "dauphins.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Nage avec palmes",
+     "Romandie (ROM)"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     312,
+     14445
+    ]
+   },
+   {
+    "slug": "clubmasqarade",
+    "detailUrl": "https://susv.ch/fr/club/club-masq-a-rade/",
+    "title": "Club Masq’ à Rade",
+    "id": 16237,
+    "date": {
+     "date": "2025-04-04 23:32:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.204828419687765",
+    "lng": "6.160676871164056",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "installationderemplissagepublique",
+     "plongee",
+     "romandierom",
+     "geneve"
+    ],
+    "teaserText": "",
+    "zip": "1207",
+    "location": "Genève",
+    "website": "",
+    "websiteShort": "",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Installation de remplissage publique",
+     "Plongée",
+     "Romandie (ROM)",
+     "Genève"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24292,
+     293,
+     14445,
+     15940
+    ]
+   },
+   {
+    "slug": "clubplongeedegrandson",
+    "detailUrl": "https://susv.ch/fr/club/club-plongee-de-grandson/",
+    "title": "Club Plongée de Grandson",
+    "id": 36851,
+    "date": {
+     "date": "2025-07-15 16:27:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.810608648040514",
+    "lng": "6.649743346563959",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "romandierom",
+     "troislacs",
+     "cmas",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "1422",
+    "location": "Grandson",
+    "website": "https://www.clubplongeegrandson.ch/",
+    "websiteShort": "clubplongeegrandson.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Romandie (ROM)",
+     "Trois-Lacs",
+     "CMAS",
+     "PADI"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14445,
+     15942,
+     325,
+     323
+    ]
+   },
+   {
+    "slug": "clubsubaquatiquedenyon",
+    "detailUrl": "https://susv.ch/fr/club/club-subaquatique-de-nyon/",
+    "title": "Club Subaquatique de Nyon",
+    "id": 36881,
+    "date": {
+     "date": "2025-07-16 09:01:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.37635584571499",
+    "lng": "6.234978984656395",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "installationderemplissagepourmembres",
+     "plongee",
+     "romandierom",
+     "leman"
+    ],
+    "teaserText": "",
+    "zip": "1260",
+    "location": "Nyon",
+    "website": "https://www.csnyon.ch",
+    "websiteShort": "csnyon.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Installation de remplissage pour membres",
+     "Plongée",
+     "Romandie (ROM)",
+     "Léman"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24290,
+     293,
+     14445,
+     15939
+    ]
+   },
+   {
+    "slug": "clubdeplongeeacquacool",
+    "detailUrl": "https://susv.ch/fr/club/club-de-plongee-acquacool/",
+    "title": "Club de Plongée Acquacool",
+    "id": 29478,
+    "date": {
+     "date": "2025-06-30 12:08:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.220450351150085",
+    "lng": "6.2562845",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "installationderemplissagepourmembres",
+     "plongee",
+     "romandierom",
+     "geneve"
+    ],
+    "teaserText": "",
+    "zip": "1241",
+    "location": "",
+    "website": "https://acquacool.ch/",
+    "websiteShort": "acquacool.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Installation de remplissage pour membres",
+     "Plongée",
+     "Romandie (ROM)",
+     "Genève"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24290,
+     293,
+     14445,
+     15940
+    ]
+   },
+   {
+    "slug": "clubdeplongeedesaintsulpice",
+    "detailUrl": "https://susv.ch/fr/club/club-de-plongee-de-saint-sulpice/",
+    "title": "Club de plongée de Saint-Sulpice",
+    "id": 36861,
+    "date": {
+     "date": "2025-07-16 08:40:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.51187499732893",
+    "lng": "6.550148",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "installationderemplissagepourmembres",
+     "plongee",
+     "romandierom",
+     "leman"
+    ],
+    "teaserText": "",
+    "zip": "1025",
+    "location": "St-Sulpice (VD)",
+    "website": "https://cpss.vpdive.com/",
+    "websiteShort": "cpss.vpdive.com",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Installation de remplissage pour membres",
+     "Plongée",
+     "Romandie (ROM)",
+     "Léman"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24290,
+     293,
+     14445,
+     15939
+    ]
+   },
+   {
+    "slug": "divefactory",
+    "detailUrl": "https://susv.ch/fr/supporter/dive-factory/",
+    "title": "DIVE FACTORY",
+    "id": 23792,
+    "date": {
+     "date": "2025-06-05 18:42:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.3579778",
+    "lng": "7.9872718",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "plateausuisse"
+    ],
+    "teaserText": "",
+    "zip": "5014",
+    "location": "Gretzenbach",
+    "website": "https://divefactory.ch",
+    "websiteShort": "divefactory.ch",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Plateau suisse"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     293,
+     14444,
+     15935
+    ]
+   },
+   {
+    "slug": "divestorech",
+    "detailUrl": "https://susv.ch/fr/supporter/dive-store-ch/",
+    "title": "Dive-Store.ch",
+    "id": 23771,
+    "date": {
+     "date": "2025-06-05 18:37:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.5351395",
+    "lng": "7.709293",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "plongee",
+     "apneefreediving",
+     "nageavecpalmes",
+     "mermaiding",
+     "suissealemaniqueetromanchedrs",
+     "suissedunordouest"
+    ],
+    "teaserText": "",
+    "zip": "4303",
+    "location": "Augst",
+    "website": "https://dive-store.ch",
+    "websiteShort": "dive-store.ch",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Plongée",
+     "Apnée / Freediving",
+     "Nage avec palmes",
+     "Mermaiding",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse du Nord-Ouest"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     293,
+     294,
+     312,
+     313,
+     14444,
+     15936
+    ]
+   },
+   {
+    "slug": "eatsleepanddive",
+    "detailUrl": "https://susv.ch/fr/supporter/eat-sleep-and-dive/",
+    "title": "Eat Sleep and Dive",
+    "id": 23730,
+    "date": {
+     "date": "2025-06-05 18:24:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.477653",
+    "lng": "9.494288",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "installationderemplissagepublique",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suisseorientale",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "9400",
+    "location": "Rorschach",
+    "website": "https://tauchweb.ch/",
+    "websiteShort": "tauchweb.ch",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Installation de remplissage publique",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse orientale",
+     "PADI"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     293,
+     14444,
+     14455,
+     323
+    ]
+   },
+   {
+    "slug": "funnydivinggmbh",
+    "detailUrl": "https://susv.ch/fr/supporter/funny-diving-gmbh/",
+    "title": "Funny Diving GmbH",
+    "id": 23714,
+    "date": {
+     "date": "2025-06-05 18:20:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.5124024",
+    "lng": "7.617251",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "installationderemplissagepublique",
+     "plongee",
+     "apneefreediving",
+     "mermaiding",
+     "suissealemaniqueetromanchedrs",
+     "suissedunordouest"
+    ],
+    "teaserText": "",
+    "zip": "4142",
+    "location": "Münchenstein",
+    "website": "https://www.funnydiving.ch",
+    "websiteShort": "funnydiving.ch",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Installation de remplissage publique",
+     "Plongée",
+     "Apnée / Freediving",
+     "Mermaiding",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse du Nord-Ouest"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     293,
+     294,
+     313,
+     14444,
+     15936
+    ]
+   },
+   {
+    "slug": "grupposubverzasca",
+    "detailUrl": "https://susv.ch/fr/club/gruppo-sub-verzasca/",
+    "title": "Gruppo Sub Verzasca",
+    "id": 30694,
+    "date": {
+     "date": "2025-07-01 17:57:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.2593764",
+    "lng": "8.8379693",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "tessinti"
+    ],
+    "teaserText": "",
+    "zip": "6633",
+    "location": "Lavertezzo",
+    "website": "https://grupposubverzasca.ch/",
+    "websiteShort": "grupposubverzasca.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Tessin (TI)"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14446
+    ]
+   },
+   {
+    "slug": "kdivetools",
+    "detailUrl": "https://susv.ch/fr/supporter/k-dive-tools/",
+    "title": "K-Dive Tools",
+    "id": 23699,
+    "date": {
+     "date": "2025-06-05 18:14:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.2361185",
+    "lng": "9.0143776",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "installationderemplissagepublique",
+     "plongee",
+     "apneefreediving",
+     "nageavecpalmes",
+     "suissealemaniqueetromanchedrs",
+     "suissecentrale"
+    ],
+    "teaserText": "",
+    "zip": "8737",
+    "location": "Gommiswald",
+    "website": "https://www.k-divetools.com/kontakt",
+    "websiteShort": "k-divetools.com/kontakt",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Installation de remplissage publique",
+     "Plongée",
+     "Apnée / Freediving",
+     "Nage avec palmes",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse centrale"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     293,
+     294,
+     312,
+     14444,
+     15937
+    ]
+   },
+   {
+    "slug": "otcmanta",
+    "detailUrl": "https://susv.ch/fr/club/otc-manta/",
+    "title": "OTC Manta",
+    "id": 14199,
+    "date": {
+     "date": "2025-03-27 12:45:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.4934077",
+    "lng": "9.4609687",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "installationderemplissagepublique",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suisseorientale"
+    ],
+    "teaserText": "",
+    "zip": "9000",
+    "location": "",
+    "website": "https://www.otcmanta.ch",
+    "websiteShort": "otcmanta.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Installation de remplissage publique",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24292,
+     293,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "prodiveshopschoolgmbh",
+    "detailUrl": "https://susv.ch/fr/supporter/pro-dive-shop-school-gmbh/",
+    "title": "Pro Dive Shop & School GmbH",
+    "id": 23625,
+    "date": {
+     "date": "2025-06-05 17:53:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.9876384",
+    "lng": "8.3105022",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "nitrox",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suissecentrale",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "6052",
+    "location": "Hergiswil",
+    "website": "https://tauchenprodive.ch",
+    "websiteShort": "tauchenprodive.ch",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Nitrox",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse centrale",
+     "PADI"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     101308,
+     293,
+     14444,
+     15937,
+     323
+    ]
+   },
+   {
+    "slug": "slrgsektionoberwallis",
+    "detailUrl": "https://susv.ch/fr/club/slrg-sektion-oberwallis/",
+    "title": "SLRG Sektion Oberwallis",
+    "id": 30463,
+    "date": {
+     "date": "2025-07-01 13:51:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.3278739",
+    "lng": "7.7215338",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "installationderemplissagepourmembres",
+     "plongee",
+     "apneefreediving",
+     "nageavecpalmes",
+     "romandierom",
+     "valais",
+     "sauvetage"
+    ],
+    "teaserText": "",
+    "zip": "3945",
+    "location": "",
+    "website": "https://www.slrgo.ch",
+    "websiteShort": "slrgo.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Installation de remplissage pour membres",
+     "Plongée",
+     "Apnée / Freediving",
+     "Nage avec palmes",
+     "Romandie (ROM)",
+     "Valais",
+     "Sauvetage"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24290,
+     293,
+     294,
+     312,
+     14445,
+     15941,
+     30873
+    ]
+   },
+   {
+    "slug": "schwimmundtauchclub",
+    "detailUrl": "https://susv.ch/fr/club/schwimm-und-tauchclub/",
+    "title": "Schwimm- und Tauchclub",
+    "id": 16173,
+    "date": {
+     "date": "2025-04-04 22:55:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.4484875",
+    "lng": "9.6456555",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suisseorientale"
+    ],
+    "teaserText": "",
+    "zip": "9430",
+    "location": "St. Margrethen SG",
+    "website": "https://www.tauchclub-stmargrethen.ch/",
+    "websiteShort": "tauchclub-stmargrethen.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "societedeplongeedestavayerlelac",
+    "detailUrl": "https://susv.ch/fr/club/societe-de-plongee-destavayer-le-lac/",
+    "title": "Société de Plongée d’Estavayer-le-Lac",
+    "id": 24335,
+    "date": {
+     "date": "2025-06-12 14:48:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.8523114138328",
+    "lng": "6.842956742328112",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "romandierom",
+     "troislacs"
+    ],
+    "teaserText": "",
+    "zip": "1473",
+    "location": "Estavayer-le-Lac",
+    "website": "http://www.staviasub.ch",
+    "websiteShort": "staviasub.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Romandie (ROM)",
+     "Trois-Lacs"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14445,
+     15942
+    ]
+   },
+   {
+    "slug": "societedesauvetagedevilleneuve",
+    "detailUrl": "https://susv.ch/fr/club/societe-de-sauvetage-de-villeneuve/",
+    "title": "Société de sauvetage de Villeneuve",
+    "id": 36956,
+    "date": {
+     "date": "2025-07-16 09:36:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.394453789691056",
+    "lng": "6.922627415343776",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "installationderemplissagepourmembres",
+     "plongee",
+     "romandierom",
+     "leman"
+    ],
+    "teaserText": "",
+    "zip": "1844",
+    "location": "Villeneuve",
+    "website": "https://www.sauvetage-villeneuve.ch/plongeacutee.html",
+    "websiteShort": "sauvetage-villeneuve.ch/plongeacutee.html",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Installation de remplissage pour membres",
+     "Plongée",
+     "Romandie (ROM)",
+     "Léman"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24290,
+     293,
+     14445,
+     15939
+    ]
+   },
+   {
+    "slug": "fuellstationbeitauchshopdawata",
+    "detailUrl": "https://susv.ch/fr/fuellstation-bei-tauchshop-dawata/",
+    "title": "Station de gonflage chez Dawata",
+    "id": 119688,
+    "date": {
+     "date": "2026-09-01 14:22:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [],
+    "lat": "46.9563153",
+    "lng": "7.505929",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "Gonflage pendant les heures d’ouverture, 200 bars, air comprimé, EAN Nitrox, hélium et Trimix. Accéder au site web",
+    "filterTags": [
+     "stationdegonflage"
+    ],
+    "teaserText": "",
+    "zip": "",
+    "location": "",
+    "website": "",
+    "websiteShort": "",
+    "pinType": null,
+    "tags": [
+     "Station de gonflage"
+    ],
+    "tagIds": [
+     15726
+    ]
+   },
+   {
+    "slug": "stationdegonflagecheztecdiving",
+    "detailUrl": "https://susv.ch/fr/station-de-gonflage-chez-tec-diving/",
+    "title": "Station de gonflage chez Tec Diving",
+    "id": 118781,
+    "date": {
+     "date": "2026-09-07 09:07:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [],
+    "lat": "47.20042567934614",
+    "lng": "7.425907020364378",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "Les bouteilles de plongée peuvent être gonflées à la station de gonflage extérieure. Pour les horaires d’ouverture, veui …",
+    "filterTags": [
+     "stationdegonflage"
+    ],
+    "teaserText": "",
+    "zip": "",
+    "location": "",
+    "website": "",
+    "websiteShort": "",
+    "pinType": null,
+    "tags": [
+     "Station de gonflage"
+    ],
+    "tagIds": [
+     15726
+    ]
+   },
+   {
+    "slug": "stationdegonflagechezwassersportzentrumzurichtiefenbrunnenwzt",
+    "detailUrl": "https://susv.ch/fr/station-de-gonflage-chez-wassersportzentrum-zurich-tiefenbrunnen-wzt/",
+    "title": "Station de gonflage chez Wassersportzentrum Zürich-Tiefenbrunnen, WZT",
+    "id": 127974,
+    "date": {
+     "date": "2025-08-07 11:14:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [],
+    "lat": "47.345998",
+    "lng": "08.563506",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "Les bouteilles de plongée peuvent être gonflées à la station de gonflage extérieure. Pour les horaires d’ouverture, veui …",
+    "filterTags": [
+     "stationdegonflage"
+    ],
+    "teaserText": "",
+    "zip": "",
+    "location": "",
+    "website": "",
+    "websiteShort": "",
+    "pinType": null,
+    "tags": [
+     "Station de gonflage"
+    ],
+    "tagIds": [
+     15726
+    ]
+   },
+   {
+    "slug": "stationdegonflagedutauchclubsolothurn",
+    "detailUrl": "https://susv.ch/fr/station-de-gonflage-du-tauchclub-solothurn/",
+    "title": "Station de gonflage du Tauchclub Solothurn",
+    "id": 122030,
+    "date": {
+     "date": "2026-09-07 08:00:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [],
+    "lat": "47.20042567934614",
+    "lng": "7.425907020364378",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "La station de gonflage extérieure permet de remplir les bouteilles de plongée 24h/24 et 7j/7, dans le respect du voisina …",
+    "filterTags": [
+     "stationdegonflage"
+    ],
+    "teaserText": "",
+    "zip": "",
+    "location": "",
+    "website": "",
+    "websiteShort": "",
+    "pinType": null,
+    "tags": [
+     "Station de gonflage"
+    ],
+    "tagIds": [
+     15726
+    ]
+   },
+   {
+    "slug": "subteam76",
+    "detailUrl": "https://susv.ch/fr/club/subteam76/",
+    "title": "SubTeam76",
+    "id": 15330,
+    "date": {
+     "date": "2025-04-03 08:06:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [],
+    "lat": "47.443235",
+    "lng": "9.146896",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "installationderemplissagepourmembres",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suisseorientale"
+    ],
+    "teaserText": "",
+    "zip": "9244",
+    "location": "Niederuzwil",
+    "website": "https://www.subteam76.ch",
+    "websiteShort": "subteam76.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Installation de remplissage pour membres",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24290,
+     293,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "sunshinedivers",
+    "detailUrl": "https://susv.ch/fr/club/sunshine-divers/",
+    "title": "Sunshine Divers",
+    "id": 16327,
+    "date": {
+     "date": "2025-04-04 23:49:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.42850385",
+    "lng": "9.37796925817307",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "apneefreediving",
+     "suissealemaniqueetromanchedrs",
+     "suisseorientale"
+    ],
+    "teaserText": "",
+    "zip": "9000",
+    "location": "St. Gallen",
+    "website": "https://www.sunshine-divers.ch",
+    "websiteShort": "sunshine-divers.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Apnée / Freediving",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     294,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "tcrheindivech",
+    "detailUrl": "https://susv.ch/fr/club/tc-rheindive-ch/",
+    "title": "TC Rheindive.ch",
+    "id": 30252,
+    "date": {
+     "date": "2025-07-01 11:41:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.651421215994404",
+    "lng": "8.8639964288359",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suisseorientale",
+     "padi",
+     "ssi"
+    ],
+    "teaserText": "",
+    "zip": "8264",
+    "location": "Eschenz",
+    "website": "https://www.tc-rheindive.ch",
+    "websiteShort": "tc-rheindive.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse orientale",
+     "PADI",
+     "SSI"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     14455,
+     323,
+     324
+    ]
+   },
+   {
+    "slug": "tskbern",
+    "detailUrl": "https://susv.ch/fr/supporter/tsk-bern/",
+    "title": "TSK Bern",
+    "id": 15919,
+    "date": {
+     "date": "2025-04-04 18:54:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.936066600000004",
+    "lng": "7.417126359776239",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "plongee",
+     "apneefreediving",
+     "nageavecpalmes",
+     "mermaiding",
+     "suissealemaniqueetromanchedrs",
+     "plateausuisse",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "3097",
+    "location": "Liebefeld Bern",
+    "website": "https://tsk.ch",
+    "websiteShort": "tsk.ch",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Plongée",
+     "Apnée / Freediving",
+     "Nage avec palmes",
+     "Mermaiding",
+     "Suisse alémanique et romanche (DRS)",
+     "Plateau suisse",
+     "PADI"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     293,
+     294,
+     312,
+     313,
+     14444,
+     15935,
+     323
+    ]
+   },
+   {
+    "slug": "tskzuerich",
+    "detailUrl": "https://susv.ch/fr/supporter/tsk-zuerich/",
+    "title": "TSK Zürich",
+    "id": 15857,
+    "date": {
+     "date": "2025-04-04 18:34:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.369591",
+    "lng": "8.5257611",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "installationderemplissagepublique",
+     "plongee",
+     "nageavecpalmes",
+     "mermaiding",
+     "suissealemaniqueetromanchedrs",
+     "zurich",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "8004",
+    "location": "Zürich",
+    "website": "https://www.tsk.ch",
+    "websiteShort": "tsk.ch",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Installation de remplissage publique",
+     "Plongée",
+     "Nage avec palmes",
+     "Mermaiding",
+     "Suisse alémanique et romanche (DRS)",
+     "Zurich",
+     "PADI"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     293,
+     312,
+     313,
+     14444,
+     14456,
+     323
+    ]
+   },
+   {
+    "slug": "tachschulesaeuliamt",
+    "detailUrl": "https://susv.ch/fr/club/tachschule-saeuliamt/",
+    "title": "Tachschule Säuliamt",
+    "id": 25831,
+    "date": {
+     "date": "2025-06-17 14:11:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.27226500550677",
+    "lng": "8.444223869312792",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "installationderemplissagepublique",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "zurich",
+     "padi",
+     "ssi"
+    ],
+    "teaserText": "",
+    "zip": "8910",
+    "location": "Affoltern A/A",
+    "website": "https://www.ts-s.ch",
+    "websiteShort": "ts-s.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Installation de remplissage publique",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Zurich",
+     "PADI",
+     "SSI"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24292,
+     293,
+     14444,
+     14456,
+     323,
+     324
+    ]
+   },
+   {
+    "slug": "tauchuwassersportvereinbrunnen",
+    "detailUrl": "https://susv.ch/fr/club/tauch-u-wassersportverein-brunnen/",
+    "title": "Tauch- u. Wassersportverein Brunnen",
+    "id": 15208,
+    "date": {
+     "date": "2025-04-03 05:55:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.0008379",
+    "lng": "8.5776702",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "apneefreediving",
+     "nageavecpalmes",
+     "suissealemaniqueetromanchedrs",
+     "suissecentrale",
+     "sauvetage"
+    ],
+    "teaserText": "",
+    "zip": "6440",
+    "location": "Schattdorf",
+    "website": "https://tawas.ch",
+    "websiteShort": "tawas.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Apnée / Freediving",
+     "Nage avec palmes",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse centrale",
+     "Sauvetage"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     294,
+     312,
+     14444,
+     15937,
+     30873
+    ]
+   },
+   {
+    "slug": "tauchundforschungsgruppe66",
+    "detailUrl": "https://susv.ch/fr/club/tauch-und-forschungsgruppe-66/",
+    "title": "Tauch- und Forschungsgruppe 66",
+    "id": 15201,
+    "date": {
+     "date": "2025-04-03 05:53:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.487111517742804",
+    "lng": "9.471647780537637",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suisseorientale",
+     "cmas"
+    ],
+    "teaserText": "",
+    "zip": "9305",
+    "location": "Berg (SG)",
+    "website": "https://www.tfg66.ch",
+    "websiteShort": "tfg66.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse orientale",
+     "CMAS"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     14455,
+     325
+    ]
+   },
+   {
+    "slug": "tauchclubthunersee",
+    "detailUrl": "https://susv.ch/fr/club/tauch-club-thunersee/",
+    "title": "Tauch-Club Thunersee",
+    "id": 18188,
+    "date": {
+     "date": "2025-04-23 12:00:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.7313738",
+    "lng": "7.6687101",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee"
+    ],
+    "teaserText": "",
+    "zip": "3600",
+    "location": "",
+    "website": "https://www.tc-thunersee.ch/",
+    "websiteShort": "tc-thunersee.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293
+    ]
+   },
+   {
+    "slug": "tauchtreffzug",
+    "detailUrl": "https://susv.ch/fr/tauch-treff-zug/",
+    "title": "Tauch-Treff Zug",
+    "id": 27773,
+    "date": {
+     "date": "2025-06-23 17:42:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.196058",
+    "lng": "8.4770999",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "plongee",
+     "apneefreediving",
+     "suissealemaniqueetromanchedrs",
+     "suissecentrale"
+    ],
+    "teaserText": "",
+    "zip": "6312",
+    "location": "",
+    "website": "https://www.tauch-treff.ch",
+    "websiteShort": "tauch-treff.ch",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Plongée",
+     "Apnée / Freediving",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse centrale"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     293,
+     294,
+     14444,
+     15937
+    ]
+   },
+   {
+    "slug": "tauchclubastacus",
+    "detailUrl": "https://susv.ch/fr/club/tauchclub-astacus/",
+    "title": "Tauchclub Astacus",
+    "id": 16255,
+    "date": {
+     "date": "2025-04-04 23:35:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.052923",
+    "lng": "8.6087261",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suissecentrale"
+    ],
+    "teaserText": "",
+    "zip": "6452",
+    "location": "Sisikon",
+    "website": "https://astacus.ch",
+    "websiteShort": "astacus.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse centrale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     15937
+    ]
+   },
+   {
+    "slug": "tauchclubbodensee",
+    "detailUrl": "https://susv.ch/fr/club/tauchclub-bodensee/",
+    "title": "Tauchclub Bodensee",
+    "id": 30203,
+    "date": {
+     "date": "2025-07-01 11:25:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.6442817",
+    "lng": "9.1596123",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suisseorientale"
+    ],
+    "teaserText": "",
+    "zip": "8280",
+    "location": "Kreuzlingen",
+    "website": "https://www.tauchclub-bodensee.ch",
+    "websiteShort": "tauchclub-bodensee.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "tauchclubdelphinschaffhausen",
+    "detailUrl": "https://susv.ch/fr/club/tauchclub-delphin-schaffhausen/",
+    "title": "Tauchclub Delphin Schaffhausen",
+    "id": 24787,
+    "date": {
+     "date": "2025-06-13 08:55:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.692484",
+    "lng": "8.625318",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suisseorientale"
+    ],
+    "teaserText": "",
+    "zip": "8200",
+    "location": "",
+    "website": "https://www.tauchclub-delphin.ch",
+    "websiteShort": "tauchclub-delphin.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "tauchclubfridlidiversglarnerland",
+    "detailUrl": "https://susv.ch/fr/club/tauchclub-fridli-divers-glarnerland/",
+    "title": "Tauchclub Fridli Divers Glarnerland",
+    "id": 36871,
+    "date": {
+     "date": "2025-07-16 08:51:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.11147458109925",
+    "lng": "9.061253715343604",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "installationderemplissagepublique",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suisseorientale"
+    ],
+    "teaserText": "",
+    "zip": "8868",
+    "location": "Oberurnen",
+    "website": "https://fridlidivers.ch",
+    "websiteShort": "fridlidivers.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Installation de remplissage publique",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24292,
+     293,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "tauchclubnapoleon",
+    "detailUrl": "https://susv.ch/fr/club/tauchclub-napoleon/",
+    "title": "Tauchclub Napoleon",
+    "id": 16182,
+    "date": {
+     "date": "2025-04-04 22:59:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.4568268",
+    "lng": "9.3881268",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suisseorientale"
+    ],
+    "teaserText": "",
+    "zip": "9300",
+    "location": "Wittenbach",
+    "website": "http://tcnapoleon.ch/",
+    "websiteShort": "tcnapoleon.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "tauchcluboctopusliestal",
+    "detailUrl": "https://susv.ch/fr/club/tauchclub-octopus-liestal/",
+    "title": "Tauchclub Octopus Liestal",
+    "id": 15397,
+    "date": {
+     "date": "2025-04-03 10:34:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.449330944737",
+    "lng": "7.7379871736842",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suissedunordouest"
+    ],
+    "teaserText": "",
+    "zip": "4416",
+    "location": "",
+    "website": "https://tauchclub-octopus-liestal.ch",
+    "websiteShort": "tauchclub-octopus-liestal.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse du Nord-Ouest"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     15936
+    ]
+   },
+   {
+    "slug": "tauchersupplyverogmbh",
+    "detailUrl": "https://susv.ch/fr/supporter/tauchersupply-vero-gmbh/",
+    "title": "Tauchersupply VERO GmbH",
+    "id": 16045,
+    "date": {
+     "date": "2025-04-04 19:43:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [],
+    "lat": "47.2111635",
+    "lng": "9.487781",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "suissealemaniqueetromanchedrs",
+     "suissecentrale"
+    ],
+    "teaserText": "",
+    "zip": "6469",
+    "location": "Haag",
+    "website": "https://www.tauchersupply-vero.com/",
+    "websiteShort": "tauchersupply-vero.com",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse centrale"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     14444,
+     15937
+    ]
+   },
+   {
+    "slug": "tauchfreunderheintal",
+    "detailUrl": "https://susv.ch/fr/club/tauchfreunde-rheintal/",
+    "title": "Tauchfreunde Rheintal",
+    "id": 30270,
+    "date": {
+     "date": "2025-07-01 13:01:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.3618289",
+    "lng": "9.5282551",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "stationdegonflage",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suisseorientale",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "9452",
+    "location": "",
+    "website": "https://tauchfreunde-rheintal.ch",
+    "websiteShort": "tauchfreunde-rheintal.ch",
+    "pinType": "club",
+    "tags": [
+     "Station de gonflage",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse orientale",
+     "PADI"
+    ],
+    "tagIds": [
+     15726,
+     293,
+     14444,
+     14455,
+     323
+    ]
+   },
+   {
+    "slug": "tauchgruppehallwilersee",
+    "detailUrl": "https://susv.ch/fr/club/tauchgruppe-hallwilersee/",
+    "title": "Tauchgruppe Hallwilersee",
+    "id": 16137,
+    "date": {
+     "date": "2025-04-04 22:32:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.418942",
+    "lng": "8.4252256",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suissedunordouest"
+    ],
+    "teaserText": "",
+    "zip": "5616",
+    "location": "Meisterschwanden",
+    "website": "https://tauchen-tgh.ch",
+    "websiteShort": "tauchen-tgh.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse du Nord-Ouest"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     15936
+    ]
+   },
+   {
+    "slug": "tauchgruppewidnau",
+    "detailUrl": "https://susv.ch/fr/club/tauchgruppe-widnau/",
+    "title": "Tauchgruppe Widnau",
+    "id": 16318,
+    "date": {
+     "date": "2025-04-04 23:48:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.3943728",
+    "lng": "9.6369616",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "stationdegonflage",
+     "installationderemplissagepourmembres",
+     "plongee",
+     "cmas"
+    ],
+    "teaserText": "",
+    "zip": "9464",
+    "location": "Rüthi",
+    "website": "https://tauchgruppe.ch",
+    "websiteShort": "tauchgruppe.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Station de gonflage",
+     "Installation de remplissage pour membres",
+     "Plongée",
+     "CMAS"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24290,
+     293,
+     325
+    ]
+   },
+   {
+    "slug": "tauchsportuster",
+    "detailUrl": "https://susv.ch/fr/supporter/tauchsport-uster/",
+    "title": "Tauchsport Uster",
+    "id": 16024,
+    "date": {
+     "date": "2025-04-04 19:31:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.34748235",
+    "lng": "8.7151397106627",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "installationderemplissagepublique",
+     "suissealemaniqueetromanchedrs",
+     "zurich",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "8610",
+    "location": "Uster",
+    "website": "https://www.tauchsportuster.ch/",
+    "websiteShort": "tauchsportuster.ch",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Installation de remplissage publique",
+     "Suisse alémanique et romanche (DRS)",
+     "Zurich",
+     "PADI"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     14444,
+     14456,
+     323
+    ]
+   },
+   {
+    "slug": "tiefensteinunterwasserwelten",
+    "detailUrl": "https://susv.ch/fr/supporter/tiefenstein-unterwasserwelten/",
+    "title": "Tiefenstein UnterwasserWelten",
+    "id": 15974,
+    "date": {
+     "date": "2025-04-04 19:10:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.4918176",
+    "lng": "9.4676134",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "verein",
+     "supporter",
+     "stationdegonflage",
+     "installationderemplissagepublique",
+     "nitrox",
+     "plongee",
+     "suissealemaniqueetromanchedrs",
+     "suisseorientale",
+     "ssi"
+    ],
+    "teaserText": "",
+    "zip": "9326",
+    "location": "Horn",
+    "website": "https://tauchcenter-tiefenstein.ch/",
+    "websiteShort": "tauchcenter-tiefenstein.ch",
+    "pinType": "club",
+    "tags": [
+     "Club/Association",
+     "Supporter",
+     "Station de gonflage",
+     "Installation de remplissage publique",
+     "Nitrox",
+     "Plongée",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse orientale",
+     "SSI"
+    ],
+    "tagIds": [
+     287,
+     457,
+     15726,
+     24292,
+     101308,
+     293,
+     14444,
+     14455,
+     324
+    ]
+   },
+   {
+    "slug": "mydivegmbh",
+    "detailUrl": "https://susv.ch/fr/supporter/mydive-gmbh/",
+    "title": "mydive GmbH",
+    "id": 15712,
+    "date": {
+     "date": "2025-04-04 16:48:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.665502",
+    "lng": "8.984166",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "plongee",
+     "apneefreediving",
+     "suissealemaniqueetromanchedrs",
+     "suisseorientale",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "8266",
+    "location": "Steckborn",
+    "website": "https://www.mydive.ch",
+    "websiteShort": "mydive.ch",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Plongée",
+     "Apnée / Freediving",
+     "Suisse alémanique et romanche (DRS)",
+     "Suisse orientale",
+     "PADI"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     293,
+     294,
+     14444,
+     14455,
+     323
+    ]
+   },
+   {
+    "slug": "subticinoch",
+    "detailUrl": "https://susv.ch/fr/supporter/subticino-ch/",
+    "title": "subticino.ch",
+    "id": 16087,
+    "date": {
+     "date": "2025-04-04 19:56:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.2318273",
+    "lng": "8.7124592",
+    "category": "stationdegonflage",
+    "categoryTitle": "Station de gonflage",
+    "description": "",
+    "filterTags": [
+     "supporter",
+     "stationdegonflage",
+     "installationderemplissagepublique",
+     "installationderemplissagepourmembres",
+     "plongee",
+     "tessinti"
+    ],
+    "teaserText": "",
+    "zip": "6677",
+    "location": "Aurigeno",
+    "website": "https://www.subticino.ch",
+    "websiteShort": "subticino.ch",
+    "pinType": "club",
+    "tags": [
+     "Supporter",
+     "Station de gonflage",
+     "Installation de remplissage publique",
+     "Installation de remplissage pour membres",
+     "Plongée",
+     "Tessin (TI)"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     24290,
+     293,
+     14446
+    ]
+   }
+  ],
+  "groups": [
+   {
+    "slug": "stationdegonflage",
+    "title": "Station de gonflage",
+    "id": 15726,
+    "type": {
+     "label": "Checkbox",
+     "value": "checkbox",
+     "selected": true,
+     "valid": true,
+     "icon": null,
+     "color": null
+    },
+    "icon": "iconpin"
+   }
+  ]
+ },
+ "i18n": {
+  "readMore": "en savoir plus",
+  "readMoreAbout": "en savoir plus sur",
+  "showMore": "afficher plus",
+  "startNavigation": "démarrer la navigation",
+  "openWebsite": "Visiter le site web",
+  "callNumber": "appeler maintenant",
+  "writeAnEMail": "Envoyer un e-mail",
+  "noResults": "Keine Treffer gefunden",
+  "filter": "Filter",
+  "reset": "Zurücksetzen",
+  "details": "Détails",
+  "openInMaps": "In Karten öffnen",
+  "distanceInfoLabel": "Info sur la distance",
+  "distanceInfoTemplate": "À vol d’oiseau, tu es à {km} – soit environ {kicks} coups de palmes.",
+  "distanceLineSuffix": "à vol d’oiseau",
+  "finkicksPerKm": 1000
+ }
+}

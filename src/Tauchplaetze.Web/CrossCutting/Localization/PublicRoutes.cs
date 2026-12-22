@@ -13,6 +13,8 @@ internal static class PublicRoutes
 
     public static readonly IReadOnlyDictionary<string, string> Forecast = PublicPaths.Forecast;
 
+    public static readonly IReadOnlyDictionary<string, string> FillingStations = PublicPaths.FillingStations;
+
     public static readonly IReadOnlyDictionary<string, string> Versions = new Dictionary<string, string>
     {
         ["de"] = "versionen",
@@ -53,7 +55,7 @@ internal static class PublicRoutes
 
     public static readonly IReadOnlyDictionary<string, string> Shipping = PublicPaths.Shipping;
 
-    private static readonly IReadOnlyList<IReadOnlyDictionary<string, string>> Sections = [DiveSites, WaterBodies, Forecast, Versions, About, Echolot, Partner, Edit, New, Report, Shipping];
+    private static readonly IReadOnlyList<IReadOnlyDictionary<string, string>> Sections = [DiveSites, WaterBodies, FillingStations, Forecast, Versions, About, Echolot, Partner, Edit, New, Report, Shipping];
 
     /// <summary>Die Seite «Über», optional mit Anker (`prognose`, `quellen`, `impressum`, `datenschutz`).</summary>
     public static string AboutPage(string language, string? anchor = null) => $"/{language}/{About[language]}{(anchor is null ? "" : "#" + anchor)}";
@@ -70,6 +72,11 @@ internal static class PublicRoutes
     /// <summary>Das Kontaktformular auf «Über», optional mit vorausgefülltem Bezug (z.B. Name eines Platzes).</summary>
     public static string Contact(string language, string? reference = null) =>
         $"/{language}/{About[language]}{(reference is null ? "" : "?bezug=" + Uri.EscapeDataString(reference))}#kontakt";
+
+    /// <summary>Die Seite «Füllstationen», optional sortiert nach Distanz zu einem Punkt (Story 016).</summary>
+    public static string FillingStationsPage(string language) => $"/{language}/{FillingStations[language]}";
+
+    public static string FillingStation(string language, string slug) => $"{FillingStationsPage(language)}/{slug}";
 
     public static string DiveSite(string language, string slug) => $"/{language}/{DiveSites[language]}/{slug}";
 

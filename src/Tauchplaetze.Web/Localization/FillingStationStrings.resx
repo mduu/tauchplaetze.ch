@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Füllstationen</value></data>
+  <data name="MetaDescription" xml:space="preserve"><value>Füllstationen für Tauchflaschen in der ganzen Schweiz: Gase, Zugang und Anfahrt, auf Karte und Liste.</value></data>
+  <data name="Count" xml:space="preserve"><value>{0} Füllstationen in der Schweiz.</value></data>
+  <data name="Lead" xml:space="preserve"><value>Hier füllst du deine Flaschen: im Shop, beim Club oder an einer Aussenfüllanlage.</value></data>
+  <data name="Propose_Missing" xml:space="preserve"><value>Fehlt eine Füllstation?</value></data>
+  <data name="Propose_Link" xml:space="preserve"><value>Schreib uns</value></data>
+  <data name="Search_Label" xml:space="preserve"><value>Füllstation suchen</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Name oder Ort</value></data>
+  <data name="Submit" xml:space="preserve"><value>Suchen</value></data>
+  <data name="Near" xml:space="preserve"><value>In meiner Nähe</value></data>
+  <data name="Near_Active" xml:space="preserve"><value>In meiner Nähe</value></data>
+  <data name="Remove" xml:space="preserve"><value>{0} entfernen</value></data>
+  <data name="Filter_Region" xml:space="preserve"><value>Alle Regionen</value></data>
+  <data name="Filter_Region_Label" xml:space="preserve"><value>Region</value></data>
+  <data name="Filter_Gases" xml:space="preserve"><value>Gase</value></data>
+  <data name="Filter_Access" xml:space="preserve"><value>Zugang</value></data>
+  <data name="Filter_Operator" xml:space="preserve"><value>Betreiber</value></data>
+  <data name="Filter_Apply" xml:space="preserve"><value>Filter anwenden</value></data>
+  <data name="Gas_Air" xml:space="preserve"><value>Luft</value></data>
+  <data name="Gas_Nitrox" xml:space="preserve"><value>Nitrox</value></data>
+  <data name="Gas_Trimix" xml:space="preserve"><value>Trimix</value></data>
+  <data name="Gas_Oxygen" xml:space="preserve"><value>Sauerstoff</value></data>
+  <data name="Gas_Argon" xml:space="preserve"><value>Argon</value></data>
+  <data name="Gases_None" xml:space="preserve"><value>Gase noch nicht erfasst</value></data>
+  <data name="Access_Public" xml:space="preserve"><value>Für alle</value></data>
+  <data name="Access_MembersOnly" xml:space="preserve"><value>Für Mitglieder</value></data>
+  <data name="Access_Unknown" xml:space="preserve"><value>Zugang unbekannt</value></data>
+  <data name="Operator_Shop" xml:space="preserve"><value>Shop</value></data>
+  <data name="Operator_Club" xml:space="preserve"><value>Club</value></data>
+  <data name="Operator_Other" xml:space="preserve"><value>Anderer Betreiber</value></data>
+  <data name="Outdoor" xml:space="preserve"><value>Aussenfüllanlage</value></data>
+  <data name="Results" xml:space="preserve"><value>{0} Füllstationen</value></data>
+  <data name="Results_One" xml:space="preserve"><value>1 Füllstation</value></data>
+  <data name="Empty" xml:space="preserve"><value>Keine Füllstation passt zu deiner Auswahl.</value></data>
+  <data name="Empty_Reset" xml:space="preserve"><value>Alle Füllstationen zeigen</value></data>
+  <data name="View_List" xml:space="preserve"><value>Liste</value></data>
+  <data name="View_Map" xml:space="preserve"><value>Karte</value></data>
+  <data name="Map_Label" xml:space="preserve"><value>Karte der Füllstationen</value></data>
+  <data name="Pager_Previous" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Pager_Next" xml:space="preserve"><value>Weiter</value></data>
+  <data name="Pager_Page" xml:space="preserve"><value>Seite {0} von {1}</value></data>
+  <data name="Susv_FromSusv" xml:space="preserve"><value>Angaben des SUSV</value></data>
+  <data name="Susv_BasedOnSusv" xml:space="preserve"><value>Grundlage: SUSV</value></data>
+  <data name="Section_About" xml:space="preserve"><value>Zur Station</value></data>
+  <data name="Section_Gases" xml:space="preserve"><value>Gase und Preise</value></data>
+  <data name="Price_Missing" xml:space="preserve"><value>Preis bei der Station erfragen</value></data>
+  <data name="PriceList" xml:space="preserve"><value>Preisliste der Station</value></data>
+  <data name="Section_Hours" xml:space="preserve"><value>Öffnungszeiten</value></data>
+  <data name="Hours_Filling" xml:space="preserve"><value>Füllanlage</value></data>
+  <data name="Hours_Shop" xml:space="preserve"><value>Shop</value></data>
+  <data name="Hours_Missing" xml:space="preserve"><value>Noch nicht erfasst. Bitte auf der Website der Station nachsehen.</value></data>
+  <data name="Section_Access" xml:space="preserve"><value>Zugang</value></data>
+  <data name="MembersOnly_Notice" xml:space="preserve"><value>Füllen nur für Mitglieder.</value></data>
+  <data name="Membership_Link" xml:space="preserve"><value>Mitglied werden</value></data>
+  <data name="Unknown_Notice" xml:space="preserve"><value>Zugang unbekannt, bitte bei der Station fragen.</value></data>
+  <data name="Unknown_Add" xml:space="preserve"><value>Ergänzen</value></data>
+  <data name="Requirements" xml:space="preserve"><value>Voraussetzungen</value></data>
+  <data name="Instructions" xml:space="preserve"><value>Anleitung</value></data>
+  <data name="Section_Directions" xml:space="preserve"><value>Anfahrt</value></data>
+  <data name="Section_Contact" xml:space="preserve"><value>Kontakt</value></data>
+  <data name="Website" xml:space="preserve"><value>Website</value></data>
+  <data name="Phone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="Section_NearSites" xml:space="preserve"><value>Nächste Tauchplätze</value></data>
+  <data name="Checked" xml:space="preserve"><value>Stand {0}</value></data>
+  <data name="Stale" xml:space="preserve"><value>Stand älter als ein Jahr, bitte bei der Station prüfen.</value></data>
+  <data name="NotChecked" xml:space="preserve"><value>Noch nicht geprüft, bitte bei der Station prüfen.</value></data>
+  <data name="Disclaimer" xml:space="preserve"><value>Angaben ohne Gewähr.</value></data>
+  <data name="Report_Wrong" xml:space="preserve"><value>Angaben stimmen nicht mehr?</value></data>
+  <data name="Report_Link" xml:space="preserve"><value>Schreib uns</value></data>
+  <data name="Tile_Title" xml:space="preserve"><value>Nächste Füllstation</value></data>
+  <data name="Tile_None" xml:space="preserve"><value>Keine Füllstation im Umkreis von 10 km.</value></data>
+  <data name="Tile_All" xml:space="preserve"><value>Füllstationen nach Distanz</value></data>
+</root>

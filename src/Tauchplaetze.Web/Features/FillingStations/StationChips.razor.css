@@ -1,0 +1,38 @@
+.station-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.station-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 0 10px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.station-chip-gas {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.station-chip[data-access="Public"] {
+    color: var(--color-text);
+}
+
+.station-chip[data-access="MembersOnly"] {
+    border-color: var(--color-signal);
+    color: var(--color-signal);
+}
+
+.station-chip-empty {
+    border-style: dashed;
+    color: var(--color-text-subtle);
+}

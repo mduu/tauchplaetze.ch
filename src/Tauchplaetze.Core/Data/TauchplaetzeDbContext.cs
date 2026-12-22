@@ -6,6 +6,7 @@ using Tauchplaetze.Core.Features.Shipping;
 using Tauchplaetze.Core.Features.Susv;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Editorial;
+using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.WaterBodies;
 
@@ -80,6 +81,8 @@ internal class TauchplaetzeDbContext(DbContextOptions<TauchplaetzeDbContext> opt
 
     public DbSet<AppStart> AppStarts => Set<AppStart>();
 
+    public DbSet<FillingStation> FillingStations => Set<FillingStation>();
+
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -107,5 +110,9 @@ internal class TauchplaetzeDbContext(DbContextOptions<TauchplaetzeDbContext> opt
         configurationBuilder.Properties<SusvReviewStatus>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<ShippingFeatureKind>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<ShippingSource>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<FillingStationOperator>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<FillingStationAccess>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<FillingStationStatus>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<FillingGas>().HaveConversion<string>().HaveMaxLength(20);
     }
 }

@@ -43,6 +43,8 @@ using Tauchplaetze.Core.Features.Reports.Commands;
 using Tauchplaetze.Core.Features.Reports.Queries;
 using Tauchplaetze.Core.Features.Shipping.Queries;
 using Tauchplaetze.Core.Features.Susv.Queries;
+using Tauchplaetze.Core.Features.FillingStations;
+using Tauchplaetze.Core.Features.FillingStations.Queries;
 
 namespace Tauchplaetze.Web.Tests;
 
@@ -126,6 +128,12 @@ public sealed class WebApp : WebApplicationFactory<Program>
     public FakeQuery<GetSusvReviewCountQuery, int> SusvReviewCount { get; } = new(_ => 0);
 
     public FakeQuery<GetSiteShippingQuery, SiteShipping> Shipping { get; } = new(_ => SiteShipping.None);
+
+    public FakeQuery<GetNearbyFillingStationsQuery, IReadOnlyList<FillingStationListItem>> NearbyStations { get; } = new(_ => []);
+
+    public FakeQuery<FindFillingStationsQuery, FoundFillingStations> StationFinder { get; } = new(_ => new FoundFillingStations([], 0, 1, 1, false, [], 0));
+
+    public FakeQuery<GetFillingStationQuery, FillingStationDetail?> Station { get; } = new(_ => null);
 
     public FakeQuery<GetDiveSiteForEditingQuery, DiveSiteForEditing?> ForEditing { get; } = new(_ => null);
 
@@ -228,6 +236,9 @@ public sealed class WebApp : WebApplicationFactory<Program>
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetPendingRevisionsQuery, IReadOnlyList<PendingRevision>>>(PendingRevisions));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetSusvReviewCountQuery, int>>(SusvReviewCount));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetSiteShippingQuery, SiteShipping>>(Shipping));
+            services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetNearbyFillingStationsQuery, IReadOnlyList<FillingStationListItem>>>(NearbyStations));
+            services.Replace(ServiceDescriptor.Singleton<IQueryHandler<FindFillingStationsQuery, FoundFillingStations>>(StationFinder));
+            services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetFillingStationQuery, FillingStationDetail?>>(Station));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetDiveSiteForEditingQuery, DiveSiteForEditing?>>(ForEditing));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetTranslationAllowanceQuery, TranslationAllowance>>(TranslationAllowance));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetSiteMediaQuery, IReadOnlyList<SiteMediaItem>>>(SiteMedia));

@@ -1,6 +1,6 @@
 # Story 016: Füllstationen
 
-**Status:** 📝 geplant. Aus dem Backlog übernommen am 20.12.2026. Offene Entscheide: siehe «Offene Punkte».
+**Status:** 👷‍♂️ in Arbeit, Etappe 1. Aus dem Backlog übernommen am 20.12.2026. Offene Entscheide: siehe «Offene Punkte».
 
 ## Ziel
 
@@ -12,7 +12,7 @@ Füllstationen erscheinen kostenlos und ohne Hervorhebung (`vision.md`, «Finanz
 
 ### Seite «Füllstationen»
 
-- Eigener Punkt in der Navigation. Adressen: `/de/fuellstationen`, `/en/filling-stations`, `/fr/stations-de-gonflage`, `/it/stazioni-di-ricarica`. Eintrag in der Sitemap (`seo.md`).
+- Eigener Punkt «Füllstationen» im Kopf, wie «Tauchplätze» (Entscheid Marc, 22.12.2026). Adressen: `/de/fuellstationen`, `/en/filling-stations`, `/fr/stations-de-gonflage`, `/it/stazioni-di-ricarica`. Eintrag in der Sitemap (`seo.md`).
 - Nicht nach Seen gegliedert. Eine Karte der Schweiz mit allen Stationen und daneben die Liste, wie im Verzeichnis (Desktop nebeneinander, schmal per Umschalter «Liste | Karte»).
 - **Filter**, als GET-Formular wie im Verzeichnis (Static SSR, Output Cache):
   - Region: die Grossregionen des BFS, wie in der Gewässer-Übersicht.
@@ -173,9 +173,10 @@ Eine neue Füllstation nach dem Erstbestand erscheint auf Instagram wie ein neu 
 
 ## Daten
 
-Die Spec plant bisher `DiveShop` mit `HasFillingStation` (`datastructure.md`, «DiveShop»). Die Story ersetzt das durch `FillingStation` (Begriff aus `ubiquitous-language.md`):
+`FillingStation` ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Tauchshops ohne Füllanlage erscheinen nicht: Die Frage der Besucher ist «Wo fülle ich?».
 
 - `FillingStation`: `Id`, `Slug`, `Name`, `Operator` (`Shop`, `Club`, `Other`), `HasOutdoorFilling` (bool), `Access` (`Public`, `MembersOnly`, `Unknown`), `MembershipUrl` (optional), `Location` (geography), Adresse, Gemeinde, Kanton, `WebsiteUrl`, `PriceListUrl`, `Phone`, `SusvId`, `SusvDetailUrl` und `OsmId` (optional, eine Station kann beide haben), `SusvAttributionRemoved` (nur Admin), `FirstPublishedAt`, `Status` (öffentlich, verborgen), `CheckedAt`, `CrawlEnabled`.
+- **Kanton:** Der SUSV liefert nur PLZ und Ort. Der Import holt den Kanton zur Koordinate bei swisstopo (Kantonsgrenzen, Schnittstelle «identify» von geo.admin.ch), ein Call pro neue Station (Entscheid Marc, 22.12.2026). Den Kanton braucht der Filter nach Region.
 - Stand des Abrufs: Hash des Texts, Zeit des letzten Abrufs, Fehler in Folge. Nicht Teil der Version.
 - Gase: pro Gas (`Air`, `Nitrox`, `Trimix`, `Oxygen`, `Argon`) verfügbar ja oder nein und Preis als Text in vier Sprachen.
 - Texte in vier Sprachen: Öffnungszeiten der Füllanlage, Öffnungszeiten des Shops (nur bei einem Shop), Zugang und Bezahlung, Voraussetzungen, Anleitung, Anfahrt und Parkplatz.
@@ -183,6 +184,20 @@ Die Spec plant bisher `DiveShop` mit `HasFillingStation` (`datastructure.md`, «
 - Versionen wie bei `DiveSite` (Snapshot als JSON).
 
 Die Texte übersetzt die bestehende Übersetzung im CMS.
+
+## Etappen
+
+Die Story ist gross. Sie geht in Etappen, je ein Pull Request (Entscheid Marc, 22.12.2026).
+
+| Etappe | Inhalt |
+|---|---|
+| **1** | Datenmodell, Erstbestand aus dem SUSV mit Kanton von swisstopo, wöchentlicher Abgleich mit dem SUSV, Seite «Füllstationen» mit Karte, Liste und Filtern, Seite pro Station, Kachel auf der Platzseite, Navigation, Sitemap, Eintrag im Echolot (`filling-stations`). |
+| **2** | Redaktion: Versionen und Freigabe, vorschlagen und bearbeiten, Vermerk des SUSV entfernen (Admin), Meldungen, Listen der Moderation, Übersetzung der Texte. |
+| **3** | OSM als zweite Quelle, Prüfung beim Import, Zusammenführen der Doppelten, Liste «veraltet». |
+| **4** | Monatlicher Abruf der Websites mit Claude, Vorschläge zur Freigabe. |
+| **5** | Instagram für neue Stationen nach dem Erstbestand. |
+
+In Etappe 1 erscheinen die Einträge des SUSV ohne die Prüfung beim Import. Der SUSV pflegt seine Liste selbst. Die Prüfung aus Etappe 3 läuft danach auch über die bestehenden Stationen. Neue Einträge des SUSV nach dem Erstbestand bleiben verborgen, bis die Moderation sie in Etappe 2 bestätigen kann. Preise sind in Etappe 1 nur auf Deutsch, die Übersetzung kommt mit der Redaktion. «Füllen heute möglich» braucht Öffnungszeiten in fester Form. Es folgt mit der Redaktion, Etappe 1 zeigt die Zeiten nur als Text. «Ergänzen», «Fehlt eine Füllstation?» und «Angaben stimmen nicht mehr?» führen bis Etappe 2 aufs Kontaktformular.
 
 ## Akzeptanzkriterien
 
@@ -205,8 +220,6 @@ Die Texte übersetzt die bestehende Übersetzung im CMS.
 
 | Punkt | Nächster Schritt |
 |---|---|
-| **Navigationspunkt:** eigener Punkt im Kopf oder nur im Fuss und auf der Platzseite? Der Kopf hat wenig Platz, schmal noch weniger. | Entscheid Marc. Vorschlag: im Kopf, schmal im Menü. |
-| **`DiveShop` ersetzen:** Tauchshops ohne Füllstation erscheinen dann nicht. | Entscheid Marc. Vorschlag: ja, ersetzen. Die Frage der Besucher ist «Wo fülle ich?». |
 | **Erstbestand:** rund 75 Stationen aus SUSV (52) und OSM (etwa 23 zusätzlich). Viele mit Zugang «unbekannt» und ohne Gase. | Die Redaktion ergänzt nach und nach, zuerst die Shops mit Angaben zum Füllen. |
 | **Rückfluss an den SUSV:** Möchte der SUSV unsere Angaben (Gase, Preise, Zeiten, Zugang) zurück? | Marc fragt beim nächsten Kontakt. |
 | **Argon:** Argon gibt es meist als Tausch der Flasche, nicht als Füllung. | In der Durchsicht prüfen, ob das Gas bleibt. |

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Stations de gonflage</value></data>
+  <data name="MetaDescription" xml:space="preserve"><value>Stations de gonflage pour bouteilles de plongée dans toute la Suisse : gaz, accès et itinéraire, sur carte et en liste.</value></data>
+  <data name="Count" xml:space="preserve"><value>{0} stations de gonflage en Suisse.</value></data>
+  <data name="Lead" xml:space="preserve"><value>Faites gonfler vos bouteilles ici : en magasin, au club ou à une station de gonflage extérieure.</value></data>
+  <data name="Propose_Missing" xml:space="preserve"><value>Il manque une station de gonflage ?</value></data>
+  <data name="Propose_Link" xml:space="preserve"><value>Écrivez-nous</value></data>
+  <data name="Search_Label" xml:space="preserve"><value>Rechercher une station de gonflage</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Nom ou lieu</value></data>
+  <data name="Submit" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="Near" xml:space="preserve"><value>Près de moi</value></data>
+  <data name="Near_Active" xml:space="preserve"><value>Près de moi</value></data>
+  <data name="Remove" xml:space="preserve"><value>Retirer {0}</value></data>
+  <data name="Filter_Region" xml:space="preserve"><value>Toutes les régions</value></data>
+  <data name="Filter_Region_Label" xml:space="preserve"><value>Région</value></data>
+  <data name="Filter_Gases" xml:space="preserve"><value>Gaz</value></data>
+  <data name="Filter_Access" xml:space="preserve"><value>Accès</value></data>
+  <data name="Filter_Operator" xml:space="preserve"><value>Exploitant</value></data>
+  <data name="Filter_Apply" xml:space="preserve"><value>Appliquer les filtres</value></data>
+  <data name="Gas_Air" xml:space="preserve"><value>Air</value></data>
+  <data name="Gas_Nitrox" xml:space="preserve"><value>Nitrox</value></data>
+  <data name="Gas_Trimix" xml:space="preserve"><value>Trimix</value></data>
+  <data name="Gas_Oxygen" xml:space="preserve"><value>Oxygène</value></data>
+  <data name="Gas_Argon" xml:space="preserve"><value>Argon</value></data>
+  <data name="Gases_None" xml:space="preserve"><value>Gaz pas encore saisis</value></data>
+  <data name="Access_Public" xml:space="preserve"><value>Ouvert à tous</value></data>
+  <data name="Access_MembersOnly" xml:space="preserve"><value>Réservé aux membres</value></data>
+  <data name="Access_Unknown" xml:space="preserve"><value>Accès inconnu</value></data>
+  <data name="Operator_Shop" xml:space="preserve"><value>Magasin</value></data>
+  <data name="Operator_Club" xml:space="preserve"><value>Club</value></data>
+  <data name="Operator_Other" xml:space="preserve"><value>Autre exploitant</value></data>
+  <data name="Outdoor" xml:space="preserve"><value>Station de gonflage extérieure</value></data>
+  <data name="Results" xml:space="preserve"><value>{0} stations de gonflage</value></data>
+  <data name="Results_One" xml:space="preserve"><value>1 station de gonflage</value></data>
+  <data name="Empty" xml:space="preserve"><value>Aucune station de gonflage ne correspond à votre sélection.</value></data>
+  <data name="Empty_Reset" xml:space="preserve"><value>Afficher toutes les stations de gonflage</value></data>
+  <data name="View_List" xml:space="preserve"><value>Liste</value></data>
+  <data name="View_Map" xml:space="preserve"><value>Carte</value></data>
+  <data name="Map_Label" xml:space="preserve"><value>Carte des stations de gonflage</value></data>
+  <data name="Pager_Previous" xml:space="preserve"><value>Précédent</value></data>
+  <data name="Pager_Next" xml:space="preserve"><value>Suivant</value></data>
+  <data name="Pager_Page" xml:space="preserve"><value>Page {0} sur {1}</value></data>
+  <data name="Susv_FromSusv" xml:space="preserve"><value>Informations de la FSSS</value></data>
+  <data name="Susv_BasedOnSusv" xml:space="preserve"><value>Sur la base de la FSSS</value></data>
+  <data name="Section_About" xml:space="preserve"><value>À propos de la station</value></data>
+  <data name="Section_Gases" xml:space="preserve"><value>Gaz et prix</value></data>
+  <data name="Price_Missing" xml:space="preserve"><value>Demandez le prix à la station</value></data>
+  <data name="PriceList" xml:space="preserve"><value>Liste de prix de la station</value></data>
+  <data name="Section_Hours" xml:space="preserve"><value>Horaires d’ouverture</value></data>
+  <data name="Hours_Filling" xml:space="preserve"><value>Station de gonflage</value></data>
+  <data name="Hours_Shop" xml:space="preserve"><value>Magasin</value></data>
+  <data name="Hours_Missing" xml:space="preserve"><value>Pas encore saisis. Veuillez consulter le site web de la station.</value></data>
+  <data name="Section_Access" xml:space="preserve"><value>Accès</value></data>
+  <data name="MembersOnly_Notice" xml:space="preserve"><value>Gonflage réservé aux membres.</value></data>
+  <data name="Membership_Link" xml:space="preserve"><value>Devenir membre</value></data>
+  <data name="Unknown_Notice" xml:space="preserve"><value>Accès inconnu, veuillez vous renseigner auprès de la station.</value></data>
+  <data name="Unknown_Add" xml:space="preserve"><value>Compléter</value></data>
+  <data name="Requirements" xml:space="preserve"><value>Conditions</value></data>
+  <data name="Instructions" xml:space="preserve"><value>Mode d’emploi</value></data>
+  <data name="Section_Directions" xml:space="preserve"><value>Itinéraire</value></data>
+  <data name="Section_Contact" xml:space="preserve"><value>Contact</value></data>
+  <data name="Website" xml:space="preserve"><value>Site web</value></data>
+  <data name="Phone" xml:space="preserve"><value>Téléphone</value></data>
+  <data name="Section_NearSites" xml:space="preserve"><value>Sites de plongée les plus proches</value></data>
+  <data name="Checked" xml:space="preserve"><value>État au {0}</value></data>
+  <data name="Stale" xml:space="preserve"><value>Informations de plus d’un an, veuillez vérifier auprès de la station.</value></data>
+  <data name="NotChecked" xml:space="preserve"><value>Pas encore vérifié, veuillez vérifier auprès de la station.</value></data>
+  <data name="Disclaimer" xml:space="preserve"><value>Informations sans garantie.</value></data>
+  <data name="Report_Wrong" xml:space="preserve"><value>Les informations ne sont plus à jour ?</value></data>
+  <data name="Report_Link" xml:space="preserve"><value>Écrivez-nous</value></data>
+  <data name="Tile_Title" xml:space="preserve"><value>Station de gonflage la plus proche</value></data>
+  <data name="Tile_None" xml:space="preserve"><value>Aucune station de gonflage dans un rayon de 10 km.</value></data>
+  <data name="Tile_All" xml:space="preserve"><value>Stations de gonflage par distance</value></data>
+</root>

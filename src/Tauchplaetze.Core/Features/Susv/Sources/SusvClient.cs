@@ -21,6 +21,13 @@ internal class SusvClient(HttpClient httpClient)
         return Post($"{culture}/api/v1/map-result", body, json => SusvMap.Parse(json, httpClient.BaseAddress!), ct);
     }
 
+    /// <summary>Die Karte «Füllstationen» (Story 016) mit den Feldern, die <see cref="GetMap"/> nicht liest.</summary>
+    public Task<SourceResult<FillingStations.Sources.SusvStationList>> GetFillingStations(string culture, CancellationToken ct)
+    {
+        var body = JsonSerializer.Serialize(new { mapFilter = new[] { FillingStations.FillingStationRules.SusvFilter }, lang = culture });
+        return Post($"{culture}/api/v1/map-result", body, json => FillingStations.Sources.SusvStationList.Parse(json, httpClient.BaseAddress!), ct);
+    }
+
     /// <summary>Holt die Seite eines Eintrags. Nur Links auf denselben Host wie die Schnittstelle.</summary>
     public async Task<SourceResult<string>> GetDetail(string url, string title, CancellationToken ct)
     {

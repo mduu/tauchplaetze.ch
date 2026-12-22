@@ -21,6 +21,15 @@ public static class PublicPaths
         ["it"] = "acque",
     };
 
+    /// <summary>Seite «Füllstationen» (Story 016).</summary>
+    public static readonly IReadOnlyDictionary<string, string> FillingStations = new Dictionary<string, string>
+    {
+        ["de"] = "fuellstationen",
+        ["en"] = "filling-stations",
+        ["fr"] = "stations-de-gonflage",
+        ["it"] = "stazioni-di-ricarica",
+    };
+
     public static readonly IReadOnlyDictionary<string, string> Forecast = new Dictionary<string, string>
     {
         ["de"] = "prognose",

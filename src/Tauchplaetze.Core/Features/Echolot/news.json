@@ -1,5 +1,28 @@
 [
   {
+    "id": "filling-stations",
+    "date": "2026-12-22",
+    "screenshot": { "path": "/de/fuellstationen", "selector": ".finder-layout" },
+    "texts": {
+      "de": {
+        "title": "Füllstationen auf der Karte",
+        "text": "Die neue Seite «Füllstationen» zeigt, wo du in der Schweiz Tauchflaschen füllen kannst, mit Gasen und Zugang. Auf jeder Platzseite steht die nächste Füllstation."
+      },
+      "en": {
+        "title": "Filling stations on the map",
+        "text": "The new page “Filling stations” shows where you can fill dive cylinders in Switzerland, with gases and access. Every dive site page shows the nearest filling station."
+      },
+      "fr": {
+        "title": "Les stations de gonflage sur la carte",
+        "text": "La nouvelle page « Stations de gonflage » montre où tu peux faire gonfler tes bouteilles de plongée en Suisse, avec les gaz et l’accès. Chaque page de site indique la station la plus proche."
+      },
+      "it": {
+        "title": "Le stazioni di ricarica sulla mappa",
+        "text": "La nuova pagina «Stazioni di ricarica» mostra dove puoi ricaricare le bombole da immersione in Svizzera, con gas e accesso. Ogni pagina di un sito indica la stazione più vicina."
+      }
+    }
+  },
+  {
     "id": "passkeys",
     "date": "2026-12-19",
     "instagram": false,
