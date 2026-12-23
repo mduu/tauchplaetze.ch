@@ -56,6 +56,13 @@ Kachel «Nächste Füllstation» unter «Praktisch» (`ux.md`): Name, Distanz in
 - Ein Shop schlägt die Änderungen an seiner Station mit einem normalen Konto vor. Es gibt keine eigene Rolle für Shops.
 - Besucher melden «Angabe stimmt nicht mehr» über die bestehenden Meldungen (Slice `Reports`).
 - Aufgenommen werden auch Füllanlagen nur für Mitglieder (Entscheid Marc, 20.12.2026). Anders als ein Club-Hausplatz sagt eine Füllanlage für Mitglieder etwas Nützliches: Hier kann man füllen, wenn man Mitglied wird.
+- **Öffnungszeiten in fester Form** (Entscheid Marc, 23.12.2026), damit «Jetzt offen» und «Heute bis 18:30» möglich werden:
+  - Wochenplan: je Wochentag null bis mehrere Zeitfenster, getrennt für Füllanlage und Shop.
+  - Kennzeichen «rund um die Uhr», etwa für Aussenfüllanlagen mit Automat.
+  - Ausnahmen mit Datum von–bis: Saison, Betriebsferien, Feiertage, geschlossen oder mit anderen Zeiten.
+  - Die Bemerkung als Text bleibt für alles, was nicht in die feste Form passt («nach Absprache»).
+  - Der Core rechnet «offen» aus Plan und Ausnahmen in Schweizer Zeit. Ohne Plan zeigt die Seite nur den Text und keine Aussage zu «offen».
+  - Die Redaktion überträgt den Text aus Etappe 1 nach und nach. Etappe 4 schlägt die feste Form direkt vor.
 - Ist der Zugang nicht bekannt, gilt «unbekannt». Die Redaktion ergänzt ihn nach und nach. Die Moderation sieht eine Liste der Stationen mit Zugang «unbekannt».
 
 ## Herkunft der Daten
