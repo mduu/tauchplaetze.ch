@@ -251,7 +251,7 @@ Dienst: Claude API mit dem Glossar aus `ubiquitous-language.md` als Kontext (Ent
 - Archivieren und zurückholen. Kein eigener Editor: Bearbeitet wird auf der Website (Story 016).
 - Vorschläge zu Stationen stehen in derselben Liste wie die zu Plätzen, mit dem Chip «Füllstation».
 - Versionen wie bei den Plätzen (`/admin/fuellstationen/{id}/versionen`). Dort entfernt ein Admin den Vermerk des SUSV.
-- Eine Mail pro Abgleich an Moderation und Admins, wenn Stationen neu oder entfernt sind. Übernommene Änderungen stehen nur in den Versionen.
+- Eine Mail pro Abgleich an Moderation und Admins, wenn Stationen neu oder entfernt sind. Übernommene Änderungen stehen nur in den Versionen. Einen abgelehnten Eintrag gleicht der Abgleich nicht mehr ab. Zurück kommt er über «Wiederherstellen» und dann «Zurückholen».
 
 ### Versionen
 

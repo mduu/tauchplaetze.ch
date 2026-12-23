@@ -672,7 +672,7 @@
   <data name="Stations_Help_All" xml:space="preserve"><value>Alle Füllstationen mit Status und Datum der letzten Prüfung.</value></data>
   <data name="Stations_Help_NewFromSusv" xml:space="preserve"><value>Neue Einträge des SUSV. Sie sind erst nach der Freigabe unter «Vorschläge» öffentlich.</value></data>
   <data name="Stations_Help_RemovedAtSusv" xml:space="preserve"><value>Diese Stationen führt der SUSV nicht mehr. Sie bleiben öffentlich, bis du sie archivierst.</value></data>
-  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>Hier fehlt, wer füllen darf. Ergänze den Zugang, wenn du ihn kennst.</value></data>
+  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>Hier fehlt, wer füllen darf.</value></data>
   <data name="Stations_Help_Archived" xml:space="preserve"><value>Nicht öffentlich. Der Abgleich mit dem SUSV schlägt sie nicht neu vor.</value></data>
   <data name="Stations_RemovedAtSusv" xml:space="preserve"><value>beim SUSV entfernt</value></data>
   <data name="Stations_View" xml:space="preserve"><value>Ansehen</value></data>
@@ -707,4 +707,9 @@
   <data name="Field_Instructions" xml:space="preserve"><value>Anleitung</value></data>
   <data name="Field_Directions" xml:space="preserve"><value>Anfahrt und Parkplatz</value></data>
   <data name="Stations_Susv_Help" xml:space="preserve"><value>Hat die Station nichts mehr mit dem Eintrag des SUSV gemein, lässt sich der Vermerk entfernen. Das ergibt eine neue Version und lässt sich zurücknehmen.</value></data>
+  <data name="Gas_Air" xml:space="preserve"><value>Luft</value></data>
+  <data name="Gas_Nitrox" xml:space="preserve"><value>Nitrox</value></data>
+  <data name="Gas_Trimix" xml:space="preserve"><value>Trimix</value></data>
+  <data name="Gas_Oxygen" xml:space="preserve"><value>Sauerstoff</value></data>
+  <data name="Gas_Argon" xml:space="preserve"><value>Argon</value></data>
 </root>

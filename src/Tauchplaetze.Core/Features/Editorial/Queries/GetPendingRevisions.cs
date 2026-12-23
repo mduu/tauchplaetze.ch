@@ -47,6 +47,6 @@ internal class GetPendingRevisionsHandler(TauchplaetzeDbContext dbContext, Revis
         ];
         pending = [.. pending.OrderBy(p => p.Revision.CreatedAt)];
         var summaries = await names.Summaries([.. pending.Select(p => p.Revision)], publicView: false, ct);
-        return [.. pending.Zip(summaries, (p, summary) => new PendingRevision(p.Subject, p.SubjectId, p.Name, summary, p.Revision.BaseNumber is { } number && p.Latest > number))];
+        return [.. pending.Zip(summaries, (p, summary) => new PendingRevision(p.Subject, p.SubjectId, p.Name, summary, p.Latest > (p.Revision.BaseNumber ?? 0)))];
     }
 }

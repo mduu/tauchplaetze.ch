@@ -672,7 +672,7 @@
   <data name="Stations_Help_All" xml:space="preserve"><value>All filling stations with status and date of the last check.</value></data>
   <data name="Stations_Help_NewFromSusv" xml:space="preserve"><value>New entries of the SUSV. They become public once approved under “Suggestions”.</value></data>
   <data name="Stations_Help_RemovedAtSusv" xml:space="preserve"><value>The SUSV no longer lists these stations. They stay public until you archive them.</value></data>
-  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>It is not known who may fill here. Add the access if you know it.</value></data>
+  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>It is not known who may fill here.</value></data>
   <data name="Stations_Help_Archived" xml:space="preserve"><value>Not public. The sync with the SUSV does not propose them again.</value></data>
   <data name="Stations_RemovedAtSusv" xml:space="preserve"><value>removed by the SUSV</value></data>
   <data name="Stations_View" xml:space="preserve"><value>View</value></data>
@@ -707,4 +707,9 @@
   <data name="Field_Instructions" xml:space="preserve"><value>Instructions</value></data>
   <data name="Field_Directions" xml:space="preserve"><value>Directions and parking</value></data>
   <data name="Stations_Susv_Help" xml:space="preserve"><value>If the station has nothing left in common with the SUSV entry, the credit can be removed. This creates a new version and can be undone.</value></data>
+  <data name="Gas_Air" xml:space="preserve"><value>Air</value></data>
+  <data name="Gas_Nitrox" xml:space="preserve"><value>Nitrox</value></data>
+  <data name="Gas_Trimix" xml:space="preserve"><value>Trimix</value></data>
+  <data name="Gas_Oxygen" xml:space="preserve"><value>Oxygen</value></data>
+  <data name="Gas_Argon" xml:space="preserve"><value>Argon</value></data>
 </root>

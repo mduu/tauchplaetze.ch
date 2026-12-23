@@ -65,7 +65,8 @@ internal class ImportSusvFillingStationsHandler(
         var recorder = new SourceRecorder(rawData, $"fillingstations/{now:yyyy-MM-dd}/{now:HHmm}");
         var fromSusv = dbContext.FillingStations.Where(s => s.SusvId != null);
         var initial = !await fromSusv.AnyAsync(ct);
-        var lastSync = await fromSusv.MaxAsync(s => s.SusvSyncedAt, ct) is { } synced ? SwissTime.DayOf(synced) : (DateOnly?)null;
+        var lastSyncedAt = await fromSusv.MaxAsync(s => s.SusvSyncedAt, ct);
+        var lastSync = lastSyncedAt is { } synced ? SwissTime.DayOf(synced) : (DateOnly?)null;
         if (!command.Force && !initial && !FillingStationRules.IsSyncDue(lastSync, SwissTime.Today(time)))
         {
             return new ImportSusvFillingStationsResult(0, 0, 0, NotDue: true, Cantons: await LookUpCantons(recorder, now, ct));
@@ -98,34 +99,58 @@ internal class ImportSusvFillingStationsHandler(
         }
 
         var slugs = (await dbContext.FillingStations.Select(s => s.Slug).ToListAsync(ct)).ToHashSet(StringComparer.Ordinal);
-        var added = new List<string>();
+        var added = 0;
         foreach (var source in german.Stations)
         {
             var station = known.FirstOrDefault(s => s.SusvId == source.Id);
-            var syncedAt = missing.Count == 0 ? now : station?.SusvSyncedAt;
             if (station is null)
             {
                 station = Create(source, initial, now, slugs);
                 dbContext.FillingStations.Add(station);
                 SetTexts(station, source, lists);
-                RememberSource(station, source, syncedAt);
+                RememberSource(station, source);
                 await revisions.EnsureFirst(station, ct);
-                if (await Save(station, ct))
-                {
-                    added.Add(station.Name);
-                }
+                added += initial || await Save(station, ct) ? 1 : 0;
             }
             else
             {
-                await Sync(station, source, lists, syncedAt, now, ct);
+                await Sync(station, source, lists, now, ct);
             }
         }
 
-        var removed = missing.Count == 0 ? await CountMissing(active, german, now, ct) : [];
+        if (initial)
+        {
+            await dbContext.SaveChangesAsync(ct);
+        }
+
+        var removed = 0;
+        if (missing.Count == 0)
+        {
+            removed = await CountMissing(active, german, now, ct);
+            await NotifyModeration(lastSyncedAt ?? DateTimeOffset.MinValue, ct);
+            await MarkSynced(german, now, ct);
+        }
+
+        dbContext.ChangeTracker.Clear();
         var filled = await LookUpCantons(recorder, now, ct);
         await AnnounceChanged(now, ct);
-        await notifications.StationsChanged(initial ? [] : added, removed, ct);
-        return new ImportSusvFillingStationsResult(german.Stations.Count, added.Count, removed.Count, Unreadable: german.Skipped, MissingCultures: missing, Cantons: filled);
+        return new ImportSusvFillingStationsResult(german.Stations.Count, added, removed, Unreadable: german.Skipped, MissingCultures: missing, Cantons: filled);
+    }
+
+    /// <summary>Erst nach allen Stationen und der Mail: Bricht der Lauf vorher ab, bleibt der Abgleich fällig, und der nächste Tag holt den Rest nach.</summary>
+    private async Task MarkSynced(SusvStationList german, DateTimeOffset now, CancellationToken ct)
+    {
+        var delivered = german.Stations.Select(s => (int?)s.Id).ToList();
+        await dbContext.FillingStations.Where(s => delivered.Contains(s.SusvId)).ExecuteUpdateAsync(s => s.SetProperty(x => x.SusvSyncedAt, now), ct);
+    }
+
+    /// <summary>Aus dem gespeicherten Stand seit dem letzten ganzen Abgleich. So fehlt auch nach einem abgebrochenen Lauf keine Station in der Mail.</summary>
+    private async Task NotifyModeration(DateTimeOffset since, CancellationToken ct)
+    {
+        var fromSusv = dbContext.FillingStations.Where(s => s.SusvId != null);
+        var waiting = await fromSusv.Where(s => s.Status == FillingStationStatus.Draft && s.CreatedAt > since).Select(s => s.Name).ToListAsync(ct);
+        var removed = await fromSusv.Where(s => s.Status == FillingStationStatus.Published && s.SusvRemovedAt > since).Select(s => s.Name).ToListAsync(ct);
+        await notifications.StationsChanged(waiting, removed, ct);
     }
 
     /// <summary>Speichert jede Station für sich: Hat die Moderation sie gleichzeitig geändert, fällt nur sie aus. Der nächste Abgleich holt sie nach.</summary>
@@ -145,12 +170,22 @@ internal class ImportSusvFillingStationsHandler(
         return false;
     }
 
-    private async Task Sync(FillingStation station, SusvStation source, Dictionary<string, SusvStationList?> lists, DateTimeOffset? syncedAt, DateTimeOffset now, CancellationToken ct)
+    /// <summary>Ein abgelehnter Eintrag bleibt, wie er ist: Ohne die Moderation gibt es für ihn keine neue Version.</summary>
+    private async Task Sync(FillingStation station, SusvStation source, Dictionary<string, SusvStationList?> lists, DateTimeOffset now, CancellationToken ct)
     {
-        await revisions.EnsureFirst(station, ct);
+        if (await revisions.EnsureFirst(station, ct))
+        {
+            await Save(station, ct);
+        }
+
+        if (station.Status == FillingStationStatus.Archived && await revisions.LatestApproved(station.Id, ct) is null)
+        {
+            return;
+        }
+
         var before = FillingStationContentMapping.FromEntity(station);
         Update(station, source);
-        RememberSource(station, source, syncedAt);
+        RememberSource(station, source);
         if (SetTexts(station, source, lists))
         {
             station.UpdatedAt = now;
@@ -235,10 +270,8 @@ internal class ImportSusvFillingStationsHandler(
         station.SusvRemovedAt = null;
     }
 
-    /// <summary><paramref name="syncedAt"/> bleibt der alte Wert, wenn eine Sprache fehlte: So bleibt der Abgleich fällig.</summary>
-    private static void RememberSource(FillingStation station, SusvStation source, DateTimeOffset? syncedAt)
+    private static void RememberSource(FillingStation station, SusvStation source)
     {
-        station.SusvSyncedAt = syncedAt;
         station.SusvName = source.Title;
         station.SusvLocality = source.Locality;
         station.SusvWebsiteUrl = source.Website;
@@ -316,24 +349,24 @@ internal class ImportSusvFillingStationsHandler(
     }
 
     /// <summary>Wie bei den übrigen Einträgen des SUSV: entfernt erst nach zwei Läufen ohne den Eintrag, nie bei einer verdächtig kurzen Liste.</summary>
-    private async Task<List<string>> CountMissing(List<FillingStation> active, SusvStationList german, DateTimeOffset now, CancellationToken ct)
+    private async Task<int> CountMissing(List<FillingStation> active, SusvStationList german, DateTimeOffset now, CancellationToken ct)
     {
         var delivered = german.Stations.Select(s => s.Id).ToHashSet();
         var missing = active.Where(s => !delivered.Contains(s.SusvId!.Value)).ToList();
         if (!SusvRules.MayCountMissing(active.Count, delivered.Count, missing.Count))
         {
             logger.LogWarning("Filling stations: SUSV lacks {Missing} of {Known} stations, nothing counted as missing", missing.Count, active.Count);
-            return [];
+            return 0;
         }
 
-        var removed = new List<string>();
+        var removed = 0;
         foreach (var station in missing)
         {
             station.SusvMissedRuns++;
             if (station.SusvMissedRuns >= SusvRules.MissedRunsUntilRemoved)
             {
                 station.SusvRemovedAt = now;
-                removed.Add(station.Name);
+                removed++;
                 logger.LogWarning("Filling stations: {Slug} (SUSV {SusvId}) removed at SUSV, still {Status}", station.Slug, station.SusvId, station.Status);
             }
 

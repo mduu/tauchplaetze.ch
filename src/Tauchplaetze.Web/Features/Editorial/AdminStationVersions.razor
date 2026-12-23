@@ -8,7 +8,7 @@
 @using Tauchplaetze.Core.Features.Editorial.Queries
 @using Tauchplaetze.Core.Features.FillingStations
 
-<RevisionList @key="(Id, station?.BaseNumber)" Id="Id" Subject="RevisionSubject.FillingStation" />
+<RevisionList @key="(Id, reloads)" Id="Id" Subject="RevisionSubject.FillingStation" />
 
 @if (IsAdmin && station is { IsFromSusv: true, Status: FillingStationStatus.Published })
 {
@@ -26,6 +26,9 @@
 
     private bool busy;
 
+    /// <summary>Lädt die Liste der Versionen neu, sobald der Vermerk eine neue Version ergab.</summary>
+    private int reloads;
+
     [Parameter]
     public Guid Id { get; set; }
 
@@ -40,9 +43,20 @@
         }
 
         busy = true;
-        errors = (await Command<ProposeFillingStationChangeCommand, EditorialResult>(new ProposeFillingStationChangeCommand(
-            UserId, Id, station.BaseNumber, station.Content with { SusvAttributionRemoved = !station.Content.SusvAttributionRemoved }, null))).Errors;
-        await Load();
-        busy = false;
+        try
+        {
+            var remove = !station.Content.SusvAttributionRemoved;
+            await Load();
+            errors = station is null
+                ? [EditorialError.NotFound]
+                : (await Command<ProposeFillingStationChangeCommand, EditorialResult>(new ProposeFillingStationChangeCommand(
+                    UserId, Id, station.BaseNumber, station.Content with { SusvAttributionRemoved = remove }, null))).Errors;
+            await Load();
+            reloads++;
+        }
+        finally
+        {
+            busy = false;
+        }
     }
 }

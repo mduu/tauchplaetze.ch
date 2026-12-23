@@ -6,8 +6,8 @@ using Tauchplaetze.Core.Features.FillingStations;
 namespace Tauchplaetze.Core.Features.Editorial.Queries;
 
 /// <summary>
-/// Eine Füllstation zum Bearbeiten: Inhalt der neuesten freigegebenen Version (die Basis). Ein Entwurf liefert den Inhalt seines neuesten Vorschlags.
-/// <c>null</c>: Es gibt die Station oder ihre erste Version nicht.
+/// Eine Füllstation zum Bearbeiten: Inhalt der neuesten freigegebenen Version (die Basis). Ein Entwurf liefert den Inhalt des neuesten wartenden Vorschlags.
+/// <c>null</c>: Es gibt die Station nicht, oder ihre Vorschläge sind alle abgelehnt oder geschwärzt.
 /// </summary>
 public record GetFillingStationForEditingQuery(Guid FillingStationId);
 
@@ -19,8 +19,11 @@ internal class GetFillingStationForEditingHandler(TauchplaetzeDbContext dbContex
     public async Task<FillingStationForEditing?> Handle(GetFillingStationForEditingQuery query, CancellationToken ct = default)
     {
         var station = await dbContext.FillingStations.AsNoTracking().SingleOrDefaultAsync(s => s.Id == query.FillingStationId, ct);
-        var all = await dbContext.FillingStationRevisions.AsNoTracking().Where(r => r.FillingStationId == query.FillingStationId).OrderBy(r => r.Number).ToListAsync(ct);
-        var baseRevision = all.LastOrDefault(r => r.Status == RevisionStatus.Approved) ?? all.LastOrDefault();
+        var baseRevision = await dbContext.FillingStationRevisions.AsNoTracking()
+            .Where(r => r.FillingStationId == query.FillingStationId && (r.Status == RevisionStatus.Approved || (r.Status == RevisionStatus.Pending && r.RedactedAt == null)))
+            .OrderByDescending(r => r.Status == RevisionStatus.Approved)
+            .ThenByDescending(r => r.Number)
+            .FirstOrDefaultAsync(ct);
         return station is null || baseRevision is null
             ? null
             : new FillingStationForEditing(station.Id, station.Slug, station.Status, baseRevision.Number, await revisions.Load(baseRevision, ct), station.SusvId is not null);

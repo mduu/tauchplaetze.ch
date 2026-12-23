@@ -672,7 +672,7 @@
   <data name="Stations_Help_All" xml:space="preserve"><value>Tutte le stazioni di ricarica con stato e data dell’ultimo controllo.</value></data>
   <data name="Stations_Help_NewFromSusv" xml:space="preserve"><value>Nuove voci della FSSS. Diventano pubbliche solo dopo l’approvazione in «Proposte».</value></data>
   <data name="Stations_Help_RemovedAtSusv" xml:space="preserve"><value>La FSSS non elenca più queste stazioni. Restano pubbliche finché non le archivi.</value></data>
-  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>Non si sa chi può ricaricare qui. Completa l’accesso se lo conosci.</value></data>
+  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>Non si sa chi può ricaricare qui.</value></data>
   <data name="Stations_Help_Archived" xml:space="preserve"><value>Non pubbliche. La sincronizzazione con la FSSS non le propone più.</value></data>
   <data name="Stations_RemovedAtSusv" xml:space="preserve"><value>rimossa dalla FSSS</value></data>
   <data name="Stations_View" xml:space="preserve"><value>Vedi</value></data>
@@ -707,4 +707,9 @@
   <data name="Field_Instructions" xml:space="preserve"><value>Istruzioni</value></data>
   <data name="Field_Directions" xml:space="preserve"><value>Arrivo e parcheggio</value></data>
   <data name="Stations_Susv_Help" xml:space="preserve"><value>Se la stazione non ha più nulla in comune con la voce della FSSS, la menzione si può rimuovere. Si crea una nuova versione, e si può annullare.</value></data>
+  <data name="Gas_Air" xml:space="preserve"><value>Aria</value></data>
+  <data name="Gas_Nitrox" xml:space="preserve"><value>Nitrox</value></data>
+  <data name="Gas_Trimix" xml:space="preserve"><value>Trimix</value></data>
+  <data name="Gas_Oxygen" xml:space="preserve"><value>Ossigeno</value></data>
+  <data name="Gas_Argon" xml:space="preserve"><value>Argon</value></data>
 </root>

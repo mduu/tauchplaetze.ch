@@ -96,17 +96,18 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
-    public async Task Ein_abgelehnter_neuer_Eintrag_des_SUSV_kommt_ins_Archiv_und_nicht_wieder()
+    public async Task Ein_abgelehnter_neuer_Eintrag_des_SUSV_kommt_ins_Archiv_und_auch_nach_einer_Aenderung_nicht_wieder()
     {
         // Arrange
         var (admin, _) = await Prepare();
-        SusvAdds(999001, "Neue Füllstation am See");
+        SusvAdds((999001, "Neue Füllstation am See"));
         await Import();
         var station = await Station(999001);
         var waiting = await Latest(station.Id);
 
         // Act
         await Command<RejectRevisionCommand, EditorialResult>(new RejectRevisionCommand(admin, waiting.Id, "Gibt es nicht mehr."));
+        SusvAdds((999001, "Neue Füllstation Horgen"));
         var next = await Import();
 
         // Assert
@@ -116,13 +117,79 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
+    public async Task Bricht_der_Abgleich_ab_holt_der_naechste_Tag_den_Rest_nach_und_die_Mail_nennt_alle_neuen_Stationen()
+    {
+        // Arrange
+        await Prepare();
+        SusvAdds((999001, "Erste neue Station"), (999002, "Zweite neue Station"));
+        Sql.Time.Now = new DateTimeOffset(2026, 10, 19, 4, 30, 0, TimeSpan.Zero);
+        Sql.Revisions.SavesUntilOutage = 1;
+        await Assert.ThrowsAsync<IOException>(Due);
+        Sql.Revisions.SavesUntilOutage = null;
+        Sql.Time.Now = Sql.Time.Now.AddDays(1);
+
+        // Act
+        var tuesday = await Due();
+        var wednesday = await Due();
+
+        // Assert
+        Assert.Equal((false, 1, true), (tuesday.NotDue, tuesday.New, wednesday.NotDue));
+        await Sql.DeliverMail();
+        var mail = WebUtility.HtmlDecode(Assert.Single(Sql.Mail.Sent, m => m.To == "admin@example.org").Body);
+        Assert.Contains("Erste neue Station", mail, StringComparison.Ordinal);
+        Assert.Contains("Zweite neue Station", mail, StringComparison.Ordinal);
+
+        Task<ImportSusvFillingStationsResult> Due() =>
+            Command<ImportSusvFillingStationsCommand, ImportSusvFillingStationsResult>(new ImportSusvFillingStationsCommand());
+    }
+
+    [SqlFact]
+    public async Task Ein_abgelehnter_Eintrag_des_SUSV_laesst_sich_wiederherstellen_und_zurueckholen()
+    {
+        // Arrange
+        var (admin, _) = await Prepare();
+        SusvAdds((999001, "Neue Füllstation am See"));
+        await Import();
+        var station = await Station(999001);
+        await Command<RejectRevisionCommand, EditorialResult>(new RejectRevisionCommand(admin, (await Latest(station.Id)).Id, "Irrtum"));
+
+        // Act
+        await Command<RestoreFillingStationRevisionCommand, EditorialResult>(new RestoreFillingStationRevisionCommand(admin, station.Id, 1));
+        var back = await Archive(admin, station.Id, false);
+
+        // Assert
+        Assert.True(back.Succeeded);
+        Assert.NotNull(await Public(station.Slug));
+    }
+
+    [SqlFact]
+    public async Task Ein_erster_Vorschlag_ohne_Basis_gilt_als_veraltet_sobald_eine_andere_Version_freigegeben_ist()
+    {
+        // Arrange
+        var (admin, _) = await Prepare();
+        SusvAdds((999001, "Neue Füllstation am See"));
+        await Import();
+        var station = await Station(999001);
+        var before = await Pending();
+
+        // Act
+        await Command<ProposeFillingStationChangeCommand, EditorialResult>(new ProposeFillingStationChangeCommand(admin, station.Id, 1, ContentOf(station) with { Name = "Horgen" }, null));
+
+        // Assert
+        Assert.False(Assert.Single(before).BaseIsOutdated);
+        Assert.True(Assert.Single(await Pending()).BaseIsOutdated);
+
+        Task<IReadOnlyList<PendingRevision>> Pending() => Query<GetPendingRevisionsQuery, IReadOnlyList<PendingRevision>>(new GetPendingRevisionsQuery(admin));
+    }
+
+    [SqlFact]
     public async Task Aendert_der_SUSV_einen_wartenden_Eintrag_ersetzt_die_neue_Version_die_alte_und_die_Freigabe_macht_ihn_oeffentlich()
     {
         // Arrange
         var (admin, _) = await Prepare();
-        SusvAdds(999001, "Neue Füllstation am See");
+        SusvAdds((999001, "Neue Füllstation am See"));
         await Import();
-        SusvAdds(999001, "Neue Füllstation Horgen");
+        SusvAdds((999001, "Neue Füllstation Horgen"));
         await Import();
         var station = await Station(999001);
 
@@ -204,7 +271,7 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
     {
         // Arrange
         var (admin, _) = await Prepare();
-        SusvAdds(999001, "Neue Füllstation am See");
+        SusvAdds((999001, "Neue Füllstation am See"));
         await Import();
         var rejected = await Station(999001);
         await Command<RejectRevisionCommand, EditorialResult>(new RejectRevisionCommand(admin, (await Latest(rejected.Id)).Id, ""));
@@ -255,10 +322,11 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
         await Command<ApproveRevisionCommand, EditorialResult>(new ApproveRevisionCommand(admin, (await Latest(station.Id)).Id));
         var afterProposal = (await Station(SevenOceans)).SusvAttributionRemoved;
         await Propose(admin, station.Id, ContentOf(await Station(SevenOceans)) with { SusvAttributionRemoved = true });
-        await Command<RestoreFillingStationRevisionCommand, EditorialResult>(new RestoreFillingStationRevisionCommand(admin, station.Id, 1));
+        var restored = await Command<RestoreFillingStationRevisionCommand, EditorialResult>(new RestoreFillingStationRevisionCommand(admin, station.Id, 1));
 
         // Assert
         Assert.False(afterProposal);
+        Assert.True(restored.Succeeded);
         Assert.True((await Station(SevenOceans)).SusvAttributionRemoved);
     }
 
@@ -309,12 +377,15 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
         var station = await Station(SevenOceans);
         await Propose(anna, station.Id, ContentOf(station) with { Name = "Vorschlag" });
 
+        var mine = await Query<GetMyProposalsQuery, IReadOnlyList<MyProposal>>(new GetMyProposalsQuery(anna));
+
         // Act
         await Command<BlockAccountCommand, AccountResult>(new BlockAccountCommand(admin, anna, true));
         var data = await Query<GetPersonalDataQuery, PersonalData?>(new GetPersonalDataQuery(anna));
         await Command<DeleteAccountCommand, AccountResult>(new DeleteAccountCommand(anna));
 
         // Assert
+        Assert.Equal([RevisionSubject.DiveSite, RevisionSubject.FillingStation], mine.Select(p => p.Subject).Order());
         Assert.Equal([RevisionSubject.DiveSite, RevisionSubject.FillingStation], data!.Contributions.Select(c => c.Subject).Order());
         Assert.All(data.Contributions, c => Assert.Equal(RevisionStatus.Rejected, c.Status));
         Assert.Equal(0, await Read(d => d.DiveSiteRevisions.CountAsync(r => r.AuthorId == anna)) + await Read(d => d.FillingStationRevisions.CountAsync(r => r.AuthorId == anna)));
@@ -351,17 +422,29 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
         await Prepare();
         await Sql.DeliverMail();
         var afterInitial = Sql.Mail.Sent.Count(m => m.To == "admin@example.org");
-        SusvAdds(999001, "Neue Füllstation am See");
+        SusvAdds((999001, "Neue Füllstation am See"));
+        Sql.Time.Now = Sql.Time.Now.AddDays(1);
 
         // Act
         await Import();
+        var node = JsonNode.Parse(SusvMap())!;
+        var entries = node["content"]!["entries"]!.AsArray();
+        entries.Remove(entries.Single(e => (int)e!["id"]! == SevenOceans));
+        Sql.Sources.SusvMaps["fillingstation-de"] = node.ToJsonString();
+        for (var week = 0; week < 3; week++)
+        {
+            Sql.Time.Now = Sql.Time.Now.AddDays(7);
+            await Import();
+        }
 
         // Assert
         await Sql.DeliverMail();
         Assert.Equal(0, afterInitial);
-        var mail = Assert.Single(Sql.Mail.Sent, m => m.To == "admin@example.org");
-        Assert.Contains("Neue Füllstation am See", WebUtility.HtmlDecode(mail.Body), StringComparison.Ordinal);
-        Assert.Contains("/admin/fuellstationen", mail.Body, StringComparison.Ordinal);
+        var mails = Sql.Mail.Sent.Where(m => m.To == "admin@example.org").Select(m => WebUtility.HtmlDecode(m.Body)).ToList();
+        Assert.Equal(2, mails.Count);
+        Assert.Contains("Neue Füllstation am See", mails[0], StringComparison.Ordinal);
+        Assert.Contains("7Oceans GmbH", mails[1], StringComparison.Ordinal);
+        Assert.All(mails, m => Assert.Contains("/admin/fuellstationen", m, StringComparison.Ordinal));
     }
 
     private async Task<(string Admin, string Anna)> Prepare()
@@ -422,15 +505,19 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
 
     private void SusvSends(string before, string after) => Sql.Sources.SusvMaps["fillingstation-de"] = SusvMap().Replace(before, after, StringComparison.Ordinal);
 
-    private void SusvAdds(int id, string title)
+    private void SusvAdds(params (int Id, string Title)[] added)
     {
         var node = JsonNode.Parse(TestData.Read("susv", "map-fillingstation-de.json"))!;
         var entries = node["content"]!["entries"]!.AsArray();
-        var copy = entries[0]!.DeepClone();
-        copy["id"] = id;
-        copy["title"] = title;
-        copy["detailUrl"] = $"https://susv.ch/de/neu-{id}/";
-        entries.Add(copy);
+        foreach (var (id, title) in added)
+        {
+            var copy = entries[0]!.DeepClone();
+            copy["id"] = id;
+            copy["title"] = title;
+            copy["detailUrl"] = $"https://susv.ch/de/neu-{id}/";
+            entries.Add(copy);
+        }
+
         Sql.Sources.SusvMaps["fillingstation-de"] = node.ToJsonString();
     }
 }

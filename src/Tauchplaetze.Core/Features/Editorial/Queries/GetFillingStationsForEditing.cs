@@ -20,6 +20,7 @@ public record EditableFillingStation(
     FillingStationAccess Access,
     bool IsFromSusv,
     bool RemovedAtSusv,
+    bool HasApprovedRevision,
     int PendingRevisions,
     DateOnly? CheckedAt,
     DateTimeOffset UpdatedAt)
@@ -41,6 +42,7 @@ internal class GetFillingStationsForEditingHandler(TauchplaetzeDbContext dbConte
             .OrderBy(s => s.Name)
             .Select(s => new EditableFillingStation(
                 s.Id, s.Slug, s.Name, s.Locality, s.Canton, s.Status, s.Access, s.SusvId != null, s.SusvRemovedAt != null,
+                dbContext.FillingStationRevisions.Any(r => r.FillingStationId == s.Id && r.Status == RevisionStatus.Approved),
                 dbContext.FillingStationRevisions.Count(r => r.FillingStationId == s.Id && r.Status == RevisionStatus.Pending), s.CheckedAt, s.UpdatedAt))
             .ToListAsync(ct);
     }

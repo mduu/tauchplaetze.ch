@@ -491,7 +491,7 @@ Ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Es gibt keine beza
 | `SusvSyncedAt` | datetimeoffset? | letzter Abgleich, der den Eintrag fand. Ohne Abgleich seit dem letzten Montag ist der nächste Lauf fällig, auch an einem anderen Tag |
 | `SusvMissedRuns`, `SusvRemovedAt` | byte, datetimeoffset? | wie bei `SusvEntry` |
 | `SusvAttributionRemoved` | bool | Vermerk entfernt, nur Admin |
-| `Status` | string(20) | `Draft` (noch keine freigegebene Version, etwa ein neuer Eintrag des SUSV), `Published`, `Archived` (offline oder verworfen) |
+| `Status` | string(20) | `Draft` (noch keine freigegebene Version, etwa ein neuer Eintrag des SUSV), `Published`, `Archived` (offline oder verworfen). Bis 23.12.2026 gab es nur `Hidden`: Die Migration macht daraus mit `SusvId` einen Entwurf, sonst archiviert |
 | `IsInitialStock` | bool | Erstbestand, nicht auf Instagram |
 | `FirstPublishedAt` | datetimeoffset? | erste Freigabe |
 | `CheckedAt` | date? | letzte Prüfung von Preisen und Zeiten |
@@ -509,7 +509,7 @@ Ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Es gibt keine beza
 
 Der Inhalt liegt in Blob Storage (`revisions/stations/{stationId}/{revisionId}.json`, `FillingStationSnapshot`). Slug, Kanton, `CheckedAt` und die Felder `Susv*` sind nicht dabei. Stationen aus der Zeit vor den Versionen bekommen Version 1 beim Start der App (`BackfillFillingStationRevisions`).
 
-Versionen, Stand des Abrufs der Websites und Übersetzung der Preise kommen mit den Etappen 2 und 4 der Story.
+Der Stand des Abrufs der Websites kommt mit Etappe 4 der Story.
 
 ### BuddyGroup (Phase 1)
 

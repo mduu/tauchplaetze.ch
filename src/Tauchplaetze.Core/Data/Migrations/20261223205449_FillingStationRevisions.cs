@@ -5,7 +5,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Tauchplaetze.Core.Data.Migrations
 {
-    /// <inheritdoc />
+    /// <remarks>
+    /// «Hidden» teilt sich auf: Mit <c>SusvId</c> war es ein neuer Eintrag des SUSV vor der Bestätigung, also ein Entwurf. Ohne war es ein verworfener Eintrag aus dem Seed, also archiviert.
+    /// Der Weg zurück kennt nur «Hidden» und verliert diesen Unterschied.
+    /// </remarks>
     public partial class FillingStationRevisions : Migration
     {
         /// <inheritdoc />

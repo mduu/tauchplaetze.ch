@@ -41,7 +41,7 @@
                 </div>
                 <MudStack Row="true">
                     <MudButton Variant="Variant.Text" OnClick="@(() => Compare(revision.Number))">@L["Versions_CompareBase"]</MudButton>
-                    @if (IsModerator && revision.Number != revisions[0].Number && !revision.IsRedacted)
+                    @if (IsModerator && !revision.IsRedacted && (revision.Number != revisions[0].Number || revision.Status == RevisionStatus.Rejected))
                     {
                         <MudButton Variant="Variant.Outlined" Color="Color.Secondary" Disabled="busy" OnClick="@(() => Restore(revision.Number))">@L["Versions_Restore"]</MudButton>
                     }
@@ -90,7 +90,7 @@
     {
         revisions = await Query<GetRevisionsQuery, IReadOnlyList<RevisionSummary>>(new GetRevisionsQuery(Id, UserId, Subject));
         name = (Subject == RevisionSubject.FillingStation
-            ? (await Query<GetFillingStationForEditingQuery, FillingStationForEditing?>(new GetFillingStationForEditingQuery(Id)))?.Content.Name
+            ? (await Query<GetFillingStationsForEditingQuery, IReadOnlyList<EditableFillingStation>>(new GetFillingStationsForEditingQuery(UserId))).FirstOrDefault(s => s.Id == Id)?.Name
             : (await Query<GetDiveSiteForEditingQuery, DiveSiteForEditing?>(new GetDiveSiteForEditingQuery(Id)))?.Content.Name) ?? "";
     }
 

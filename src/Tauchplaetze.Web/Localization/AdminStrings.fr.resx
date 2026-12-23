@@ -672,7 +672,7 @@
   <data name="Stations_Help_All" xml:space="preserve"><value>Toutes les stations de gonflage avec leur statut et la date du dernier contrôle.</value></data>
   <data name="Stations_Help_NewFromSusv" xml:space="preserve"><value>Nouvelles entrées de la FSSS. Elles ne sont publiques qu’après validation sous «Propositions».</value></data>
   <data name="Stations_Help_RemovedAtSusv" xml:space="preserve"><value>La FSSS ne répertorie plus ces stations. Elles restent publiques jusqu’à ce que tu les archives.</value></data>
-  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>On ne sait pas qui peut gonfler ici. Complète l’accès si tu le connais.</value></data>
+  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>On ne sait pas qui peut gonfler ici.</value></data>
   <data name="Stations_Help_Archived" xml:space="preserve"><value>Non publiques. La synchronisation avec la FSSS ne les propose plus.</value></data>
   <data name="Stations_RemovedAtSusv" xml:space="preserve"><value>supprimée par la FSSS</value></data>
   <data name="Stations_View" xml:space="preserve"><value>Voir</value></data>
@@ -707,4 +707,9 @@
   <data name="Field_Instructions" xml:space="preserve"><value>Mode d’emploi</value></data>
   <data name="Field_Directions" xml:space="preserve"><value>Accès et parking</value></data>
   <data name="Stations_Susv_Help" xml:space="preserve"><value>Si la station n’a plus rien en commun avec l’entrée de la FSSS, la mention peut être retirée. Cela crée une nouvelle version et peut être annulé.</value></data>
+  <data name="Gas_Air" xml:space="preserve"><value>Air</value></data>
+  <data name="Gas_Nitrox" xml:space="preserve"><value>Nitrox</value></data>
+  <data name="Gas_Trimix" xml:space="preserve"><value>Trimix</value></data>
+  <data name="Gas_Oxygen" xml:space="preserve"><value>Oxygène</value></data>
+  <data name="Gas_Argon" xml:space="preserve"><value>Argon</value></data>
 </root>

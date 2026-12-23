@@ -54,7 +54,7 @@ Quelle: Microsoft Learn, «Azure SQL Database free offer».
 | `media` | Bildgrössen freigegebener Fotos als WebP ohne Metadaten (ADR-009). Die App liefert sie unter `/media/{id}/{datei}` aus, mit `Cache-Control: immutable` | privat. Bis 19.12.2026 öffentlich lesbar. Entscheid Marc, 19.12.2026: Die App liefert aus, weil nur sie den Egress begrenzen kann (siehe «Fotos und 3D» unter «Umgebungen»). Das ersetzt den Entscheid vom 17.10.2026 |
 | `media-pending` | Hochgeladene Fotos bis zur Freigabe, dazu immer das Original (mit EXIF) | privat |
 | `social` | Bilder für Instagram (`{datum}-story.jpg`, `{datum}-weekend.jpg`, `{datum}-echolot-{gegenstand}.jpg`, `{datum}-susv-susv-{id}.jpg`). Instagram lädt sie über die Website (`/social/{datei}`). Der Job löscht sie nach 14 Tagen. Dazu die Screenshots neuer Funktionen aus der CI (`news/{id}.png`, Story 010), die bleiben. In Prod legt das Deployment den Container an (`storage.bicep`), lokal der Core | privat (Entscheid Marc, 19.12.2026, wie `media`) |
-| `revisions` | Inhalt aller Versionen der Plätze als JSON (`{diveSiteId}/{number}.json`) | privat |
+| `revisions` | Inhalt aller Versionen als JSON: Plätze (`{diveSiteId}/{number}.json`) und Füllstationen (`stations/{stationId}/{revisionId}.json`) | privat |
 | `forecast-raw` | Rohdaten der Läufe als JSON | privat |
 | `models` | ML-Modelle (Phase 2) | privat |
 | `terrain` | Höhenraster der 3D-Ansicht (`{e}_{n}-{hash}.bin`, rund 314 KB pro Platz, zusammen rund 80 MB). Die App liefert sie unter `/3d/{datei}` aus. Der Core legt den Container selbst an | privat |

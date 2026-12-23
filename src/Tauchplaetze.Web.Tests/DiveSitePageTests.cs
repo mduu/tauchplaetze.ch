@@ -663,7 +663,7 @@ public class DiveSitePageTests : IClassFixture<WebApp>
         var html = await browser.GetStringAsync($"/fr/sites-de-plongee/{WithForecast}", TestContext.Current.CancellationToken);
 
         // Assert
-        var graph = JsonLdGraph(html);
+        var graph = JsonLd.GraphOf(html);
         var place = graph.Single(n => n.GetProperty("@type").GetString() == "TouristAttraction");
         Assert.Equal("Platz mit Prognose", place.GetProperty("name").GetString());
         Assert.Equal(47.28, place.GetProperty("geo").GetProperty("latitude").GetDouble());
@@ -689,7 +689,7 @@ public class DiveSitePageTests : IClassFixture<WebApp>
 
         // Assert
         Assert.DoesNotContain("<script>alert(1)", html);
-        Assert.Equal("Platz </script><script>alert(1)</script>", JsonLdGraph(html).Single(n => n.GetProperty("@type").GetString() == "TouristAttraction").GetProperty("name").GetString());
+        Assert.Equal("Platz </script><script>alert(1)</script>", JsonLd.GraphOf(html).Single(n => n.GetProperty("@type").GetString() == "TouristAttraction").GetProperty("name").GetString());
     }
 
     [Fact]
@@ -713,14 +713,6 @@ public class DiveSitePageTests : IClassFixture<WebApp>
 
     /// <summary>Das Dezimalzeichen von fr-CH hängt von ICU ab: Linux schreibt ein Komma, macOS einen Punkt.</summary>
     private static string French(decimal value) => value.ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("fr-CH"));
-
-    private static List<System.Text.Json.JsonElement> JsonLdGraph(string html)
-    {
-        var json = System.Text.RegularExpressions.Regex.Match(html, "<script type=\"application/ld\\+json\">(.*?)</script>", System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value;
-        using var document = System.Text.Json.JsonDocument.Parse(json);
-        Assert.Equal("https://schema.org", document.RootElement.GetProperty("@context").GetString());
-        return [.. document.RootElement.GetProperty("@graph").EnumerateArray().Select(e => e.Clone())];
-    }
 
     private static IReadOnlyList<WeatherHourForecast> Hours(DateTime start) =>
         [.. Enumerable.Range(0, 24).Select(hour => new WeatherHourForecast(
