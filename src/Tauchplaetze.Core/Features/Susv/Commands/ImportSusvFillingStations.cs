@@ -116,12 +116,16 @@ internal class ImportSusvFillingStationsHandler(
             }
         }
 
-        var removed = CountMissing(active, german, now);
         var missing = SusvRules.Cultures.Where(c => lists[c] is null).ToList();
+        var removed = 0;
         if (missing.Count > 0)
         {
             logger.LogWarning("Filling stations: SUSV list missing for {Cultures}, sync stays due", string.Join(", ", missing));
             KeepDue(known, syncedBefore, now);
+        }
+        else
+        {
+            removed = CountMissing(active, german, now);
         }
 
         await dbContext.SaveChangesAsync(ct);

@@ -445,6 +445,7 @@
   <data name="Susv_SyncLocked" xml:space="preserve"><value>A sync is already running.</value></data>
   <data name="Susv_SyncStations" xml:space="preserve"><value>Filling stations: {0} stations, {1} new, {2} removed.</value></data>
   <data name="Susv_SyncStationsFailed" xml:space="preserve"><value>Filling stations: the sync failed, nothing was changed.</value></data>
+  <data name="Susv_SyncStationsMissingCultures" xml:space="preserve"><value>Filling stations: {0} stations, {1} new. No answer in {2}: the sync runs again tomorrow.</value></data>
   <data name="Susv_SyncStationsLocked" xml:space="preserve"><value>Filling stations: a sync is already running.</value></data>
   <data name="Susv_FilterTopic" xml:space="preserve"><value>Topic</value></data>
   <data name="Susv_FilterStatus" xml:space="preserve"><value>Status</value></data>
@@ -558,6 +559,7 @@
   <data name="JobCounter_changed" xml:space="preserve"><value>{0} changed</value></data>
   <data name="JobCounter_removed" xml:space="preserve"><value>{0} removed</value></data>
   <data name="JobCounter_newStations" xml:space="preserve"><value>{0} new stations</value></data>
+  <data name="JobCounter_missingCultures" xml:space="preserve"><value>{0} languages without answer</value></data>
   <data name="JobCounter_removedStations" xml:space="preserve"><value>{0} stations removed</value></data>
   <data name="JobCounter_failedTopics" xml:space="preserve"><value>{0} topics failed</value></data>
   <data name="JobCounter_checked" xml:space="preserve"><value>{0} calculated</value></data>

@@ -308,6 +308,37 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal(("Ostermundigen", "https://www.dawata.ch/", "node/13376742439"), (dawata.Locality, dawata.WebsiteUrl, dawata.OsmId));
     }
 
+    [SqlFact]
+    public async Task Fehlt_eine_Sprache_zaehlt_der_Lauf_nicht_als_Abgleich_ohne_den_Eintrag()
+    {
+        // Arrange
+        await Import();
+        Sql.Sources.SusvMaps["fillingstation-de"] = Without(TestData.Read("susv", "map-fillingstation-de.json"), SevenOceans);
+        Sql.Sources.Statuses["/it/api/v1/map-result"] = HttpStatusCode.NotFound;
+
+        // Act
+        var first = await Import();
+        var second = await Import();
+
+        // Assert
+        Assert.Equal((0, 0), (first.Removed, second.Removed));
+        Assert.Null((await Stations()).Single(s => s.SusvId == SevenOceans).SusvRemovedAt);
+    }
+
+    [SqlFact]
+    public async Task Scheitert_der_Import_der_Eintraege_laeuft_der_Abgleich_der_Stationen_und_danach_kommt_die_Exception()
+    {
+        // Arrange
+        Sql.RawData.FailingPrefix = "susv/";
+
+        // Act
+        var sync = () => Command<SyncSusvCommand, SyncSusvResult>(new SyncSusvCommand());
+
+        // Assert
+        await Assert.ThrowsAsync<IOException>(sync);
+        Assert.Equal(52, (await Stations()).Count);
+    }
+
     private Task<SeedFillingStationsResult> Seed() =>
         Command<SeedFillingStationsCommand, SeedFillingStationsResult>(new SeedFillingStationsCommand());
 

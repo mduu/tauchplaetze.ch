@@ -445,6 +445,7 @@
   <data name="Susv_SyncLocked" xml:space="preserve"><value>Una sincronizzazione è già in corso.</value></data>
   <data name="Susv_SyncStations" xml:space="preserve"><value>Stazioni di ricarica: {0} stazioni, {1} nuove, {2} rimosse.</value></data>
   <data name="Susv_SyncStationsFailed" xml:space="preserve"><value>Stazioni di ricarica: la sincronizzazione non è riuscita, nulla è stato modificato.</value></data>
+  <data name="Susv_SyncStationsMissingCultures" xml:space="preserve"><value>Stazioni di ricarica: {0} stazioni, {1} nuove. Nessuna risposta in {2}: la sincronizzazione riparte domani.</value></data>
   <data name="Susv_SyncStationsLocked" xml:space="preserve"><value>Stazioni di ricarica: è già in corso una sincronizzazione.</value></data>
   <data name="Susv_FilterTopic" xml:space="preserve"><value>Tema</value></data>
   <data name="Susv_FilterStatus" xml:space="preserve"><value>Stato</value></data>
@@ -558,6 +559,7 @@
   <data name="JobCounter_changed" xml:space="preserve"><value>{0} modificate</value></data>
   <data name="JobCounter_removed" xml:space="preserve"><value>{0} rimosse</value></data>
   <data name="JobCounter_newStations" xml:space="preserve"><value>{0} nuove stazioni</value></data>
+  <data name="JobCounter_missingCultures" xml:space="preserve"><value>{0} lingue senza risposta</value></data>
   <data name="JobCounter_removedStations" xml:space="preserve"><value>{0} stazioni rimosse</value></data>
   <data name="JobCounter_failedTopics" xml:space="preserve"><value>{0} temi non riusciti</value></data>
   <data name="JobCounter_checked" xml:space="preserve"><value>{0} calcolati</value></data>

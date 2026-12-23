@@ -27,8 +27,16 @@ internal sealed class InMemoryRawDataStore : IRawDataStore
 {
     public ConcurrentDictionary<string, string> Files { get; } = new();
 
+    /// <summary>Speichern unter diesem Pfad wirft, etwa wenn Blob Storage ausfällt.</summary>
+    public string? FailingPrefix { get; set; }
+
     public Task Save(string path, string content, CancellationToken ct)
     {
+        if (FailingPrefix is { } prefix && path.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            throw new IOException($"Raw data store unavailable: {path}");
+        }
+
         Files[path] = content;
         return Task.CompletedTask;
     }

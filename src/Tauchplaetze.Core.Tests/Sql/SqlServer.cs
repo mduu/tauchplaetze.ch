@@ -201,6 +201,7 @@ public sealed class SqlServer : IAsyncLifetime
         await dbContext.Database.ExecuteSqlRawAsync(sql);
         Revisions.Clear();
         RawData.Files.Clear();
+        RawData.FailingPrefix = null;
         Media.Clear();
         Mail.Sent.Clear();
         MailQueue.Clear();

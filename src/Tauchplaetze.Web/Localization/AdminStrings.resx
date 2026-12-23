@@ -445,6 +445,7 @@
   <data name="Susv_SyncLocked" xml:space="preserve"><value>Ein Abgleich läuft schon.</value></data>
   <data name="Susv_SyncStations" xml:space="preserve"><value>Füllstationen: {0} Stationen, {1} neu, {2} entfernt.</value></data>
   <data name="Susv_SyncStationsFailed" xml:space="preserve"><value>Füllstationen: Der Abgleich ist gescheitert, nichts wurde geändert.</value></data>
+  <data name="Susv_SyncStationsMissingCultures" xml:space="preserve"><value>Füllstationen: {0} Stationen, {1} neu. Ohne Antwort auf {2}: Der Abgleich läuft morgen erneut.</value></data>
   <data name="Susv_SyncStationsLocked" xml:space="preserve"><value>Füllstationen: Ein Abgleich läuft schon.</value></data>
   <data name="Susv_FilterTopic" xml:space="preserve"><value>Thema</value></data>
   <data name="Susv_FilterStatus" xml:space="preserve"><value>Status</value></data>
@@ -558,6 +559,7 @@
   <data name="JobCounter_changed" xml:space="preserve"><value>{0} geändert</value></data>
   <data name="JobCounter_removed" xml:space="preserve"><value>{0} entfernt</value></data>
   <data name="JobCounter_newStations" xml:space="preserve"><value>{0} neue Stationen</value></data>
+  <data name="JobCounter_missingCultures" xml:space="preserve"><value>{0} Sprachen ohne Antwort</value></data>
   <data name="JobCounter_removedStations" xml:space="preserve"><value>{0} Stationen entfernt</value></data>
   <data name="JobCounter_failedTopics" xml:space="preserve"><value>{0} Themen fehlgeschlagen</value></data>
   <data name="JobCounter_checked" xml:space="preserve"><value>{0} gerechnet</value></data>

@@ -445,6 +445,7 @@
   <data name="Susv_SyncLocked" xml:space="preserve"><value>Une synchronisation est déjà en cours.</value></data>
   <data name="Susv_SyncStations" xml:space="preserve"><value>Stations de gonflage : {0} stations, {1} nouvelles, {2} supprimées.</value></data>
   <data name="Susv_SyncStationsFailed" xml:space="preserve"><value>Stations de gonflage : la synchronisation a échoué, rien n’a été modifié.</value></data>
+  <data name="Susv_SyncStationsMissingCultures" xml:space="preserve"><value>Stations de gonflage : {0} stations, {1} nouvelles. Pas de réponse en {2} : la synchronisation reprend demain.</value></data>
   <data name="Susv_SyncStationsLocked" xml:space="preserve"><value>Stations de gonflage : une synchronisation est déjà en cours.</value></data>
   <data name="Susv_FilterTopic" xml:space="preserve"><value>Thème</value></data>
   <data name="Susv_FilterStatus" xml:space="preserve"><value>Statut</value></data>
@@ -558,6 +559,7 @@
   <data name="JobCounter_changed" xml:space="preserve"><value>{0} modifiées</value></data>
   <data name="JobCounter_removed" xml:space="preserve"><value>{0} supprimées</value></data>
   <data name="JobCounter_newStations" xml:space="preserve"><value>{0} nouvelles stations</value></data>
+  <data name="JobCounter_missingCultures" xml:space="preserve"><value>{0} langues sans réponse</value></data>
   <data name="JobCounter_removedStations" xml:space="preserve"><value>{0} stations supprimées</value></data>
   <data name="JobCounter_failedTopics" xml:space="preserve"><value>{0} thèmes en échec</value></data>
   <data name="JobCounter_checked" xml:space="preserve"><value>{0} calculés</value></data>
