@@ -21,11 +21,20 @@
     @foreach (var item in pending)
     {
         <MudPaper Outlined="true" Class="pa-4">
-            <MudText Typo="Typo.h6"><MudLink Href="@($"/admin/plaetze/{item.DiveSiteId}")">@item.SiteName</MudLink></MudText>
+            <MudText Typo="Typo.h6"><MudLink Href="@LinkTo(item)">@item.Name</MudLink>
+                @if (item.Subject == RevisionSubject.FillingStation)
+                {
+                    <MudChip T="string" Size="Size.Small" Class="ml-2" data-station>@L["Pending_Station"]</MudChip>
+                }
+            </MudText>
             <MudText Typo="Typo.body2" Class="mb-2">
-                @L["Pending_By", item.Revision.Number, item.Revision.AuthorName ?? L["Versions_DeletedAccount"], SwissClock.DateTime(item.Revision.CreatedAt)]
+                @L["Pending_By", item.Revision.Number, RevisionLabels.Author(L, item.Revision), SwissClock.DateTime(item.Revision.CreatedAt)]
                 · «@(item.Revision.Comment ?? L["Comment_None"])»
             </MudText>
+            @if (item.Revision.ConfirmsCheck)
+            {
+                <MudText Typo="Typo.body2" Class="mb-2" data-checked>@L["Versions_ConfirmsCheck"]</MudText>
+            }
             @if (item.BaseIsOutdated)
             {
                 <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2">@L["Pending_Outdated"]</MudAlert>
@@ -61,11 +70,14 @@
         foreach (var item in pending)
         {
             reasons.TryAdd(item.Revision.Id, "");
-            changes[item.Revision.Id] = await Query<CompareRevisionsQuery, IReadOnlyList<FieldChange>?>(new CompareRevisionsQuery(item.DiveSiteId, item.Revision.BaseNumber, item.Revision.Number, UserId));
-            photos[item.Revision.Id] = await Query<CompareRevisionMediaQuery, IReadOnlyList<RevisionPhoto>>(
-                new CompareRevisionMediaQuery(UserId, item.DiveSiteId, item.Revision.BaseNumber, item.Revision.Number, MediaEndpoints.PendingPathTemplate));
+            changes[item.Revision.Id] = await Query<CompareRevisionsQuery, IReadOnlyList<FieldChange>?>(new CompareRevisionsQuery(item.SubjectId, item.Revision.BaseNumber, item.Revision.Number, UserId, item.Subject));
+            photos[item.Revision.Id] = item.Subject == RevisionSubject.FillingStation ? [] : await Query<CompareRevisionMediaQuery, IReadOnlyList<RevisionPhoto>>(
+                new CompareRevisionMediaQuery(UserId, item.SubjectId, item.Revision.BaseNumber, item.Revision.Number, MediaEndpoints.PendingPathTemplate));
         }
     }
+
+    private static string LinkTo(PendingRevision item) =>
+        item.Subject == RevisionSubject.FillingStation ? $"/admin/fuellstationen/{item.SubjectId}/versionen" : $"/admin/plaetze/{item.SubjectId}";
 
     private Task Approve(PendingRevision item) =>
         Decide(() => Command<ApproveRevisionCommand, EditorialResult>(new ApproveRevisionCommand(UserId, item.Revision.Id)));

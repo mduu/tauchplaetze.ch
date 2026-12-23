@@ -662,4 +662,49 @@
   <data name="Waters_Result_NotFound" xml:space="preserve"><value>This water no longer exists.</value></data>
   <data name="Waters_Result_TooLong" xml:space="preserve"><value>A text is too long (at most 600 characters).</value></data>
   <data name="Account_Passkeys" xml:space="preserve"><value>Passkeys: {0}</value></data>
+  <data name="Nav_Stations" xml:space="preserve"><value>Filling stations</value></data>
+  <data name="Stations_Title" xml:space="preserve"><value>Filling stations</value></data>
+  <data name="Stations_List_All" xml:space="preserve"><value>All</value></data>
+  <data name="Stations_List_NewFromSusv" xml:space="preserve"><value>New at the SUSV</value></data>
+  <data name="Stations_List_RemovedAtSusv" xml:space="preserve"><value>Removed by the SUSV</value></data>
+  <data name="Stations_List_AccessUnknown" xml:space="preserve"><value>Access unknown</value></data>
+  <data name="Stations_List_Archived" xml:space="preserve"><value>Archived</value></data>
+  <data name="Stations_Help_All" xml:space="preserve"><value>All filling stations with status and date of the last check.</value></data>
+  <data name="Stations_Help_NewFromSusv" xml:space="preserve"><value>New entries of the SUSV. They become public once approved under “Suggestions”.</value></data>
+  <data name="Stations_Help_RemovedAtSusv" xml:space="preserve"><value>The SUSV no longer lists these stations. They stay public until you archive them.</value></data>
+  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>It is not known who may fill here. Add the access if you know it.</value></data>
+  <data name="Stations_Help_Archived" xml:space="preserve"><value>Not public. The sync with the SUSV does not propose them again.</value></data>
+  <data name="Stations_RemovedAtSusv" xml:space="preserve"><value>removed by the SUSV</value></data>
+  <data name="Stations_View" xml:space="preserve"><value>View</value></data>
+  <data name="Stations_Archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="Stations_Unarchive" xml:space="preserve"><value>Bring back</value></data>
+  <data name="Stations_HideSusv" xml:space="preserve"><value>Remove SUSV credit</value></data>
+  <data name="Stations_ShowSusv" xml:space="preserve"><value>Show SUSV credit</value></data>
+  <data name="StationAccess_Public" xml:space="preserve"><value>For everyone</value></data>
+  <data name="StationAccess_MembersOnly" xml:space="preserve"><value>For members</value></data>
+  <data name="StationAccess_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Column_Checked" xml:space="preserve"><value>Checked</value></data>
+  <data name="Pending_Station" xml:space="preserve"><value>Filling station</value></data>
+  <data name="Versions_Origin_Susv" xml:space="preserve"><value>SUSV</value></data>
+  <data name="Versions_Origin_InitialStock" xml:space="preserve"><value>Initial stock</value></data>
+  <data name="Versions_Automatic" xml:space="preserve"><value>automatic</value></data>
+  <data name="Versions_ConfirmsCheck" xml:space="preserve"><value>Prices and hours checked</value></data>
+  <data name="Field_Operator" xml:space="preserve"><value>Operator</value></data>
+  <data name="Field_HasOutdoorFilling" xml:space="preserve"><value>Outdoor filling station</value></data>
+  <data name="Field_PostalCode" xml:space="preserve"><value>Postcode</value></data>
+  <data name="Field_Locality" xml:space="preserve"><value>Place</value></data>
+  <data name="Field_WebsiteUrl" xml:space="preserve"><value>Website</value></data>
+  <data name="Field_MembershipUrl" xml:space="preserve"><value>Become a member (link)</value></data>
+  <data name="Field_PriceListUrl" xml:space="preserve"><value>Price list (link)</value></data>
+  <data name="Field_Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Field_Gases" xml:space="preserve"><value>Gases</value></data>
+  <data name="Field_Price" xml:space="preserve"><value>Price {0}</value></data>
+  <data name="Field_SusvAttributionRemoved" xml:space="preserve"><value>SUSV credit removed</value></data>
+  <data name="Field_FillingHours" xml:space="preserve"><value>Hours of the filling station</value></data>
+  <data name="Field_ShopHours" xml:space="preserve"><value>Hours of the shop</value></data>
+  <data name="Field_AccessDetails" xml:space="preserve"><value>Access and payment</value></data>
+  <data name="Field_Requirements" xml:space="preserve"><value>Requirements</value></data>
+  <data name="Field_Instructions" xml:space="preserve"><value>Instructions</value></data>
+  <data name="Field_Directions" xml:space="preserve"><value>Directions and parking</value></data>
+  <data name="Stations_Susv_Help" xml:space="preserve"><value>If the station has nothing left in common with the SUSV entry, the credit can be removed. This creates a new version and can be undone.</value></data>
 </root>

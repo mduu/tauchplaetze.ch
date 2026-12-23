@@ -245,6 +245,14 @@ Dienst: Claude API mit dem Glossar aus `ubiquitous-language.md` als Kontext (Ent
 - **Fotos im Vergleich** (Query `CompareRevisionMedia`, auch in «Versionen»): Vorschaubild, Abschnitt, Titelbild, Fotograf und Legende jedes Fotos der Version. Neue und geänderte Fotos (anderer Abschnitt, Einstieg, Platz in der Reihenfolge oder Titelbild) haben einen orangen Rahmen (`--color-signal`), entfernte sind ausgegraut und durchgestrichen. Private Fotos zeigen ihr Vorschaubild nur der Moderation und der Person, die sie hochgeladen hat.
 - Aktionen: Freigeben, Bearbeiten und freigeben, Ablehnen mit Begründung.
 
+### Füllstationen (`/admin/fuellstationen`)
+
+- Tabelle aller Stationen mit Ort, Status, Zugang, offenen Vorschlägen und Datum der Prüfung. Listen: «Neu beim SUSV» (Entwürfe), «Beim SUSV entfernt» (bleiben öffentlich, bis die Moderation sie archiviert), «Zugang unbekannt», «Archiviert».
+- Archivieren und zurückholen. Kein eigener Editor: Bearbeitet wird auf der Website (Story 016).
+- Vorschläge zu Stationen stehen in derselben Liste wie die zu Plätzen, mit dem Chip «Füllstation».
+- Versionen wie bei den Plätzen (`/admin/fuellstationen/{id}/versionen`). Dort entfernt ein Admin den Vermerk des SUSV.
+- Eine Mail pro Abgleich an Moderation und Admins, wenn Stationen neu oder entfernt sind. Übernommene Änderungen stehen nur in den Versionen.
+
 ### Versionen
 
 - Liste aller Versionen mit Status, Autor, Approver, Zeit und Notiz.

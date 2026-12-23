@@ -42,6 +42,7 @@ internal class ImportSusvFillingStationsHandler(
     SusvClient susv,
     SwisstopoCantonClient cantons,
     FillingStationRevisionWriter revisions,
+    SusvNotifications notifications,
     IRawDataStore rawData,
     IRunLock runLock,
     IndexNowOutbox indexNow,
@@ -97,7 +98,7 @@ internal class ImportSusvFillingStationsHandler(
         }
 
         var slugs = (await dbContext.FillingStations.Select(s => s.Slug).ToListAsync(ct)).ToHashSet(StringComparer.Ordinal);
-        var added = 0;
+        var added = new List<string>();
         foreach (var source in german.Stations)
         {
             var station = known.FirstOrDefault(s => s.SusvId == source.Id);
@@ -109,7 +110,10 @@ internal class ImportSusvFillingStationsHandler(
                 SetTexts(station, source, lists);
                 RememberSource(station, source, syncedAt);
                 await revisions.EnsureFirst(station, ct);
-                added += await Save(station, ct) ? 1 : 0;
+                if (await Save(station, ct))
+                {
+                    added.Add(station.Name);
+                }
             }
             else
             {
@@ -117,10 +121,11 @@ internal class ImportSusvFillingStationsHandler(
             }
         }
 
-        var removed = missing.Count == 0 ? await CountMissing(active, german, now, ct) : 0;
+        var removed = missing.Count == 0 ? await CountMissing(active, german, now, ct) : [];
         var filled = await LookUpCantons(recorder, now, ct);
         await AnnounceChanged(now, ct);
-        return new ImportSusvFillingStationsResult(german.Stations.Count, added, removed, Unreadable: german.Skipped, MissingCultures: missing, Cantons: filled);
+        await notifications.StationsChanged(initial ? [] : added, removed, ct);
+        return new ImportSusvFillingStationsResult(german.Stations.Count, added.Count, removed.Count, Unreadable: german.Skipped, MissingCultures: missing, Cantons: filled);
     }
 
     /// <summary>Speichert jede Station für sich: Hat die Moderation sie gleichzeitig geändert, fällt nur sie aus. Der nächste Abgleich holt sie nach.</summary>
@@ -311,24 +316,24 @@ internal class ImportSusvFillingStationsHandler(
     }
 
     /// <summary>Wie bei den übrigen Einträgen des SUSV: entfernt erst nach zwei Läufen ohne den Eintrag, nie bei einer verdächtig kurzen Liste.</summary>
-    private async Task<int> CountMissing(List<FillingStation> active, SusvStationList german, DateTimeOffset now, CancellationToken ct)
+    private async Task<List<string>> CountMissing(List<FillingStation> active, SusvStationList german, DateTimeOffset now, CancellationToken ct)
     {
         var delivered = german.Stations.Select(s => s.Id).ToHashSet();
         var missing = active.Where(s => !delivered.Contains(s.SusvId!.Value)).ToList();
         if (!SusvRules.MayCountMissing(active.Count, delivered.Count, missing.Count))
         {
             logger.LogWarning("Filling stations: SUSV lacks {Missing} of {Known} stations, nothing counted as missing", missing.Count, active.Count);
-            return 0;
+            return [];
         }
 
-        var removed = 0;
+        var removed = new List<string>();
         foreach (var station in missing)
         {
             station.SusvMissedRuns++;
             if (station.SusvMissedRuns >= SusvRules.MissedRunsUntilRemoved)
             {
                 station.SusvRemovedAt = now;
-                removed++;
+                removed.Add(station.Name);
                 logger.LogWarning("Filling stations: {Slug} (SUSV {SusvId}) removed at SUSV, still {Status}", station.Slug, station.SusvId, station.Status);
             }
 

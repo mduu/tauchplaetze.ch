@@ -1,0 +1,121 @@
+@page "/admin/fuellstationen"
+@layout AdminLayout
+@attribute [Authorize(Roles = "Moderator,Admin")]
+@inherits AdminPage
+@using Microsoft.AspNetCore.Authorization
+@using Tauchplaetze.Core.Features.Editorial
+@using Tauchplaetze.Core.Features.Editorial.Commands
+@using Tauchplaetze.Core.Features.Editorial.Queries
+@using Tauchplaetze.Core.Features.FillingStations
+
+<MudText Typo="Typo.h4" Class="mb-4">@L["Stations_Title"]</MudText>
+<ErrorList Errors="errors" />
+
+<MudChipSet T="StationList" SelectedValue="list" SelectedValueChanged="Select" SelectionMode="SelectionMode.SingleSelection" Class="mb-4">
+    @foreach (var value in Enum.GetValues<StationList>())
+    {
+        <MudChip Value="value" Variant="@(value == list ? Variant.Filled : Variant.Outlined)" Color="@(value == list ? Color.Primary : Color.Default)" data-list="@value">@L[$"Stations_List_{value}"] (@stations.Count(s => IsIn(s, value)))</MudChip>
+    }
+</MudChipSet>
+<MudText Typo="Typo.body2" Class="mb-4">@L[$"Stations_Help_{list}"]</MudText>
+
+<MudTable Items="stations" Hover="true" Filter="Matches" Dense="true" Outlined="true" Elevation="0">
+    <ToolBarContent>
+        <MudTextField @bind-Value="search" Placeholder="@L["Sites_Search"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" Clearable="true" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh>@L["Column_Name"]</MudTh>
+        <MudTh>@L["Field_Locality"]</MudTh>
+        <MudTh>@L["Column_Status"]</MudTh>
+        <MudTh>@L["Field_Access"]</MudTh>
+        <MudTh>@L["Column_Pending"]</MudTh>
+        <MudTh>@L["Column_Checked"]</MudTh>
+        <MudTh>@L["Column_Updated"]</MudTh>
+        <MudTh></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Column_Name"]">
+            <MudLink Href="@($"/admin/fuellstationen/{context.Id}/versionen")">@context.Name</MudLink>
+            @if (context.RemovedAtSusv)
+            {
+                <MudChip T="string" Size="Size.Small" Color="Color.Warning" Class="ml-2">@L["Stations_RemovedAtSusv"]</MudChip>
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["Field_Locality"]">@context.Locality @context.Canton</MudTd>
+        <MudTd DataLabel="@L["Column_Status"]"><MudChip T="string" Size="Size.Small" Color="@(context.Status == FillingStationStatus.Published ? Color.Primary : Color.Default)">@L[$"SiteStatus_{context.Status}"]</MudChip></MudTd>
+        <MudTd DataLabel="@L["Field_Access"]">@L[$"StationAccess_{context.Access}"]</MudTd>
+        <MudTd DataLabel="@L["Column_Pending"]">
+            @if (context.PendingRevisions > 0)
+            {
+                <MudLink Href="/admin/vorschlaege">@context.PendingRevisions</MudLink>
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["Column_Checked"]">@(context.CheckedAt?.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) ?? "–")</MudTd>
+        <MudTd DataLabel="@L["Column_Updated"]">@SwissClock.Date(context.UpdatedAt)</MudTd>
+        <MudTd>
+            <div class="d-flex flex-wrap gap-1 justify-end">
+                @if (context.Status == FillingStationStatus.Published)
+                {
+                    <MudButton Size="Size.Small" Href="@PublicRoutes.FillingStation(Language, context.Slug)" Target="_blank">@L["Stations_View"]</MudButton>
+                    <MudButton Size="Size.Small" Color="Color.Error" Disabled="busy" OnClick="@(() => Archive(context, true))">@L["Stations_Archive"]</MudButton>
+                }
+                else if (context.Status == FillingStationStatus.Archived)
+                {
+                    <MudButton Size="Size.Small" Disabled="busy" OnClick="@(() => Archive(context, false))">@L["Stations_Unarchive"]</MudButton>
+                }
+            </div>
+        </MudTd>
+    </RowTemplate>
+</MudTable>
+
+@code {
+    private enum StationList
+    {
+        All,
+        NewFromSusv,
+        RemovedAtSusv,
+        AccessUnknown,
+        Archived,
+    }
+
+    private IReadOnlyList<EditableFillingStation> stations = [];
+
+    private IReadOnlyList<EditorialError> errors = [];
+
+    private StationList list = StationList.All;
+
+    private string search = "";
+
+    private bool busy;
+
+    protected override async Task Load() =>
+        stations = await Query<GetFillingStationsForEditingQuery, IReadOnlyList<EditableFillingStation>>(new GetFillingStationsForEditingQuery(UserId));
+
+    private void Select(StationList value) => list = value;
+
+    private static bool IsIn(EditableFillingStation station, StationList list) => list switch
+    {
+        StationList.NewFromSusv => station.IsNewFromSusv,
+        StationList.RemovedAtSusv => station.RemovedAtSusv && station.Status == FillingStationStatus.Published,
+        StationList.AccessUnknown => station is { Access: FillingStationAccess.Unknown, Status: FillingStationStatus.Published },
+        StationList.Archived => station.Status == FillingStationStatus.Archived,
+        _ => true,
+    };
+
+    private bool Matches(EditableFillingStation station) =>
+        IsIn(station, list)
+        && (string.IsNullOrWhiteSpace(search) || station.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || station.Locality?.Contains(search, StringComparison.OrdinalIgnoreCase) == true);
+
+    private async Task Archive(EditableFillingStation station, bool archived)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        errors = (await Command<ArchiveFillingStationCommand, EditorialResult>(new ArchiveFillingStationCommand(UserId, station.Id, archived))).Errors;
+        await Load();
+        busy = false;
+    }
+}

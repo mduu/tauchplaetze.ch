@@ -26,6 +26,10 @@
   <data name="Pending_NewSite_Subject" xml:space="preserve"><value>New site «{0}» proposed – awaits review</value></data>
   <data name="Pending_Text" xml:space="preserve"><value>{0} proposed a change to «{1}». It is waiting for your review.</value></data>
   <data name="Pending_NewSite" xml:space="preserve"><value>{0} proposed the new site «{1}». It is waiting for your review.</value></data>
+  <data name="Approved_Station_Button" xml:space="preserve"><value>View filling station</value></data>
+  <data name="Rejected_Station_Thanks" xml:space="preserve"><value>Thanks for contributing anyway. You can edit the filling station again at any time.</value></data>
+  <data name="Pending_NewStation_Subject" xml:space="preserve"><value>New filling station «{0}» proposed – awaits review</value></data>
+  <data name="Pending_NewStation" xml:space="preserve"><value>{0} proposed the new filling station «{1}». It is waiting for your review.</value></data>
   <data name="Pending_Comment" xml:space="preserve"><value>Comment:</value></data>
   <data name="Pending_Button" xml:space="preserve"><value>Review proposals</value></data>
   <data name="ModeratorChanged_Subject" xml:space="preserve"><value>«{0}» was changed by a moderator</value></data>

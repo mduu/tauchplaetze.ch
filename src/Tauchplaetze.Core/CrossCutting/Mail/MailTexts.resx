@@ -26,6 +26,10 @@
   <data name="Pending_NewSite_Subject" xml:space="preserve"><value>Neuer Platz «{0}» vorgeschlagen – wartet auf Freigabe</value></data>
   <data name="Pending_Text" xml:space="preserve"><value>{0} hat eine Änderung an «{1}» vorgeschlagen. Sie wartet auf deine Freigabe.</value></data>
   <data name="Pending_NewSite" xml:space="preserve"><value>{0} hat den neuen Platz «{1}» vorgeschlagen. Er wartet auf deine Freigabe.</value></data>
+  <data name="Approved_Station_Button" xml:space="preserve"><value>Füllstation ansehen</value></data>
+  <data name="Rejected_Station_Thanks" xml:space="preserve"><value>Danke trotzdem für deinen Beitrag. Du kannst die Füllstation jederzeit erneut bearbeiten.</value></data>
+  <data name="Pending_NewStation_Subject" xml:space="preserve"><value>Neue Füllstation «{0}» vorgeschlagen – wartet auf Freigabe</value></data>
+  <data name="Pending_NewStation" xml:space="preserve"><value>{0} hat die neue Füllstation «{1}» vorgeschlagen. Sie wartet auf deine Freigabe.</value></data>
   <data name="Pending_Comment" xml:space="preserve"><value>Kommentar:</value></data>
   <data name="Pending_Button" xml:space="preserve"><value>Vorschläge prüfen</value></data>
   <data name="ModeratorChanged_Subject" xml:space="preserve"><value>«{0}» wurde von der Moderation geändert</value></data>

@@ -30,7 +30,7 @@ internal class EditorialNotifications(UserManager<User> users, MailDispatcher ma
         foreach (var reviewer in reviewers.Where(r => IsActive(r) && r.Id != revision.AuthorId))
         {
             await mail.Enqueue(reviewer.Email!, reviewer.PreferredCulture,
-                new ProposalPendingMail(reviewer.DisplayName, author?.DisplayName ?? "–", siteName, isNewSite, revision.Comment, site.Value.Link("/admin/vorschlaege")), ct);
+                new ProposalPendingMail(reviewer.DisplayName, author?.DisplayName ?? "–", siteName, isNewSite, revision.Comment, site.Value.Link("/admin/vorschlaege"), revision is FillingStationRevision), ct);
         }
     }
 
@@ -45,7 +45,7 @@ internal class EditorialNotifications(UserManager<User> users, MailDispatcher ma
     {
         if (await AuthorToInform(revision) is { } author)
         {
-            await mail.Enqueue(author.Email!, author.PreferredCulture, new ProposalApprovedMail(author.DisplayName, name, site.Value.Link(pathIn(author.PreferredCulture))), ct);
+            await mail.Enqueue(author.Email!, author.PreferredCulture, new ProposalApprovedMail(author.DisplayName, name, site.Value.Link(pathIn(author.PreferredCulture)), revision is FillingStationRevision), ct);
         }
     }
 
@@ -54,7 +54,7 @@ internal class EditorialNotifications(UserManager<User> users, MailDispatcher ma
     {
         if (await AuthorToInform(revision) is { } author)
         {
-            await mail.Enqueue(author.Email!, author.PreferredCulture, new ProposalRejectedMail(author.DisplayName, siteName, revision.ReviewComment), ct);
+            await mail.Enqueue(author.Email!, author.PreferredCulture, new ProposalRejectedMail(author.DisplayName, siteName, revision.ReviewComment, revision is FillingStationRevision), ct);
         }
     }
 

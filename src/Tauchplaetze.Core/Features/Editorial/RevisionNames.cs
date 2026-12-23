@@ -4,7 +4,7 @@ using Tauchplaetze.Core.Data.Entities;
 
 namespace Tauchplaetze.Core.Features.Editorial;
 
-/// <summary>Eine Version in einer Liste. <see cref="AuthorName"/> und <see cref="ReviewerName"/> sind <c>null</c>, wenn sie nicht gezeigt werden dürfen.</summary>
+/// <summary>Eine Version in einer Liste. <see cref="AuthorName"/> und <see cref="ReviewerName"/> sind <c>null</c>, wenn sie nicht gezeigt werden dürfen. Ohne Person nennt <see cref="Origin"/> die Herkunft.</summary>
 public record RevisionSummary(
     Guid Id,
     int Number,
@@ -17,7 +17,9 @@ public record RevisionSummary(
     string? AuthorId,
     string? AuthorName,
     string? ReviewerName,
-    bool IsRedacted);
+    bool IsRedacted,
+    RevisionOrigin Origin = RevisionOrigin.Account,
+    bool ConfirmsCheck = false);
 
 /// <summary>
 /// Namen von Autor und Approver. Im CMS immer, öffentlich nur mit Einwilligung (`cms.md`, «Datenschutz in der History»).
@@ -37,7 +39,8 @@ internal class RevisionNames(TauchplaetzeDbContext dbContext)
 
         return revisions.Select(r => new RevisionSummary(
                 r.Id, r.Number, r.BaseNumber, r.Status, r.CreatedAt, r.ReviewedAt, r.Comment, publicView ? null : r.ReviewComment,
-                publicView ? null : r.AuthorId, Name(r.AuthorId), Name(r.ReviewerId), r.RedactedAt is not null))
+                publicView ? null : r.AuthorId, Name(r.AuthorId), Name(r.ReviewerId), r.RedactedAt is not null,
+                (r as FillingStationRevision)?.Origin ?? RevisionOrigin.Account, r is FillingStationRevision { ConfirmsCheck: true }))
             .ToList();
     }
 }

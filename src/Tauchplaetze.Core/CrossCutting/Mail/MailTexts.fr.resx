@@ -26,6 +26,10 @@
   <data name="Pending_NewSite_Subject" xml:space="preserve"><value>Nouveau site «{0}» proposé – en attente de validation</value></data>
   <data name="Pending_Text" xml:space="preserve"><value>{0} a proposé une modification de «{1}». Elle attend ta validation.</value></data>
   <data name="Pending_NewSite" xml:space="preserve"><value>{0} a proposé le nouveau site «{1}». Il attend ta validation.</value></data>
+  <data name="Approved_Station_Button" xml:space="preserve"><value>Voir la station de gonflage</value></data>
+  <data name="Rejected_Station_Thanks" xml:space="preserve"><value>Merci quand même pour ta contribution. Tu peux modifier la station de gonflage à tout moment.</value></data>
+  <data name="Pending_NewStation_Subject" xml:space="preserve"><value>Nouvelle station de gonflage «{0}» proposée – en attente de validation</value></data>
+  <data name="Pending_NewStation" xml:space="preserve"><value>{0} a proposé la nouvelle station de gonflage «{1}». Elle attend ta validation.</value></data>
   <data name="Pending_Comment" xml:space="preserve"><value>Commentaire :</value></data>
   <data name="Pending_Button" xml:space="preserve"><value>Examiner les propositions</value></data>
   <data name="ModeratorChanged_Subject" xml:space="preserve"><value>«{0}» a été modifié par la modération</value></data>

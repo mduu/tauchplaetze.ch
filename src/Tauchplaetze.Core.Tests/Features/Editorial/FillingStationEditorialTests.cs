@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,6 +9,7 @@ using Tauchplaetze.Core.Features.Accounts.Commands;
 using Tauchplaetze.Core.Features.Accounts.Queries;
 using Tauchplaetze.Core.Features.Editorial;
 using Tauchplaetze.Core.Features.Editorial.Commands;
+using Tauchplaetze.Core.Features.Editorial.Queries;
 using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.FillingStations.Commands;
 using Tauchplaetze.Core.Features.FillingStations.Queries;
@@ -316,6 +318,50 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal([RevisionSubject.DiveSite, RevisionSubject.FillingStation], data!.Contributions.Select(c => c.Subject).Order());
         Assert.All(data.Contributions, c => Assert.Equal(RevisionStatus.Rejected, c.Status));
         Assert.Equal(0, await Read(d => d.DiveSiteRevisions.CountAsync(r => r.AuthorId == anna)) + await Read(d => d.FillingStationRevisions.CountAsync(r => r.AuthorId == anna)));
+    }
+
+    [SqlFact]
+    public async Task Die_Moderation_sieht_Vorschlaege_zu_Plaetzen_und_Stationen_in_einer_Liste_mit_Vergleich()
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        await ProposeSite(admin, anna);
+        Sql.Time.Now = Sql.Time.Now.AddMinutes(1);
+        var station = await Station(SevenOceans);
+        await Propose(anna, station.Id, ContentOf(station) with { Name = "7Oceans Horgen", Gases = [new(FillingGas.Nitrox, [new("de", "CHF 12.–")])] });
+        await Propose(admin, station.Id, ContentOf(station) with { Phone = "044 000 00 00" });
+
+        // Act
+        var pending = await Query<GetPendingRevisionsQuery, IReadOnlyList<PendingRevision>>(new GetPendingRevisionsQuery(admin));
+        var changes = await Query<CompareRevisionsQuery, IReadOnlyList<FieldChange>?>(new CompareRevisionsQuery(station.Id, 1, 2, admin, RevisionSubject.FillingStation));
+
+        // Assert
+        Assert.Equal([(RevisionSubject.DiveSite, false), (RevisionSubject.FillingStation, true)], pending.Select(p => (p.Subject, p.BaseIsOutdated)));
+        Assert.Equal(
+            [new("Name", "7Oceans GmbH", "7Oceans Horgen"), new("Gases", null, "Nitrox"), new("Price.Nitrox.de", null, "CHF 12.–")],
+            changes!.Where(c => c.Field is "Name" or "Gases" or "Price.Nitrox.de"));
+        Assert.Empty(await Query<GetPendingRevisionsQuery, IReadOnlyList<PendingRevision>>(new GetPendingRevisionsQuery(anna)));
+        Assert.Empty(await Query<GetFillingStationsForEditingQuery, IReadOnlyList<EditableFillingStation>>(new GetFillingStationsForEditingQuery(anna)));
+    }
+
+    [SqlFact]
+    public async Task Ueber_neue_und_entfernte_Stationen_des_SUSV_geht_eine_Mail_an_die_Moderation_nicht_ueber_den_Erstbestand()
+    {
+        // Arrange
+        await Prepare();
+        await Sql.DeliverMail();
+        var afterInitial = Sql.Mail.Sent.Count(m => m.To == "admin@example.org");
+        SusvAdds(999001, "Neue Füllstation am See");
+
+        // Act
+        await Import();
+
+        // Assert
+        await Sql.DeliverMail();
+        Assert.Equal(0, afterInitial);
+        var mail = Assert.Single(Sql.Mail.Sent, m => m.To == "admin@example.org");
+        Assert.Contains("Neue Füllstation am See", WebUtility.HtmlDecode(mail.Body), StringComparison.Ordinal);
+        Assert.Contains("/admin/fuellstationen", mail.Body, StringComparison.Ordinal);
     }
 
     private async Task<(string Admin, string Anna)> Prepare()

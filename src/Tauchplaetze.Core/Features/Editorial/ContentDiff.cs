@@ -8,15 +8,14 @@ public record FieldChange(string Field, string? Old, string? New);
 /// <summary>Vergleicht zwei Inhalte feldweise (`cms.md`, «Versionen»).</summary>
 internal static class ContentDiff
 {
-    public static IReadOnlyList<FieldChange> Between(DiveSiteContent? old, DiveSiteContent current)
-    {
-        var before = old is null ? new Dictionary<string, string?>() : Flatten(old);
-        var after = Flatten(current);
-        return before.Keys.Union(after.Keys)
+    public static IReadOnlyList<FieldChange> Between(DiveSiteContent? old, DiveSiteContent current) =>
+        Between(old is null ? [] : Flatten(old), Flatten(current));
+
+    public static IReadOnlyList<FieldChange> Between(Dictionary<string, string?> before, Dictionary<string, string?> after) =>
+        before.Keys.Union(after.Keys)
             .Select(key => new FieldChange(key, before.GetValueOrDefault(key), after.GetValueOrDefault(key)))
             .Where(change => change.Old != change.New)
             .ToList();
-    }
 
     public static Dictionary<string, string?> Flatten(DiveSiteContent content)
     {

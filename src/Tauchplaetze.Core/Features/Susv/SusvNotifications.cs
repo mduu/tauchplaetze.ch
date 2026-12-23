@@ -11,7 +11,14 @@ namespace Tauchplaetze.Core.Features.Susv;
 /// <summary>Eine Mail pro Lauf an Moderation und Admins, wenn Einträge des SUSV neu, geändert oder entfernt sind (`cms.md`, «Benachrichtigungen»).</summary>
 internal class SusvNotifications(UserManager<User> users, MailDispatcher mail, IOptions<PublicSiteOptions> site)
 {
-    public async Task ImportChanged(IReadOnlyList<string> added, IReadOnlyList<string> changed, IReadOnlyList<string> removed, CancellationToken ct)
+    public Task ImportChanged(IReadOnlyList<string> added, IReadOnlyList<string> changed, IReadOnlyList<string> removed, CancellationToken ct) =>
+        Notify(added, changed, removed, "/admin/susv", ct);
+
+    /// <summary>Neue Füllstationen warten auf die Bestätigung, entfernte auf den Entscheid der Moderation. Übernommene Änderungen stehen nur in den Versionen.</summary>
+    public Task StationsChanged(IReadOnlyList<string> added, IReadOnlyList<string> removed, CancellationToken ct) =>
+        Notify(added, [], removed, "/admin/fuellstationen", ct);
+
+    private async Task Notify(IReadOnlyList<string> added, IReadOnlyList<string> changed, IReadOnlyList<string> removed, string path, CancellationToken ct)
     {
         if (added.Count + changed.Count + removed.Count == 0)
         {
@@ -22,7 +29,7 @@ internal class SusvNotifications(UserManager<User> users, MailDispatcher mail, I
         foreach (var reviewer in reviewers.Where(r => r is { EmailConfirmed: true, BlockedAt: null, Email: not null }))
         {
             await mail.Enqueue(reviewer.Email!, reviewer.PreferredCulture,
-                new SusvImportMail(reviewer.DisplayName, [.. added], [.. changed], [.. removed], site.Value.Link("/admin/susv")), ct);
+                new SusvImportMail(reviewer.DisplayName, [.. added], [.. changed], [.. removed], site.Value.Link(path)), ct);
         }
     }
 }

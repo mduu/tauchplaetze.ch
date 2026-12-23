@@ -662,4 +662,49 @@
   <data name="Waters_Result_NotFound" xml:space="preserve"><value>Ces eaux n’existent plus.</value></data>
   <data name="Waters_Result_TooLong" xml:space="preserve"><value>Un texte est trop long (600 caractères au plus).</value></data>
   <data name="Account_Passkeys" xml:space="preserve"><value>Clés d’accès : {0}</value></data>
+  <data name="Nav_Stations" xml:space="preserve"><value>Stations de gonflage</value></data>
+  <data name="Stations_Title" xml:space="preserve"><value>Stations de gonflage</value></data>
+  <data name="Stations_List_All" xml:space="preserve"><value>Toutes</value></data>
+  <data name="Stations_List_NewFromSusv" xml:space="preserve"><value>Nouvelles à la FSSS</value></data>
+  <data name="Stations_List_RemovedAtSusv" xml:space="preserve"><value>Supprimées par la FSSS</value></data>
+  <data name="Stations_List_AccessUnknown" xml:space="preserve"><value>Accès inconnu</value></data>
+  <data name="Stations_List_Archived" xml:space="preserve"><value>Archivées</value></data>
+  <data name="Stations_Help_All" xml:space="preserve"><value>Toutes les stations de gonflage avec leur statut et la date du dernier contrôle.</value></data>
+  <data name="Stations_Help_NewFromSusv" xml:space="preserve"><value>Nouvelles entrées de la FSSS. Elles ne sont publiques qu’après validation sous «Propositions».</value></data>
+  <data name="Stations_Help_RemovedAtSusv" xml:space="preserve"><value>La FSSS ne répertorie plus ces stations. Elles restent publiques jusqu’à ce que tu les archives.</value></data>
+  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>On ne sait pas qui peut gonfler ici. Complète l’accès si tu le connais.</value></data>
+  <data name="Stations_Help_Archived" xml:space="preserve"><value>Non publiques. La synchronisation avec la FSSS ne les propose plus.</value></data>
+  <data name="Stations_RemovedAtSusv" xml:space="preserve"><value>supprimée par la FSSS</value></data>
+  <data name="Stations_View" xml:space="preserve"><value>Voir</value></data>
+  <data name="Stations_Archive" xml:space="preserve"><value>Archiver</value></data>
+  <data name="Stations_Unarchive" xml:space="preserve"><value>Rétablir</value></data>
+  <data name="Stations_HideSusv" xml:space="preserve"><value>Retirer la mention FSSS</value></data>
+  <data name="Stations_ShowSusv" xml:space="preserve"><value>Afficher la mention FSSS</value></data>
+  <data name="StationAccess_Public" xml:space="preserve"><value>Pour tous</value></data>
+  <data name="StationAccess_MembersOnly" xml:space="preserve"><value>Pour les membres</value></data>
+  <data name="StationAccess_Unknown" xml:space="preserve"><value>Inconnu</value></data>
+  <data name="Column_Checked" xml:space="preserve"><value>Contrôlée</value></data>
+  <data name="Pending_Station" xml:space="preserve"><value>Station de gonflage</value></data>
+  <data name="Versions_Origin_Susv" xml:space="preserve"><value>FSSS</value></data>
+  <data name="Versions_Origin_InitialStock" xml:space="preserve"><value>Fonds initial</value></data>
+  <data name="Versions_Automatic" xml:space="preserve"><value>automatique</value></data>
+  <data name="Versions_ConfirmsCheck" xml:space="preserve"><value>Prix et horaires contrôlés</value></data>
+  <data name="Field_Operator" xml:space="preserve"><value>Exploitant</value></data>
+  <data name="Field_HasOutdoorFilling" xml:space="preserve"><value>Station de gonflage extérieure</value></data>
+  <data name="Field_PostalCode" xml:space="preserve"><value>NPA</value></data>
+  <data name="Field_Locality" xml:space="preserve"><value>Localité</value></data>
+  <data name="Field_WebsiteUrl" xml:space="preserve"><value>Site web</value></data>
+  <data name="Field_MembershipUrl" xml:space="preserve"><value>Devenir membre (lien)</value></data>
+  <data name="Field_PriceListUrl" xml:space="preserve"><value>Liste de prix (lien)</value></data>
+  <data name="Field_Phone" xml:space="preserve"><value>Téléphone</value></data>
+  <data name="Field_Gases" xml:space="preserve"><value>Gaz</value></data>
+  <data name="Field_Price" xml:space="preserve"><value>Prix {0}</value></data>
+  <data name="Field_SusvAttributionRemoved" xml:space="preserve"><value>Mention FSSS retirée</value></data>
+  <data name="Field_FillingHours" xml:space="preserve"><value>Horaires de la station de gonflage</value></data>
+  <data name="Field_ShopHours" xml:space="preserve"><value>Horaires du magasin</value></data>
+  <data name="Field_AccessDetails" xml:space="preserve"><value>Accès et paiement</value></data>
+  <data name="Field_Requirements" xml:space="preserve"><value>Conditions</value></data>
+  <data name="Field_Instructions" xml:space="preserve"><value>Mode d’emploi</value></data>
+  <data name="Field_Directions" xml:space="preserve"><value>Accès et parking</value></data>
+  <data name="Stations_Susv_Help" xml:space="preserve"><value>Si la station n’a plus rien en commun avec l’entrée de la FSSS, la mention peut être retirée. Cela crée une nouvelle version et peut être annulé.</value></data>
 </root>

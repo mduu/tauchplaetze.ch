@@ -1,15 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
+using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.Accounts;
 
 namespace Tauchplaetze.Core.Features.Editorial.Queries;
 
-/// <summary>Alle offenen Vorschläge, älteste zuerst, mit Platz und Alter der Basis (`cms.md`, «Vorschläge prüfen»). Nur für Moderation und Admin, sonst leer.</summary>
+/// <summary>Alle offenen Vorschläge zu Plätzen und Füllstationen, älteste zuerst, mit Alter der Basis (`cms.md`, «Vorschläge prüfen»). Nur für Moderation und Admin, sonst leer.</summary>
 public record GetPendingRevisionsQuery(string ModeratorId);
 
 /// <summary>Ein offener Vorschlag. <see cref="BaseIsOutdated"/>: Seit der Basis wurde eine andere Version freigegeben.</summary>
-public record PendingRevision(Guid DiveSiteId, string SiteName, string SiteSlug, RevisionSummary Revision, bool BaseIsOutdated);
+public record PendingRevision(RevisionSubject Subject, Guid SubjectId, string Name, RevisionSummary Revision, bool BaseIsOutdated);
 
 internal class GetPendingRevisionsHandler(TauchplaetzeDbContext dbContext, RevisionNames names, AccountRoles roles) : IQueryHandler<GetPendingRevisionsQuery, IReadOnlyList<PendingRevision>>
 {
@@ -20,22 +21,32 @@ internal class GetPendingRevisionsHandler(TauchplaetzeDbContext dbContext, Revis
             return [];
         }
 
-        var pending = await dbContext.DiveSiteRevisions.AsNoTracking().Where(r => r.Status == RevisionStatus.Pending).OrderBy(r => r.CreatedAt).ToListAsync(ct);
-        var siteIds = pending.Select(r => r.DiveSiteId).Distinct().ToList();
-        var sites = await dbContext.DiveSites.AsNoTracking().Where(d => siteIds.Contains(d.Id)).ToDictionaryAsync(d => d.Id, d => new { d.Name, d.Slug }, ct);
-        var latestApproved = await dbContext.DiveSiteRevisions.AsNoTracking()
-            .Where(r => siteIds.Contains(r.DiveSiteId) && r.Status == RevisionStatus.Approved)
-            .GroupBy(r => r.DiveSiteId)
-            .Select(g => new { DiveSiteId = g.Key, Number = g.Max(r => r.Number) })
-            .ToDictionaryAsync(x => x.DiveSiteId, x => x.Number, ct);
-        var summaries = await names.Summaries(pending, publicView: false, ct);
+        var sites = await dbContext.DiveSiteRevisions.AsNoTracking()
+            .Where(r => r.Status == RevisionStatus.Pending)
+            .Join(dbContext.DiveSites, r => r.DiveSiteId, d => d.Id, (r, d) => new
+            {
+                Revision = r,
+                d.Name,
+                Latest = dbContext.DiveSiteRevisions.Where(a => a.DiveSiteId == d.Id && a.Status == RevisionStatus.Approved).Max(a => (int?)a.Number),
+            })
+            .ToListAsync(ct);
+        var stations = await dbContext.FillingStationRevisions.AsNoTracking()
+            .Where(r => r.Status == RevisionStatus.Pending)
+            .Join(dbContext.FillingStations, r => r.FillingStationId, s => s.Id, (r, s) => new
+            {
+                Revision = r,
+                s.Name,
+                Latest = dbContext.FillingStationRevisions.Where(a => a.FillingStationId == s.Id && a.Status == RevisionStatus.Approved).Max(a => (int?)a.Number),
+            })
+            .ToListAsync(ct);
 
-        return pending.Zip(summaries, (r, s) => new PendingRevision(
-                r.DiveSiteId,
-                sites[r.DiveSiteId].Name,
-                sites[r.DiveSiteId].Slug,
-                s,
-                r.BaseNumber is { } baseNumber && latestApproved.TryGetValue(r.DiveSiteId, out var latest) && latest > baseNumber))
-            .ToList();
+        List<(Revision Revision, RevisionSubject Subject, Guid SubjectId, string Name, int? Latest)> pending =
+        [
+            .. sites.Select(x => ((Revision)x.Revision, RevisionSubject.DiveSite, x.Revision.DiveSiteId, x.Name, x.Latest)),
+            .. stations.Select(x => ((Revision)x.Revision, RevisionSubject.FillingStation, x.Revision.FillingStationId, x.Name, x.Latest)),
+        ];
+        pending = [.. pending.OrderBy(p => p.Revision.CreatedAt)];
+        var summaries = await names.Summaries([.. pending.Select(p => p.Revision)], publicView: false, ct);
+        return [.. pending.Zip(summaries, (p, summary) => new PendingRevision(p.Subject, p.SubjectId, p.Name, summary, p.Revision.BaseNumber is { } number && p.Latest > number))];
     }
 }

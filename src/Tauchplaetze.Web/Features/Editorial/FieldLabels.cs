@@ -12,6 +12,7 @@ internal static class FieldLabels
         return parts switch
         {
             ["Text", var culture, var name] => $"{l[$"Field_{name}"]} ({culture.ToUpperInvariant()})",
+            ["Price", var gas, var culture] => $"{l["Field_Price", gas]} ({culture.ToUpperInvariant()})",
             ["EntryPoint", var index, "Location"] => $"{l["Field_EntryPoint", index]} · {l["Field_Location"]}",
             ["EntryPoint", var index, "Kind"] => $"{l["Field_EntryPoint", index]} · {l["Field_EntryKind"]}",
             ["EntryPoint", var index, var culture, var name] => $"{l["Field_EntryPoint", index]} · {l[$"Field_Entry{name}"]} ({culture.ToUpperInvariant()})",

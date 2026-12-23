@@ -1,0 +1,136 @@
+@inherits AdminPage
+@using Tauchplaetze.Core.Features.Media.Queries
+@using Tauchplaetze.Web.Features.Media
+@using Tauchplaetze.Core.Features.Editorial
+@using Tauchplaetze.Core.Features.Editorial.Commands
+@using Tauchplaetze.Core.Features.Editorial.Queries
+@inject IDialogService Dialogs
+
+<MudText Typo="Typo.h4" Class="mb-4">@L["Versions_Title", name]</MudText>
+<ErrorList Errors="errors" />
+
+<MudStack Spacing="3">
+    @foreach (var revision in revisions)
+    {
+        <MudPaper Outlined="true" Class="pa-4">
+            <div class="d-flex justify-space-between flex-wrap gap-2">
+                <div>
+                    <MudText Typo="Typo.h6">
+                        #@revision.Number · @L[$"Revision_{revision.Status}"]
+                        @if (revision.IsRedacted)
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Dark" Class="ml-2" data-redacted>@L["Versions_Redacted"]</MudChip>
+                        }
+                        @if (revision.ConfirmsCheck)
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Primary" Class="ml-2" data-checked>@L["Versions_ConfirmsCheck"]</MudChip>
+                        }
+                    </MudText>
+                    <MudText Typo="Typo.body2">
+                        @L["Versions_Author"]: @RevisionLabels.Author(L, revision) · @SwissClock.DateTime(revision.CreatedAt)
+                        @if (revision.ReviewedAt is { } reviewed)
+                        {
+                            <span> · @L["Versions_Reviewer"]: @RevisionLabels.Reviewer(L, revision), @SwissClock.DateTime(reviewed)</span>
+                        }
+                    </MudText>
+                    <MudText Typo="Typo.body2">«@(revision.Comment ?? L["Comment_None"])»</MudText>
+                    @if (revision.ReviewComment is not null)
+                    {
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">@revision.ReviewComment</MudText>
+                    }
+                </div>
+                <MudStack Row="true">
+                    <MudButton Variant="Variant.Text" OnClick="@(() => Compare(revision.Number))">@L["Versions_CompareBase"]</MudButton>
+                    @if (IsModerator && revision.Number != revisions[0].Number && !revision.IsRedacted)
+                    {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Secondary" Disabled="busy" OnClick="@(() => Restore(revision.Number))">@L["Versions_Restore"]</MudButton>
+                    }
+                    @if (IsModerator && !revision.IsRedacted && revision.Number != Published)
+                    {
+                        <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="busy" OnClick="@(() => Redact(revision.Number, true))">@L["Versions_Redact"]</MudButton>
+                    }
+                    @if (IsAdmin && revision.IsRedacted)
+                    {
+                        <MudButton Variant="Variant.Text" Disabled="busy" OnClick="@(() => Redact(revision.Number, false))">@L["Versions_Unredact"]</MudButton>
+                    }
+                </MudStack>
+            </div>
+            @if (comparing == revision.Number)
+            {
+                <div class="mt-3"><DiffTable Changes="changes" /><RevisionPhotos Photos="photos" /></div>
+            }
+        </MudPaper>
+    }
+</MudStack>
+
+@code {
+    private IReadOnlyList<RevisionSummary> revisions = [];
+
+    private IReadOnlyList<FieldChange>? changes;
+
+    private IReadOnlyList<RevisionPhoto> photos = [];
+
+    private IReadOnlyList<EditorialError> errors = [];
+
+    private int? comparing;
+
+    private bool busy;
+
+    private string name = "";
+
+    [Parameter, EditorRequired]
+    public Guid Id { get; set; }
+
+    [Parameter, EditorRequired]
+    public RevisionSubject Subject { get; set; }
+
+    private int? Published => revisions.Where(r => r.Status == RevisionStatus.Approved).Max(r => (int?)r.Number);
+
+    protected override async Task Load()
+    {
+        revisions = await Query<GetRevisionsQuery, IReadOnlyList<RevisionSummary>>(new GetRevisionsQuery(Id, UserId, Subject));
+        name = (Subject == RevisionSubject.FillingStation
+            ? (await Query<GetFillingStationForEditingQuery, FillingStationForEditing?>(new GetFillingStationForEditingQuery(Id)))?.Content.Name
+            : (await Query<GetDiveSiteForEditingQuery, DiveSiteForEditing?>(new GetDiveSiteForEditingQuery(Id)))?.Content.Name) ?? "";
+    }
+
+    private async Task Compare(int number)
+    {
+        comparing = number;
+        var revision = revisions.Single(r => r.Number == number);
+        changes = await Query<CompareRevisionsQuery, IReadOnlyList<FieldChange>?>(new CompareRevisionsQuery(Id, revision.BaseNumber, number, UserId, Subject));
+        photos = Subject == RevisionSubject.FillingStation ? [] : await Query<CompareRevisionMediaQuery, IReadOnlyList<RevisionPhoto>>(new CompareRevisionMediaQuery(UserId, Id, revision.BaseNumber, number, MediaEndpoints.PendingPathTemplate));
+    }
+
+    private async Task Restore(int number)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = Subject == RevisionSubject.FillingStation
+            ? await Command<RestoreFillingStationRevisionCommand, EditorialResult>(new RestoreFillingStationRevisionCommand(UserId, Id, number))
+            : await Command<RestoreRevisionCommand, EditorialResult>(new RestoreRevisionCommand(UserId, Id, number));
+        errors = result.Errors;
+        await Load();
+        busy = false;
+    }
+
+    private async Task Redact(int number, bool redact)
+    {
+        if (busy || (redact && await Dialogs.ShowMessageBoxAsync(L["Versions_RedactTitle"], L["Versions_RedactText", number], yesText: L["Versions_Redact"], cancelText: L["Account_Cancel"]) != true))
+        {
+            return;
+        }
+
+        busy = true;
+        var result = Subject == RevisionSubject.FillingStation
+            ? await Command<RedactFillingStationRevisionCommand, EditorialResult>(new RedactFillingStationRevisionCommand(UserId, Id, number, redact))
+            : await Command<RedactRevisionCommand, EditorialResult>(new RedactRevisionCommand(UserId, Id, number, redact));
+        errors = result.Errors;
+        await Load();
+        busy = false;
+    }
+}

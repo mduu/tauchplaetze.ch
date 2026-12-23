@@ -1,12 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
+using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.Accounts;
 
 namespace Tauchplaetze.Core.Features.Editorial.Queries;
 
-/// <summary>Alle Versionen eines Platzes im CMS, neueste zuerst, mit Status und Namen. Nur für die Moderation, sonst leer.</summary>
-public record GetRevisionsQuery(Guid DiveSiteId, string RequesterId);
+/// <summary>Alle Versionen eines Platzes oder einer Füllstation im CMS, neueste zuerst, mit Status und Namen. Nur für die Moderation, sonst leer.</summary>
+public record GetRevisionsQuery(Guid SubjectId, string RequesterId, RevisionSubject Subject = RevisionSubject.DiveSite);
 
 internal class GetRevisionsHandler(TauchplaetzeDbContext dbContext, RevisionNames names, AccountRoles roles) : IQueryHandler<GetRevisionsQuery, IReadOnlyList<RevisionSummary>>
 {
@@ -17,9 +18,9 @@ internal class GetRevisionsHandler(TauchplaetzeDbContext dbContext, RevisionName
             return [];
         }
 
-        return await names.Summaries(
-            await dbContext.DiveSiteRevisions.AsNoTracking().Where(r => r.DiveSiteId == query.DiveSiteId).OrderByDescending(r => r.Number).ToListAsync(ct),
-            publicView: false,
-            ct);
+        IReadOnlyList<Revision> revisions = query.Subject == RevisionSubject.FillingStation
+            ? await dbContext.FillingStationRevisions.AsNoTracking().Where(r => r.FillingStationId == query.SubjectId).OrderByDescending(r => r.Number).ToListAsync(ct)
+            : await dbContext.DiveSiteRevisions.AsNoTracking().Where(r => r.DiveSiteId == query.SubjectId).OrderByDescending(r => r.Number).ToListAsync(ct);
+        return await names.Summaries(revisions, publicView: false, ct);
     }
 }

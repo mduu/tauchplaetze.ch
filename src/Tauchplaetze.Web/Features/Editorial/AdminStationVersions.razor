@@ -1,0 +1,48 @@
+@page "/admin/fuellstationen/{Id:guid}/versionen"
+@layout AdminLayout
+@attribute [Authorize(Roles = "Moderator,Admin")]
+@inherits AdminPage
+@using Microsoft.AspNetCore.Authorization
+@using Tauchplaetze.Core.Features.Editorial
+@using Tauchplaetze.Core.Features.Editorial.Commands
+@using Tauchplaetze.Core.Features.Editorial.Queries
+@using Tauchplaetze.Core.Features.FillingStations
+
+<RevisionList @key="(Id, station?.BaseNumber)" Id="Id" Subject="RevisionSubject.FillingStation" />
+
+@if (IsAdmin && station is { IsFromSusv: true, Status: FillingStationStatus.Published })
+{
+    <MudPaper Outlined="true" Class="pa-4 mt-6">
+        <ErrorList Errors="errors" />
+        <MudText Typo="Typo.body2" Class="mb-2">@L["Stations_Susv_Help"]</MudText>
+        <MudButton Variant="Variant.Outlined" Disabled="busy" OnClick="ToggleAttribution" data-attribution>@L[station.Content.SusvAttributionRemoved ? "Stations_ShowSusv" : "Stations_HideSusv"]</MudButton>
+    </MudPaper>
+}
+
+@code {
+    private FillingStationForEditing? station;
+
+    private IReadOnlyList<EditorialError> errors = [];
+
+    private bool busy;
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    protected override async Task Load() =>
+        station = await Query<GetFillingStationForEditingQuery, FillingStationForEditing?>(new GetFillingStationForEditingQuery(Id));
+
+    private async Task ToggleAttribution()
+    {
+        if (busy || station is null)
+        {
+            return;
+        }
+
+        busy = true;
+        errors = (await Command<ProposeFillingStationChangeCommand, EditorialResult>(new ProposeFillingStationChangeCommand(
+            UserId, Id, station.BaseNumber, station.Content with { SusvAttributionRemoved = !station.Content.SusvAttributionRemoved }, null))).Errors;
+        await Load();
+        busy = false;
+    }
+}

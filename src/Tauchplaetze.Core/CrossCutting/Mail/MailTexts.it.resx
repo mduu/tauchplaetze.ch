@@ -26,6 +26,10 @@
   <data name="Pending_NewSite_Subject" xml:space="preserve"><value>Nuovo sito «{0}» proposto – in attesa di approvazione</value></data>
   <data name="Pending_Text" xml:space="preserve"><value>{0} ha proposto una modifica a «{1}». È in attesa della tua approvazione.</value></data>
   <data name="Pending_NewSite" xml:space="preserve"><value>{0} ha proposto il nuovo sito «{1}». È in attesa della tua approvazione.</value></data>
+  <data name="Approved_Station_Button" xml:space="preserve"><value>Vedi la stazione di ricarica</value></data>
+  <data name="Rejected_Station_Thanks" xml:space="preserve"><value>Grazie comunque per il tuo contributo. Puoi modificare la stazione di ricarica in qualsiasi momento.</value></data>
+  <data name="Pending_NewStation_Subject" xml:space="preserve"><value>Nuova stazione di ricarica «{0}» proposta – in attesa di approvazione</value></data>
+  <data name="Pending_NewStation" xml:space="preserve"><value>{0} ha proposto la nuova stazione di ricarica «{1}». È in attesa della tua approvazione.</value></data>
   <data name="Pending_Comment" xml:space="preserve"><value>Commento:</value></data>
   <data name="Pending_Button" xml:space="preserve"><value>Esamina le proposte</value></data>
   <data name="ModeratorChanged_Subject" xml:space="preserve"><value>«{0}» è stato modificato dalla moderazione</value></data>
