@@ -21,7 +21,7 @@ internal record SusvMap(IReadOnlyList<SusvMapEntry> Entries, int Skipped)
     public static SusvMap Parse(string json, Uri baseUri)
     {
         using var document = JsonDocument.Parse(json);
-        var list = SusvJson.FindEntries(document.RootElement) ?? throw new FormatException("Keine Liste der Einträge gefunden.");
+        var list = FindEntries(document.RootElement) ?? throw new FormatException("Keine Liste der Einträge gefunden.");
         var entries = new List<SusvMapEntry>();
         var skipped = 0;
         foreach (var element in list.EnumerateArray())

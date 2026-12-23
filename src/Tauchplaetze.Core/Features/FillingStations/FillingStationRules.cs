@@ -30,9 +30,6 @@ internal static class FillingStationRules
 
     public const int NearbyCount = 2;
 
-    /// <summary>Sechs Stellen wie beim SUSV: Eine genauere Koordinate aus dem Seed gälte beim Abgleich als verschoben.</summary>
-    public static double Coordinate(double degrees) => Math.Round(degrees, 6);
-
     /// <summary>Älter als so viele Monate gilt die Prüfung als alt.</summary>
     public const int StaleAfterMonths = 12;
 
@@ -47,6 +44,9 @@ internal static class FillingStationRules
 
     /// <summary>Für den Slug bleibt Platz für eine Nummer wie «-12».</summary>
     public const int SlugBaseLength = NameLength - 10;
+
+    /// <summary>Sechs Stellen wie beim SUSV: Eine genauere Koordinate aus dem Seed gälte beim Abgleich als verschoben.</summary>
+    public static double Coordinate(double degrees) => Math.Round(degrees, 6);
 
     public static bool IsSyncDue(DateOnly? lastSync, DateOnly today) =>
         lastSync is not { } last || last < today.AddDays(-(((int)today.DayOfWeek - (int)SyncDay + 7) % 7));

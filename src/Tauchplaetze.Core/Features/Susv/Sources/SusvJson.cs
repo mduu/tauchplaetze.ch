@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Tauchplaetze.Core.Features.Susv.Sources;
 
-/// <summary>Gemeinsame Helfer der Parser für die Karten des SUSV: Ändert der SUSV das Format, braucht es eine Korrektur.</summary>
+/// <summary>Gemeinsame Helfer der Parser für die Karten des SUSV.</summary>
 internal static class SusvJson
 {
     public static JsonElement? FindEntries(JsonElement root) => root.ValueKind switch
