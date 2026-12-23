@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using Tauchplaetze.Core.Features.Forecasts.Sources;
 
-namespace Tauchplaetze.Core.Features.FillingStations.Sources;
+namespace Tauchplaetze.Core.Features.Susv.Sources;
 
 /// <summary>Kanton zu einer Koordinate. <see cref="Code"/> <c>null</c>: ausserhalb der Schweiz.</summary>
 internal record CantonAnswer(string? Code);

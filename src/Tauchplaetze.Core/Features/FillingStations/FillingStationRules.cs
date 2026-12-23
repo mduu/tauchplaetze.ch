@@ -3,7 +3,6 @@ using Tauchplaetze.Core.Data.Entities;
 
 namespace Tauchplaetze.Core.Features.FillingStations;
 
-/// <summary>Regeln der Füllstationen (Story 016).</summary>
 internal static class FillingStationRules
 {
     public const int NameLength = 200;
@@ -30,7 +29,6 @@ internal static class FillingStationRules
 
     public const int NearbyCount = 2;
 
-    /// <summary>Älter als so viele Monate gilt die Prüfung als alt.</summary>
     public const int StaleAfterMonths = 12;
 
     /// <summary>

@@ -6,7 +6,6 @@ namespace Tauchplaetze.Core.Features.FillingStations.Queries;
 /// <summary>Die Seite einer öffentlichen Station (Story 016, «Seite pro Füllstation»). <c>null</c>: unbekannt oder nicht öffentlich.</summary>
 public record GetFillingStationQuery(string Slug, string Culture);
 
-/// <summary>Ein Gas der Station mit Preis als Text.</summary>
 public record FillingStationGasItem(FillingGas Gas, string? Price);
 
 /// <summary>

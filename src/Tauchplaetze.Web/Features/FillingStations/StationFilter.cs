@@ -19,6 +19,8 @@ internal sealed record StationFilter(
         [FillingStationAccess.Unknown] = "unknown",
     };
 
+    public static readonly StationFilter Empty = new(null, new HashSet<FillingGas>(), new HashSet<FillingStationAccess>(), new HashSet<FillingStationOperator>(), false);
+
     public static StationFilter From(string uri)
     {
         var query = QueryHelpers.ParseQuery(new Uri(uri).Query);
