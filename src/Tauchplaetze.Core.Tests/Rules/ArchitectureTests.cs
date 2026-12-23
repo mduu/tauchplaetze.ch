@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -17,7 +18,7 @@ namespace Tauchplaetze.Core.Tests.Rules;
 /// Assembly-Referenzen und die Methodenrümpfe, auch die vom Compiler erzeugten Typen eines `async`-Handlers.
 /// Roslyn prüft die Dateien. Jede Regel hat ein Gegenbeispiel, das anschlagen muss.
 /// </remarks>
-public class ArchitectureTests
+public partial class ArchitectureTests
 {
     private static readonly string[] InfrastructureAssemblies =
     [
@@ -32,6 +33,11 @@ public class ArchitectureTests
     private const int MaxDocCommentLines = 6;
 
     private const string Features = "Tauchplaetze.Core.Features.";
+
+    private static readonly HashSet<string> FillerWords =
+        ["der", "die", "das", "ein", "eine", "einer", "eines", "mit", "als", "von", "des", "dem", "den", "fuer", "und", "oder", "im", "in", "zu", "the", "a", "an", "of", "for", "and"];
+
+    private static readonly string[] SummaryWithReference = ["<see", "<c>", "<inheritdoc", "`", "«"];
 
     /// <summary>Längere XML-Kommentare: «Pfad ab `src` Member» und Grund in einer Zeile.</summary>
     private static readonly Dictionary<string, string> LongDocCommentExceptions = [];
@@ -267,6 +273,47 @@ public class ArchitectureTests
 
         // Assert
         Assert.Equal(["Probe.cs:9 Seven (7 Zeilen)"], findings);
+    }
+
+    [Fact]
+    public void Ein_XML_Kommentar_wiederholt_nicht_nur_den_Namen()
+    {
+        // Arrange
+        var src = Path.Combine(RepositorySources.Root(), "src");
+
+        // Act
+        var findings = RepositorySources.CSharpFiles()
+            .Where(IsProductionSource)
+            .Select(f => Path.GetRelativePath(src, f).Replace('\\', '/'))
+            .SelectMany(f => NameOnlyDocComments(f, File.ReadAllText(Path.Combine(src, f))))
+            .ToList();
+
+        // Assert
+        Assert.True(findings.Count == 0,
+            "XML-Kommentar, der nur den Namen wiederholt (architecture.md, Code-Dokumentation: löschen oder einen Mehrwert schreiben):\n  "
+            + string.Join("\n  ", findings));
+    }
+
+    [Fact]
+    public void Ein_XML_Kommentar_aus_dem_Namen_faellt_auf_einer_mit_Mehrwert_nicht()
+    {
+        // Arrange
+        const string source = """
+            public class Station
+            {
+                /// <summary>The water temperature.</summary>
+                public double WaterTemperature { get; }
+
+                /// <summary>Oberflächentemperatur, nicht das Mittel über die Tiefe.</summary>
+                public double SurfaceTemperature { get; }
+            }
+            """;
+
+        // Act
+        var findings = NameOnlyDocComments("Probe.cs", source).ToList();
+
+        // Assert
+        Assert.Equal(["Probe.cs:3 WaterTemperature: The water temperature."], findings);
     }
 
     [Fact]
@@ -542,9 +589,69 @@ public class ArchitectureTests
             MethodDeclarationSyntax method => method.Identifier.Text,
             PropertyDeclarationSyntax property => property.Identifier.Text,
             BaseFieldDeclarationSyntax field => field.Declaration.Variables[0].Identifier.Text,
+            EnumMemberDeclarationSyntax enumMember => enumMember.Identifier.Text,
             { } other => other.Kind().ToString(),
             null => "?",
         };
+
+    private static IEnumerable<string> NameOnlyDocComments(string file, string source) =>
+        CSharpSyntaxTree.ParseText(source).GetRoot()
+            .DescendantTrivia(descendIntoTrivia: false)
+            .Where(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
+            .Select(t => (Trivia: t, Summary: SummaryText(t), Member: t.Token.Parent?.AncestorsAndSelf().OfType<MemberDeclarationSyntax>().FirstOrDefault()))
+            .Where(c => c.Summary is not null && c.Member is not null && RepeatsOnlyName(c.Summary, NameWords(c.Member)))
+            .Select(c => $"{file}:{c.Trivia.GetLocation().GetLineSpan().StartLinePosition.Line + 1} {DocumentedMember(c.Trivia)}: {c.Summary}");
+
+    private static string? SummaryText(SyntaxTrivia comment)
+    {
+        if (comment.GetStructure() is not DocumentationCommentTriviaSyntax doc || doc.ToFullString().Contains("<inheritdoc", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var summary = doc.Content.OfType<XmlElementSyntax>().FirstOrDefault(e => e.StartTag.Name.LocalName.Text == "summary");
+        var raw = summary is null ? "" : string.Concat(summary.Content.Select(c => c.ToFullString()));
+        if (raw.Length == 0 || SummaryWithReference.Any(r => raw.Contains(r, StringComparison.Ordinal)) || raw.Any(char.IsDigit))
+        {
+            return null;
+        }
+
+        return string.Join(' ', raw.Replace("///", " ", StringComparison.Ordinal).Split((char[])[' ', '\n', '\r', '\t'], StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    private static HashSet<string> NameWords(MemberDeclarationSyntax member)
+    {
+        var names = member.ChildTokens().Where(t => t.IsKind(SyntaxKind.IdentifierToken)).Select(t => t.Text).ToList();
+        if (member is BaseFieldDeclarationSyntax field)
+        {
+            names.AddRange(field.Declaration.Variables.Select(v => v.Identifier.Text));
+        }
+
+        var parameters = member.ChildNodes().OfType<BaseParameterListSyntax>().SelectMany(l => l.Parameters).Select(p => p.Identifier.Text);
+        var typeParameters = member.ChildNodes().OfType<TypeParameterListSyntax>().SelectMany(l => l.Parameters).Select(p => p.Identifier.Text);
+
+        return [.. names.Concat(parameters).Concat(typeParameters).SelectMany(n => IdentifierWords().Matches(n)).Select(m => Normalized(m.Value))];
+    }
+
+    private static bool RepeatsOnlyName(string summary, HashSet<string> nameWords)
+    {
+        var words = SummaryWords().Matches(summary).Select(m => Normalized(m.Value)).ToList();
+
+        return words.Count > 0 && words.All(w => FillerWords.Contains(w) || nameWords.Contains(w) || nameWords.Any(n => SharesStem(w, n)));
+    }
+
+    private static bool SharesStem(string word, string name) =>
+        word.Length >= 5 && name.Length >= 5 && string.CompareOrdinal(word, 0, name, 0, 5) == 0;
+
+    private static string Normalized(string word) =>
+        word.ToLowerInvariant().Replace("ä", "ae", StringComparison.Ordinal).Replace("ö", "oe", StringComparison.Ordinal)
+            .Replace("ü", "ue", StringComparison.Ordinal).Replace("ß", "ss", StringComparison.Ordinal);
+
+    [GeneratedRegex(@"[A-Z]?[a-z]+|[A-Z]+(?![a-z])")]
+    private static partial Regex IdentifierWords();
+
+    [GeneratedRegex(@"\p{L}+")]
+    private static partial Regex SummaryWords();
 
     private static readonly string[] ConsentFlags = ["RightsConfirmed", "ChannelsAllowed"];
 
