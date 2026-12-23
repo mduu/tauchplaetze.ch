@@ -13,6 +13,8 @@ public enum PageKind
     About,
     Partner,
     Shipping,
+    FillingStations,
+    FillingStation,
     Other,
 }
 

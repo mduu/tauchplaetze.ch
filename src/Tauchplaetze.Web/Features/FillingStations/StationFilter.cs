@@ -32,8 +32,6 @@ internal sealed record StationFilter(
             Values("aussen").Contains("1"));
     }
 
-    public bool IsEmpty => Region is null && Gases.Count == 0 && Accesses.Count == 0 && Operators.Count == 0 && !OutdoorOnly;
-
     public static string Key<T>(T value) where T : struct, Enum => value.ToString().ToLowerInvariant();
 
     /// <summary>Die Filter als Query, in fester Reihenfolge.</summary>

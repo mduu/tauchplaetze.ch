@@ -67,7 +67,7 @@ internal static class Sitemap
 
         pages.AddRange(entries.WaterBodies.Select(w => ((Func<string, string>)(l => $"/{l}/{PublicRoutes.WaterBodies[l]}/{w.Slug}"), (DateTimeOffset?)w.LastModified)));
         pages.AddRange(entries.DiveSites.Select(s => ((Func<string, string>)(l => PublicRoutes.DiveSite(l, s.Slug)), (DateTimeOffset?)s.LastModified)));
-        pages.AddRange(entries.FillingStationList.Select(s => ((Func<string, string>)(l => PublicRoutes.FillingStation(l, s.Slug)), (DateTimeOffset?)s.LastModified)));
+        pages.AddRange(entries.FillingStations.Select(s => ((Func<string, string>)(l => PublicRoutes.FillingStation(l, s.Slug)), (DateTimeOffset?)s.LastModified)));
 
         return new XDocument(new XElement(Ns + "urlset",
             new XAttribute(XNamespace.Xmlns + "xhtml", Xhtml),

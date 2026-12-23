@@ -2,23 +2,25 @@
   {
     "id": "filling-stations",
     "date": "2026-12-22",
-    "screenshot": { "path": "/de/fuellstationen", "selector": ".finder-layout" },
+    "screenshot": { "path": "/de/fuellstationen", "selector": ".finder-layout",
+      "click": "label[for=finder-view-map]",
+      "ready": ".station-list li" },
     "texts": {
       "de": {
         "title": "Füllstationen auf der Karte",
-        "text": "Die neue Seite «Füllstationen» zeigt, wo du in der Schweiz Tauchflaschen füllen kannst, mit Gasen und Zugang. Auf jeder Platzseite steht die nächste Füllstation."
+        "text": "Die neue Seite «Füllstationen» zeigt, wo du in der Schweiz Tauchflaschen füllen kannst, mit Gasen und Zugang. Die Platzseiten zeigen Füllstationen in der Nähe."
       },
       "en": {
         "title": "Filling stations on the map",
-        "text": "The new page “Filling stations” shows where you can fill dive cylinders in Switzerland, with gases and access. Every dive site page shows the nearest filling station."
+        "text": "The new page “Filling stations” shows where you can fill dive cylinders in Switzerland, with gases and access. Dive site pages show filling stations nearby."
       },
       "fr": {
         "title": "Les stations de gonflage sur la carte",
-        "text": "La nouvelle page « Stations de gonflage » montre où tu peux faire gonfler tes bouteilles de plongée en Suisse, avec les gaz et l’accès. Chaque page de site indique la station la plus proche."
+        "text": "La nouvelle page « Stations de gonflage » montre où tu peux faire gonfler tes bouteilles de plongée en Suisse, avec les gaz et l’accès. Les pages des sites indiquent les stations proches."
       },
       "it": {
         "title": "Le stazioni di ricarica sulla mappa",
-        "text": "La nuova pagina «Stazioni di ricarica» mostra dove puoi ricaricare le bombole da immersione in Svizzera, con gas e accesso. Ogni pagina di un sito indica la stazione più vicina."
+        "text": "La nuova pagina «Stazioni di ricarica» mostra dove puoi ricaricare le bombole da immersione in Svizzera, con gas e accesso. Le pagine dei siti indicano le stazioni vicine."
       }
     }
   },

@@ -7,7 +7,7 @@ using Tauchplaetze.Web.CrossCutting.Jobs;
 namespace Tauchplaetze.Web.Features.Susv;
 
 /// <summary>
-/// Startet täglich zur Zeit aus <see cref="JobSchedules.Susv"/> die Commands `ImportSusvEntries` und `ImportSusvFillingStations`.
+/// Startet täglich zur Zeit aus <see cref="JobSchedules.Susv"/> den Command `SyncSusv` (Einträge und Füllstationen).
 /// Ob der Abgleich der Füllstationen fällig ist, entscheidet der Command. Enthält keine Fachlogik (ADR-006).
 /// </summary>
 internal class SusvWorker(JobRunner runner, TimeProvider time, ILogger<SusvWorker> logger)
@@ -15,20 +15,24 @@ internal class SusvWorker(JobRunner runner, TimeProvider time, ILogger<SusvWorke
 {
     protected override async Task<JobResult> Run(IServiceProvider services, CancellationToken ct)
     {
-        var result = await services.GetRequiredService<ICommandHandler<ImportSusvEntriesCommand, ImportSusvEntriesResult>>()
-            .Handle(new ImportSusvEntriesCommand(), ct);
-        logger.LogInformation("SUSV import: {Entries} entries, {New} new, {Changed} changed, {Removed} removed, {FailedTopics} topics failed, locked {Locked}",
-            result.Entries, result.New, result.Changed, result.Removed, result.FailedTopics, result.Locked);
-        var stations = await services.GetRequiredService<ICommandHandler<ImportSusvFillingStationsCommand, ImportSusvFillingStationsResult>>()
-            .Handle(new ImportSusvFillingStationsCommand(), ct);
-        logger.LogInformation("SUSV filling stations: {Stations} stations, {New} new, {Removed} removed, failed {Failed}, not due {NotDue}, locked {Locked}",
-            stations.Stations, stations.New, stations.Removed, stations.Failed, stations.NotDue, stations.Locked);
-        var counters = new[]
+        var result = await services.GetRequiredService<ICommandHandler<SyncSusvCommand, SyncSusvResult>>().Handle(new SyncSusvCommand(), ct);
+        return Outcome(result.Entries, result.Stations);
+    }
+
+    /// <summary>Die Zähler der Stationen nur, wenn der Abgleich der Stationen lief: An den übrigen Tagen stünden dort Nullen.</summary>
+    private static JobResult Outcome(ImportSusvEntriesResult result, ImportSusvFillingStationsResult stations)
+    {
+        var ran = !stations.NotDue && !stations.Locked;
+        var counters = new List<(string, int)>
         {
             ("entries", result.Entries), ("new", result.New), ("changed", result.Changed), ("removed", result.Removed), ("failedTopics", result.FailedTopics),
-            ("stations", stations.Stations), ("newStations", stations.New), ("removedStations", stations.Removed),
         };
+        if (ran && !stations.Failed)
+        {
+            counters.AddRange([("stations", stations.Stations), ("newStations", stations.New), ("removedStations", stations.Removed)]);
+        }
+
         var failed = result.FailedTopics > 0 || stations.Failed;
-        return result.Locked ? JobResult.Skipped() : failed ? JobResult.Partial(counters) : JobResult.Done(counters);
+        return result.Locked && !ran ? JobResult.Skipped() : failed ? JobResult.Partial([.. counters]) : JobResult.Done([.. counters]);
     }
 }

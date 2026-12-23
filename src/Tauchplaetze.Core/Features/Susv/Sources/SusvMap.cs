@@ -80,7 +80,7 @@ internal record SusvMap(IReadOnlyList<SusvMapEntry> Entries, int Skipped)
     /// <summary>Nur Links auf die Seite des SUSV. Ein relativer Link gilt ab der Basis.</summary>
     private static string? Link(string? value, Uri baseUri)
     {
-        if (value is null || !Uri.TryCreate(baseUri, value, out var uri) || uri.Scheme != Uri.UriSchemeHttps || !uri.Host.EndsWith(baseUri.Host, StringComparison.OrdinalIgnoreCase))
+        if (value is null || !Uri.TryCreate(baseUri, value, out var uri) || uri.Scheme != Uri.UriSchemeHttps || !SusvRules.IsOwnHost(uri, baseUri))
         {
             return null;
         }

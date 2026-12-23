@@ -2,6 +2,7 @@ using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.Accounts.Commands;
 using Tauchplaetze.Core.Features.Analytics.Commands;
 using Tauchplaetze.Core.Features.Editorial.Commands;
+using Tauchplaetze.Core.Features.FillingStations.Commands;
 using Tauchplaetze.Core.Features.Operations.Commands;
 using Tauchplaetze.Core.Features.Shipping.Commands;
 using Tauchplaetze.Core.Features.WaterBodies.Commands;
@@ -58,6 +59,7 @@ internal static class DatabasePreparation
         await app.Timed("Migrate", () => services.GetRequiredService<ICommandHandler<MigrateDatabaseCommand, Unit>>().Handle(new MigrateDatabaseCommand()));
         await app.Timed("SeedWaterBodies", () => services.GetRequiredService<ICommandHandler<SeedWaterBodiesCommand, SeedWaterBodiesResult>>().Handle(new SeedWaterBodiesCommand()));
         await app.Timed("SeedShipping", () => services.GetRequiredService<ICommandHandler<SeedShippingFeaturesCommand, SeedShippingFeaturesResult>>().Handle(new SeedShippingFeaturesCommand()));
+        await app.Timed("SeedFillingStations", () => services.GetRequiredService<ICommandHandler<SeedFillingStationsCommand, SeedFillingStationsResult>>().Handle(new SeedFillingStationsCommand()));
 
         var admins = app.Configuration.GetSection(AdminsSection).Get<List<AdminAccount>>() ?? [];
         var adminIds = await app.Timed("EnsureAdmins", () => services.GetRequiredService<ICommandHandler<EnsureAdminsCommand, EnsureAdminsResult>>().Handle(new EnsureAdminsCommand(admins)));

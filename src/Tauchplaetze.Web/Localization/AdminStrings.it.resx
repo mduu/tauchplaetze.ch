@@ -443,6 +443,9 @@
   <data name="Susv_SyncDone" xml:space="preserve"><value>Sincronizzato: {0} voci, {1} nuove, {2} modificate, {3} rimosse.</value></data>
   <data name="Susv_SyncFailed" xml:space="preserve"><value>{0} temi non si sono potuti sincronizzare. Resta l’ultimo stato.</value></data>
   <data name="Susv_SyncLocked" xml:space="preserve"><value>Una sincronizzazione è già in corso.</value></data>
+  <data name="Susv_SyncStations" xml:space="preserve"><value>Stazioni di ricarica: {0} stazioni, {1} nuove, {2} rimosse.</value></data>
+  <data name="Susv_SyncStationsFailed" xml:space="preserve"><value>Stazioni di ricarica: la sincronizzazione non è riuscita, nulla è stato modificato.</value></data>
+  <data name="Susv_SyncStationsLocked" xml:space="preserve"><value>Stazioni di ricarica: è già in corso una sincronizzazione.</value></data>
   <data name="Susv_FilterTopic" xml:space="preserve"><value>Tema</value></data>
   <data name="Susv_FilterStatus" xml:space="preserve"><value>Stato</value></data>
   <data name="Susv_All" xml:space="preserve"><value>Tutti</value></data>
@@ -554,6 +557,8 @@
   <data name="JobCounter_new" xml:space="preserve"><value>{0} nuove</value></data>
   <data name="JobCounter_changed" xml:space="preserve"><value>{0} modificate</value></data>
   <data name="JobCounter_removed" xml:space="preserve"><value>{0} rimosse</value></data>
+  <data name="JobCounter_newStations" xml:space="preserve"><value>{0} nuove stazioni</value></data>
+  <data name="JobCounter_removedStations" xml:space="preserve"><value>{0} stazioni rimosse</value></data>
   <data name="JobCounter_failedTopics" xml:space="preserve"><value>{0} temi non riusciti</value></data>
   <data name="JobCounter_checked" xml:space="preserve"><value>{0} calcolati</value></data>
   <data name="JobCounter_ready" xml:space="preserve"><value>{0} con griglia</value></data>
@@ -633,6 +638,8 @@
   <data name="Analytics_Page_About" xml:space="preserve"><value>Chi siamo</value></data>
   <data name="Analytics_Page_Partner" xml:space="preserve"><value>Partner</value></data>
   <data name="Analytics_Page_Shipping" xml:space="preserve"><value>Navigazione</value></data>
+  <data name="Analytics_Page_FillingStations" xml:space="preserve"><value>Stazioni di ricarica</value></data>
+  <data name="Analytics_Page_FillingStation" xml:space="preserve"><value>Stazione di ricarica</value></data>
   <data name="Analytics_Page_Other" xml:space="preserve"><value>Altro</value></data>
   <data name="Nav_Waters" xml:space="preserve"><value>Acque</value></data>
   <data name="Waters_Title" xml:space="preserve"><value>Acque</value></data>

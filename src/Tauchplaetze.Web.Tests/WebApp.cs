@@ -85,7 +85,7 @@ public sealed class WebApp : WebApplicationFactory<Program>
 
     public FakeQuery<SubmitReportCommand, ReportResult> SubmitReport { get; } = new(_ => new ReportResult([], Guid.NewGuid()));
 
-    public FakeQuery<GetSitemapEntriesQuery, SitemapEntries> SitemapEntries { get; } = new(_ => new SitemapEntries([], []));
+    public FakeQuery<GetSitemapEntriesQuery, SitemapEntries> SitemapEntries { get; } = new(_ => new SitemapEntries([], [], []));
 
     public FakeQuery<GetDiveSitesQuery, IReadOnlyList<DiveSiteListItem>> SiteList { get; } = new(_ => []);
 
@@ -131,7 +131,7 @@ public sealed class WebApp : WebApplicationFactory<Program>
 
     public FakeQuery<GetNearbyFillingStationsQuery, IReadOnlyList<FillingStationListItem>> NearbyStations { get; } = new(_ => []);
 
-    public FakeQuery<FindFillingStationsQuery, FoundFillingStations> StationFinder { get; } = new(_ => new FoundFillingStations([], 0, 1, 1, false, [], 0));
+    public FakeQuery<FindFillingStationsQuery, FoundFillingStations> StationFinder { get; } = new(_ => new FoundFillingStations([], 0, 1, 1, false, [], 0, []));
 
     public FakeQuery<GetFillingStationQuery, FillingStationDetail?> Station { get; } = new(_ => null);
 

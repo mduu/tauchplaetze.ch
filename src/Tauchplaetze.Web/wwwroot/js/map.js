@@ -153,7 +153,6 @@ window.tauchplaetzeMap = (function () {
     return labelled(marker, site, escapeHtml(site.name) + index, 0, site.index ? parseFloat(site.index) : 0, siteLabelZoom);
   }
 
-  // Füllstationen (Story 016): Farbe nach Zugang.
   function stationMarker(station) {
     const color = { public: '--color-primary', members: '--color-signal' }[station.access] || '--color-text-subtle';
     const marker = L.circleMarker([station.lat, station.lng], {

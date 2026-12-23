@@ -55,7 +55,7 @@
             </select>
             <fieldset class="chip-group">
                 <legend>@S["Filter_Gases"]</legend>
-                @foreach (var gas in Enum.GetValues<FillingGas>())
+                @foreach (var gas in Enum.GetValues<FillingGas>().Where(g => found.Gases.Contains(g) || filter.Gases.Contains(g)))
                 {
                     <label class="chip-toggle" data-on="@(filter.Gases.Contains(gas) ? "true" : "false")">
                         <input type="checkbox" name="gas" value="@StationFilter.Key(gas)" checked="@filter.Gases.Contains(gas)" />@S[$"Gas_{gas}"]
@@ -134,7 +134,7 @@
                 </ul>
                 @if (found.PageCount > 1)
                 {
-                    <nav class="pager" aria-label="@S["Results", found.Total]">
+                    <nav class="pager" aria-label="@D["Finder_Pages"]">
                         @if (found.Page > 1)
                         {
                             <a href="@Url(page: found.Page - 1)" rel="prev">← @S["Pager_Previous"]</a>
@@ -157,7 +157,7 @@
 @code {
     private StationFilter filter = StationFilter.From("http://localhost/");
 
-    private FoundFillingStations found = new([], 0, 1, 1, false, [], 0);
+    private FoundFillingStations found = new([], 0, 1, 1, false, [], 0, []);
 
     [SupplyParameterFromQuery(Name = "q")]
     public string? Q { get; set; }

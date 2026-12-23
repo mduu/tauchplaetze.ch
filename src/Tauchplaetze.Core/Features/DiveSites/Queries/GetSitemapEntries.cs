@@ -7,11 +7,8 @@ namespace Tauchplaetze.Core.Features.DiveSites.Queries;
 /// <summary>Die Seiten für die Sitemap (`seo.md`, «Sitemap und Robots»): veröffentlichte Plätze, Gewässer mit mindestens einem veröffentlichten Platz und öffentliche Füllstationen (Story 016).</summary>
 public record GetSitemapEntriesQuery;
 
-/// <summary>Plätze und Gewässer der Sitemap, je nach Slug sortiert.</summary>
-public record SitemapEntries(IReadOnlyList<SitemapEntry> DiveSites, IReadOnlyList<SitemapEntry> WaterBodies, IReadOnlyList<SitemapEntry>? FillingStations = null)
-{
-    public IReadOnlyList<SitemapEntry> FillingStationList => FillingStations ?? [];
-}
+/// <summary>Plätze, Gewässer und Füllstationen der Sitemap, je nach Slug sortiert.</summary>
+public record SitemapEntries(IReadOnlyList<SitemapEntry> DiveSites, IReadOnlyList<SitemapEntry> WaterBodies, IReadOnlyList<SitemapEntry> FillingStations);
 
 /// <summary>Ein Slug mit der letzten Änderung des Inhalts. Beim Gewässer gilt die jüngste Änderung seiner Plätze.</summary>
 public record SitemapEntry(string Slug, DateTimeOffset LastModified);

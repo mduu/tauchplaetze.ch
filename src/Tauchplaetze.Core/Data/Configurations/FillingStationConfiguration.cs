@@ -15,8 +15,10 @@ internal class FillingStationConfiguration : IEntityTypeConfiguration<FillingSta
         builder.HasIndex(s => s.SusvId).IsUnique().HasFilter("[SusvId] IS NOT NULL");
         builder.Property(s => s.Slug).HasMaxLength(FillingStationRules.NameLength);
         builder.Property(s => s.Name).HasMaxLength(FillingStationRules.NameLength);
+        builder.Property(s => s.OsmId).HasMaxLength(30);
         builder.Property(s => s.SusvName).HasMaxLength(FillingStationRules.NameLength);
         builder.Property(s => s.PostalCode).HasMaxLength(10);
+        builder.Property(s => s.SusvPostalCode).HasMaxLength(10);
         builder.Property(s => s.Locality).HasMaxLength(100);
         builder.Property(s => s.SusvLocality).HasMaxLength(100);
         builder.Property(s => s.Canton).HasMaxLength(2).IsFixedLength();
@@ -25,6 +27,7 @@ internal class FillingStationConfiguration : IEntityTypeConfiguration<FillingSta
         builder.Property(s => s.PriceListUrl).HasMaxLength(FillingStationRules.UrlLength);
         builder.Property(s => s.MembershipUrl).HasMaxLength(FillingStationRules.UrlLength);
         builder.Property(s => s.Phone).HasMaxLength(30);
+        builder.Property(s => s.SusvPhone).HasMaxLength(30);
         builder.Property(s => s.RowVersion).IsRowVersion();
         builder.HasMany(s => s.Gases).WithOne().HasForeignKey(g => g.StationId).OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(s => s.Translations).WithOne().HasForeignKey(t => t.StationId).OnDelete(DeleteBehavior.Cascade);

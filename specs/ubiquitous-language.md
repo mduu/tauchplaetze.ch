@@ -90,7 +90,8 @@ Diese Liste legt die Fachbegriffe fest. Code verwendet den englischen Begriff. D
 | Trockentauchanzug | `Drysuit` | drysuit | combinaison étanche | muta stagna |
 | Nasstauchanzug | `Wetsuit` | wetsuit | combinaison humide | muta umida |
 | Füllstation | `FillingStation` | filling station | station de gonflage | stazione di ricarica |
-| Tauchshop | `DiveShop` | dive shop | magasin de plongée | negozio di subacquea |
+| Tauchshop | – (Betreiber `Shop` einer `FillingStation`, Story 016) | dive shop | magasin de plongée | negozio di subacquea |
+| Aussenfüllanlage | `HasOutdoorFilling` | outdoor filling station | station de gonflage extérieure | stazione di ricarica esterna |
 | Tauchskizze | `SiteSketch` | site sketch | croquis du site | schizzo del sito |
 | Notfall | `Emergency` | emergency | urgence | emergenza |
 

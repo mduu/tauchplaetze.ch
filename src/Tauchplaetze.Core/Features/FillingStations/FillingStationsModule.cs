@@ -10,5 +10,6 @@ internal class FillingStationsModule : ICoreModule
     public void Register(IServiceCollection services)
     {
         ForecastsModule.AddSourceClient<SwisstopoCantonClient>(services, "https://api3.geo.admin.ch/");
+        services.AddSingleton<PublicFillingStations>();
     }
 }

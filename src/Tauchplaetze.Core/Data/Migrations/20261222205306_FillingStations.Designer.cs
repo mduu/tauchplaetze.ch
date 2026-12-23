@@ -13,7 +13,7 @@ using Tauchplaetze.Core.Data;
 namespace Tauchplaetze.Core.Data.Migrations
 {
     [DbContext(typeof(TauchplaetzeDbContext))]
-    [Migration("20261222104109_FillingStations")]
+    [Migration("20261222205306_FillingStations")]
     partial class FillingStations
     {
         /// <inheritdoc />
@@ -756,9 +756,6 @@ namespace Tauchplaetze.Core.Data.Migrations
                     b.Property<DateOnly?>("CheckedAt")
                         .HasColumnType("date");
 
-                    b.Property<bool>("CrawlEnabled")
-                        .HasColumnType("bit");
-
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -792,6 +789,10 @@ namespace Tauchplaetze.Core.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("OsmId")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<string>("Phone")
                         .HasMaxLength(30)
@@ -835,6 +836,9 @@ namespace Tauchplaetze.Core.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<Point>("SusvLocation")
+                        .HasColumnType("geography");
+
                     b.Property<byte>("SusvMissedRuns")
                         .HasColumnType("tinyint");
 
@@ -842,7 +846,28 @@ namespace Tauchplaetze.Core.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<bool?>("SusvNitrox")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SusvOperator")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool?>("SusvOutdoorFilling")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SusvPhone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("SusvPostalCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<DateTimeOffset?>("SusvRemovedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("SusvSyncedAt")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("SusvWebsiteUrl")

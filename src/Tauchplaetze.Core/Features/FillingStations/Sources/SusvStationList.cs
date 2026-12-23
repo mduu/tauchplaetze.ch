@@ -66,7 +66,7 @@ internal record SusvStationList(IReadOnlyList<SusvStation> Stations, int Skipped
 
         return new SusvStation(
             id,
-            Short(title, FillingStationRules.NameLength)!,
+            SusvRules.Shorten(SusvRules.OneLine(title), FillingStationRules.NameLength),
             Math.Round(latitude, 6),
             Math.Round(longitude, 6),
             detailUrl,
@@ -81,7 +81,7 @@ internal record SusvStationList(IReadOnlyList<SusvStation> Stations, int Skipped
     private static string? Short(string? text, int max) => text is null ? null : SusvRules.OneLine(text) is { Length: > 0 } line && line.Length <= max ? line : null;
 
     private static string? SusvLink(string? value, Uri baseUri) =>
-        value is not null && Uri.TryCreate(baseUri, value, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host.EndsWith(baseUri.Host, StringComparison.OrdinalIgnoreCase)
+        value is not null && Uri.TryCreate(baseUri, value, out var uri) && uri.Scheme == Uri.UriSchemeHttps && SusvRules.IsOwnHost(uri, baseUri)
             && uri.ToString() is { Length: <= FillingStationRules.UrlLength } link ? link : null;
 
     /// <summary>Nur absolute Links mit http oder https. Ohne Schema gilt https.</summary>
@@ -98,7 +98,7 @@ internal record SusvStationList(IReadOnlyList<SusvStation> Stations, int Skipped
             text = "https://" + text;
         }
 
-        return Uri.TryCreate(text, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp) && uri.Host.Contains('.')
+        return Uri.TryCreate(text, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp) && uri.Host.Contains('.') && uri.UserInfo.Length == 0
             && uri.ToString() is { Length: <= FillingStationRules.UrlLength } link ? link : null;
     }
 

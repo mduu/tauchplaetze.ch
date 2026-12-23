@@ -73,7 +73,6 @@ internal static class PublicRoutes
     public static string Contact(string language, string? reference = null) =>
         $"/{language}/{About[language]}{(reference is null ? "" : "?bezug=" + Uri.EscapeDataString(reference))}#kontakt";
 
-    /// <summary>Die Seite «Füllstationen», optional sortiert nach Distanz zu einem Punkt (Story 016).</summary>
     public static string FillingStationsPage(string language) => $"/{language}/{FillingStations[language]}";
 
     public static string FillingStation(string language, string slug) => $"{FillingStationsPage(language)}/{slug}";

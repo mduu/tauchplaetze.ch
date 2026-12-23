@@ -21,7 +21,6 @@ public static class PublicPaths
         ["it"] = "acque",
     };
 
-    /// <summary>Seite «Füllstationen» (Story 016).</summary>
     public static readonly IReadOnlyDictionary<string, string> FillingStations = new Dictionary<string, string>
     {
         ["de"] = "fuellstationen",
@@ -74,4 +73,6 @@ public static class PublicPaths
     public static string DiveSite(string language, string slug) => $"/{language}/{DiveSites[language]}/{slug}";
 
     public static string WaterBody(string language, string slug) => $"/{language}/{WaterBodies[language]}/{slug}";
+
+    public static string FillingStation(string language, string slug) => $"/{language}/{FillingStations[language]}/{slug}";
 }

@@ -20,14 +20,23 @@
     </HeadContent>
 
     <section class="page-section station-head">
-        <p class="eyebrow"><a href="@PublicRoutes.FillingStationsPage(Language)">@S["Title"]</a></p>
-        <h1 class="page-title station-title">@station.Name</h1>
-        @if (Where(station) is { } where)
-        {
-            <p class="station-where">@where</p>
-        }
-        <StationChips Operator="station.Operator" HasOutdoorFilling="station.HasOutdoorFilling" Access="station.Access" ShowGases="false" />
-        <StationSusvCredit Credit="station.Susv" />
+        <div class="station-intro">
+            <p class="eyebrow"><a href="@PublicRoutes.FillingStationsPage(Language)">@S["Title"]</a></p>
+            <h1 class="page-title station-title">@station.Name</h1>
+            @if (Where(station) is { } where)
+            {
+                <p class="station-where">@where</p>
+            }
+            <StationChips Operator="station.Operator" HasOutdoorFilling="station.HasOutdoorFilling" Access="station.Access" ShowGases="false" />
+            <StationSusvCredit Credit="station.Susv" />
+            @if (station.OsmUrl is { } osmUrl)
+            {
+                <p class="station-osm"><a href="@osmUrl" rel="noopener" target="_blank">@S["Osm_Credit"]</a></p>
+            }
+        </div>
+        <div class="station-map">
+            <StationMap Stations="[AsListItem(station)]" />
+        </div>
     </section>
 
     <section class="page-section station-body">
@@ -78,7 +87,6 @@
                 {
                     <p><a href="@priceList" rel="noopener" target="_blank">@S["PriceList"]</a></p>
                 }
-                <CheckedLine Station="station" />
 
                 <h2 class="section-heading">@S["Section_Hours"]</h2>
                 <div class="hours">
@@ -137,26 +145,18 @@
                             }
                             @if (station.Phone is { } phone)
                             {
-                                <li><a href="tel:@phone.Replace(" ", "")">@S["Phone"]: @phone</a></li>
+                                @if (station.PhoneLink is { } dial)
+                                {
+                                    <li><a href="tel:@dial">@S["Phone"]: @phone</a></li>
+                                }
+                                else
+                                {
+                                    <li>@S["Phone"]: @phone</li>
+                                }
                             }
                         </ul>
                     </div>
                 }
-                @if (station.NearestSites.Count > 0)
-                {
-                    <div class="tile">
-                        <div class="tile-label">@S["Section_NearSites"]</div>
-                        <ul class="near-sites">
-                            @foreach (var site in station.NearestSites)
-                            {
-                                <li><a href="@PublicRoutes.DiveSite(Language, site.Slug)">@site.Name</a> <span class="distance">@site.DistanceKm.ToString("0.0", CultureInfo.CurrentCulture) km</span></li>
-                            }
-                        </ul>
-                    </div>
-                }
-                <div class="station-map">
-                    <StationMap Stations="[AsListItem(station)]" />
-                </div>
             </aside>
         </div>
 
@@ -193,7 +193,7 @@
     private static FillingStationListItem AsListItem(FillingStationDetail detail) =>
         new(detail.Slug, detail.Name, detail.Locality, detail.Canton, detail.Operator, detail.HasOutdoorFilling, detail.Access, [.. detail.Gases.Select(g => g.Gas)], detail.Susv, detail.Latitude, detail.Longitude, null);
 
-    private static string Host(string url) => Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host.Replace("www.", "", StringComparison.Ordinal) : url;
+    private static string Host(string url) => Uri.TryCreate(url, UriKind.Absolute, out var uri) ? (uri.Host.StartsWith("www.", StringComparison.Ordinal) ? uri.Host[4..] : uri.Host) : url;
 
     private static string GoogleRoute(FillingStationDetail detail) =>
         string.Create(CultureInfo.InvariantCulture, $"https://www.google.com/maps/dir/?api=1&destination={detail.Latitude:0.00000},{detail.Longitude:0.00000}");

@@ -37,6 +37,9 @@ internal class FillingStation
 
     public int? SusvId { get; set; }
 
+    /// <summary>Objekt in OpenStreetMap, etwa «node/123». Angaben daraus stehen unter der ODbL.</summary>
+    public string? OsmId { get; set; }
+
     /// <summary>Stand des SUSV beim letzten Abgleich. Weicht die Station davon ab, hat die Redaktion das Feld geändert.</summary>
     public string? SusvName { get; set; }
 
@@ -45,6 +48,21 @@ internal class FillingStation
     public string? SusvWebsiteUrl { get; set; }
 
     public FillingStationAccess? SusvAccess { get; set; }
+
+    public Point? SusvLocation { get; set; }
+
+    public string? SusvPostalCode { get; set; }
+
+    public string? SusvPhone { get; set; }
+
+    public FillingStationOperator? SusvOperator { get; set; }
+
+    public bool? SusvNitrox { get; set; }
+
+    public bool? SusvOutdoorFilling { get; set; }
+
+    /// <summary>Letzter Abgleich, der den Eintrag beim SUSV fand.</summary>
+    public DateTimeOffset? SusvSyncedAt { get; set; }
 
     /// <summary>Fehlt der Eintrag so viele Abgleiche in Folge, gilt er beim SUSV als entfernt.</summary>
     public byte SusvMissedRuns { get; set; }
@@ -63,8 +81,6 @@ internal class FillingStation
 
     /// <summary>Letzte Prüfung von Preisen und Öffnungszeiten.</summary>
     public DateOnly? CheckedAt { get; set; }
-
-    public bool CrawlEnabled { get; set; } = true;
 
     public DateTimeOffset CreatedAt { get; set; }
 

@@ -66,7 +66,6 @@
   <data name="Section_Contact" xml:space="preserve"><value>Kontakt</value></data>
   <data name="Website" xml:space="preserve"><value>Website</value></data>
   <data name="Phone" xml:space="preserve"><value>Telefon</value></data>
-  <data name="Section_NearSites" xml:space="preserve"><value>Nächste Tauchplätze</value></data>
   <data name="Checked" xml:space="preserve"><value>Stand {0}</value></data>
   <data name="Stale" xml:space="preserve"><value>Stand älter als ein Jahr, bitte bei der Station prüfen.</value></data>
   <data name="NotChecked" xml:space="preserve"><value>Noch nicht geprüft, bitte bei der Station prüfen.</value></data>
@@ -76,4 +75,5 @@
   <data name="Tile_Title" xml:space="preserve"><value>Nächste Füllstation</value></data>
   <data name="Tile_None" xml:space="preserve"><value>Keine Füllstation im Umkreis von 10 km.</value></data>
   <data name="Tile_All" xml:space="preserve"><value>Füllstationen nach Distanz</value></data>
+  <data name="Osm_Credit" xml:space="preserve"><value>Angaben teilweise aus OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL)</value></data>
 </root>

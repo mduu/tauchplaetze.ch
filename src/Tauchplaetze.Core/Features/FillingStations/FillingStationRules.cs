@@ -1,3 +1,4 @@
+using Tauchplaetze.Core.CrossCutting.Text;
 using Tauchplaetze.Core.Data.Entities;
 
 namespace Tauchplaetze.Core.Features.FillingStations;
@@ -30,14 +31,44 @@ internal static class FillingStationRules
     /// <summary>So viele Stationen zeigt die Kachel höchstens.</summary>
     public const int NearbyCount = 2;
 
-    /// <summary>So viele Plätze zeigt die Seite einer Station.</summary>
-    public const int NearestSitesCount = 3;
-
     /// <summary>Älter als so viele Monate gilt die Prüfung als alt.</summary>
     public const int StaleAfterMonths = 12;
 
-    /// <summary>Der Abgleich mit dem SUSV läuft einmal pro Woche, am Montag.</summary>
+    /// <summary>
+    /// Weniger Einträge gelten beim ersten Lauf als unvollständige Antwort: Sonst stünden die übrigen Stationen später als neue Einträge verborgen.
+    /// Der SUSV führt 52 (22.12.2026).
+    /// </summary>
+    public const int MinInitialStations = 30;
+
+    /// <summary>Der Abgleich mit dem SUSV läuft einmal pro Woche, ab Montag. Scheitert er, holt ihn der nächste Tag nach.</summary>
     public const DayOfWeek SyncDay = DayOfWeek.Monday;
+
+    /// <summary>Für den Slug bleibt Platz für eine Nummer wie «-12».</summary>
+    public const int SlugBaseLength = NameLength - 10;
+
+    public static bool IsSyncDue(DateOnly? lastSync, DateOnly today) =>
+        lastSync is not { } last || last < today.AddDays(-(((int)today.DayOfWeek - (int)SyncDay + 7) % 7));
+
+    /// <summary>Luft ist der Standard: Eine Station ohne Angaben zu Gasen oder mit Nitrox gilt als Station für Luft.</summary>
+    public static bool Fills(IReadOnlyCollection<FillingGas> gases, FillingGas gas) =>
+        gases.Contains(gas) || (gas == FillingGas.Air && (gases.Count == 0 || gases.Contains(FillingGas.Nitrox)));
+
+    public static string SlugOf(string title, int susvId) => SlugOf(title, $"station-{susvId}");
+
+    public static string SlugOf(string title, string fallback) =>
+        Slugs.From(title) is { Length: > 0 } slug ? slug[..Math.Min(slug.Length, SlugBaseLength)].TrimEnd('-') : fallback;
+
+    /// <summary>Hängt bei einem vergebenen Slug eine Nummer an und merkt sich den neuen in <paramref name="taken"/>.</summary>
+    public static string FreeSlug(string slug, ISet<string> taken)
+    {
+        var candidate = slug;
+        for (var number = 2; !taken.Add(candidate); number++)
+        {
+            candidate = $"{slug}-{number}";
+        }
+
+        return candidate;
+    }
 
     /// <summary>«Club/Verein» wird Club, «Supporter» ohne «Club/Verein» Shop, sonst anderer.</summary>
     public static FillingStationOperator OperatorOf(IReadOnlyCollection<int> tags) =>
@@ -54,6 +85,32 @@ internal static class FillingStationRules
     public static IReadOnlyList<FillingGas> GasesOf(IReadOnlyCollection<int> tags) =>
         tags.Contains(NitroxTag) ? [FillingGas.Nitrox] : [];
 
+    /// <summary>
+    /// Die Karte des SUSV kürzt lange Texte mitten im Wort («Verfügbar si …») und hängt «Zur Website» an.
+    /// Gezeigt wird der Text bis zum letzten ganzen Satz, ohne den Rest des Links.
+    /// </summary>
+    public static string? ReadableSusvText(string? text)
+    {
+        if (text is null)
+        {
+            return null;
+        }
+
+        var readable = text.Trim();
+        if (readable.EndsWith("Zur Website", StringComparison.Ordinal))
+        {
+            readable = readable[..^"Zur Website".Length].TrimEnd();
+        }
+
+        if (readable.EndsWith('…'))
+        {
+            var end = readable[..^1].LastIndexOfAny(['.', '!', '?']);
+            readable = end > 0 ? readable[..(end + 1)] : readable;
+        }
+
+        return readable.Trim('…', ' ').Length > 0 ? readable : null;
+    }
+
     /// <summary>Eine Aussenfüllanlage nur, wenn der deutsche Text des SUSV sie nennt.</summary>
     public static bool MentionsOutdoorFilling(string? text) =>
         text is not null && (text.Contains("aussenfüll", StringComparison.OrdinalIgnoreCase) || text.Contains("außenfüll", StringComparison.OrdinalIgnoreCase));
@@ -67,6 +124,22 @@ internal static class FillingStationRules
                && station.Access == station.SusvAccess => SusvAttribution.FromSusv,
         _ => SusvAttribution.BasedOnSusv,
     };
+
+    /// <summary>
+    /// Ohne Leerzeichen, Striche, Punkte, Schrägstriche und Klammern nur Ziffern, höchstens mit «+» am Anfang. Sonst kein Link.
+    /// Nach einer Landesvorwahl fällt «(0)» weg: «+41 (0)44» wählt man als +4144.
+    /// </summary>
+    public static string? PhoneLinkOf(string? phone)
+    {
+        if (phone is null)
+        {
+            return null;
+        }
+
+        var number = phone.TrimStart().StartsWith('+') ? phone.Replace("(0)", "", StringComparison.Ordinal) : phone;
+        var dial = new string([.. number.Where(c => c is not (' ' or '-' or '/' or '(' or ')' or '.'))]);
+        return dial.Length >= 6 && (dial[0] == '+' ? dial[1..] : dial).All(char.IsAsciiDigit) ? dial : null;
+    }
 
     public static bool IsStale(DateOnly? checkedAt, DateOnly today) => checkedAt is not { } date || date.AddMonths(StaleAfterMonths) < today;
 }

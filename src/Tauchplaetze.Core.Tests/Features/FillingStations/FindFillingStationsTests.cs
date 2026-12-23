@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Tauchplaetze.Core.CrossCutting.Caching;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.FillingStations.Commands;
@@ -27,10 +28,25 @@ public class FindFillingStationsTests(SqlServer sql) : SqlTest(sql)
 
         // Assert
         Assert.Equal(["Pro Dive Shop & School GmbH", "Tiefenstein UnterwasserWelten"], nitrox.MapStations.Select(s => s.Name));
-        Assert.Equal(0, nitroxAndAir.Total);
+        Assert.Equal(nitrox.MapStations.Select(s => s.Name), nitroxAndAir.MapStations.Select(s => s.Name));
         Assert.DoesNotContain(clubsOrOthers.MapStations, s => s.Operator == FillingStationOperator.Shop);
         Assert.DoesNotContain(membersOrUnknown.MapStations, s => s.Access == FillingStationAccess.Public);
         Assert.Equal(52, clubsOrOthers.StationCount);
+    }
+
+    [SqlFact]
+    public async Task Eine_Station_ohne_Angaben_zu_Gasen_oder_mit_Nitrox_gilt_als_Station_fuer_Luft_und_der_Filter_zeigt_nur_gefuellte_Gase()
+    {
+        // Arrange
+        await Import();
+
+        // Act
+        var air = await Find(new FindFillingStationsQuery("de", Gases: [FillingGas.Air]));
+
+        // Assert
+        Assert.Equal(52, air.Total);
+        Assert.Contains(air.MapStations, s => s.Name == "Tiefenstein UnterwasserWelten");
+        Assert.Equal([FillingGas.Air, FillingGas.Nitrox], air.Gases);
     }
 
     [SqlFact]
@@ -111,12 +127,25 @@ public class FindFillingStationsTests(SqlServer sql) : SqlTest(sql)
     {
         // Arrange
         await Import();
+        var hidden = await Hide(15728);
 
         // Act
         var unknown = await Query<GetFillingStationQuery, FillingStationDetail?>(new GetFillingStationQuery("gibt-es-nicht", "de"));
+        var hiddenPage = await Query<GetFillingStationQuery, FillingStationDetail?>(new GetFillingStationQuery(hidden, "de"));
 
         // Assert
-        Assert.Null(unknown);
+        Assert.Equal((null, null), (unknown, hiddenPage));
+    }
+
+    private async Task<string> Hide(int susvId)
+    {
+        await using var scope = Sql.Services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<TauchplaetzeDbContext>();
+        var station = await dbContext.FillingStations.SingleAsync(s => s.SusvId == susvId, TestContext.Current.CancellationToken);
+        station.Status = FillingStationStatus.Hidden;
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        await Sql.Services.GetRequiredService<PublicDataCache>().Evict(PublicCacheTags.All, TestContext.Current.CancellationToken);
+        return station.Slug;
     }
 
     private Task<ImportSusvFillingStationsResult> Import() =>

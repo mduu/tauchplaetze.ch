@@ -443,6 +443,9 @@
   <data name="Susv_SyncDone" xml:space="preserve"><value>Synced: {0} entries, {1} new, {2} changed, {3} removed.</value></data>
   <data name="Susv_SyncFailed" xml:space="preserve"><value>{0} topics could not be synced. They keep the last state.</value></data>
   <data name="Susv_SyncLocked" xml:space="preserve"><value>A sync is already running.</value></data>
+  <data name="Susv_SyncStations" xml:space="preserve"><value>Filling stations: {0} stations, {1} new, {2} removed.</value></data>
+  <data name="Susv_SyncStationsFailed" xml:space="preserve"><value>Filling stations: the sync failed, nothing was changed.</value></data>
+  <data name="Susv_SyncStationsLocked" xml:space="preserve"><value>Filling stations: a sync is already running.</value></data>
   <data name="Susv_FilterTopic" xml:space="preserve"><value>Topic</value></data>
   <data name="Susv_FilterStatus" xml:space="preserve"><value>Status</value></data>
   <data name="Susv_All" xml:space="preserve"><value>All</value></data>
@@ -554,6 +557,8 @@
   <data name="JobCounter_new" xml:space="preserve"><value>{0} new</value></data>
   <data name="JobCounter_changed" xml:space="preserve"><value>{0} changed</value></data>
   <data name="JobCounter_removed" xml:space="preserve"><value>{0} removed</value></data>
+  <data name="JobCounter_newStations" xml:space="preserve"><value>{0} new stations</value></data>
+  <data name="JobCounter_removedStations" xml:space="preserve"><value>{0} stations removed</value></data>
   <data name="JobCounter_failedTopics" xml:space="preserve"><value>{0} topics failed</value></data>
   <data name="JobCounter_checked" xml:space="preserve"><value>{0} calculated</value></data>
   <data name="JobCounter_ready" xml:space="preserve"><value>{0} with grid</value></data>
@@ -633,6 +638,8 @@
   <data name="Analytics_Page_About" xml:space="preserve"><value>About</value></data>
   <data name="Analytics_Page_Partner" xml:space="preserve"><value>Partners</value></data>
   <data name="Analytics_Page_Shipping" xml:space="preserve"><value>Shipping</value></data>
+  <data name="Analytics_Page_FillingStations" xml:space="preserve"><value>Filling stations</value></data>
+  <data name="Analytics_Page_FillingStation" xml:space="preserve"><value>Filling station</value></data>
   <data name="Analytics_Page_Other" xml:space="preserve"><value>Other</value></data>
   <data name="Nav_Waters" xml:space="preserve"><value>Waters</value></data>
   <data name="Waters_Title" xml:space="preserve"><value>Waters</value></data>

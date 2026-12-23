@@ -30,13 +30,14 @@ public class SitemapTests
     }
 
     [Fact]
-    public async Task Ein_Platz_steht_in_der_Sitemap_der_Sprache_mit_seinen_Fassungen_in_allen_Sprachen()
+    public async Task Plaetze_Gewaesser_und_Fuellstationen_stehen_in_der_Sitemap_der_Sprache_mit_ihren_Fassungen_in_allen_Sprachen()
     {
         // Arrange
         await using var app = new WebApp();
         app.SitemapEntries.Answer = _ => new SitemapEntries(
             [new SitemapEntry("riff-williams-herrliberg", new DateTimeOffset(2026, 10, 18, 21, 30, 0, TimeSpan.FromHours(2)))],
-            [new SitemapEntry("zuerichsee", new DateTimeOffset(2026, 10, 18, 21, 30, 0, TimeSpan.FromHours(2)))]);
+            [new SitemapEntry("zuerichsee", new DateTimeOffset(2026, 10, 18, 21, 30, 0, TimeSpan.FromHours(2)))],
+            [new SitemapEntry("7oceans-gmbh", new DateTimeOffset(2026, 12, 22, 9, 0, 0, TimeSpan.FromHours(1)))]);
         using var client = app.Browser();
         var ct = TestContext.Current.CancellationToken;
 
@@ -56,6 +57,8 @@ public class SitemapTests
             ],
             site.Elements(Xhtml + "link").Select(l => ((string)l.Attribute("hreflang")!, (string)l.Attribute("href")!)));
         Assert.Contains(xml.Descendants(Ns + "loc"), l => l.Value == "https://tauchplaetze.ch/fr/eaux/zuerichsee");
+        Assert.Contains(xml.Descendants(Ns + "loc"), l => l.Value == "https://tauchplaetze.ch/fr/stations-de-gonflage");
+        Assert.Contains(xml.Descendants(Ns + "loc"), l => l.Value == "https://tauchplaetze.ch/fr/stations-de-gonflage/7oceans-gmbh");
         Assert.DoesNotContain(xml.Descendants(Ns + "loc"), l => l.Value.Contains("/versions", StringComparison.Ordinal));
     }
 

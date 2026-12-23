@@ -5,6 +5,14 @@
 
 <div class="site-map" data-map data-stations="@Json" data-cluster="@(Stations.Count > 1 ? "true" : null)" data-single-zoom="14" data-lat="46.8" data-lng="8.2" data-zoom="8" data-layer-map="@L["Map_Layer_Map"]" data-layer-grey="@L["Map_Layer_Grey"]" data-layer-photo="@L["Map_Layer_Photo"]"
      role="region" aria-label="@S["Map_Label"]"></div>
+@if (Stations.Count > 1)
+{
+    <ul class="map-legend">
+        <li><span class="dot dot-public" aria-hidden="true"></span>@S["Access_Public"]</li>
+        <li><span class="dot dot-members" aria-hidden="true"></span>@S["Access_MembersOnly"]</li>
+        <li><span class="dot dot-unknown" aria-hidden="true"></span>@S["Access_Unknown"]</li>
+    </ul>
+}
 
 @code {
     /// <summary>Füllstationen als Punkte, Farbe nach Zugang (Story 016).</summary>
@@ -19,11 +27,6 @@
         lng = s.Longitude,
         name = s.Name,
         url = PublicRoutes.FillingStation(Language, s.Slug),
-        access = s.Access switch
-        {
-            FillingStationAccess.Public => "public",
-            FillingStationAccess.MembersOnly => "members",
-            _ => "unknown",
-        },
+        access = StationFilter.AccessKeys[s.Access],
     }));
 }

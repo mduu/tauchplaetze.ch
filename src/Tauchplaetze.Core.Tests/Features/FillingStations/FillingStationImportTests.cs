@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Tauchplaetze.Core.CrossCutting.Caching;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.FillingStations.Commands;
@@ -85,6 +86,27 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
+    public async Task Scheitert_der_Abgleich_am_Montag_holt_ihn_der_Dienstag_nach()
+    {
+        // Arrange
+        await Import();
+        Sql.Sources.Statuses["/de/api/v1/map-result"] = HttpStatusCode.NotFound;
+        Sql.Time.Now = new DateTimeOffset(2026, 10, 19, 4, 30, 0, TimeSpan.Zero);
+        var monday = await Command<ImportSusvFillingStationsCommand, ImportSusvFillingStationsResult>(new ImportSusvFillingStationsCommand());
+        Sql.Sources.Statuses.Clear();
+        Sql.Time.Now = new DateTimeOffset(2026, 10, 20, 4, 30, 0, TimeSpan.Zero);
+
+        // Act
+        var tuesday = await Command<ImportSusvFillingStationsCommand, ImportSusvFillingStationsResult>(new ImportSusvFillingStationsCommand());
+        Sql.Time.Now = new DateTimeOffset(2026, 10, 21, 4, 30, 0, TimeSpan.Zero);
+        var wednesday = await Command<ImportSusvFillingStationsCommand, ImportSusvFillingStationsResult>(new ImportSusvFillingStationsCommand());
+
+        // Assert
+        Assert.Equal((true, false, false), (monday.Failed, tuesday.NotDue || tuesday.Failed, wednesday.Failed));
+        Assert.True(wednesday.NotDue);
+    }
+
+    [SqlFact]
     public async Task Ein_neuer_Eintrag_nach_dem_Erstbestand_bleibt_verborgen_bis_zur_Bestaetigung()
     {
         // Arrange
@@ -122,6 +144,23 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
         var detail = await Query<GetFillingStationQuery, FillingStationDetail?>(new GetFillingStationQuery(station.Slug, "it"));
         Assert.Equal(SusvAttribution.BasedOnSusv, detail!.Susv.Attribution);
         Assert.Equal("https://susv.ch/it/supporter/7oceans-gmbh/", detail.Susv.Url);
+    }
+
+    [SqlFact]
+    public async Task Eine_neue_Koordinate_und_ein_neues_Telefon_des_SUSV_kommen_an_und_der_Kanton_wird_neu_bestimmt()
+    {
+        // Arrange
+        await Import();
+        Sql.Sources.SusvMaps["fillingstation-de"] = TestData.Read("susv", "map-fillingstation-de.json")
+            .Replace("\"lat\": \"47.2606658\"", "\"lat\": \"47.2706658\", \"phone\": \"Telefon neu\"", StringComparison.Ordinal);
+        Sql.Sources.Overrides[",47.270666"] = TestData.Read("swisstopo", "identify-canton-so.json");
+
+        // Act
+        await Import();
+
+        // Assert
+        var station = (await Stations()).Single(s => s.SusvId == SevenOceans);
+        Assert.Equal((47.270666, "Telefon neu", "SO"), (station.Location.Y, station.Phone, station.Canton));
     }
 
     [SqlFact]
@@ -167,6 +206,31 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
+    public async Task Ein_zu_kurzer_erster_Lauf_legt_keinen_Erstbestand_an_und_der_naechste_vollstaendige_veroeffentlicht_alle()
+    {
+        // Arrange
+        var full = TestData.Read("susv", "map-fillingstation-de.json");
+        var node = System.Text.Json.Nodes.JsonNode.Parse(full)!;
+        var entries = node["content"]!["entries"]!.AsArray();
+        while (entries.Count > 5)
+        {
+            entries.RemoveAt(entries.Count - 1);
+        }
+
+        Sql.Sources.SusvMaps["fillingstation-de"] = node.ToJsonString();
+
+        // Act
+        var partial = await Import();
+        Sql.Sources.SusvMaps["fillingstation-de"] = full;
+        var complete = await Import();
+
+        // Assert
+        Assert.True(partial.Failed);
+        Assert.Equal(52, complete.New);
+        Assert.All(await Stations(), s => Assert.Equal(FillingStationStatus.Published, s.Status));
+    }
+
+    [SqlFact]
     public async Task Ein_Eintrag_gilt_erst_nach_zwei_Laeufen_ohne_ihn_als_beim_SUSV_entfernt()
     {
         // Arrange
@@ -181,6 +245,46 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal((0, 1), (first.Removed, second.Removed));
         Assert.NotNull((await Stations()).Single(s => s.SusvId == SevenOceans).SusvRemovedAt);
     }
+
+    [SqlFact]
+    public async Task Der_Erstbestand_kommt_nur_in_eine_leere_Tabelle_und_haelt_Verworfenes_verborgen()
+    {
+        // Act
+        var first = await Seed();
+        var second = await Seed();
+
+        // Assert
+        var stations = await Stations();
+        Assert.Equal((stations.Count, 0), (first.Added, second.Added));
+        Assert.All(stations.Where(s => s.Status == FillingStationStatus.Published), s => Assert.True(s.IsInitialStock));
+        Assert.All(stations.Where(s => s.Status == FillingStationStatus.Hidden), s => Assert.False(s.IsInitialStock));
+        Assert.All(stations, s => Assert.NotNull(s.Canton));
+        Assert.Equal(["scuba-viva", "scuba-viva-winterthur"], stations.Where(s => s.Name == "Scuba Viva").Select(s => s.Slug).Order());
+    }
+
+    [SqlFact]
+    public async Task Nach_dem_Erstbestand_laeuft_der_Abgleich_sofort_legt_nichts_neu_an_und_behaelt_die_Bereinigung()
+    {
+        // Arrange
+        await Seed();
+        var seeded = await Stations();
+
+        // Act
+        var result = await Command<ImportSusvFillingStationsCommand, ImportSusvFillingStationsResult>(new ImportSusvFillingStationsCommand());
+
+        // Assert
+        var stations = await Stations();
+        Assert.Equal((52, 0, false, false), (result.Stations, result.New, result.NotDue, result.Failed));
+        Assert.Equal(seeded.Count, stations.Count);
+        var bikeAndDive = stations.Single(s => s.SusvId == 23806);
+        Assert.Equal(seeded.Single(s => s.SusvId == 23806).Location, bikeAndDive.Location);
+        Assert.Equal("https://susv.ch/de/supporter/bike-dive-gmbh/", bikeAndDive.Translations.Single(t => t.Culture == "de").SusvDetailUrl);
+        var dawata = stations.Single(s => s.SusvId == 119688);
+        Assert.Equal(("Ostermundigen", "https://www.dawata.ch/", "node/13376742439"), (dawata.Locality, dawata.WebsiteUrl, dawata.OsmId));
+    }
+
+    private Task<SeedFillingStationsResult> Seed() =>
+        Command<SeedFillingStationsCommand, SeedFillingStationsResult>(new SeedFillingStationsCommand());
 
     private Task<ImportSusvFillingStationsResult> Import() =>
         Command<ImportSusvFillingStationsCommand, ImportSusvFillingStationsResult>(new ImportSusvFillingStationsCommand(Force: true));
@@ -200,6 +304,7 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
         var dbContext = scope.ServiceProvider.GetRequiredService<TauchplaetzeDbContext>();
         change(await dbContext.FillingStations.SingleAsync(s => s.SusvId == susvId, TestContext.Current.CancellationToken));
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        await Sql.Services.GetRequiredService<PublicDataCache>().Evict(PublicCacheTags.All, TestContext.Current.CancellationToken);
     }
 
     private static string WithNewEntry(string json, int id, string title)

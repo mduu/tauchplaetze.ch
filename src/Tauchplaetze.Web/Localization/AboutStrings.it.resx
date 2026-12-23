@@ -42,7 +42,7 @@
   <data name="About_Source_Swisstopo_Name" xml:space="preserve"><value>swisstopo</value></data>
   <data name="About_Source_Swisstopo_Text" xml:space="preserve"><value>Carta nazionale, immagine aerea (SWISSIMAGE) e dati di profondità dei laghi (swissBATHY3D) per le isobate. Dati pubblici aperti, © swisstopo.</value></data>
   <data name="About_Source_Osm_Name" xml:space="preserve"><value>OpenStreetMap</value></data>
-  <data name="About_Source_Osm_Text" xml:space="preserve"><value>Base dei siti d’immersione con nome, posizione e alcune indicazioni. © collaboratori di OpenStreetMap, Open Database License (ODbL). I dati ripresi sono anch’essi sotto ODbL. Inoltre le linee dei battelli di linea e i porti per il livello «Navigazione».</value></data>
+  <data name="About_Source_Osm_Text" xml:space="preserve"><value>Base dei siti d’immersione e di alcune stazioni di ricarica con nome, posizione e alcune indicazioni. © collaboratori di OpenStreetMap, Open Database License (ODbL). I dati ripresi sono anch’essi sotto ODbL. Inoltre le linee dei battelli di linea e i porti per il livello «Navigazione».</value></data>
   <data name="About_Imprint_Title" xml:space="preserve"><value>Note legali</value></data>
   <data name="About_Imprint_Operator" xml:space="preserve"><value>Gestore</value></data>
   <data name="About_Imprint_Contact" xml:space="preserve"><value>Contatto</value></data>

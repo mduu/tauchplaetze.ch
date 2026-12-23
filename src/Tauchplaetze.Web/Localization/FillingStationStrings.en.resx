@@ -66,7 +66,6 @@
   <data name="Section_Contact" xml:space="preserve"><value>Contact</value></data>
   <data name="Website" xml:space="preserve"><value>Website</value></data>
   <data name="Phone" xml:space="preserve"><value>Phone</value></data>
-  <data name="Section_NearSites" xml:space="preserve"><value>Nearest dive sites</value></data>
   <data name="Checked" xml:space="preserve"><value>As of {0}</value></data>
   <data name="Stale" xml:space="preserve"><value>Information older than a year, please check with the station.</value></data>
   <data name="NotChecked" xml:space="preserve"><value>Not yet checked, please check with the station.</value></data>
@@ -76,4 +75,5 @@
   <data name="Tile_Title" xml:space="preserve"><value>Nearest filling station</value></data>
   <data name="Tile_None" xml:space="preserve"><value>No filling station within 10 km.</value></data>
   <data name="Tile_All" xml:space="preserve"><value>Filling stations by distance</value></data>
+  <data name="Osm_Credit" xml:space="preserve"><value>Some details from OpenStreetMap (© OpenStreetMap contributors, ODbL)</value></data>
 </root>

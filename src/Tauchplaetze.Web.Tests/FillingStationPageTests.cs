@@ -16,7 +16,7 @@ public class FillingStationPageTests : IClassFixture<WebApp>
     public FillingStationPageTests(WebApp app)
     {
         this.app = app;
-        app.StationFinder.Answer = query => new FoundFillingStations([Wzt], 1, 1, 1, query.Latitude is not null, [Wzt], 52);
+        app.StationFinder.Answer = query => new FoundFillingStations([Wzt], 1, 1, 1, query.Latitude is not null, [Wzt], 52, [FillingGas.Air, FillingGas.Nitrox]);
         app.Station.Answer = query => query.Slug == Wzt.Slug ? Detail(FillingStationAccess.Unknown) : null;
     }
 
@@ -118,10 +118,9 @@ public class FillingStationPageTests : IClassFixture<WebApp>
         // Assert
         var text = VisibleText.Of(html);
         Assert.Contains("CHF 8.– pro Flasche", text);
-        Assert.Contains("Demandez le prix à la station", text);
+        Assert.Contains("Demande le prix à la station", text);
         Assert.Contains("Informations de plus d’un an", text);
         Assert.Contains("https://www.google.com/maps/dir/?api=1&amp;destination=47.34600,8.56350", html);
-        Assert.Contains("/fr/sites-de-plongee/riff-williams-herrliberg", html);
         Assert.Contains("Informations sans garantie.", text);
     }
 
@@ -139,9 +138,8 @@ public class FillingStationPageTests : IClassFixture<WebApp>
     }
 
     private static FillingStationDetail Detail(FillingStationAccess access) => new(
-        Wzt.Slug, Wzt.Name, FillingStationOperator.Other, true, access, null, 47.346, 8.5635, "8008", "Zürich", "ZH", "https://wzt.ch", null, null,
+        Wzt.Slug, Wzt.Name, FillingStationOperator.Other, true, access, null, 47.346, 8.5635, "8008", "Zürich", "ZH", "https://wzt.ch", null, null, null,
         [new FillingStationGasItem(FillingGas.Air, "CHF 8.– pro Flasche"), new FillingStationGasItem(FillingGas.Nitrox, null)],
         "Tauchflaschen können an der Aussenfüllanlage gefüllt werden.", null, null, null, null, null, null,
-        new SusvCredit(SusvAttribution.FromSusv, "https://susv.ch/de/wzt/"), new DateOnly(2025, 1, 10), true, DateTimeOffset.UtcNow,
-        [new NearSite("riff-williams-herrliberg", "Riff Williams", 9.1)]);
+        new SusvCredit(SusvAttribution.FromSusv, "https://susv.ch/de/wzt/"), null, new DateOnly(2025, 1, 10), true, DateTimeOffset.UtcNow);
 }

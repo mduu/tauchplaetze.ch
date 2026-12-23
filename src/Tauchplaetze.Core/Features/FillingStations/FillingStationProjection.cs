@@ -2,7 +2,6 @@ using Tauchplaetze.Core.Data.Entities;
 
 namespace Tauchplaetze.Core.Features.FillingStations;
 
-/// <summary>Bildet Stationen für die öffentlichen Seiten ab.</summary>
 internal static class FillingStationProjection
 {
     public static SusvCredit CreditOf(FillingStation station, string culture)
@@ -22,6 +21,20 @@ internal static class FillingStationProjection
         station.Translations.FirstOrDefault(t => t.Culture == culture) is { } own && field(own) is { } value
             ? value
             : station.Translations.FirstOrDefault(t => t.Culture == "de") is { } german ? field(german) : null;
+
+    public static FillingStationListItem ToListItem(FillingStation station, string culture, double? distanceKm) => new(
+        station.Slug,
+        station.Name,
+        station.Locality,
+        station.Canton?.Trim(),
+        station.Operator,
+        station.HasOutdoorFilling,
+        station.Access,
+        GasesOf(station),
+        CreditOf(station, culture),
+        station.Location.Y,
+        station.Location.X,
+        distanceKm is { } km ? Math.Round(km, 1) : null);
 
     public static IReadOnlyList<FillingGas> GasesOf(FillingStation station) => [.. station.Gases.Select(g => g.Gas).Order()];
 }

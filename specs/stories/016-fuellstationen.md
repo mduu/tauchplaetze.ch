@@ -40,10 +40,9 @@ Adresse `/de/fuellstationen/{slug}` (übrige Sprachen entsprechend).
 - **Zugang zur Anlage:** zum Beispiel Karte, Code, Abo, Einführung nötig, und wie man bezahlt. Text der Station.
 - **Anleitung:** für Stationen mit Selbstbedienung, mit Bildern.
 - **Anfahrt und Parkplatz:** Text und Bilder, Koordinate, Links zu Google Maps und Apple Karten, wie in der Kachel «Anfahrt» der Platzseite (`ux.md`, «Tauchplatzseite»).
-- **Bilder:** Galerie wie bei den Plätzen (Station, Preisliste, Anfahrt).
+- **Bilder:** Galerie wie bei den Plätzen (Station, Preisliste, Anfahrt). Das Titelbild steht als Hero über die ganze Breite über dem Kopf, darunter bleiben Titel und Karte nebeneinander. Die weiteren Bilder stehen als Galerie unter dem Inhalt in der linken Spalte. Ohne Bilder entfällt der Hero (Entscheid Marc, 23.12.2026). Bilder kommen mit der Redaktion (Etappe 2).
 - **Kontakt:** Website und Telefon der Station oder des Betreibers. Keine Personennamen.
-- **Nächste Plätze:** die drei nächsten Tauchplätze mit Distanz.
-- **Stand:** Jeder Block mit Preisen und Öffnungszeiten zeigt das Datum der letzten Prüfung. Ist es älter als 12 Monate, steht dort «Stand älter als ein Jahr, bitte bei der Station prüfen».
+- **Stand:** Unter den Öffnungszeiten steht einmal das Datum der letzten Prüfung, es gilt für Preise und Zeiten (Entscheid Marc, 23.12.2026). Ist es älter als 12 Monate, steht dort «Stand älter als ein Jahr, bitte bei der Station prüfen».
 
 ### Platzseite
 
@@ -51,7 +50,7 @@ Kachel «Nächste Füllstation» unter «Praktisch» (`ux.md`): Name, Distanz in
 
 ### Redaktion
 
-- Füllstationen haben Versionen und Freigabe wie die Plätze (`cms.md`).
+- Füllstationen haben Versionen und Freigabe genau wie die Plätze (`cms.md`): dieselben Rollen, dieselbe Moderation, dieselbe Liste der Versionen mit Wiederherstellen. Kein eigener Ablauf für Stationen (Entscheid Marc, 23.12.2026).
 - **Neue Füllstation vorschlagen:** wie «Neuer Platz» (`ux.md`). Pflicht sind Name, Betreiber und Koordinate per Klick in die Karte. Alle anderen Felder sind optional. Link auf der Seite «Füllstationen» und in der Kachel der Platzseite.
 - **Bestehende Füllstation bearbeiten:** wie der Bearbeiten-Modus der Plätze (`ux.md`). Jedes Konto kann jedes Feld ändern. Die Moderation gibt frei, die Station zeigt bis dahin den freigegebenen Stand.
 - Ein Shop schlägt die Änderungen an seiner Station mit einem normalen Konto vor. Es gibt keine eigene Rolle für Shops.
@@ -197,7 +196,7 @@ Die Story ist gross. Sie geht in Etappen, je ein Pull Request (Entscheid Marc, 2
 | **4** | Monatlicher Abruf der Websites mit Claude, Vorschläge zur Freigabe. |
 | **5** | Instagram für neue Stationen nach dem Erstbestand. |
 
-In Etappe 1 erscheinen die Einträge des SUSV ohne die Prüfung beim Import. Der SUSV pflegt seine Liste selbst. Die Prüfung aus Etappe 3 läuft danach auch über die bestehenden Stationen. Neue Einträge des SUSV nach dem Erstbestand bleiben verborgen, bis die Moderation sie in Etappe 2 bestätigen kann. Preise sind in Etappe 1 nur auf Deutsch, die Übersetzung kommt mit der Redaktion. «Füllen heute möglich» braucht Öffnungszeiten in fester Form. Es folgt mit der Redaktion, Etappe 1 zeigt die Zeiten nur als Text. «Ergänzen», «Fehlt eine Füllstation?» und «Angaben stimmen nicht mehr?» führen bis Etappe 2 aufs Kontaktformular.
+Der Erstbestand kommt in Etappe 1 als Seed: Einträge aus SUSV und OSM, bereinigt von Marc am 22.12.2026 (84 Einträge, davon 69 öffentlich und 15 verworfen und verborgen). Doppelte sind zusammengeführt, die Station trägt dann `SusvId` und `OsmId`. So ist beim Go-live alles auf Stand. In Etappe 1 erscheinen die Einträge des SUSV ohne die Prüfung beim Import. Der SUSV pflegt seine Liste selbst. Die Prüfung aus Etappe 3 läuft danach auch über die bestehenden Stationen. Neue Einträge des SUSV nach dem Erstbestand bleiben verborgen, bis die Moderation sie in Etappe 2 bestätigen kann. Fehlt ein Eintrag zwei Abgleiche lang beim SUSV, bleibt die Station öffentlich, und das Log nennt sie als Warnung; die Liste «bei der Quelle entfernt» folgt in Etappe 2. Der erste Lauf braucht mindestens 30 Einträge, sonst legt er keinen Erstbestand an. Ohne Moderation übernimmt der Abgleich in Etappe 1 Änderungen des SUSV an Name, Ort, Website, Zugang, Koordinate, PLZ, Telefon, Betreiber, Nitrox und Aussenfüllanlage direkt, solange die Redaktion das Feld nicht geändert hat. Den Vorschlag zur Bestätigung bringt Etappe 2. Ein gescheiterter Abgleich am Montag läuft am nächsten Tag erneut. Luft ist der Standard: Eine Station ohne Angaben zu Gasen oder mit Nitrox erscheint beim Filter «Luft» (Entscheid Marc, 22.12.2026). Die Seite einer Station zeigt keine nächsten Tauchplätze, die Karte steht rechts neben dem Kopf (Entscheid Marc, 22.12.2026). Der Filter zeigt nur Gase, die mindestens eine öffentliche Station füllt. Preise sind in Etappe 1 nur auf Deutsch, die Übersetzung kommt mit der Redaktion. «Füllen heute möglich» braucht Öffnungszeiten in fester Form. Es folgt mit der Redaktion, Etappe 1 zeigt die Zeiten nur als Text. «Ergänzen», «Fehlt eine Füllstation?» und «Angaben stimmen nicht mehr?» führen bis Etappe 2 aufs Kontaktformular.
 
 ## Akzeptanzkriterien
 

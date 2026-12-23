@@ -52,7 +52,7 @@ Ziel: Reaktion der Szene testen. Stand 22.10.2026: ✅ umgesetzt, 🟡 teilweise
 - ✅ BAFU-Abflussvorhersage (Zugang per HTTPS, 20.10.2026), auch im Index (`rules-1.4`). ⏳ In-situ-Messungen aus Eawag Datalakes.
 - ⏳ Rückfall für die gemessenen Abflüsse direkt beim BAFU (hydrodaten.admin.ch bzw. derselbe Zugang wie die Vorhersage), falls existenz.ch ausfällt. Anlass: Ausfall am 21.10.2026 ab 18:30 UTC, alle Abrufe mit Timeout. Vorher beim BAFU klären, welche Messdateien der Zugang enthält.
 - ✅ Meldungen nach dem Tauchgang (Sicht, Temperatur, Kommentar nach Freigabe), vorgezogen und gebaut am 21.10.2026 (`dive-site.md`, «Meldungen»).
-- ⏳ Tauchshops und Füllstationen (kostenlos, ohne Hervorhebung).
+- 👷‍♂️ Tauchshops und Füllstationen (kostenlos, ohne Hervorhebung): Story 016, Etappe 1 in Arbeit.
 - ⏳ Buddy-Gruppen (WhatsApp) pro Region.
 - ✅ Registrierung für alle: Selbstregistrierung mit Schutz gegen Bots, Rollen vergeben (Admins ernennen Moderatoren) und Mails bei Freigabe oder Ablehnung (`cms.md`). In Prod offen seit 23.10.2026.
 - ✅ Texte automatisch übersetzen (Claude API mit Glossar), im CMS und im Bearbeiten-Modus (22.10.2026, `cms.md`).

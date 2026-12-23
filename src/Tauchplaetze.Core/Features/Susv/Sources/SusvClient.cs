@@ -15,17 +15,14 @@ internal class SusvClient(HttpClient httpClient)
 {
     public const string Source = "susv";
 
-    public Task<SourceResult<SusvMap>> GetMap(string culture, int filter, CancellationToken ct)
+    public Task<SourceResult<SusvMap>> GetMap(string culture, int filter, CancellationToken ct) => GetMap(culture, filter, SusvMap.Parse, ct);
+
+    /// <summary>Eine Karte mit eigenem Parser, etwa für die Füllstationen (Story 016). Der Parser bekommt die Antwort und die Basis-Adresse für relative Links.</summary>
+    public Task<SourceResult<T>> GetMap<T>(string culture, int filter, Func<string, Uri, T> parse, CancellationToken ct)
+        where T : class
     {
         var body = JsonSerializer.Serialize(new { mapFilter = new[] { filter }, lang = culture });
-        return Post($"{culture}/api/v1/map-result", body, json => SusvMap.Parse(json, httpClient.BaseAddress!), ct);
-    }
-
-    /// <summary>Die Karte «Füllstationen» (Story 016) mit den Feldern, die <see cref="GetMap"/> nicht liest.</summary>
-    public Task<SourceResult<FillingStations.Sources.SusvStationList>> GetFillingStations(string culture, CancellationToken ct)
-    {
-        var body = JsonSerializer.Serialize(new { mapFilter = new[] { FillingStations.FillingStationRules.SusvFilter }, lang = culture });
-        return Post($"{culture}/api/v1/map-result", body, json => FillingStations.Sources.SusvStationList.Parse(json, httpClient.BaseAddress!), ct);
+        return Post($"{culture}/api/v1/map-result", body, json => parse(json, httpClient.BaseAddress!), ct);
     }
 
     /// <summary>Holt die Seite eines Eintrags. Nur Links auf denselben Host wie die Schnittstelle.</summary>

@@ -5,6 +5,7 @@
 @using Microsoft.AspNetCore.Authorization
 @using Tauchplaetze.Core.Features.Accounts
 @using Tauchplaetze.Core.Features.DiveSites
+@using Tauchplaetze.Core.Features.FillingStations.Commands
 @using Tauchplaetze.Core.Features.Susv
 @using Tauchplaetze.Core.Features.Susv.Commands
 @using Tauchplaetze.Core.Features.Susv.Queries
@@ -324,6 +325,15 @@
                 { Import: { } import } => (L["Susv_SyncDone", import.Entries, import.New, import.Changed, import.Removed].Value, Severity.Success),
                 _ => (null, Severity.Info),
             };
+            if (result.Stations is { } stations)
+            {
+                syncMessage = $"{syncMessage} {StationsLine(stations)}".Trim();
+                if (stations.Failed && syncSeverity is Severity.Success or Severity.Info)
+                {
+                    syncSeverity = Severity.Warning;
+                }
+            }
+
             await Load();
             await SusvSignal.Notify();
         }
@@ -332,6 +342,13 @@
             busy = false;
         }
     }
+
+    private string StationsLine(ImportSusvFillingStationsResult stations) => stations switch
+    {
+        { Locked: true } => L["Susv_SyncStationsLocked"].Value,
+        { Failed: true } => L["Susv_SyncStationsFailed"].Value,
+        _ => L["Susv_SyncStations", stations.Stations, stations.New, stations.Removed].Value,
+    };
 
     private static DateOnly? ToDate(DateTime? value) => value is { } date ? DateOnly.FromDateTime(date) : null;
 
