@@ -40,7 +40,7 @@ Adresse `/de/fuellstationen/{slug}` (übrige Sprachen entsprechend).
 - **Zugang zur Anlage:** zum Beispiel Karte, Code, Abo, Einführung nötig, und wie man bezahlt. Text der Station.
 - **Anleitung:** für Stationen mit Selbstbedienung, mit Bildern.
 - **Anfahrt und Parkplatz:** Text und Bilder, Koordinate, Links zu Google Maps und Apple Karten, wie in der Kachel «Anfahrt» der Platzseite (`ux.md`, «Tauchplatzseite»).
-- **Bilder:** Galerie wie bei den Plätzen (Station, Preisliste, Anfahrt). Das Titelbild steht als Hero über die ganze Breite über dem Kopf, darunter bleiben Titel und Karte nebeneinander. Die weiteren Bilder stehen als Galerie unter dem Inhalt in der linken Spalte. Ohne Bilder entfällt der Hero (Entscheid Marc, 23.12.2026). Bilder kommen mit der Redaktion (Etappe 2).
+- **Bilder:** Galerie wie bei den Plätzen (Station, Preisliste, Anleitung, Anfahrt). Das Titelbild steht als Hero über die ganze Breite über dem Kopf, darunter bleiben Titel und Karte nebeneinander. Die weiteren Bilder stehen als Galerie unter dem Inhalt in der linken Spalte. Ohne Bilder entfällt der Hero (Entscheid Marc, 23.12.2026).
 - **Kontakt:** Website und Telefon der Station oder des Betreibers. Keine Personennamen.
 - **Stand:** Unter den Öffnungszeiten steht einmal das Datum der letzten Prüfung, es gilt für Preise und Zeiten (Entscheid Marc, 23.12.2026). Ist es älter als 12 Monate, steht dort «Stand älter als ein Jahr, bitte bei der Station prüfen».
 

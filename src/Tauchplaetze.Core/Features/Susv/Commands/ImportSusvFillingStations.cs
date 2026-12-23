@@ -213,7 +213,7 @@ internal class ImportSusvFillingStationsHandler(
             }
         }
 
-        var revision = await revisions.Append(station, content, await revisions.LatestApproved(station.Id, ct), null, null, ct, RevisionOrigin.Susv);
+        var revision = await revisions.Append(station, await revisions.WithPhotos(station, content, ct), await revisions.LatestApproved(station.Id, ct), null, null, ct, RevisionOrigin.Susv);
         if (station.Status != FillingStationStatus.Draft)
         {
             RevisionFlow.Approve(revision, null, now);

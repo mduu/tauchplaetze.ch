@@ -18,10 +18,13 @@ public enum PhotoChange
     Removed,
 }
 
-/// <summary>Vergleicht die Fotos zweier Inhalte. Zuerst die Fotos der neuen Version in ihrer Reihenfolge, danach die entfernten.</summary>
+/// <summary>Die Fotos einer Version, für Plätze und Füllstationen gleich.</summary>
+internal record MediaSelection(IReadOnlyList<MediaUse> MediaList, Guid? HeroMediaId);
+
+/// <summary>Vergleicht die Fotos zweier Versionen. Zuerst die Fotos der neuen Version in ihrer Reihenfolge, danach die entfernten.</summary>
 internal static class MediaComparison
 {
-    public static IReadOnlyList<(MediaUse Use, bool IsHero, PhotoChange Change)> Between(DiveSiteContent? old, DiveSiteContent current)
+    public static IReadOnlyList<(MediaUse Use, bool IsHero, PhotoChange Change)> Between(MediaSelection? old, MediaSelection current)
     {
         var before = old?.MediaList.Select((use, index) => (use, index)).ToDictionary(x => x.use.MediaId) ?? [];
         var after = current.MediaList.Select((use, index) => (Use: use, IsHero: use.MediaId == current.HeroMediaId, Change: ChangeOf(use, index)));

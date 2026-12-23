@@ -16,7 +16,7 @@
             <MudTextField @bind-Value="photographer" Label="@L["Media_Photographer"]" MaxLength="120" Required="true" Style="min-width: 220px" />
             <MudTextField @bind-Value="photographerUrl" Label="@L["Media_PhotographerUrl"]" MaxLength="300" Style="min-width: 220px" />
             <MudSelect T="MediaSection" @bind-Value="section" Label="@L["Media_Section"]" Style="min-width: 200px">
-                @foreach (var value in Enum.GetValues<MediaSection>())
+                @foreach (var value in MediaSections.OfDiveSites)
                 {
                     <MudSelectItem T="MediaSection" Value="value">@L[$"MediaSection_{value}"]</MudSelectItem>
                 }
@@ -71,7 +71,7 @@
                     </div>
                     <MudStack Row="true" Wrap="Wrap.Wrap">
                         <MudSelect T="MediaSection" @bind-Value="use.Section" Label="@L["Media_Section"]" Style="min-width: 180px">
-                            @foreach (var value in Enum.GetValues<MediaSection>())
+                            @foreach (var value in MediaSections.OfDiveSites)
                             {
                                 <MudSelectItem T="MediaSection" Value="value">@L[$"MediaSection_{value}"]</MudSelectItem>
                             }

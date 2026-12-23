@@ -1,5 +1,6 @@
 @inherits AdminPage
 @using Microsoft.AspNetCore.Components.Forms
+@using Tauchplaetze.Core.Features.Editorial
 @using Tauchplaetze.Core.Features.Media
 @using Tauchplaetze.Core.Features.Media.Commands
 @using Tauchplaetze.Core.Features.Media.Queries
@@ -10,7 +11,7 @@
 @inject ILogger<SitePhotoEditor> Logger
 
 <div class="photo-editor">
-    <p class="field-help">@L["Media_Help"]</p>
+    <p class="field-help">@L[Subject == RevisionSubject.FillingStation ? "Media_Help_Station" : "Media_Help"]</p>
 
     <fieldset class="photo-upload">
         <legend class="edit-subtitle">@L["Media_Upload"]</legend>
@@ -18,7 +19,10 @@
             <FormText Label="@L["Media_Photographer"]" @bind-Value="photographer" MaxLength="120" Required="true" />
             <FormText Label="@L["Media_PhotographerUrl"]" @bind-Value="photographerUrl" MaxLength="300" />
             <FormSelect TValue="MediaSection" Label="@L["Media_Section"]" @bind-Value="section" Options="Sections" />
-            <FormNumber Label="@L["Media_Depth"]" @bind-Value="depth" Min="0" Max="200" Unit="m" />
+            @if (Subject == RevisionSubject.DiveSite)
+            {
+                <FormNumber Label="@L["Media_Depth"]" @bind-Value="depth" Min="0" Max="200" Unit="m" />
+            }
         </div>
         <label class="check-field">
             <input type="checkbox" checked="@rightsConfirmed" @onchange="e => rightsConfirmed = e.Value is true" />
@@ -106,7 +110,10 @@
                             <div class="edit-grid">
                                 <FormText Label="@L["Media_Photographer"]" @bind-Value="details.Photographer" MaxLength="120" Required="true" />
                                 <FormText Label="@L["Media_PhotographerUrl"]" @bind-Value="details.PhotographerUrl" MaxLength="300" />
-                                <FormNumber Label="@L["Media_Depth"]" @bind-Value="details.Depth" Min="0" Max="200" Unit="m" />
+                                @if (Subject == RevisionSubject.DiveSite)
+                                {
+                                    <FormNumber Label="@L["Media_Depth"]" @bind-Value="details.Depth" Min="0" Max="200" Unit="m" />
+                                }
                             </div>
                             <LanguageTabs Label="@L["Media_Caption"]" @bind-Selected="textLanguage">
                                 <FormText Label="@L["Media_Caption"]" Value="@details.Texts[context].Caption" MaxLength="300"
@@ -151,7 +158,7 @@
 @code {
     private IReadOnlyList<SiteMediaItem> media = [];
 
-    private MediaSection section = MediaSection.Underwater;
+    private MediaSection section;
 
     private string? photographer = "";
 
@@ -171,31 +178,36 @@
 
     private string textLanguage = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
+    /// <summary>Der Platz oder die Füllstation, zu der die Fotos gehören.</summary>
     [Parameter, EditorRequired]
-    public Guid SiteId { get; set; }
+    public Guid SubjectId { get; set; }
+
+    [Parameter]
+    public RevisionSubject Subject { get; set; } = RevisionSubject.DiveSite;
 
     [Parameter, EditorRequired]
-    public SiteForm Form { get; set; } = default!;
+    public IPhotoForm Form { get; set; } = default!;
 
     /// <summary>Meldet jede Änderung an der Version, damit die Seite «ungespeichert» erkennt.</summary>
     [Parameter]
     public EventCallback Changed { get; set; }
 
-    private IReadOnlyList<(MediaSection, string)> Sections => [.. Enum.GetValues<MediaSection>().Select(s => (s, L[$"MediaSection_{s}"].Value))];
+    private IReadOnlyList<(MediaSection, string)> Sections => [.. MediaSections.Of(Subject).Select(s => (s, L[$"MediaSection_{s}"].Value))];
 
     private IReadOnlyList<(Guid?, string)> EntryPoints =>
-        [.. Form.EntryPoints.Select((e, i) => ((Guid?)e.Id, $"{i + 1}. {Site[$"EntryPoint_{e.Kind}"]}" + (e.Texts.Values.Select(t => t.Name).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n)) is { } name ? $" · {name}" : "")))];
+        [.. ((Form as SiteForm)?.EntryPoints ?? []).Select((e, i) => ((Guid?)e.Id, $"{i + 1}. {Site[$"EntryPoint_{e.Kind}"]}" + (e.Texts.Values.Select(t => t.Name).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n)) is { } name ? $" · {name}" : "")))];
 
     private List<SiteMediaItem> Available => [.. media.Where(m => Form.Media.All(u => u.MediaId != m.Id))];
 
     protected override async Task Load()
     {
         photographer = User.Identity?.Name ?? "";
+        section = MediaSections.Of(Subject)[0];
         await Reload();
     }
 
     private async Task Reload() =>
-        media = await Query<GetSiteMediaQuery, IReadOnlyList<SiteMediaItem>>(new GetSiteMediaQuery(UserId, SiteId, MediaEndpoints.PendingPathTemplate));
+        media = await Query<GetSiteMediaQuery, IReadOnlyList<SiteMediaItem>>(new GetSiteMediaQuery(UserId, SubjectId, MediaEndpoints.PendingPathTemplate, Subject));
 
     private bool CanChoose => rightsConfirmed && !uploading && !string.IsNullOrWhiteSpace(photographer);
 
@@ -223,7 +235,7 @@
             var allowance = await Query<GetUploadAllowanceQuery, UploadAllowance>(new GetUploadAllowanceQuery(UserId));
             var outcome = await MediaUpload.Run(e.GetMultipleFiles(MediaUpload.MaxFiles), allowance, (content, contentType) =>
                 Command<UploadMediaCommand, UploadMediaResult>(new UploadMediaCommand(
-                    UserId, SiteId, content, contentType, photographer ?? "", photographerUrl, section, depth, rightsConfirmed, [])), L);
+                    UserId, SubjectId, content, contentType, photographer ?? "", photographerUrl, section, depth, rightsConfirmed, [], Subject)), L);
             Form.Media.AddRange(outcome.Uploaded.Select(id => new MediaUseForm { MediaId = id, Section = section }));
             errors = [.. outcome.Errors];
             uploadMessage = outcome.Uploaded.Count > 0 ? L["Media_Uploaded", outcome.Uploaded.Count].Value : null;
@@ -235,7 +247,7 @@
         }
         catch (Exception exception)
         {
-            Logger.LogError(exception, "Uploading photos for dive site {DiveSiteId} failed", SiteId);
+            Logger.LogError(exception, "Uploading photos for {Subject} {SubjectId} failed", Subject, SubjectId);
             errors = [L["Media_UploadFailed"].Value];
         }
         finally

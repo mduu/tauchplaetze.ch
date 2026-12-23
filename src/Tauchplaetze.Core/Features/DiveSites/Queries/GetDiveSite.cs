@@ -68,7 +68,7 @@ internal class GetDiveSiteHandler(TauchplaetzeDbContext dbContext, PublicSusvDat
                 entryPoints,
                 site.Ratings,
                 Sketch(site.Sketch, query.Culture),
-                await Photos(site.Id, query.Culture, ct),
+                await dbContext.MediaItems.Where(m => m.DiveSiteId == site.Id).ToPublicPhotos(media, query.Culture, ct),
                 site.HeroMediaId,
                 OtherNameJson.Read(site.OtherNames, logger),
                 await Texts(site.Id, query.Culture, ct),
@@ -93,27 +93,6 @@ internal class GetDiveSiteHandler(TauchplaetzeDbContext dbContext, PublicSusvDat
             .Where(t => t.DiveSiteId == siteId && t.File != null)
             .Select(t => new SiteTerrainGrid(t.File!, t.East, t.North, TerrainRules.Points, TerrainRules.Cell))
             .SingleOrDefaultAsync(ct);
-
-    private async Task<IReadOnlyList<PublicPhoto>> Photos(Guid siteId, string culture, CancellationToken ct)
-    {
-        var items = await dbContext.MediaItems
-            .AsNoTracking()
-            .Include(m => m.Translations)
-            .Where(m => m.DiveSiteId == siteId && m.IsPublic && m.SortOrder != null)
-            .OrderBy(m => m.SortOrder)
-            .ToListAsync(ct);
-
-        return [.. items.Select(m =>
-        {
-            var text = m.Translations.FirstOrDefault(t => t.Culture == culture);
-            var german = m.Translations.FirstOrDefault(t => t.Culture == "de");
-            return new PublicPhoto(
-                m.Id, m.Section, m.EntryPointId, m.Width, m.Height, m.Depth, m.Photographer, m.PhotographerUrl,
-                text?.Caption ?? german?.Caption,
-                text?.AltText ?? german?.AltText,
-                [.. MediaFiles.WidthsFor(m.Width).Select(w => new MediaRendition(w, media.PublicUri(m.Id, MediaFiles.Rendition(w)).ToString()))]);
-        })];
-    }
 
     private async Task<SiteTexts> Texts(Guid siteId, string culture, CancellationToken ct)
     {

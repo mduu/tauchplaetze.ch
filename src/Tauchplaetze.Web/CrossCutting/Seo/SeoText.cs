@@ -2,11 +2,25 @@ using System.Globalization;
 using Microsoft.Extensions.Localization;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Forecasts;
+using Tauchplaetze.Core.Features.Media;
 
 namespace Tauchplaetze.Web.CrossCutting.Seo;
 
 /// <summary>Das Bild für geteilte Links (`og:image`). Die Adresse darf relativ zur Website sein.</summary>
-public record OgImage(string Url, int Width, int Height, string? Alt);
+public record OgImage(string Url, int Width, int Height, string? Alt)
+{
+    /// <summary>Das Titelbild in der kleinsten Grösse ab 1200 px, sonst in der grössten.</summary>
+    internal static OgImage? Of(PublicPhoto? hero)
+    {
+        if (hero is not { Renditions.Count: > 0 })
+        {
+            return null;
+        }
+
+        var rendition = hero.Renditions.FirstOrDefault(r => r.Width >= 1200) ?? hero.Renditions[^1];
+        return new OgImage(rendition.Url, rendition.Width, hero.Height * rendition.Width / Math.Max(1, hero.Width), hero.AltText ?? hero.Caption);
+    }
+}
 
 /// <summary>Titel und Meta-Descriptions für Suchmaschinen und geteilte Links (`seo.md`, «Titel und Beschreibungen»).</summary>
 internal static class SeoText

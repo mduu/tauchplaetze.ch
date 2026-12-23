@@ -60,7 +60,7 @@ internal class ApproveRevisionHandler(TauchplaetzeDbContext dbContext, RevisionW
 
         var station = await dbContext.FillingStations.WithContent().SingleAsync(s => s.Id == revision.FillingStationId, ct);
         var content = await stationRevisions.Load(revision, ct);
-        stationRevisions.Approve(station, revision, content with { SusvAttributionRemoved = station.SusvAttributionRemoved }, command.ReviewerId);
+        await stationRevisions.Approve(station, revision, content with { SusvAttributionRemoved = station.SusvAttributionRemoved }, command.ReviewerId, ct);
         if (!await dbContext.TrySave(ct))
         {
             return EditorialResult.Fail(EditorialError.Conflict);

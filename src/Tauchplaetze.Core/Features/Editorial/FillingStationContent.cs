@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Tauchplaetze.Core.Features.FillingStations;
 
 namespace Tauchplaetze.Core.Features.Editorial;
@@ -22,7 +23,13 @@ public record FillingStationContent(
     string? Phone,
     IReadOnlyList<StationGasContent> Gases,
     IReadOnlyList<StationTexts> Translations,
-    bool SusvAttributionRemoved = false);
+    bool SusvAttributionRemoved = false,
+    IReadOnlyList<MediaUse>? Media = null,
+    Guid? HeroMediaId = null)
+{
+    [JsonIgnore]
+    public IReadOnlyList<MediaUse> MediaList => Media ?? [];
+}
 
 public record StationGasContent(FillingGas Gas, IReadOnlyList<StationPriceText> Prices);
 

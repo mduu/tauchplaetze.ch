@@ -47,7 +47,7 @@ internal class ProposeChangeHandler(TauchplaetzeDbContext dbContext, RevisionWri
         }
 
         content = await media.WithoutDeleted(content, ct);
-        if (await UsesForbiddenMedia(content, site.Id, command.EditorId, rights.IsModerator, ct) && !errors.Contains(EditorialError.InvalidMedia))
+        if (await media.UsesForbidden(RevisionSubject.DiveSite, site.Id, content.MediaList, command.EditorId, rights.IsModerator, ct) && !errors.Contains(EditorialError.InvalidMedia))
         {
             errors.Add(EditorialError.InvalidMedia);
         }
@@ -76,13 +76,5 @@ internal class ProposeChangeHandler(TauchplaetzeDbContext dbContext, RevisionWri
         var hashes = content.Translations.Where(t => t.IsMachineTranslated).ToDictionary(SiteTextFields.HashOf, t => t.Culture);
         var known = await dbContext.MachineTranslations.Where(t => hashes.Keys.Contains(t.ResultHash)).Select(t => t.ResultHash).Distinct().ToListAsync(ct);
         return known.Select(h => hashes[h]).ToHashSet();
-    }
-
-    /// <summary>Nur Fotos dieses Platzes. Mitwirkende verwenden nur öffentliche oder eigene Fotos (`cms.md`, «Medien»).</summary>
-    private async Task<bool> UsesForbiddenMedia(DiveSiteContent content, Guid siteId, string editorId, bool isModerator, CancellationToken ct)
-    {
-        var ids = content.MediaList.Select(m => m.MediaId).ToList();
-        var used = await dbContext.MediaItems.Where(m => ids.Contains(m.Id)).Select(m => new { m.DiveSiteId, m.IsPublic, m.UploadedBy }).ToListAsync(ct);
-        return used.Any(m => m.DiveSiteId != siteId || (!isModerator && !m.IsPublic && m.UploadedBy != editorId));
     }
 }

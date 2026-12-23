@@ -9,7 +9,7 @@ using Tauchplaetze.Web.CrossCutting.Localization;
 namespace Tauchplaetze.Web.Features.Editorial;
 
 /// <summary>Bearbeitbare Fassung eines <see cref="DiveSiteContent"/> für die Formulare des CMS. Texte gibt es für alle vier Sprachen.</summary>
-public class SiteForm
+public class SiteForm : IPhotoForm
 {
     public string Name { get; set; } = "";
 
@@ -292,6 +292,14 @@ public class SketchForm
     public SketchFeature ToContent() => new(
         Id, Kind, [.. Points], Depth,
         [.. Labels.Where(l => !string.IsNullOrWhiteSpace(l.Value)).Select(l => new SketchText(l.Key, l.Value))]);
+}
+
+/// <summary>Ein Formular mit Fotos, für den gemeinsamen Foto-Editor von Plätzen und Füllstationen.</summary>
+public interface IPhotoForm
+{
+    List<MediaUseForm> Media { get; }
+
+    Guid? HeroMediaId { get; set; }
 }
 
 /// <summary>Ein Foto in der bearbeiteten Version. Öffentlich, weil der Foto-Editor es als Parameter bekommt.</summary>

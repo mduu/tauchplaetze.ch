@@ -4,9 +4,12 @@
 @page "/it/stazioni-di-ricarica/{Slug}"
 @attribute [Microsoft.AspNetCore.OutputCaching.OutputCache(PolicyName = Tauchplaetze.Web.CrossCutting.Caching.PublicPageCache.Policy)]
 @using Tauchplaetze.Core.CrossCutting.UseCases
+@using Tauchplaetze.Core.Features.Editorial.Queries
 @using Tauchplaetze.Core.Features.FillingStations
+@using Tauchplaetze.Web.Features.DiveSites
 @using Tauchplaetze.Core.Features.FillingStations.Queries
 @inject IQueryHandler<GetFillingStationQuery, FillingStationDetail?> Stations
+@inject IQueryHandler<GetStationPhotosQuery, StationPhotos> Photos
 @inject IStringLocalizer<SharedStrings> Shared
 @inject IStringLocalizer<FillingStationStrings> S
 @inject IStringLocalizer<DiveSiteStrings> D
@@ -17,13 +20,21 @@
 {
     <PageTitle>@SeoText.PageTitle(station.Name, Shared["Brand"])</PageTitle>
     <HeadContent>
-        <HreflangLinks Title="@station.Name" Description="@Description(station)" Type="article" />
-        <JsonLd Json="@StructuredData.FillingStation(Site.Value, Language, station, Description(station), Shared["Brand"], S["Title"])" />
+        <HreflangLinks Title="@station.Name" Description="@Description(station)" Type="article" Image="@OgImage.Of(photos.Hero)" />
+        <JsonLd Json="@StructuredData.FillingStation(Site.Value, Language, station, Description(station), Shared["Brand"], S["Title"], OgImage.Of(photos.Hero)?.Url)" />
     </HeadContent>
 
     @if (Saved is "vorschlag" or "online")
     {
         <p class="saved-banner" role="status" data-saved="@Saved">@D[Saved == "online" ? "EditMode_Saved_Approved" : "EditMode_Saved_Pending"]</p>
+    }
+
+    @if (photos.Hero is { } hero)
+    {
+        <figure class="station-hero">
+            <img src="@hero.Renditions[^1].Url" srcset="@PhotoMarkup.SrcSet(hero.Renditions)" sizes="100vw" width="@hero.Width" height="@hero.Height" fetchpriority="high" alt="@(hero.AltText ?? hero.Caption ?? "")" />
+            <figcaption>@D["Hero_Credit", hero.Photographer]</figcaption>
+        </figure>
     }
 
     <section class="page-section station-head">
@@ -130,6 +141,8 @@
                     <h2 class="section-heading">@S["Instructions"]</h2>
                     <p class="station-text">@instructions</p>
                 }
+
+                <SitePhotos Photos="photos.Photos" Class="station-photos" TitleClass="section-heading" />
             </div>
 
             <aside class="station-aside">
@@ -188,6 +201,8 @@
 
     private FillingStationDetail? station;
 
+    private StationPhotos photos = new(null, []);
+
     private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
     protected override async Task OnInitializedAsync()
@@ -196,7 +211,10 @@
         if (station is null)
         {
             Navigation.NotFound();
+            return;
         }
+
+        photos = await Photos.Handle(new GetStationPhotosQuery(station.Slug, Language));
     }
 
     private string Description(FillingStationDetail detail) =>

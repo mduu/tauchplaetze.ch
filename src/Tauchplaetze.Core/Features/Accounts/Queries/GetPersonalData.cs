@@ -45,8 +45,8 @@ public record PasskeyReference(string Name, DateTimeOffset CreatedAt);
 /// <summary>Eine eigene Meldung mit Platz, Datum, Werten und Kommentar.</summary>
 public record ReportReference(string SiteSlug, string SiteName, DateOnly Date, decimal Visibility, decimal? Temperature, int? TemperatureDepth, string? Comment, bool IsHidden);
 
-/// <summary>Ein hochgeladenes Foto mit Platz, Fotograf, Datum, Legenden und ob es öffentlich ist.</summary>
-public record PhotoReference(Guid Id, string SiteSlug, string SiteName, string Photographer, string? PhotographerUrl, int? Depth, DateTimeOffset UploadedAt, bool IsPublic, IReadOnlyList<MediaText> Texts);
+/// <summary>Ein hochgeladenes Foto mit Platz oder Station, Fotograf, Datum, Legenden und ob es öffentlich ist.</summary>
+public record PhotoReference(Guid Id, string SiteSlug, string SiteName, string Photographer, string? PhotographerUrl, int? Depth, DateTimeOffset UploadedAt, bool IsPublic, IReadOnlyList<MediaText> Texts, RevisionSubject Subject = RevisionSubject.DiveSite);
 
 internal class GetPersonalDataHandler(TauchplaetzeDbContext dbContext, UserManager<User> users, AccountRevisions revisions) : IQueryHandler<GetPersonalDataQuery, PersonalData?>
 {
@@ -80,17 +80,20 @@ internal class GetPersonalDataHandler(TauchplaetzeDbContext dbContext, UserManag
 
     private async Task<IReadOnlyList<PhotoReference>> PhotosOf(string userId, CancellationToken ct)
     {
-        var photos = await dbContext.MediaItems
-            .AsNoTracking()
-            .Include(m => m.Translations)
-            .Where(m => m.UploadedBy == userId)
-            .Join(dbContext.DiveSites, m => m.DiveSiteId, d => d.Id, (m, d) => new { Media = m, d.Slug, d.Name })
-            .OrderByDescending(m => m.Media.UploadedAt)
-            .ToListAsync(ct);
+        var photos = await dbContext.MediaItems.AsNoTracking().Include(m => m.Translations).Where(m => m.UploadedBy == userId).OrderByDescending(m => m.UploadedAt).ToListAsync(ct);
+        var siteIds = photos.Select(p => p.DiveSiteId).OfType<Guid>().ToHashSet();
+        var stationIds = photos.Select(p => p.FillingStationId).OfType<Guid>().ToHashSet();
+        var sites = await dbContext.DiveSites.Where(d => siteIds.Contains(d.Id)).ToDictionaryAsync(d => d.Id, d => (d.Slug, d.Name), ct);
+        var stations = await dbContext.FillingStations.Where(s => stationIds.Contains(s.Id)).ToDictionaryAsync(s => s.Id, s => (s.Slug, s.Name), ct);
 
-        return [.. photos.Select(p => new PhotoReference(
-            p.Media.Id, p.Slug, p.Name, p.Media.Photographer, p.Media.PhotographerUrl, p.Media.Depth, p.Media.UploadedAt, p.Media.IsPublic,
-            [.. p.Media.Translations.OrderBy(t => t.Culture, StringComparer.Ordinal).Select(t => new MediaText(t.Culture.Trim(), t.Caption, t.AltText))]))];
+        return [.. photos.Where(p => p.DiveSiteId is not null || p.FillingStationId is not null).Select(p =>
+        {
+            var (slug, name) = p.FillingStationId is { } stationId ? stations[stationId] : sites[p.DiveSiteId!.Value];
+            return new PhotoReference(
+                p.Id, slug, name, p.Photographer, p.PhotographerUrl, p.Depth, p.UploadedAt, p.IsPublic,
+                [.. p.Translations.OrderBy(t => t.Culture, StringComparer.Ordinal).Select(t => new MediaText(t.Culture.Trim(), t.Caption, t.AltText))],
+                p.FillingStationId is null ? RevisionSubject.DiveSite : RevisionSubject.FillingStation);
+        })];
     }
 
     private async Task<IReadOnlyList<ReportReference>> ReportsOf(string userId, CancellationToken ct) =>

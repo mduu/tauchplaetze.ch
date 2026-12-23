@@ -203,7 +203,7 @@
   <data name="Media_Upload" xml:space="preserve"><value>Téléverser des photos</value></data>
   <data name="Media_Choose" xml:space="preserve"><value>Choisir des photos</value></data>
   <data name="Media_Uploading" xml:space="preserve"><value>Téléversement …</value></data>
-  <data name="Media_Uploaded" xml:space="preserve"><value>{0} photo(s) téléversée(s). Enregistre le site pour les ajouter à la version.</value></data>
+  <data name="Media_Uploaded" xml:space="preserve"><value>{0} photo(s) téléversée(s). Enregistre pour les ajouter à la version.</value></data>
   <data name="Media_Rights" xml:space="preserve"><value>J'ai pris ces photos moi-même ou j'en détiens les droits et j'autorise tauchplaetze.ch à les montrer avec mention de l'auteur, aussi sur les propres canaux de tauchplaetze.ch comme Instagram.</value></data>
   <data name="Media_Photographer" xml:space="preserve"><value>Photographe</value></data>
   <data name="Media_PhotographerUrl" xml:space="preserve"><value>Lien du photographe</value></data>
@@ -213,7 +213,7 @@
   <data name="Media_AltText" xml:space="preserve"><value>Texte alternatif</value></data>
   <data name="Media_InVersion" xml:space="preserve"><value>Photos de cette version</value></data>
   <data name="Media_None" xml:space="preserve"><value>Pas encore de photos.</value></data>
-  <data name="Media_Available" xml:space="preserve"><value>Autres photos de ce site</value></data>
+  <data name="Media_Available" xml:space="preserve"><value>Autres photos</value></data>
   <data name="Media_Add" xml:space="preserve"><value>Ajouter</value></data>
   <data name="Media_RemoveFromVersion" xml:space="preserve"><value>Retirer de la version</value></data>
   <data name="Media_Hero" xml:space="preserve"><value>Photo de couverture</value></data>
@@ -232,7 +232,7 @@
   <data name="Field_MediaPhoto" xml:space="preserve"><value>Fichier</value></data>
   <data name="Field_MediaSection" xml:space="preserve"><value>Section</value></data>
   <data name="Field_HeroMediaId" xml:space="preserve"><value>Photo de couverture</value></data>
-  <data name="Error_InvalidMedia" xml:space="preserve"><value>Une photo ne convient pas : elle appartient à un autre site, apparaît deux fois, la photo de couverture manque dans la liste, le point d'entrée choisi n'existe plus ou un texte est trop long.</value></data>
+  <data name="Error_InvalidMedia" xml:space="preserve"><value>Une photo ne convient pas : elle n’a pas sa place ici, apparaît deux fois, la photo de couverture manque dans la liste, le point d'entrée choisi n'existe plus ou un texte est trop long.</value></data>
   <data name="Error_RightsNotConfirmed" xml:space="preserve"><value>Confirme que tu détiens les droits sur les photos.</value></data>
   <data name="Error_InvalidPhotographer" xml:space="preserve"><value>Le photographe manque ou est trop long (120 caractères au plus).</value></data>
   <data name="Error_InvalidImage" xml:space="preserve"><value>Uniquement JPEG, PNG ou WebP jusqu'à 25 Mo et 12 000 px par côté au plus. Exporte les photos d'iPhone (HEIC) en JPEG.</value></data>
@@ -718,4 +718,8 @@
   <data name="StationOperator_Shop" xml:space="preserve"><value>Magasin</value></data>
   <data name="StationOperator_Club" xml:space="preserve"><value>Club</value></data>
   <data name="StationOperator_Other" xml:space="preserve"><value>Autre exploitant</value></data>
+  <data name="Media_Help_Station" xml:space="preserve"><value>Télécharge des photos de la station, de la liste de prix, du mode d’emploi ou de l’accès. Une photo n’est publique que lorsqu’une version validée l’utilise. Le lieu et les données de l’appareil sont retirés des images publiées. Merci de ne pas montrer de personnes reconnaissables.</value></data>
+  <data name="MediaSection_Station" xml:space="preserve"><value>Station</value></data>
+  <data name="MediaSection_PriceList" xml:space="preserve"><value>Liste de prix</value></data>
+  <data name="MediaSection_Instructions" xml:space="preserve"><value>Mode d’emploi</value></data>
 </root>

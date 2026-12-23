@@ -762,6 +762,9 @@ namespace Tauchplaetze.Core.Data.Migrations
                     b.Property<bool>("HasOutdoorFilling")
                         .HasColumnType("bit");
 
+                    b.Property<Guid?>("HeroMediaId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<bool>("IsInitialStock")
                         .HasColumnType("bit");
 
@@ -1327,6 +1330,9 @@ namespace Tauchplaetze.Core.Data.Migrations
                     b.Property<Guid?>("EntryPointId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("FillingStationId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("Height")
                         .HasColumnType("int");
 
@@ -1381,6 +1387,8 @@ namespace Tauchplaetze.Core.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("WaterBodyId");
+
+                    b.HasIndex("FillingStationId", "SortOrder");
 
                     b.HasIndex("UploadedBy", "UploadedAt");
 
@@ -2452,6 +2460,11 @@ namespace Tauchplaetze.Core.Data.Migrations
                         .WithMany()
                         .HasForeignKey("DiveSiteId")
                         .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Tauchplaetze.Core.Data.Entities.FillingStation", null)
+                        .WithMany()
+                        .HasForeignKey("FillingStationId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Tauchplaetze.Core.Data.Entities.WaterBody", null)
                         .WithMany()

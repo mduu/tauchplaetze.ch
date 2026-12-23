@@ -71,8 +71,8 @@
         {
             reasons.TryAdd(item.Revision.Id, "");
             changes[item.Revision.Id] = await Query<CompareRevisionsQuery, IReadOnlyList<FieldChange>?>(new CompareRevisionsQuery(item.SubjectId, item.Revision.BaseNumber, item.Revision.Number, UserId, item.Subject));
-            photos[item.Revision.Id] = item.Subject == RevisionSubject.FillingStation ? [] : await Query<CompareRevisionMediaQuery, IReadOnlyList<RevisionPhoto>>(
-                new CompareRevisionMediaQuery(UserId, item.SubjectId, item.Revision.BaseNumber, item.Revision.Number, MediaEndpoints.PendingPathTemplate));
+            photos[item.Revision.Id] = await Query<CompareRevisionMediaQuery, IReadOnlyList<RevisionPhoto>>(
+                new CompareRevisionMediaQuery(UserId, item.SubjectId, item.Revision.BaseNumber, item.Revision.Number, MediaEndpoints.PendingPathTemplate, item.Subject));
         }
     }
 

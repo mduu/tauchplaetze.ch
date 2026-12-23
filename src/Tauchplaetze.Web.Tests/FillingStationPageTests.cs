@@ -1,6 +1,8 @@
 using System.Net;
+using Tauchplaetze.Core.Features.Editorial.Queries;
 using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.FillingStations.Queries;
+using Tauchplaetze.Core.Features.Media;
 using Tauchplaetze.Core.Features.WaterBodies;
 
 namespace Tauchplaetze.Web.Tests;
@@ -153,6 +155,26 @@ public class FillingStationPageTests : IClassFixture<WebApp>
         Assert.Equal($"https://tauchplaetze.ch/fr/stations-de-gonflage/{Wzt.Slug}", station.GetProperty("url").GetString());
         var crumbs = graph.Single(n => n.GetProperty("@type").GetString() == "BreadcrumbList").GetProperty("itemListElement").EnumerateArray().Select(i => i.GetProperty("name").GetString()).ToList();
         Assert.Equal(["tauchplaetze.ch", "Stations de gonflage", "Füllstation WZT"], crumbs);
+    }
+
+    [Fact]
+    public async Task Das_Titelbild_steht_ueber_dem_Kopf_und_in_den_geteilten_Links_ohne_Fotos_fehlt_beides()
+    {
+        // Arrange
+        var hero = new PublicPhoto(Guid.NewGuid(), MediaSection.Station, null, 1600, 900, null, "Anna Muster", null, null, "Eingang", [new(1600, "https://media.example/1600.webp")]);
+        app.Station.Answer = _ => Detail(FillingStationAccess.Public);
+        using var client = app.Browser();
+
+        // Act
+        var without = await client.GetStringAsync("/de/fuellstationen/" + Wzt.Slug, TestContext.Current.CancellationToken);
+        app.StationPhotos.Answer = _ => new StationPhotos(hero, [hero with { Id = Guid.NewGuid(), Section = MediaSection.PriceList }]);
+        var with = await client.GetStringAsync("/en/filling-stations/" + Wzt.Slug, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.DoesNotContain("station-hero", without, StringComparison.Ordinal);
+        Assert.True(with.IndexOf("station-hero", StringComparison.Ordinal) < with.IndexOf("station-head", StringComparison.Ordinal));
+        Assert.Contains("property=\"og:image\" content=\"https://media.example/1600.webp\"", with, StringComparison.Ordinal);
+        Assert.Contains("data-lightbox", with, StringComparison.Ordinal);
     }
 
     private static FillingStationDetail Detail(FillingStationAccess access) => new(

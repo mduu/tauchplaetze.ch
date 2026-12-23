@@ -3,19 +3,18 @@ using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.Accounts;
-using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Editorial;
 
 namespace Tauchplaetze.Core.Features.Media.Commands;
 
 /// <summary>
-/// Lädt ein Foto zu einem Platz hoch (`cms.md`, «Medien»). Wer hochlädt, bestätigt die Rechte. Das Foto bleibt privat,
+/// Lädt ein Foto zu einem Platz oder einer Füllstation hoch (`cms.md`, «Medien»). Wer hochlädt, bestätigt die Rechte. Das Foto bleibt privat,
 /// bis eine freigegebene Version es verwendet. Gespeichert werden das Original (privat) und die Bildgrössen als WebP ohne Metadaten.
 /// <paramref name="ContentType"/> ist nur ein Vorfilter: Das Format kommt aus dem Inhalt der Datei.
 /// </summary>
 public record UploadMediaCommand(
     string UploaderId,
-    Guid DiveSiteId,
+    Guid SubjectId,
     byte[] Content,
     string ContentType,
     string Photographer,
@@ -23,7 +22,8 @@ public record UploadMediaCommand(
     MediaSection Section,
     int? Depth,
     bool RightsConfirmed,
-    IReadOnlyList<MediaText> Texts);
+    IReadOnlyList<MediaText> Texts,
+    RevisionSubject Subject = RevisionSubject.DiveSite);
 
 internal class UploadMediaHandler(TauchplaetzeDbContext dbContext, IMediaStore store, AccountRoles roles, TimeProvider time)
     : ICommandHandler<UploadMediaCommand, UploadMediaResult>
@@ -38,7 +38,7 @@ internal class UploadMediaHandler(TauchplaetzeDbContext dbContext, IMediaStore s
             return Fail(EditorialError.Blocked);
         }
 
-        if (!await dbContext.DiveSites.AnyAsync(d => d.Id == command.DiveSiteId && d.Status != DiveSiteStatus.Archived, ct))
+        if (!await dbContext.IsEditable(command.Subject, command.SubjectId, ct))
         {
             return Fail(EditorialError.NotFound);
         }
@@ -84,7 +84,8 @@ internal class UploadMediaHandler(TauchplaetzeDbContext dbContext, IMediaStore s
     private MediaItem ToEntity(UploadMediaCommand command, Guid id, ProcessedImage image) => new()
     {
         Id = id,
-        DiveSiteId = command.DiveSiteId,
+        DiveSiteId = command.Subject == RevisionSubject.DiveSite ? command.SubjectId : null,
+        FillingStationId = command.Subject == RevisionSubject.FillingStation ? command.SubjectId : null,
         Section = command.Section,
         Kind = MediaKind.Photo,
         BlobPath = id.ToString(),
@@ -116,7 +117,7 @@ internal class UploadMediaHandler(TauchplaetzeDbContext dbContext, IMediaStore s
             errors.Add(EditorialError.InvalidImage);
         }
 
-        if (!Enum.IsDefined(command.Section) || command.Depth is < 0 or > 200 || !MediaTexts.AreValid(command.Texts))
+        if (!MediaSections.Of(command.Subject).Contains(command.Section) || command.Depth is < 0 or > 200 || !MediaTexts.AreValid(command.Texts))
         {
             errors.Add(EditorialError.InvalidMedia);
         }

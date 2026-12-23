@@ -5,11 +5,12 @@ using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.IndexNow;
+using Tauchplaetze.Core.Features.Media;
 
 namespace Tauchplaetze.Core.Features.Editorial;
 
 /// <summary>Schreibt Versionen von Füllstationen: zuerst den Inhalt in Blob Storage, dann die Row (ADR-008). Speichert nicht selbst. Das tut der Command.</summary>
-internal class FillingStationRevisionWriter(TauchplaetzeDbContext dbContext, IRevisionStore store, TimeProvider time, IndexNowOutbox indexNow)
+internal class FillingStationRevisionWriter(TauchplaetzeDbContext dbContext, IRevisionStore store, MediaPublisher media, TimeProvider time, IndexNowOutbox indexNow)
 {
     /// <summary>Hält den Abgleich mit dem SUSV und das Anlegen der ersten Versionen auseinander.</summary>
     public const string LockName = "fillingstations";
@@ -63,9 +64,11 @@ internal class FillingStationRevisionWriter(TauchplaetzeDbContext dbContext, IRe
         return revision;
     }
 
-    /// <summary>Der Inhalt geht online. Ein Entwurf wird öffentlich, eine archivierte Station bleibt archiviert.</summary>
-    public void Approve(FillingStation station, FillingStationRevision revision, FillingStationContent content, string? reviewerId)
+    /// <summary>Der Inhalt und seine Fotos gehen online. Ein Entwurf wird öffentlich, eine archivierte Station bleibt archiviert.</summary>
+    public async Task Approve(FillingStation station, FillingStationRevision revision, FillingStationContent content, string? reviewerId, CancellationToken ct)
     {
+        content = await media.WithoutDeleted(content, ct);
+        await media.Publish(RevisionSubject.FillingStation, station.Id, content.MediaList, ct);
         var now = time.GetUtcNow();
         FillingStationContentMapping.ApplyTo(station, content);
         if (station.Status == FillingStationStatus.Draft)
@@ -99,7 +102,7 @@ internal class FillingStationRevisionWriter(TauchplaetzeDbContext dbContext, IRe
         }
 
         var isDraft = station.Status == FillingStationStatus.Draft;
-        var revision = await Append(station, FillingStationContentMapping.FromEntity(station), null, null, null, ct, isDraft ? RevisionOrigin.Susv : RevisionOrigin.InitialStock);
+        var revision = await Append(station, await WithPhotos(station, FillingStationContentMapping.FromEntity(station), ct), null, null, null, ct, isDraft ? RevisionOrigin.Susv : RevisionOrigin.InitialStock);
         if (!isDraft)
         {
             RevisionFlow.Approve(revision, null, time.GetUtcNow());
@@ -107,6 +110,13 @@ internal class FillingStationRevisionWriter(TauchplaetzeDbContext dbContext, IRe
 
         return true;
     }
+
+    /// <summary>Ergänzt die Fotos der freigegebenen Version. Ohne sie verlöre eine Version aus dem heutigen Stand die Galerie.</summary>
+    public async Task<FillingStationContent> WithPhotos(FillingStation station, FillingStationContent content, CancellationToken ct) => content with
+    {
+        Media = await dbContext.MediaItems.Where(m => m.FillingStationId == station.Id && m.SortOrder != null).OrderBy(m => m.SortOrder).Select(m => new MediaUse(m.Id, m.Section, null)).ToListAsync(ct),
+        HeroMediaId = station.HeroMediaId,
+    };
 
     public async Task<FillingStationContent> Load(FillingStationRevision revision, CancellationToken ct) =>
         FillingStationSnapshot.FromJson(await store.Load(revision.SnapshotPath, ct));

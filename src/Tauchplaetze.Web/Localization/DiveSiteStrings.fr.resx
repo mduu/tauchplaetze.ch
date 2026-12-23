@@ -424,4 +424,7 @@
   <data name="WaterOutlook_Today" xml:space="preserve"><value>Auj.</value></data>
   <data name="WaterOutlook_Median" xml:space="preserve"><value>Médiane</value></data>
   <data name="WaterOutlook_Aria" xml:space="preserve"><value>Médiane de l’indice de plongée des prochains jours, de 0 à 10</value></data>
+  <data name="PhotoSection_Station" xml:space="preserve"><value>Station</value></data>
+  <data name="PhotoSection_PriceList" xml:space="preserve"><value>Liste de prix</value></data>
+  <data name="PhotoSection_Instructions" xml:space="preserve"><value>Mode d’emploi</value></data>
 </root>

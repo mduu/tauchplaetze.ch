@@ -56,7 +56,7 @@
                 @foreach (var photo in data.PhotoList)
                 {
                     <li>
-                        <a href="@PublicRoutes.DiveSite(Language, photo.SiteSlug)">@photo.SiteName</a>
+                        <a href="@(photo.Subject == Tauchplaetze.Core.Features.Editorial.RevisionSubject.FillingStation ? PublicRoutes.FillingStation(Language, photo.SiteSlug) : PublicRoutes.DiveSite(Language, photo.SiteSlug))">@photo.SiteName</a>
                         · @photo.Photographer · @photo.UploadedAt.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)
                         · @(photo.IsPublic ? L["MyData_PhotoPublic"] : L["MyData_PhotoPrivate"])
                     </li>

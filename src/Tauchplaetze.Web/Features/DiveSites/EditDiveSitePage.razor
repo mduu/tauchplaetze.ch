@@ -157,7 +157,7 @@ else
             {
                 <p class="field-error" role="alert">@L["Error_InvalidMedia"]</p>
             }
-            <SitePhotoEditor SiteId="details.Id" Form="form" Changed="StateHasChanged" />
+            <SitePhotoEditor SubjectId="details.Id" Form="form" Changed="StateHasChanged" />
         </section>
 
         @if (IsModerator && details.WaterBodyType == WaterBodyType.River)

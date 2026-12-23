@@ -424,4 +424,7 @@
   <data name="WaterOutlook_Today" xml:space="preserve"><value>Today</value></data>
   <data name="WaterOutlook_Median" xml:space="preserve"><value>Median</value></data>
   <data name="WaterOutlook_Aria" xml:space="preserve"><value>Median dive index of the next days, 0 to 10</value></data>
+  <data name="PhotoSection_Station" xml:space="preserve"><value>Station</value></data>
+  <data name="PhotoSection_PriceList" xml:space="preserve"><value>Price list</value></data>
+  <data name="PhotoSection_Instructions" xml:space="preserve"><value>Instructions</value></data>
 </root>

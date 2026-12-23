@@ -10,6 +10,8 @@ internal class MediaItem
 
     public int? WaterBodyId { get; set; }
 
+    public Guid? FillingStationId { get; set; }
+
     public MediaSection Section { get; set; }
 
     public Guid? EntryPointId { get; set; }

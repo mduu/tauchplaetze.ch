@@ -3,6 +3,7 @@ using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Features.Accounts;
 using Tauchplaetze.Core.Features.FillingStations;
+using Tauchplaetze.Core.Features.Media;
 using Tauchplaetze.Core.Features.Translations;
 
 namespace Tauchplaetze.Core.Features.Editorial.Commands;
@@ -14,7 +15,7 @@ namespace Tauchplaetze.Core.Features.Editorial.Commands;
 public record ProposeFillingStationChangeCommand(string EditorId, Guid FillingStationId, int BaseNumber, FillingStationContent Content, string? Comment, bool ConfirmsCheck = false);
 
 internal class ProposeFillingStationChangeHandler(
-    TauchplaetzeDbContext dbContext, FillingStationRevisionWriter revisions, AccountRoles roles, AccountRevisions accountRevisions, EditorialNotifications notifications)
+    TauchplaetzeDbContext dbContext, FillingStationRevisionWriter revisions, AccountRoles roles, AccountRevisions accountRevisions, MediaPublisher media, EditorialNotifications notifications)
     : ICommandHandler<ProposeFillingStationChangeCommand, EditorialResult>
 {
     public async Task<EditorialResult> Handle(ProposeFillingStationChangeCommand command, CancellationToken ct = default)
@@ -40,7 +41,13 @@ internal class ProposeFillingStationChangeHandler(
         var current = FillingStationContentMapping.FromEntity(station);
         var content = Proposals.ClearMachineTranslationOfEditedTexts(command.Content, current, await MachineTranslatedCultures(command.Content, ct));
         content = rights.CanAdminister ? content : content with { SusvAttributionRemoved = current.SusvAttributionRemoved };
-        var errors = FillingStationValidation.Errors(content);
+        content = await media.WithoutDeleted(content, ct);
+        var errors = FillingStationValidation.Errors(content).ToList();
+        if (!errors.Contains(EditorialError.InvalidMedia) && await media.UsesForbidden(RevisionSubject.FillingStation, station.Id, content.MediaList, command.EditorId, rights.IsModerator, ct))
+        {
+            errors.Add(EditorialError.InvalidMedia);
+        }
+
         if (errors.Count > 0)
         {
             return new EditorialResult(errors);
@@ -54,7 +61,7 @@ internal class ProposeFillingStationChangeHandler(
         var revision = await revisions.Append(station, content, command.BaseNumber, command.EditorId, command.Comment, ct, confirmsCheck: command.ConfirmsCheck);
         if (rights.IsModerator)
         {
-            revisions.Approve(station, revision, content, command.EditorId);
+            await revisions.Approve(station, revision, content, command.EditorId, ct);
         }
 
         if (!await dbContext.TrySave(ct))

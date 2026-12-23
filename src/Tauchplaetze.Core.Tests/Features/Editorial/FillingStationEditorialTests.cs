@@ -13,10 +13,14 @@ using Tauchplaetze.Core.Features.Editorial.Queries;
 using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.FillingStations.Commands;
 using Tauchplaetze.Core.Features.FillingStations.Queries;
+using Tauchplaetze.Core.Features.Media;
+using Tauchplaetze.Core.Features.Media.Commands;
+using Tauchplaetze.Core.Features.Media.Queries;
 using Tauchplaetze.Core.Features.Susv.Commands;
 using Tauchplaetze.Core.Features.Translations.Commands;
 using Tauchplaetze.Core.Features.WaterBodies.Commands;
 using Tauchplaetze.Core.Tests.Features.Forecasts;
+using Tauchplaetze.Core.Tests.Features.Media;
 using Tauchplaetze.Core.Tests.Sql;
 
 namespace Tauchplaetze.Core.Tests.Features.Editorial;
@@ -527,6 +531,84 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal("CHF 8.–", (await Query<GetFillingStationQuery, FillingStationDetail?>(new GetFillingStationQuery(station.Slug, "it")))!.Gases.Single().Price);
     }
 
+    [SqlFact]
+    public async Task Fotos_einer_Station_sind_erst_nach_der_Freigabe_oeffentlich_und_bleiben_beim_Abgleich_mit_dem_SUSV()
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        var station = await Station(SevenOceans);
+        var entrance = (await Upload(anna, station.Id, MediaSection.Station)).MediaId!.Value;
+        var prices = (await Upload(anna, station.Id, MediaSection.PriceList)).MediaId!.Value;
+
+        // Act
+        await Propose(anna, station.Id, ContentOf(station) with { Media = [new(prices, MediaSection.PriceList), new(entrance, MediaSection.Station)], HeroMediaId = entrance });
+        var proposal = await Latest(station.Id);
+        var before = await Photos(station.Slug);
+        var compared = await Query<CompareRevisionMediaQuery, IReadOnlyList<RevisionPhoto>>(
+            new CompareRevisionMediaQuery(admin, station.Id, proposal.BaseNumber, proposal.Number, "/{id}/{file}", RevisionSubject.FillingStation));
+        await Command<ApproveRevisionCommand, EditorialResult>(new ApproveRevisionCommand(admin, proposal.Id));
+        SusvSends("7Oceans GmbH", "7Oceans AG");
+        Sql.Time.Now = Sql.Time.Now.AddDays(8);
+        await Import();
+
+        // Assert
+        Assert.Empty(before.Photos);
+        Assert.Equal([(prices, PhotoChange.Added, false), (entrance, PhotoChange.Added, true)], compared.Select(p => (p.MediaId, p.Change, p.IsHero)));
+        Assert.Equal(RevisionOrigin.Susv, (await Latest(station.Id)).Origin);
+        var after = await Photos(station.Slug);
+        Assert.Equal([prices], after.Photos.Select(p => p.Id));
+        Assert.Equal(entrance, after.Hero?.Id);
+    }
+
+    [SqlFact]
+    public async Task Ein_Vorschlag_verwendet_nur_Fotos_dieser_Station_und_nur_passende_Abschnitte()
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        var station = await Station(SevenOceans);
+        var other = await Read(d => d.FillingStations.AsNoTracking().FirstAsync(s => s.Id != station.Id));
+        var foreign = (await Upload(anna, other.Id, MediaSection.Station)).MediaId!.Value;
+        var ofAdmin = (await Upload(admin, station.Id, MediaSection.Station)).MediaId!.Value;
+        var own = (await Upload(anna, station.Id, MediaSection.Station)).MediaId!.Value;
+
+        // Act
+        var results = new List<EditorialResult>();
+        foreach (var use in new MediaUse[] { new(foreign, MediaSection.Station), new(ofAdmin, MediaSection.Station), new(own, MediaSection.Underwater) })
+        {
+            results.Add(await Propose(anna, station.Id, ContentOf(station) with { Media = [use] }));
+        }
+
+        var upload = await Upload(anna, station.Id, MediaSection.Underwater);
+
+        // Assert
+        Assert.All(results, r => Assert.Equal([EditorialError.InvalidMedia], r.Errors));
+        Assert.False(upload.Succeeded);
+    }
+
+    [SqlFact]
+    public async Task Ein_Foto_in_einem_offenen_Vorschlag_bleibt_beim_Aufraeumen_und_ein_geloeschtes_verschwindet_auch_als_Titelbild()
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        var station = await Station(SevenOceans);
+        var proposed = (await Upload(anna, station.Id, MediaSection.Station)).MediaId!.Value;
+        await Upload(anna, station.Id, MediaSection.Station);
+        await Propose(anna, station.Id, ContentOf(station) with { Media = [new(proposed, MediaSection.Station)], HeroMediaId = proposed });
+        Sql.Time.Now = Sql.Time.Now.AddDays(31);
+
+        // Act
+        var purged = await Command<PurgeUnusedMediaCommand, PurgeUnusedMediaResult>(new PurgeUnusedMediaCommand());
+        await Command<ApproveRevisionCommand, EditorialResult>(new ApproveRevisionCommand(admin, (await Latest(station.Id)).Id));
+        var published = await Photos(station.Slug);
+        await Command<DeleteMediaCommand, UploadMediaResult>(new DeleteMediaCommand(admin, proposed));
+
+        // Assert
+        Assert.Equal(1, purged.Deleted);
+        Assert.Equal(proposed, published.Hero?.Id);
+        Assert.Null((await Photos(station.Slug)).Hero);
+        Assert.Null((await Station(SevenOceans)).HeroMediaId);
+    }
+
     private async Task<(string Admin, string Anna)> Prepare()
     {
         await Command<SeedWaterBodiesCommand, SeedWaterBodiesResult>(new SeedWaterBodiesCommand());
@@ -559,6 +641,12 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
         var waterBody = await Read(d => d.WaterBodies.Select(w => w.Id).FirstAsync());
         await Command<ProposeDiveSiteCommand, EditorialResult>(new ProposeDiveSiteCommand(editor, "Neuer Platz", waterBody, 47.28, 8.6, null, null, null));
     }
+
+    private Task<UploadMediaResult> Upload(string uploader, Guid stationId, MediaSection section) =>
+        Command<UploadMediaCommand, UploadMediaResult>(new UploadMediaCommand(
+            uploader, stationId, TestImages.Jpeg(), "image/jpeg", "Anna Muster", null, section, null, true, [], RevisionSubject.FillingStation));
+
+    private Task<StationPhotos> Photos(string slug) => Query<GetStationPhotosQuery, StationPhotos>(new GetStationPhotosQuery(slug, "de"));
 
     private Task<FillingStationDetail?> Public(string slug) => Query<GetFillingStationQuery, FillingStationDetail?>(new GetFillingStationQuery(slug, "de"));
 

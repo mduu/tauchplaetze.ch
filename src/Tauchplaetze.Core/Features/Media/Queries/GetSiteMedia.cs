@@ -2,14 +2,15 @@ using Microsoft.EntityFrameworkCore;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Features.Accounts;
+using Tauchplaetze.Core.Features.Editorial;
 
 namespace Tauchplaetze.Core.Features.Media.Queries;
 
 /// <summary>
-/// Die Fotos eines Platzes für das CMS: alle öffentlichen, dazu die privaten der anfragenden Person, für die Moderation alle.
+/// Die Fotos eines Platzes oder einer Füllstation zum Bearbeiten: alle öffentlichen, dazu die privaten der anfragenden Person, für die Moderation alle.
 /// <paramref name="PendingPathTemplate"/> ist der Pfad des geschützten Endpunkts mit `{id}` und `{file}`.
 /// </summary>
-public record GetSiteMediaQuery(string RequesterId, Guid DiveSiteId, string PendingPathTemplate);
+public record GetSiteMediaQuery(string RequesterId, Guid SubjectId, string PendingPathTemplate, RevisionSubject Subject = RevisionSubject.DiveSite);
 
 internal class GetSiteMediaHandler(TauchplaetzeDbContext dbContext, IMediaStore store, AccountRoles roles) : IQueryHandler<GetSiteMediaQuery, IReadOnlyList<SiteMediaItem>>
 {
@@ -24,7 +25,8 @@ internal class GetSiteMediaHandler(TauchplaetzeDbContext dbContext, IMediaStore 
         var items = await dbContext.MediaItems
             .AsNoTracking()
             .Include(m => m.Translations)
-            .Where(m => m.DiveSiteId == query.DiveSiteId && (m.IsPublic || rights.IsModerator || m.UploadedBy == query.RequesterId))
+            .Of(query.Subject, query.SubjectId)
+            .Where(m => m.IsPublic || rights.IsModerator || m.UploadedBy == query.RequesterId)
             .OrderBy(m => m.UploadedAt)
             .ToListAsync(ct);
 

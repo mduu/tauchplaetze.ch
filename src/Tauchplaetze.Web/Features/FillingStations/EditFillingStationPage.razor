@@ -10,6 +10,7 @@
 @using Tauchplaetze.Core.Features.Editorial.Queries
 @using Tauchplaetze.Core.Features.Translations
 @using Tauchplaetze.Core.Features.Translations.Commands
+@using Tauchplaetze.Web.Features.DiveSites
 @using Tauchplaetze.Web.Features.Editorial
 @inject IStringLocalizer<DiveSiteStrings> Site
 @inject IStringLocalizer<SharedStrings> Shared
@@ -62,6 +63,11 @@
         </div>
 
         <StationFields Form="form" Translate="Translate" Rendered="CheckDirty" />
+
+        <section class="page-section edit-section" aria-labelledby="edit-photos">
+            <h2 id="edit-photos" class="edit-section-title">@Site["Photos_Title"]</h2>
+            <SitePhotoEditor SubjectId="editing.Id" Subject="RevisionSubject.FillingStation" Form="form" Changed="CheckDirty" />
+        </section>
 
         <section class="page-section edit-section" aria-labelledby="edit-comment">
             <h2 id="edit-comment" class="edit-section-title">@Site["EditMode_Section_Comment"]</h2>

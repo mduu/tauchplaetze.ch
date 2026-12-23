@@ -19,6 +19,7 @@ public record PurgeUnusedMediaResult(int Deleted, bool Skipped = false);
 internal class PurgeUnusedMediaHandler(
     TauchplaetzeDbContext dbContext,
     RevisionWriter revisions,
+    FillingStationRevisionWriter stationRevisions,
     IMediaStore store,
     IRunLock runLock,
     IOptions<MediaOptions> options,
@@ -43,7 +44,8 @@ internal class PurgeUnusedMediaHandler(
             return new PurgeUnusedMediaResult(0);
         }
 
-        var inProposals = await UsedInPendingRevisions(candidates.Select(m => m.DiveSiteId).OfType<Guid>().Distinct().ToList(), ct);
+        var inProposals = await UsedInPendingRevisions(
+            candidates.Select(m => m.DiveSiteId).OfType<Guid>().Distinct().ToList(), candidates.Select(m => m.FillingStationId).OfType<Guid>().Distinct().ToList(), ct);
         var unused = candidates.Where(m => !inProposals.Contains(m.Id)).ToList();
         foreach (var item in unused)
         {
@@ -55,24 +57,30 @@ internal class PurgeUnusedMediaHandler(
         return new PurgeUnusedMediaResult(unused.Count);
     }
 
-    private async Task<HashSet<Guid>> UsedInPendingRevisions(List<Guid> siteIds, CancellationToken ct)
+    private async Task<HashSet<Guid>> UsedInPendingRevisions(List<Guid> siteIds, List<Guid> stationIds, CancellationToken ct)
     {
-        var pending = await dbContext.DiveSiteRevisions
-            .AsNoTracking()
-            .Where(r => siteIds.Contains(r.DiveSiteId) && r.Status == RevisionStatus.Pending)
-            .ToListAsync(ct);
-
         var used = new HashSet<Guid>();
-        foreach (var revision in pending)
+        foreach (var revision in await dbContext.DiveSiteRevisions.AsNoTracking().Where(r => siteIds.Contains(r.DiveSiteId) && r.Status == RevisionStatus.Pending).ToListAsync(ct))
         {
             var content = await revisions.Load(revision, ct);
-            used.UnionWith(content.MediaList.Select(m => m.MediaId));
-            if (content.HeroMediaId is { } hero)
+            Add(content.MediaList, content.HeroMediaId);
+        }
+
+        foreach (var revision in await dbContext.FillingStationRevisions.AsNoTracking().Where(r => stationIds.Contains(r.FillingStationId) && r.Status == RevisionStatus.Pending).ToListAsync(ct))
+        {
+            var content = await stationRevisions.Load(revision, ct);
+            Add(content.MediaList, content.HeroMediaId);
+        }
+
+        return used;
+
+        void Add(IReadOnlyList<MediaUse> uses, Guid? heroId)
+        {
+            used.UnionWith(uses.Select(m => m.MediaId));
+            if (heroId is { } hero)
             {
                 used.Add(hero);
             }
         }
-
-        return used;
     }
 }

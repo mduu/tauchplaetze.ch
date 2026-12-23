@@ -1,4 +1,5 @@
 using Tauchplaetze.Core.Features.FillingStations;
+using Tauchplaetze.Core.Features.Media;
 
 namespace Tauchplaetze.Core.Features.Editorial;
 
@@ -28,6 +29,11 @@ internal static class FillingStationValidation
             errors.Add(EditorialError.InvalidLink);
         }
 
+        if (HasInvalidMedia(content))
+        {
+            errors.Add(EditorialError.InvalidMedia);
+        }
+
         if (HasInvalidDetails(content))
         {
             errors.Add(EditorialError.InvalidStationDetails);
@@ -43,6 +49,11 @@ internal static class FillingStationValidation
             || !Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri)
             || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)
             || uri.UserInfo.Length > 0);
+
+    private static bool HasInvalidMedia(FillingStationContent content) =>
+        content.MediaList.DistinctBy(m => m.MediaId).Count() != content.MediaList.Count
+        || (content.HeroMediaId is { } hero && content.MediaList.All(m => m.MediaId != hero))
+        || content.MediaList.Any(m => !MediaSections.OfFillingStations.Contains(m.Section) || m.EntryPointId is not null);
 
     private static bool HasInvalidDetails(FillingStationContent content) =>
         !Enum.IsDefined(content.Operator)

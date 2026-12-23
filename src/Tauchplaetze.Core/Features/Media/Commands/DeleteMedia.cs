@@ -36,6 +36,7 @@ internal class DeleteMediaHandler(TauchplaetzeDbContext dbContext, IMediaStore s
         await store.DeletePublic(item.Id, ct);
         await store.DeletePending(item.Id, ct);
         await dbContext.DiveSites.Where(d => d.HeroMediaId == item.Id).ExecuteUpdateAsync(d => d.SetProperty(x => x.HeroMediaId, (Guid?)null), ct);
+        await dbContext.FillingStations.Where(s => s.HeroMediaId == item.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.HeroMediaId, (Guid?)null), ct);
         dbContext.MediaItems.Remove(item);
         await dbContext.SaveChangesAsync(ct);
         return new UploadMediaResult([], item.Id);

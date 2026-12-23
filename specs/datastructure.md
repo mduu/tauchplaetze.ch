@@ -290,7 +290,8 @@ Die Row in SQL enthält nur die Metadaten. Der Inhalt liegt als JSON in Blob Sto
 | `Id` | Guid | |
 | `DiveSiteId` | Guid, optional | ein Bild kann auch zu einem See gehören |
 | `WaterBodyId` | int, optional | |
-| `Section` | enum (string(20)) | `Underwater` = 0, `Surroundings` = 1 (über Wasser), `Approach` = 2, `EntryPoint` = 3, `Hazards` = 4; siehe `dive-site.md`. Beim Upload gewählt, bei der Freigabe aus der Version übernommen. Der Snapshot einer Version speichert die Zahl: Werte nie ändern, neue Abschnitte nur hinten anhängen |
+| `FillingStationId` | Guid, optional | Foto einer Füllstation (Story 016), mit FK. Ein Foto gehört zu einem Platz oder zu einer Station. Index mit `SortOrder` |
+| `Section` | enum (string(20)) | Füllstationen: `Station` = 5, `PriceList` = 6, `Instructions` = 7 und `Approach`. Plätze: `Underwater` = 0, `Surroundings` = 1 (über Wasser), `Approach` = 2, `EntryPoint` = 3, `Hazards` = 4; siehe `dive-site.md`. Beim Upload gewählt, bei der Freigabe aus der Version übernommen. Der Snapshot einer Version speichert die Zahl: Werte nie ändern, neue Abschnitte nur hinten anhängen |
 | `EntryPointId` | Guid, optional | FK `DiveSiteEntryPoint`, nur bei `Section = EntryPoint` |
 | `Kind` | enum (string(20)) | `Photo`, `Video` (später). Die Tauchskizze ist kein Medium, sondern `DiveSite.Sketch` |
 | `BlobPath` | string(300) | Ordner in Blob Storage (`{mediaId}`): `original.{ext}` nur in `media-pending`, Bildgrössen `{breite}.webp` in `media-pending` und nach der Freigabe in `media` |
@@ -495,6 +496,7 @@ Ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Es gibt keine beza
 | `IsInitialStock` | bool | Erstbestand, nicht auf Instagram |
 | `FirstPublishedAt` | datetimeoffset? | erste Freigabe |
 | `CheckedAt` | date? | letzte Prüfung von Preisen und Zeiten |
+| `HeroMediaId` | Guid? | Titelbild, ein `MediaItem` der Station (ohne FK, Teil der Version) |
 | `CreatedAt`, `UpdatedAt`, `RowVersion` | | |
 
 **Erstbestand:** `Features/FillingStations/Seed/filling-stations.json`, nur in eine leere Tabelle (`SeedFillingStations`, beim Start). Bereinigt aus SUSV und OSM am 22.12.2026 (Story 016). Die Felder `Susv*` halten den Stand des SUSV bei der Bereinigung, `SusvSyncedAt` bleibt leer: Der erste Abgleich läuft sofort und bringt Texte und Telefonnummern. Verworfene Einträge liegen archiviert im Seed. Keine Telefonnummern, keine E-Mail-Adressen.

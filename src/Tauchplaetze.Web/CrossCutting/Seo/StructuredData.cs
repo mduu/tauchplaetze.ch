@@ -67,7 +67,7 @@ internal static class StructuredData
         };
         if (imageUrl is not null)
         {
-            place["image"] = Uri.IsWellFormedUriString(imageUrl, UriKind.Absolute) ? imageUrl : site.Link(imageUrl);
+            place["image"] = AbsoluteUrl(site, imageUrl);
         }
 
         return Serialize(new Dictionary<string, object>
@@ -105,7 +105,7 @@ internal static class StructuredData
     }
 
     /// <summary>Füllstation: Shop, Club oder anderer Betrieb mit Adresse und Koordinaten, dazu der Pfad Startseite › Füllstationen › Station.</summary>
-    public static string FillingStation(PublicSiteOptions site, string language, FillingStationDetail station, string description, string homeName, string overviewName)
+    public static string FillingStation(PublicSiteOptions site, string language, FillingStationDetail station, string description, string homeName, string overviewName, string? imageUrl = null)
     {
         var url = site.Link(PublicRoutes.FillingStation(language, station.Slug));
         var place = new Dictionary<string, object>
@@ -122,6 +122,11 @@ internal static class StructuredData
             },
             ["address"] = Address(station.Locality, station.Canton, station.PostalCode),
         };
+        if (imageUrl is not null)
+        {
+            place["image"] = AbsoluteUrl(site, imageUrl);
+        }
+
         if (station.WebsiteUrl is { } website)
         {
             place["sameAs"] = website;
@@ -138,6 +143,8 @@ internal static class StructuredData
             ["@graph"] = new object[] { place, Breadcrumbs((homeName, site.Link($"/{language}")), (overviewName, site.Link(PublicRoutes.FillingStationsPage(language))), (station.Name, url)) },
         });
     }
+
+    private static string AbsoluteUrl(PublicSiteOptions site, string url) => Uri.IsWellFormedUriString(url, UriKind.Absolute) ? url : site.Link(url);
 
     private static string StationType(FillingStationOperator owner) => owner switch
     {

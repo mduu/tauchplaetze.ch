@@ -3,8 +3,8 @@
 
 @if (Photos.Count > 0)
 {
-    <section class="page-section" aria-labelledby="photos">
-        <h2 id="photos" class="photos-title">@L["Photos_Title"]</h2>
+    <section class="@Class" aria-labelledby="photos">
+        <h2 id="photos" class="@TitleClass">@L["Photos_Title"]</h2>
         <div class="photos">
             @foreach (var photo in Photos.OrderBy(p => p.Section))
             {
@@ -51,6 +51,13 @@
 }
 
 @code {
+    /// <summary>Auf der Seite einer Füllstation liegt die Galerie in der linken Spalte statt als eigener Seitenabschnitt.</summary>
+    [Parameter]
+    public string Class { get; set; } = "page-section";
+
+    [Parameter]
+    public string TitleClass { get; set; } = "photos-title";
+
     [Parameter, EditorRequired]
     public IReadOnlyList<PublicPhoto> Photos { get; set; } = [];
 

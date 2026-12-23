@@ -135,6 +135,8 @@ public sealed class WebApp : WebApplicationFactory<Program>
 
     public FakeQuery<GetFillingStationQuery, FillingStationDetail?> Station { get; } = new(_ => null);
 
+    public FakeQuery<GetStationPhotosQuery, StationPhotos> StationPhotos { get; } = new(_ => new StationPhotos(null, []));
+
     public FakeQuery<GetFillingStationForEditingQuery, FillingStationForEditing?> StationForEditing { get; } = new(_ => null);
 
     public FakeQuery<GetDiveSiteForEditingQuery, DiveSiteForEditing?> ForEditing { get; } = new(_ => null);
@@ -241,6 +243,7 @@ public sealed class WebApp : WebApplicationFactory<Program>
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetNearbyFillingStationsQuery, IReadOnlyList<FillingStationListItem>>>(NearbyStations));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<FindFillingStationsQuery, FoundFillingStations>>(StationFinder));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetFillingStationQuery, FillingStationDetail?>>(Station));
+            services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetStationPhotosQuery, StationPhotos>>(StationPhotos));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetFillingStationForEditingQuery, FillingStationForEditing?>>(StationForEditing));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetDiveSiteForEditingQuery, DiveSiteForEditing?>>(ForEditing));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetTranslationAllowanceQuery, TranslationAllowance>>(TranslationAllowance));

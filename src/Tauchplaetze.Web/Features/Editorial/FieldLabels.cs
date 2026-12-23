@@ -25,7 +25,7 @@ internal static class FieldLabels
         };
     }
 
-    /// <summary>Ja und Nein sowie die festen Werte einer Füllstation in der Sprache der Seite. Alles andere steht, wie es gespeichert ist.</summary>
+    /// <summary>Ja und Nein sowie die festen Werte von Füllstationen und Fotos in der Sprache der Seite. Alles andere steht, wie es gespeichert ist.</summary>
     public static string? Value(IStringLocalizer<AdminStrings> l, string field, string? value) => (field, value) switch
     {
         (_, "True") => l["Value_Yes"],
@@ -33,6 +33,14 @@ internal static class FieldLabels
         ("Operator", { } operatorName) => l[$"StationOperator_{operatorName}"],
         ("Access", "Public" or "MembersOnly" or "Unknown") => l[$"StationAccess_{value}"],
         ("Gases", { } gases) => string.Join(", ", gases.Split(", ").Select(g => l[$"Gas_{g}"].Value)),
+        ("HeroMediaId", { } id) => ShortId(id),
+        ({ } media, { } id) when IsMedia(media, "Photo") => ShortId(id),
+        ({ } media, { } section) when IsMedia(media, "Section") => l[$"MediaSection_{section}"],
         _ => value,
     };
+
+    private static bool IsMedia(string field, string name) => field.StartsWith("Media.", StringComparison.Ordinal) && field.EndsWith($".{name}", StringComparison.Ordinal);
+
+    /// <summary>Das Ende der Id: Fotos vom gleichen Upload haben denselben Anfang.</summary>
+    private static string ShortId(string id) => id.Length > 8 ? id[^8..] : id;
 }

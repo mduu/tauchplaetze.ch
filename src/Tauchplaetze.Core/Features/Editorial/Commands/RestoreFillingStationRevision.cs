@@ -32,7 +32,7 @@ internal class RestoreFillingStationRevisionHandler(TauchplaetzeDbContext dbCont
 
         var content = await revisions.Load(source, ct) with { SusvAttributionRemoved = station.SusvAttributionRemoved };
         var revision = await revisions.Append(station, content, await revisions.LatestApproved(station.Id, ct), command.EditorId, $"#{source.Number}", ct);
-        revisions.Approve(station, revision, content, command.EditorId);
+        await revisions.Approve(station, revision, content, command.EditorId, ct);
         if (!await dbContext.TrySave(ct))
         {
             return EditorialResult.Fail(EditorialError.Conflict);

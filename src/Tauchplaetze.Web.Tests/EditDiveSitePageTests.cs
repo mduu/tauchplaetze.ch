@@ -188,7 +188,7 @@ public class EditDiveSitePageTests : IClassFixture<WebApp>
             HeroMediaId = photo,
         };
         app.ForEditing.Answer = query => query.DiveSiteId == SiteId ? editing with { Content = content } : null;
-        app.SiteMedia.Answer = query => query.DiveSiteId == SiteId
+        app.SiteMedia.Answer = query => query.SubjectId == SiteId
             ? [new SiteMediaItem(photo, MediaSection.EntryPoint, 1600, 1200, null, 6, "Lucie", null, false, true, DateTimeOffset.UtcNow,
                 [new MediaRendition(400, query.PendingPathTemplate.Replace("{id}", photo.ToString()).Replace("{file}", "400.webp"))], [])]
             : [];

@@ -99,7 +99,7 @@
         comparing = number;
         var revision = revisions.Single(r => r.Number == number);
         changes = await Query<CompareRevisionsQuery, IReadOnlyList<FieldChange>?>(new CompareRevisionsQuery(Id, revision.BaseNumber, number, UserId, Subject));
-        photos = Subject == RevisionSubject.FillingStation ? [] : await Query<CompareRevisionMediaQuery, IReadOnlyList<RevisionPhoto>>(new CompareRevisionMediaQuery(UserId, Id, revision.BaseNumber, number, MediaEndpoints.PendingPathTemplate));
+        photos = await Query<CompareRevisionMediaQuery, IReadOnlyList<RevisionPhoto>>(new CompareRevisionMediaQuery(UserId, Id, revision.BaseNumber, number, MediaEndpoints.PendingPathTemplate, Subject));
     }
 
     private async Task Restore(int number)

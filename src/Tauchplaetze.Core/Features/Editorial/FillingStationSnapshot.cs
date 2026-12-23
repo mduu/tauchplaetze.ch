@@ -41,6 +41,7 @@ internal static class FillingStationSnapshot
             Prices = [.. g.Prices.Select(p => p with { Text = Clean(p.Text) }).Where(p => p.Text is not null).OrderBy(p => p.Culture, StringComparer.Ordinal)],
         })],
         Translations = [.. content.Translations.Select(Clean).Where(HasText).OrderBy(t => t.Culture, StringComparer.Ordinal)],
+        Media = content.MediaList.Count > 0 ? content.MediaList : null,
     };
 
     private static StationTexts Clean(StationTexts texts) => texts with

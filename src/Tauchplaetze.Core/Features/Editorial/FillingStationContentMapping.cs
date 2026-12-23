@@ -6,6 +6,7 @@ namespace Tauchplaetze.Core.Features.Editorial;
 
 internal static class FillingStationContentMapping
 {
+    /// <summary>Ohne die Fotos: Ihre Zuordnung steht bei den Medien (<see cref="FillingStationRevisionWriter.WithPhotos"/>).</summary>
     public static FillingStationContent FromEntity(FillingStation station) => FillingStationSnapshot.Normalize(new FillingStationContent(
         station.Name,
         station.Operator,
@@ -37,6 +38,7 @@ internal static class FillingStationContentMapping
         station.PriceListUrl = content.PriceListUrl;
         station.Phone = content.Phone;
         station.SusvAttributionRemoved = content.SusvAttributionRemoved;
+        station.HeroMediaId = content.HeroMediaId;
         ApplyLocation(station, content);
         ApplyGases(station, content);
         ApplyTexts(station, content);

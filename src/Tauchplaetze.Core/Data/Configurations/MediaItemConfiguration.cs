@@ -12,7 +12,9 @@ internal class MediaItemConfiguration : IEntityTypeConfiguration<MediaItem>
         builder.Property(m => m.Id).ValueGeneratedNever();
         builder.HasOne<DiveSite>().WithMany().HasForeignKey(m => m.DiveSiteId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<WaterBody>().WithMany().HasForeignKey(m => m.WaterBodyId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<FillingStation>().WithMany().HasForeignKey(m => m.FillingStationId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(m => new { m.DiveSiteId, m.Section, m.SortOrder });
+        builder.HasIndex(m => new { m.FillingStationId, m.SortOrder });
         builder.HasIndex(m => new { m.UploadedBy, m.UploadedAt });
         builder.Property(m => m.Section).HasConversion<string>().HasMaxLength(20);
         builder.Property(m => m.Kind).HasConversion<string>().HasMaxLength(20);

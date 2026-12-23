@@ -35,6 +35,9 @@ internal class FillingStation
 
     public string? Phone { get; set; }
 
+    /// <summary>Titelbild der freigegebenen Version.</summary>
+    public Guid? HeroMediaId { get; set; }
+
     public int? SusvId { get; set; }
 
     /// <summary>Objekt in OpenStreetMap, etwa «node/123». Angaben daraus stehen unter der ODbL.</summary>

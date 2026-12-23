@@ -76,7 +76,7 @@ internal class RevisionWriter(TauchplaetzeDbContext dbContext, IRevisionStore st
 
         DiveSiteContentMapping.ApplyTo(site, content);
         site.ContentLevel = ContentLevelRule.For(content, content.HeroMediaId);
-        await media.Publish(site.Id, content.MediaList, ct);
+        await media.Publish(RevisionSubject.DiveSite, site.Id, content.MediaList, ct);
         site.Status = site.Status == DiveSiteStatus.Draft ? DiveSiteStatus.Published : site.Status;
         site.UpdatedAt = now;
         site.UpdatedBy = reviewerId;

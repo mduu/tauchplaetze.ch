@@ -3,11 +3,12 @@ using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.Translations;
 using Tauchplaetze.Core.Features.Translations.Commands;
 using Tauchplaetze.Web.CrossCutting.Localization;
+using Tauchplaetze.Web.Features.Editorial;
 
 namespace Tauchplaetze.Web.Features.FillingStations;
 
 /// <summary>Bearbeitbarer Inhalt einer Füllstation. Öffentlich, weil <see cref="StationFields"/> ihn als Parameter bekommt.</summary>
-public class StationForm
+public class StationForm : IPhotoForm
 {
     public string? Name { get; set; }
 
@@ -37,6 +38,10 @@ public class StationForm
 
     public Dictionary<string, StationTextForm> Texts { get; } = Languages.All.ToDictionary(l => l, _ => new StationTextForm());
 
+    public List<MediaUseForm> Media { get; } = [];
+
+    public Guid? HeroMediaId { get; set; }
+
     public string? Comment { get; set; }
 
     /// <summary>Preise und Zeiten sind mit dieser Änderung geprüft.</summary>
@@ -60,8 +65,10 @@ public class StationForm
             MembershipUrl = content.MembershipUrl,
             PriceListUrl = content.PriceListUrl,
             Phone = content.Phone,
+            HeroMediaId = content.HeroMediaId,
             susvAttributionRemoved = content.SusvAttributionRemoved,
         };
+        form.Media.AddRange(content.MediaList.Select(m => new MediaUseForm { MediaId = m.MediaId, Section = m.Section }));
         foreach (var texts in content.Translations.Where(t => form.Texts.ContainsKey(t.Culture)))
         {
             form.Texts[texts.Culture].Take(texts);
@@ -95,7 +102,9 @@ public class StationForm
         Phone,
         [.. Gases.Order().Select(g => new StationGasContent(g, [.. Texts.Select(t => new StationPriceText(t.Key, t.Value.Prices.GetValueOrDefault(g)))]))],
         [.. Texts.Select(t => t.Value.ToContent(t.Key) is var texts && Operator == FillingStationOperator.Shop ? texts : texts with { ShopHours = null })],
-        susvAttributionRemoved);
+        susvAttributionRemoved,
+        [.. Media.Select(m => new MediaUse(m.MediaId, m.Section))],
+        HeroMediaId);
 
     public bool HasText(string language) => Texts[language].HasText(Gases);
 

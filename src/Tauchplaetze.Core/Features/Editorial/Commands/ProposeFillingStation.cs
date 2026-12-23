@@ -30,7 +30,7 @@ internal class ProposeFillingStationHandler(
             return EditorialResult.Fail(EditorialError.TooManyPending);
         }
 
-        var content = Proposals.WithoutMachineTranslation(command.Content) with { SusvAttributionRemoved = false };
+        var content = Proposals.WithoutMachineTranslation(command.Content) with { SusvAttributionRemoved = false, Media = null, HeroMediaId = null };
         var errors = FillingStationValidation.Errors(content);
         if (errors.Count > 0)
         {
@@ -41,7 +41,7 @@ internal class ProposeFillingStationHandler(
         var revision = await revisions.Append(station, content, null, command.EditorId, command.Comment, ct, confirmsCheck: command.ConfirmsCheck);
         if (rights.IsModerator)
         {
-            revisions.Approve(station, revision, content, command.EditorId);
+            await revisions.Approve(station, revision, content, command.EditorId, ct);
         }
 
         if (!await dbContext.TrySave(ct))
