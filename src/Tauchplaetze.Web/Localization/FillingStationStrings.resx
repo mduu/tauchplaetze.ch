@@ -73,4 +73,20 @@
   <data name="Tile_None" xml:space="preserve"><value>Keine Füllstation im Umkreis von 10 km.</value></data>
   <data name="Tile_All" xml:space="preserve"><value>Füllstationen nach Distanz</value></data>
   <data name="Osm_Credit" xml:space="preserve"><value>Angaben teilweise aus OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL)</value></data>
+  <data name="Link_Edit" xml:space="preserve"><value>Füllstation bearbeiten</value></data>
+  <data name="History_Back" xml:space="preserve"><value>Zurück zur Füllstation</value></data>
+  <data name="History_Lead" xml:space="preserve"><value>Jede freigegebene Änderung an dieser Füllstation, neueste zuerst. Namen erscheinen nur, wenn die Person es erlaubt.</value></data>
+  <data name="New_Title" xml:space="preserve"><value>Neue Füllstation vorschlagen</value></data>
+  <data name="New_Lead" xml:space="preserve"><value>Eine Füllstation braucht nur einen Namen, einen Betreiber und eine Koordinate. Alles andere ist freiwillig.</value></data>
+  <data name="New_Nearby" xml:space="preserve"><value>In der Nähe gibt es schon diese Füllstationen. Ist deine vielleicht dabei?</value></data>
+  <data name="New_Submit_Moderator" xml:space="preserve"><value>Füllstation anlegen</value></data>
+  <data name="Edit_Location_Help" xml:space="preserve"><value>Klicke in der Karte auf die Füllanlage oder tippe Breite und Länge ein.</value></data>
+  <data name="Edit_Access" xml:space="preserve"><value>Wer darf füllen?</value></data>
+  <data name="Edit_Phone_Help" xml:space="preserve"><value>Nummer der Station, keine private Nummer.</value></data>
+  <data name="Edit_Section_Texts" xml:space="preserve"><value>Gase, Preise und Zeiten</value></data>
+  <data name="Edit_Check_Help" xml:space="preserve"><value>Setze das Häkchen, wenn du Preise und Zeiten bei der Station geprüft hast. Die Seite zeigt dann dieses Datum.</value></data>
+  <data name="Edit_Price_Help" xml:space="preserve"><value>Zum Beispiel «CHF 8.– pro Flasche bis 12 l».</value></data>
+  <data name="Edit_Hours_Help" xml:space="preserve"><value>Wann kann man füllen? Zum Beispiel «rund um die Uhr» oder «nach Absprache».</value></data>
+  <data name="Edit_AccessDetails_Help" xml:space="preserve"><value>Zum Beispiel Karte, Code oder Abo, und wie man bezahlt.</value></data>
+  <data name="Edit_Requirements_Help" xml:space="preserve"><value>Zum Beispiel «Nitrox nur mit Brevet».</value></data>
 </root>

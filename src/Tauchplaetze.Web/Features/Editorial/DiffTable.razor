@@ -16,8 +16,8 @@ else
             {
                 <tr>
                     <td class="diff-field">@FieldLabels.For(L, change.Field)</td>
-                    <td class="diff-old">@change.Old</td>
-                    <td class="diff-new">@change.New</td>
+                    <td class="diff-old">@FieldLabels.Value(L, change.Field, change.Old)</td>
+                    <td class="diff-new">@FieldLabels.Value(L, change.Field, change.New)</td>
                 </tr>
             }
         </tbody>

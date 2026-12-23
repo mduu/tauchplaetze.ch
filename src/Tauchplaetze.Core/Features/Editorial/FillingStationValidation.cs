@@ -4,6 +4,10 @@ namespace Tauchplaetze.Core.Features.Editorial;
 
 internal static class FillingStationValidation
 {
+    public const int MaxTextLength = FillingStationRules.TextLength;
+
+    public const int MaxPriceLength = FillingStationRules.PriceLength;
+
     private static readonly HashSet<string> Cultures = ["de", "en", "fr", "it"];
 
     public static IReadOnlyList<EditorialError> Errors(FillingStationContent content)
@@ -46,10 +50,10 @@ internal static class FillingStationValidation
         || IsTooLong(content.PostalCode, FillingStationRules.PostalCodeLength)
         || IsTooLong(content.Locality, FillingStationRules.LocalityLength)
         || IsTooLong(content.Phone, FillingStationRules.PhoneLength)
-        || content.Gases.Any(g => !Enum.IsDefined(g.Gas) || HasInvalidCultures(g.Prices.Select(p => p.Culture)) || g.Prices.Any(p => IsTooLong(p.Text, FillingStationRules.PriceLength)))
+        || content.Gases.Any(g => !Enum.IsDefined(g.Gas) || HasInvalidCultures(g.Prices.Select(p => p.Culture)) || g.Prices.Any(p => IsTooLong(p.Text, MaxPriceLength)))
         || content.Gases.DistinctBy(g => g.Gas).Count() != content.Gases.Count
         || HasInvalidCultures(content.Translations.Select(t => t.Culture))
-        || content.Translations.Any(t => new[] { t.FillingHours, t.ShopHours, t.AccessDetails, t.Requirements, t.Instructions, t.Directions }.Any(text => IsTooLong(text, FillingStationRules.TextLength)));
+        || content.Translations.Any(t => new[] { t.FillingHours, t.ShopHours, t.AccessDetails, t.Requirements, t.Instructions, t.Directions }.Any(text => IsTooLong(text, MaxTextLength)));
 
     private static bool HasInvalidCultures(IEnumerable<string> cultures)
     {

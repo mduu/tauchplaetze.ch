@@ -47,6 +47,7 @@ public static class CommandCacheEviction
         typeof(MigrateDatabaseCommand),
         typeof(BackfillFirstDescribedCommand),
         typeof(TranslateSiteTextCommand),
+        typeof(TranslateStationTextsCommand),
         typeof(RecalculateTerrainCommand),
         typeof(BeginJobRunCommand),
         typeof(EndJobRunCommand),

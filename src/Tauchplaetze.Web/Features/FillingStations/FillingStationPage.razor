@@ -21,6 +21,11 @@
         <JsonLd Json="@StructuredData.FillingStation(Site.Value, Language, station, Description(station), Shared["Brand"], S["Title"])" />
     </HeadContent>
 
+    @if (Saved is "vorschlag" or "online")
+    {
+        <p class="saved-banner" role="status" data-saved="@Saved">@D[Saved == "online" ? "EditMode_Saved_Approved" : "EditMode_Saved_Pending"]</p>
+    }
+
     <section class="page-section station-head">
         <div class="station-intro">
             <p class="eyebrow"><a href="@PublicRoutes.FillingStationsPage(Language)">@S["Title"]</a></p>
@@ -58,7 +63,7 @@
                 else if (station.Access == FillingStationAccess.Unknown)
                 {
                     <div class="callout station-notice" data-access-notice="unknown">
-                        <p>@S["Unknown_Notice"] <a href="@PublicRoutes.Contact(Language, station.Name)">@S["Unknown_Add"]</a></p>
+                        <p>@S["Unknown_Notice"] <a href="@PublicRoutes.FillingStationEdit(Language, station.Slug)" rel="nofollow" data-enhance-nav="false">@S["Unknown_Add"]</a></p>
                     </div>
                 }
 
@@ -69,6 +74,10 @@
                 }
 
                 <h2 class="section-heading">@S["Section_Gases"]</h2>
+                @if (station.MachineTranslated)
+                {
+                    <p class="station-missing" data-machine-translated>@D["Text_MachineTranslated"]</p>
+                }
                 @if (station.Gases.Count == 0)
                 {
                     <p class="station-missing">@S["Gases_None"]</p>
@@ -163,7 +172,8 @@
         </div>
 
         <p class="station-footer">
-            @S["Report_Wrong"] <a href="@PublicRoutes.Contact(Language, station.Name)">@S["Report_Link"]</a>
+            <span>@S["Report_Wrong"] <a href="@PublicRoutes.FillingStationEdit(Language, station.Slug)" rel="nofollow" data-enhance-nav="false">@S["Link_Edit"]</a> · <a href="@PublicRoutes.Contact(Language, station.Name)">@S["Report_Link"]</a></span>
+            <a href="@PublicRoutes.FillingStationVersions(Language, station.Slug)" rel="nofollow">@D["Link_Versions"]</a>
             <span class="station-disclaimer">@S["Disclaimer"]</span>
         </p>
     </section>
@@ -172,6 +182,9 @@
 @code {
     [Parameter]
     public string Slug { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = "gespeichert")]
+    public string? Saved { get; set; }
 
     private FillingStationDetail? station;
 

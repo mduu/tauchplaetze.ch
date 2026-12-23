@@ -89,25 +89,24 @@ internal static class PublicRoutes
     /// <summary>Der Bearbeiten-Modus eines Platzes (`ux.md`, «Bearbeiten»). Nur angemeldet, `noindex`.</summary>
     public static string DiveSiteEdit(string language, string slug) => $"{DiveSite(language, slug)}/{Edit[language]}";
 
-    /// <summary>Der Pfad ist der Bearbeiten-Modus eines Platzes: `/{sprache}/{plätze}/{slug}/{bearbeiten}`.</summary>
-    public static bool IsDiveSiteEdit(string? path)
-    {
-        var segments = (path ?? "").Split('/', StringSplitOptions.RemoveEmptyEntries);
-        return segments is [var language, var section, _, var edit]
-            && DiveSites.TryGetValue(language, out var sites) && sites == section
-            && Edit[language] == edit;
-    }
+    /// <summary>Der Bearbeiten-Modus einer Füllstation (Story 016). Nur angemeldet, `noindex`.</summary>
+    public static string FillingStationEdit(string language, string slug) => $"{FillingStation(language, slug)}/{Edit[language]}";
+
+    public static string FillingStationVersions(string language, string slug) => $"{FillingStation(language, slug)}/{Versions[language]}";
+
+    public static string NewFillingStation(string language) => $"{FillingStationsPage(language)}/{New[language]}";
 
     /// <summary>Die Seite «Neuen Platz vorschlagen» (`ux.md`, «Neuer Platz»). Nur angemeldet, `noindex`.</summary>
     public static string NewDiveSite(string language) => $"/{language}/{DiveSites[language]}/{New[language]}";
 
-    /// <summary>Der Pfad ist eine interaktive Seite der Website: der Bearbeiten-Modus oder «Neuen Platz vorschlagen».</summary>
+    /// <summary>Der Pfad ist eine interaktive Seite der Website: der Bearbeiten-Modus oder das Vorschlagen eines Platzes oder einer Füllstation.</summary>
     public static bool IsInteractive(string? path)
     {
         var segments = (path ?? "").Split('/', StringSplitOptions.RemoveEmptyEntries);
-        return IsDiveSiteEdit(path)
-            || (segments is [var language, var section, var name]
-                && DiveSites.TryGetValue(language, out var sites) && sites == section && New[language] == name);
+        return segments is [var language, var section, ..]
+            && Edit.ContainsKey(language)
+            && (DiveSites[language] == section || FillingStations[language] == section)
+            && (segments is [_, _, _, var edit] ? edit == Edit[language] : segments is [_, _, var name] && name == New[language]);
     }
 
     /// <summary>Das Segment <paramref name="segment"/> einer Sprache in einer anderen Sprache. Unbekannte Segmente bleiben gleich.</summary>

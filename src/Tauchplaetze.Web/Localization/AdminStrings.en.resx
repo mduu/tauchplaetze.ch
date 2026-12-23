@@ -299,7 +299,7 @@
   <data name="Platform_Lead" xml:space="preserve"><value>Running the platform: accounts, forecast runs and the mail queue. Admins only.</value></data>
   <data name="Platform_BlockedCount" xml:space="preserve"><value>{0} of them blocked</value></data>
   <data name="Field_WaterBodyId_ModeratorOnly" xml:space="preserve"><value>The moderators change the lake or river.</value></data>
-  <data name="MyProposals_NewSiteSubmitted" xml:space="preserve"><value>Thank you! Your suggestion for a new dive site has been submitted. A moderator will review it.</value></data>
+  <data name="MyProposals_NewSiteSubmitted" xml:space="preserve"><value>Thank you! Your suggestion has been submitted. A moderator will review it.</value></data>
   <data name="Error_MissingLocation" xml:space="preserve"><value>Set the location on the map or type the coordinate.</value></data>
   <data name="Media_TooManyFiles" xml:space="preserve"><value>Please choose at most {0} photos at once.</value></data>
   <data name="Media_Remaining" xml:space="preserve"><value>You can upload {0} more photos right now (at most 30 per hour and 100 per day). Choose fewer or try again later.</value></data>
@@ -672,7 +672,7 @@
   <data name="Stations_Help_All" xml:space="preserve"><value>All filling stations with status and date of the last check.</value></data>
   <data name="Stations_Help_NewFromSusv" xml:space="preserve"><value>New entries of the SUSV. They become public once approved under “Suggestions”.</value></data>
   <data name="Stations_Help_RemovedAtSusv" xml:space="preserve"><value>The SUSV no longer lists these stations. They stay public until you archive them.</value></data>
-  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>It is not known who may fill here.</value></data>
+  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>It is not known who may fill here. Add the access with “Edit” if you know it.</value></data>
   <data name="Stations_Help_Archived" xml:space="preserve"><value>Not public. The sync with the SUSV does not propose them again.</value></data>
   <data name="Stations_RemovedAtSusv" xml:space="preserve"><value>removed by the SUSV</value></data>
   <data name="Stations_View" xml:space="preserve"><value>View</value></data>
@@ -712,4 +712,10 @@
   <data name="Gas_Trimix" xml:space="preserve"><value>Trimix</value></data>
   <data name="Gas_Oxygen" xml:space="preserve"><value>Oxygen</value></data>
   <data name="Gas_Argon" xml:space="preserve"><value>Argon</value></data>
+  <data name="Stations_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Value_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Value_No" xml:space="preserve"><value>No</value></data>
+  <data name="StationOperator_Shop" xml:space="preserve"><value>Shop</value></data>
+  <data name="StationOperator_Club" xml:space="preserve"><value>Club</value></data>
+  <data name="StationOperator_Other" xml:space="preserve"><value>Other operator</value></data>
 </root>

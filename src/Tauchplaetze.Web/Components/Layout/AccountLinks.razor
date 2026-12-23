@@ -3,6 +3,7 @@
 @inject IStringLocalizer<AccountStrings> L
 @inject IStringLocalizer<AdminStrings> Admin
 @inject IStringLocalizer<DiveSiteStrings> Site
+@inject IStringLocalizer<FillingStationStrings> Stations
 
 @* Die Einträge des Kontos als Listenpunkte: im Kontomenü und im Menü für schmale Bildschirme. *@
 <AuthorizeView>
@@ -10,6 +11,7 @@
         <li><a href="@AccountPaths.Profile(Language)">@L["Profile_Title"]</a></li>
         <li><a href="@AccountPaths.Proposals(Language)">@Admin["Nav_MyProposals"]</a></li>
         <li><a href="@PublicRoutes.NewDiveSite(Language)" data-enhance-nav="false">@Site["NewSite_Link"]</a></li>
+        <li><a href="@PublicRoutes.NewFillingStation(Language)" data-enhance-nav="false">@Stations["New_Title"]</a></li>
         @if (context.User.IsInRole(Roles.Moderator) || context.User.IsInRole(Roles.Admin))
         {
             <li><a href="/admin" data-enhance-nav="false">@Admin["Nav_Moderation"]</a></li>

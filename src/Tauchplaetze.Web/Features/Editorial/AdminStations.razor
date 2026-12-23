@@ -57,6 +57,7 @@
                 @if (context.Status == FillingStationStatus.Published)
                 {
                     <MudButton Size="Size.Small" Href="@PublicRoutes.FillingStation(Language, context.Slug)" Target="_blank">@L["Stations_View"]</MudButton>
+                    <MudButton Size="Size.Small" Href="@PublicRoutes.FillingStationEdit(Language, context.Slug)" Target="_top">@L["Stations_Edit"]</MudButton>
                     <MudButton Size="Size.Small" Color="Color.Error" Disabled="busy" OnClick="@(() => Archive(context, true))">@L["Stations_Archive"]</MudButton>
                 }
                 else if (context is { Status: FillingStationStatus.Archived, HasApprovedRevision: true })

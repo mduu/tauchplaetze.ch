@@ -73,4 +73,20 @@
   <data name="Tile_None" xml:space="preserve"><value>No filling station within 10 km.</value></data>
   <data name="Tile_All" xml:space="preserve"><value>Filling stations by distance</value></data>
   <data name="Osm_Credit" xml:space="preserve"><value>Some details from OpenStreetMap (© OpenStreetMap contributors, ODbL)</value></data>
+  <data name="Link_Edit" xml:space="preserve"><value>Edit filling station</value></data>
+  <data name="History_Back" xml:space="preserve"><value>Back to the filling station</value></data>
+  <data name="History_Lead" xml:space="preserve"><value>Every approved change to this filling station, newest first. Names only appear if the person allows it.</value></data>
+  <data name="New_Title" xml:space="preserve"><value>Suggest a new filling station</value></data>
+  <data name="New_Lead" xml:space="preserve"><value>A filling station only needs a name, an operator and a coordinate. Everything else is optional.</value></data>
+  <data name="New_Nearby" xml:space="preserve"><value>These filling stations already exist nearby. Is yours among them?</value></data>
+  <data name="New_Submit_Moderator" xml:space="preserve"><value>Create filling station</value></data>
+  <data name="Edit_Location_Help" xml:space="preserve"><value>Click the filling station on the map or type latitude and longitude.</value></data>
+  <data name="Edit_Access" xml:space="preserve"><value>Who may fill here?</value></data>
+  <data name="Edit_Phone_Help" xml:space="preserve"><value>The number of the station, not a private number.</value></data>
+  <data name="Edit_Section_Texts" xml:space="preserve"><value>Gases, prices and hours</value></data>
+  <data name="Edit_Check_Help" xml:space="preserve"><value>Tick this if you have checked prices and hours with the station. The page then shows this date.</value></data>
+  <data name="Edit_Price_Help" xml:space="preserve"><value>For example “CHF 8.– per cylinder up to 12 l”.</value></data>
+  <data name="Edit_Hours_Help" xml:space="preserve"><value>When can you fill? For example “around the clock” or “by arrangement”.</value></data>
+  <data name="Edit_AccessDetails_Help" xml:space="preserve"><value>For example card, code or subscription, and how to pay.</value></data>
+  <data name="Edit_Requirements_Help" xml:space="preserve"><value>For example “nitrox only with certification”.</value></data>
 </root>

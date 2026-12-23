@@ -14,6 +14,7 @@ using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.FillingStations.Commands;
 using Tauchplaetze.Core.Features.FillingStations.Queries;
 using Tauchplaetze.Core.Features.Susv.Commands;
+using Tauchplaetze.Core.Features.Translations.Commands;
 using Tauchplaetze.Core.Features.WaterBodies.Commands;
 using Tauchplaetze.Core.Tests.Features.Forecasts;
 using Tauchplaetze.Core.Tests.Sql;
@@ -445,6 +446,85 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
         Assert.Contains("Neue Füllstation am See", mails[0], StringComparison.Ordinal);
         Assert.Contains("7Oceans GmbH", mails[1], StringComparison.Ordinal);
         Assert.All(mails, m => Assert.Contains("/admin/fuellstationen", m, StringComparison.Ordinal));
+    }
+
+    [SqlFact]
+    public async Task Bearbeitet_wird_die_freigegebene_Version_bei_einem_Entwurf_der_wartende_Vorschlag_und_nach_einer_Ablehnung_nichts()
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        SusvAdds((999001, "Neue Füllstation am See"));
+        await Import();
+        var draft = await Station(999001);
+        var station = await Station(SevenOceans);
+        await Propose(anna, station.Id, ContentOf(station) with { Name = "Vorschlag" });
+
+        // Act
+        var published = await Editing(station.Id);
+        var waiting = await Editing(draft.Id);
+        await Command<RejectRevisionCommand, EditorialResult>(new RejectRevisionCommand(admin, (await Latest(draft.Id)).Id, ""));
+        var rejected = await Editing(draft.Id);
+        var draftBySlug = await Query<GetFillingStationForEditingQuery, FillingStationForEditing?>(new GetFillingStationForEditingQuery(null, draft.Slug));
+
+        // Assert
+        Assert.Equal((1, "7Oceans GmbH"), (published!.BaseNumber, published.Content.Name));
+        Assert.Equal("Neue Füllstation am See", waiting!.Content.Name);
+        Assert.Null(rejected);
+        Assert.Null(draftBySlug);
+
+        Task<FillingStationForEditing?> Editing(Guid id) => Query<GetFillingStationForEditingQuery, FillingStationForEditing?>(new GetFillingStationForEditingQuery(id));
+    }
+
+    [SqlFact]
+    public async Task Die_oeffentlichen_Versionen_zeigen_nur_Freigegebenes_ohne_Namen_und_ohne_Geschwaerztes()
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        var station = await Station(SevenOceans);
+        await Propose(admin, station.Id, ContentOf(station) with { Name = "Falsch" });
+        await Propose(admin, station.Id, ContentOf(station) with { Name = "7Oceans Horgen" });
+        await Propose(anna, station.Id, ContentOf(station) with { Name = "Wartet" });
+        var before = await History(2);
+        await Command<RedactFillingStationRevisionCommand, EditorialResult>(new RedactFillingStationRevisionCommand(admin, station.Id, 2));
+
+        // Act
+        var after = await History(3);
+
+        // Assert
+        Assert.Equal([3, 2, 1], before!.History.Revisions.Select(r => r.Number));
+        Assert.Equal([new FieldChange("Name", "7Oceans GmbH", "Falsch")], before.Changes!.Where(c => c.Field == "Name"));
+        Assert.Equal([3, 1], after!.History.Revisions.Select(r => r.Number));
+        Assert.All(after.History.Revisions, r => Assert.Null(r.AuthorName));
+        Assert.Null(after.Changes);
+
+        Task<PublicStationRevisions?> History(int number) => Query<GetPublicStationRevisionsQuery, PublicStationRevisions?>(new GetPublicStationRevisionsQuery(station.Slug, number));
+    }
+
+    [SqlFact]
+    public async Task Uebersetzte_Texte_und_Preise_erscheinen_in_ihrer_Sprache_mit_Vermerk_und_ein_geaenderter_Text_verliert_ihn()
+    {
+        // Arrange
+        var (admin, _) = await Prepare();
+        var station = await Station(SevenOceans);
+        var german = new StationTexts("de", "Rund um die Uhr", null, null, null, null, null);
+        var translated = await Command<TranslateStationTextsCommand, StationTranslationResult>(
+            new TranslateStationTextsCommand(admin, german, new Dictionary<string, string> { ["Air"] = "CHF 8.–" }, "fr"));
+        var content = ContentOf(station) with
+        {
+            Gases = [new(FillingGas.Air, [new("de", "CHF 8.–"), new("fr", translated.Prices["Air"])])],
+            Translations = [german, translated.Texts!],
+        };
+
+        // Act
+        await Propose(admin, station.Id, content);
+        var french = await Query<GetFillingStationQuery, FillingStationDetail?>(new GetFillingStationQuery(station.Slug, "fr"));
+        await Propose(admin, station.Id, content with { Translations = [german, translated.Texts! with { FillingHours = "24 h sur 24" }] });
+        var edited = await Query<GetFillingStationQuery, FillingStationDetail?>(new GetFillingStationQuery(station.Slug, "fr"));
+
+        // Assert
+        Assert.Equal((translated.Texts!.FillingHours, translated.Prices["Air"], true), (french!.FillingHours, french.Gases.Single().Price, french.MachineTranslated));
+        Assert.Equal(("24 h sur 24", false), (edited!.FillingHours, edited.MachineTranslated));
+        Assert.Equal("CHF 8.–", (await Query<GetFillingStationQuery, FillingStationDetail?>(new GetFillingStationQuery(station.Slug, "it")))!.Gases.Single().Price);
     }
 
     private async Task<(string Admin, string Anna)> Prepare()

@@ -1,5 +1,28 @@
 [
   {
+    "id": "filling-stations-edit",
+    "date": "2026-12-23",
+    "instagram": false,
+    "texts": {
+      "de": {
+        "title": "Füllstationen selbst ergänzen",
+        "text": "Gase, Preise oder Öffnungszeiten fehlen? Mit einem Konto kannst du Füllstationen jetzt bearbeiten und neue vorschlagen. Eine Moderatorin oder ein Moderator prüft jede Änderung."
+      },
+      "en": {
+        "title": "Add to the filling stations yourself",
+        "text": "Are gases, prices or opening hours missing? With an account you can now edit filling stations and suggest new ones. A moderator reviews every change."
+      },
+      "fr": {
+        "title": "Complète toi-même les stations de gonflage",
+        "text": "Il manque des gaz, des prix ou des horaires ? Avec un compte, tu peux maintenant modifier les stations de gonflage et en proposer de nouvelles. Une modératrice ou un modérateur vérifie chaque modification."
+      },
+      "it": {
+        "title": "Completa tu le stazioni di ricarica",
+        "text": "Mancano gas, prezzi o orari? Con un account ora puoi modificare le stazioni di ricarica e proporne di nuove. Una moderatrice o un moderatore verifica ogni modifica."
+      }
+    }
+  },
+  {
     "id": "filling-stations",
     "date": "2026-12-22",
     "screenshot": { "path": "/de/fuellstationen", "selector": ".finder-layout",

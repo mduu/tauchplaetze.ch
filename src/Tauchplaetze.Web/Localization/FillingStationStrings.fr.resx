@@ -73,4 +73,20 @@
   <data name="Tile_None" xml:space="preserve"><value>Aucune station de gonflage dans un rayon de 10 km.</value></data>
   <data name="Tile_All" xml:space="preserve"><value>Stations de gonflage par distance</value></data>
   <data name="Osm_Credit" xml:space="preserve"><value>Certaines indications proviennent d’OpenStreetMap (© contributeurs d’OpenStreetMap, ODbL)</value></data>
+  <data name="Link_Edit" xml:space="preserve"><value>Modifier la station de gonflage</value></data>
+  <data name="History_Back" xml:space="preserve"><value>Retour à la station de gonflage</value></data>
+  <data name="History_Lead" xml:space="preserve"><value>Chaque modification validée de cette station de gonflage, la plus récente d’abord. Les noms n’apparaissent que si la personne l’autorise.</value></data>
+  <data name="New_Title" xml:space="preserve"><value>Proposer une nouvelle station de gonflage</value></data>
+  <data name="New_Lead" xml:space="preserve"><value>Une station de gonflage n’a besoin que d’un nom, d’un exploitant et d’une coordonnée. Tout le reste est facultatif.</value></data>
+  <data name="New_Nearby" xml:space="preserve"><value>Ces stations de gonflage existent déjà à proximité. La tienne en fait-elle partie ?</value></data>
+  <data name="New_Submit_Moderator" xml:space="preserve"><value>Créer la station de gonflage</value></data>
+  <data name="Edit_Location_Help" xml:space="preserve"><value>Clique sur la station de gonflage dans la carte ou saisis la latitude et la longitude.</value></data>
+  <data name="Edit_Access" xml:space="preserve"><value>Qui peut gonfler ici ?</value></data>
+  <data name="Edit_Phone_Help" xml:space="preserve"><value>Le numéro de la station, pas un numéro privé.</value></data>
+  <data name="Edit_Section_Texts" xml:space="preserve"><value>Gaz, prix et horaires</value></data>
+  <data name="Edit_Check_Help" xml:space="preserve"><value>Coche cette case si tu as vérifié les prix et les horaires auprès de la station. La page affiche alors cette date.</value></data>
+  <data name="Edit_Price_Help" xml:space="preserve"><value>Par exemple « CHF 8.– par bouteille jusqu’à 12 l ».</value></data>
+  <data name="Edit_Hours_Help" xml:space="preserve"><value>Quand peut-on gonfler ? Par exemple « 24 h sur 24 » ou « sur rendez-vous ».</value></data>
+  <data name="Edit_AccessDetails_Help" xml:space="preserve"><value>Par exemple carte, code ou abonnement, et comment payer.</value></data>
+  <data name="Edit_Requirements_Help" xml:space="preserve"><value>Par exemple « nitrox seulement avec brevet ».</value></data>
 </root>

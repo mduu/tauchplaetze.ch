@@ -14,6 +14,6 @@ internal static class RevisionLabels
         revision.ReviewerName ?? l[IsAutomatic(revision) ? "Versions_Automatic" : "Versions_DeletedAccount"];
 
     /// <summary>Der Erstbestand und Änderungen des SUSV an freigegebenen Stationen gehen ohne Prüfung online. Neue Einträge des SUSV ohne Basis gibt eine Person frei.</summary>
-    private static bool IsAutomatic(RevisionSummary revision) =>
+    public static bool IsAutomatic(RevisionSummary revision) =>
         revision.Origin == RevisionOrigin.InitialStock || revision is { Origin: RevisionOrigin.Susv, BaseNumber: not null };
 }

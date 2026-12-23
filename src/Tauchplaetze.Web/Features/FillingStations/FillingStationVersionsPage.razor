@@ -1,0 +1,53 @@
+@page "/de/fuellstationen/{Slug}/versionen"
+@page "/en/filling-stations/{Slug}/versions"
+@page "/fr/stations-de-gonflage/{Slug}/versions"
+@page "/it/stazioni-di-ricarica/{Slug}/versioni"
+@attribute [Microsoft.AspNetCore.OutputCaching.OutputCache(PolicyName = Tauchplaetze.Web.CrossCutting.Caching.PublicPageCache.Policy)]
+@using Tauchplaetze.Core.CrossCutting.UseCases
+@using Tauchplaetze.Core.Features.Editorial.Queries
+@using Tauchplaetze.Web.Features.Editorial
+@inject IQueryHandler<GetPublicStationRevisionsQuery, PublicStationRevisions?> Revisions
+@inject IStringLocalizer<SharedStrings> Shared
+@inject IStringLocalizer<FillingStationStrings> S
+@inject IStringLocalizer<DiveSiteStrings> L
+@inject NavigationManager Navigation
+
+@if (revisions is { History: var history })
+{
+    <PageTitle>@L["History_Title", history.SiteName] · @Shared["Brand"]</PageTitle>
+    <HeadContent>
+        <meta name="robots" content="noindex, nofollow" />
+    </HeadContent>
+
+    <section class="page-section history">
+        <p><a href="@PublicRoutes.FillingStation(Language, history.Slug)">← @S["History_Back"]</a></p>
+        <h1 class="status-title">@L["History_Title", history.SiteName]</h1>
+        <p>@S["History_Lead"]</p>
+        <PublicRevisionList Revisions="history.Revisions" Path="@PublicRoutes.FillingStationVersions(Language, history.Slug)" Selected="V" Changes="revisions.Changes" />
+    </section>
+}
+
+@code {
+    private PublicStationRevisions? revisions;
+
+    [Parameter]
+    public string Slug { get; set; } = "";
+
+    [SupplyParameterFromQuery]
+    public int? V { get; set; }
+
+    [CascadingParameter]
+    public HttpContext? HttpContext { get; set; }
+
+    private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        HttpContext?.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+        revisions = await Revisions.Handle(new GetPublicStationRevisionsQuery(Slug, V));
+        if (revisions is null)
+        {
+            Navigation.NotFound();
+        }
+    }
+}

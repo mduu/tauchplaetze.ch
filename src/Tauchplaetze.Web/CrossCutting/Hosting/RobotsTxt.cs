@@ -33,6 +33,18 @@ internal static class RobotsTxt
         Disallow: /en/dive-sites/*/report
         Disallow: /fr/sites-de-plongee/*/signaler
         Disallow: /it/siti-di-immersione/*/segnala
+        Disallow: /de/fuellstationen/neu$
+        Disallow: /en/filling-stations/new$
+        Disallow: /fr/stations-de-gonflage/nouveau$
+        Disallow: /it/stazioni-di-ricarica/nuovo$
+        Disallow: /de/fuellstationen/*/bearbeiten
+        Disallow: /en/filling-stations/*/edit
+        Disallow: /fr/stations-de-gonflage/*/modifier
+        Disallow: /it/stazioni-di-ricarica/*/modifica
+        Disallow: /de/fuellstationen/*/versionen
+        Disallow: /en/filling-stations/*/versions
+        Disallow: /fr/stations-de-gonflage/*/versions
+        Disallow: /it/stazioni-di-ricarica/*/versioni
         Disallow: /*?
 
         # SEO-Crawler (Backlinks, Rankings) gesperrt: Sie bringen keine Besucher und rufen jede Seite in allen Sprachen ab.

@@ -1,0 +1,177 @@
+@page "/de/fuellstationen/{Slug}/bearbeiten"
+@page "/en/filling-stations/{Slug}/edit"
+@page "/fr/stations-de-gonflage/{Slug}/modifier"
+@page "/it/stazioni-di-ricarica/{Slug}/modifica"
+@attribute [Authorize]
+@inherits AdminPage
+@using Microsoft.AspNetCore.Authorization
+@using Tauchplaetze.Core.Features.Editorial
+@using Tauchplaetze.Core.Features.Editorial.Commands
+@using Tauchplaetze.Core.Features.Editorial.Queries
+@using Tauchplaetze.Core.Features.Translations
+@using Tauchplaetze.Core.Features.Translations.Commands
+@using Tauchplaetze.Web.Features.Editorial
+@inject IStringLocalizer<DiveSiteStrings> Site
+@inject IStringLocalizer<SharedStrings> Shared
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject ILogger<EditFillingStationPage> Logger
+
+<PageTitle>@Site["EditMode_Title", editing?.Content.Name ?? ""] · @Shared["Brand"]</PageTitle>
+<HeadContent>
+    <meta name="robots" content="noindex" />
+</HeadContent>
+
+@if (editing is not null && form is not null)
+{
+    <div class="edit-mode" data-edit-mode data-edit-dirty="@(dirty ? "true" : "false")">
+        <div class="edit-bar" role="region" aria-label="@Site["EditMode_Label"]">
+            <p class="edit-bar-text">
+                <strong>@Site["EditMode_Label"]</strong>
+                <span>· @(IsModerator ? Site["EditMode_Bar_Moderator"] : Site["EditMode_Bar_Contributor"])</span>
+            </p>
+            <div class="edit-bar-actions">
+                <a class="button secondary" href="@PublicRoutes.FillingStation(Language, editing.Slug)">@Site["EditMode_Cancel"]</a>
+                <button type="button" class="button" disabled="@saving" @onclick="Save">
+                    @(saving ? Site["EditMode_Saving"] : IsModerator ? Site["EditMode_Submit_Moderator"] : Site["EditMode_Submit_Contributor"])
+                </button>
+            </div>
+        </div>
+
+        <header class="edit-container edit-head">
+            <h1 class="page-title">@Site["EditMode_Title", editing.Content.Name]</h1>
+        </header>
+
+        <div class="edit-container">
+            @if (openProposal is { } open)
+            {
+                <p class="callout" data-open-proposal>
+                    @L["Edit_OpenProposal", SwissClock.DateTime(open.SubmittedAt)]
+                    <a href="@AccountPaths.Proposals(Language)">@L["Edit_OpenProposal_Link"]</a>
+                </p>
+            }
+            @if (messages.Count > 0)
+            {
+                <div class="message @(isError ? "error" : "ok")" role="@(isError ? "alert" : "status")" tabindex="-1" @ref="messageBox">
+                    @foreach (var message in messages)
+                    {
+                        <p>@message</p>
+                    }
+                </div>
+            }
+        </div>
+
+        <StationFields Form="form" Translate="Translate" Rendered="CheckDirty" />
+
+        <section class="page-section edit-section" aria-labelledby="edit-comment">
+            <h2 id="edit-comment" class="edit-section-title">@Site["EditMode_Section_Comment"]</h2>
+            <FormTextArea Label="@Site["EditMode_Comment"]" @bind-Value="form.Comment" Rows="2" MaxLength="500" Help="@Site["EditMode_Comment_Help"]" />
+        </section>
+    </div>
+}
+
+@code {
+    private FillingStationForEditing? editing;
+
+    private StationForm? form;
+
+    private MyProposal? openProposal;
+
+    private IReadOnlyList<string> messages = [];
+
+    private string? savedContent;
+
+    private bool isError;
+
+    private bool dirty;
+
+    private bool saving;
+
+    private bool focusMessage;
+
+    private ElementReference messageBox;
+
+    [Parameter]
+    public string Slug { get; set; } = "";
+
+    protected override async Task Load()
+    {
+        editing = await Query<GetFillingStationForEditingQuery, FillingStationForEditing?>(new GetFillingStationForEditingQuery(null, Slug));
+        if (editing is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        form = StationForm.From(editing.Content);
+        savedContent = Serialized(form);
+        openProposal = (await Query<GetMyProposalsQuery, IReadOnlyList<MyProposal>>(new GetMyProposalsQuery(UserId, editing.Id, PendingOnly: true))).FirstOrDefault();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusMessage)
+        {
+            focusMessage = false;
+            await messageBox.FocusAsync();
+        }
+    }
+
+    /// <remarks>Steuert die Warnung beim Verlassen (`site.js`). Vergleicht den Inhalt des Formulars mit dem geladenen.</remarks>
+    private void CheckDirty()
+    {
+        var changed = Serialized(form!) != savedContent;
+        if (changed != dirty)
+        {
+            dirty = changed;
+            StateHasChanged();
+        }
+    }
+
+    private static string Serialized(StationForm form) => System.Text.Json.JsonSerializer.Serialize(new { Content = form.ToContent(), form.Comment, form.ConfirmsCheck });
+
+    private Task<TranslationError?> Translate(string source, string target) =>
+        form!.Translate(UserId, source, target, Command<TranslateStationTextsCommand, StationTranslationResult>);
+
+    private void Show(IReadOnlyList<string> texts, bool error) => (messages, isError, focusMessage) = (texts, error, true);
+
+    private async Task Save()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        messages = [];
+        try
+        {
+            var result = await Command<ProposeFillingStationChangeCommand, EditorialResult>(
+                new ProposeFillingStationChangeCommand(UserId, editing!.Id, editing.BaseNumber, form!.ToContent(), form.Comment, form.ConfirmsCheck));
+            if (!result.Succeeded)
+            {
+                Show([.. result.Errors.Select(e => L[$"Error_{e}"].Value)], error: true);
+            }
+            else if (result.NoChange)
+            {
+                Show([Site["EditMode_NoChange"].Value], error: false);
+            }
+            else
+            {
+                savedContent = Serialized(form);
+                await JS.InvokeVoidAsync("tauchplaetzeEdit.saved");
+                var saved = result.Status == RevisionStatus.Approved ? "online" : "vorschlag";
+                Navigation.NavigateTo($"{PublicRoutes.FillingStation(Language, editing.Slug)}?gespeichert={saved}", forceLoad: true);
+            }
+        }
+        catch (Exception exception) when (exception is not NavigationException)
+        {
+            Logger.LogError(exception, "Saving filling station {FillingStationId} failed", editing!.Id);
+            Show([L["Edit_SaveFailed"].Value], error: true);
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

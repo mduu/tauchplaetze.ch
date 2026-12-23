@@ -299,7 +299,7 @@
   <data name="Platform_Lead" xml:space="preserve"><value>Betrieb der Plattform: Konten, Prognose-Läufe und die Mail-Queue. Nur für Admins.</value></data>
   <data name="Platform_BlockedCount" xml:space="preserve"><value>davon {0} gesperrt</value></data>
   <data name="Field_WaterBodyId_ModeratorOnly" xml:space="preserve"><value>Das Gewässer ändert die Moderation.</value></data>
-  <data name="MyProposals_NewSiteSubmitted" xml:space="preserve"><value>Danke! Dein Vorschlag für einen neuen Platz ist eingereicht. Eine Moderatorin oder ein Moderator prüft ihn.</value></data>
+  <data name="MyProposals_NewSiteSubmitted" xml:space="preserve"><value>Danke! Dein Vorschlag ist eingereicht. Eine Moderatorin oder ein Moderator prüft ihn.</value></data>
   <data name="Error_MissingLocation" xml:space="preserve"><value>Setze die Lage in der Karte oder tippe die Koordinate ein.</value></data>
   <data name="Media_TooManyFiles" xml:space="preserve"><value>Bitte höchstens {0} Fotos auf einmal wählen.</value></data>
   <data name="Media_Remaining" xml:space="preserve"><value>Du kannst im Moment noch {0} Fotos hochladen (höchstens 30 pro Stunde und 100 pro Tag). Wähle weniger oder versuche es später.</value></data>
@@ -672,7 +672,7 @@
   <data name="Stations_Help_All" xml:space="preserve"><value>Alle Füllstationen mit Status und Datum der letzten Prüfung.</value></data>
   <data name="Stations_Help_NewFromSusv" xml:space="preserve"><value>Neue Einträge des SUSV. Sie sind erst nach der Freigabe unter «Vorschläge» öffentlich.</value></data>
   <data name="Stations_Help_RemovedAtSusv" xml:space="preserve"><value>Diese Stationen führt der SUSV nicht mehr. Sie bleiben öffentlich, bis du sie archivierst.</value></data>
-  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>Hier fehlt, wer füllen darf.</value></data>
+  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>Hier fehlt, wer füllen darf. Ergänze den Zugang mit «Bearbeiten», wenn du ihn kennst.</value></data>
   <data name="Stations_Help_Archived" xml:space="preserve"><value>Nicht öffentlich. Der Abgleich mit dem SUSV schlägt sie nicht neu vor.</value></data>
   <data name="Stations_RemovedAtSusv" xml:space="preserve"><value>beim SUSV entfernt</value></data>
   <data name="Stations_View" xml:space="preserve"><value>Ansehen</value></data>
@@ -712,4 +712,10 @@
   <data name="Gas_Trimix" xml:space="preserve"><value>Trimix</value></data>
   <data name="Gas_Oxygen" xml:space="preserve"><value>Sauerstoff</value></data>
   <data name="Gas_Argon" xml:space="preserve"><value>Argon</value></data>
+  <data name="Stations_Edit" xml:space="preserve"><value>Bearbeiten</value></data>
+  <data name="Value_Yes" xml:space="preserve"><value>Ja</value></data>
+  <data name="Value_No" xml:space="preserve"><value>Nein</value></data>
+  <data name="StationOperator_Shop" xml:space="preserve"><value>Shop</value></data>
+  <data name="StationOperator_Club" xml:space="preserve"><value>Club</value></data>
+  <data name="StationOperator_Other" xml:space="preserve"><value>Anderer Betreiber</value></data>
 </root>

@@ -9,6 +9,7 @@ internal class TranslationsModule : ICoreModule
     {
         services.AddOptions<TranslationOptions>().BindConfiguration(TranslationOptions.Section);
         services.AddScoped<TranslationQuota>();
+        services.AddScoped<MachineTranslator>();
         services.AddSingleton<ITextTranslator, ClaudeTextTranslator>();
     }
 }

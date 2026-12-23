@@ -1,0 +1,72 @@
+@* Die öffentliche Liste der Versionen eines Platzes oder einer Füllstation (`cms.md`, «History»). *@
+@using Tauchplaetze.Core.Features.Editorial
+@inject IStringLocalizer<DiveSiteStrings> L
+@inject IStringLocalizer<AdminStrings> Fields
+
+<ol class="history-list">
+    @foreach (var revision in Revisions)
+    {
+        <li class="card" id="v@(revision.Number)">
+            <h2 class="history-version">@L["History_Version", revision.Number]</h2>
+            <p class="history-meta">
+                @By(revision)
+            </p>
+            @if (revision.Comment is not null)
+            {
+                <p class="history-comment">«@revision.Comment»</p>
+            }
+            @if (Selected == revision.Number && Changes is not null)
+            {
+                <h3>@L["History_Changes", revision.Number]</h3>
+                @if (Changes.Count == 0)
+                {
+                    <p>@Fields["Diff_None"]</p>
+                }
+                else
+                {
+                    <table class="history-diff">
+                        <thead>
+                            <tr><th></th><th>@Fields["Diff_Old"]</th><th>@Fields["Diff_New"]</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var change in Changes)
+                            {
+                                <tr>
+                                    <th scope="row">@FieldLabels.For(Fields, change.Field)</th>
+                                    <td class="diff-old">@FieldLabels.Value(Fields, change.Field, change.Old)</td>
+                                    <td class="diff-new">@FieldLabels.Value(Fields, change.Field, change.New)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            }
+            else
+            {
+                <p><a href="@(Path)?v=@(revision.Number)#v@(revision.Number)">@L["History_Compare"]</a></p>
+            }
+        </li>
+    }
+</ol>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<RevisionSummary> Revisions { get; set; } = [];
+
+    /// <summary>Pfad der Seite, für die Links auf eine Version.</summary>
+    [Parameter, EditorRequired]
+    public string Path { get; set; } = "";
+
+    [Parameter]
+    public int? Selected { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<FieldChange>? Changes { get; set; }
+
+    private string By(RevisionSummary revision)
+    {
+        var date = SwissClock.Date(revision.ReviewedAt ?? revision.CreatedAt);
+        var author = revision.Origin == RevisionOrigin.Account ? revision.AuthorName ?? L["History_Contributor"] : Fields[$"Versions_Origin_{revision.Origin}"].Value;
+        return RevisionLabels.IsAutomatic(revision) ? $"{author}, {date}" : L["History_By", author, revision.ReviewerName ?? L["History_Moderation"], date];
+    }
+}

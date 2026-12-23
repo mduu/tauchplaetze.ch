@@ -22,6 +22,15 @@ internal static class FillingStationProjection
             ? value
             : station.Translations.FirstOrDefault(t => t.Culture == "de") is { } german ? field(german) : null;
 
+    /// <summary>Preis in der Sprache der Seite, sonst auf Deutsch.</summary>
+    public static string? PriceOf(FillingStationGas gas, string culture) => culture switch
+    {
+        "en" => gas.PriceEn,
+        "fr" => gas.PriceFr,
+        "it" => gas.PriceIt,
+        _ => null,
+    } ?? gas.Price;
+
     public static FillingStationListItem ToListItem(FillingStation station, string culture, double? distanceKm) => new(
         station.Slug,
         station.Name,

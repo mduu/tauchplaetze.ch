@@ -31,10 +31,10 @@ internal static class Proposals
             : text)],
     };
 
-    /// <summary>Wie bei den Plätzen: Wer einen Text einer Füllstation ändert, hebt «automatisch übersetzt» auf.</summary>
-    public static FillingStationContent ClearMachineTranslationOfEditedTexts(FillingStationContent proposed, FillingStationContent current) => proposed with
+    /// <summary>Wie bei den Plätzen: Wer einen Text einer Füllstation ändert, hebt «automatisch übersetzt» auf, ausser er ist genau eine Übersetzung der Claude API.</summary>
+    public static FillingStationContent ClearMachineTranslationOfEditedTexts(FillingStationContent proposed, FillingStationContent current, IReadOnlySet<string> machineTranslatedCultures) => proposed with
     {
-        Translations = [.. proposed.Translations.Select(text => text.IsMachineTranslated && IsEdited(text, current.Translations.FirstOrDefault(t => t.Culture == text.Culture))
+        Translations = [.. proposed.Translations.Select(text => text.IsMachineTranslated && IsEdited(text, current.Translations.FirstOrDefault(t => t.Culture == text.Culture)) && !machineTranslatedCultures.Contains(text.Culture)
             ? text with { IsMachineTranslated = false }
             : text)],
     };

@@ -299,7 +299,7 @@
   <data name="Platform_Lead" xml:space="preserve"><value>Gestione della piattaforma: account, calcoli delle previsioni e coda delle e-mail. Solo per gli admin.</value></data>
   <data name="Platform_BlockedCount" xml:space="preserve"><value>di cui {0} bloccati</value></data>
   <data name="Field_WaterBodyId_ModeratorOnly" xml:space="preserve"><value>Il lago o il fiume lo cambia la moderazione.</value></data>
-  <data name="MyProposals_NewSiteSubmitted" xml:space="preserve"><value>Grazie! La tua proposta di un nuovo sito è stata inviata. Una moderatrice o un moderatore la verifica.</value></data>
+  <data name="MyProposals_NewSiteSubmitted" xml:space="preserve"><value>Grazie! La tua proposta è stata inviata. Una moderatrice o un moderatore la verifica.</value></data>
   <data name="Error_MissingLocation" xml:space="preserve"><value>Imposta la posizione sulla mappa o digita la coordinata.</value></data>
   <data name="Media_TooManyFiles" xml:space="preserve"><value>Scegli al massimo {0} foto alla volta.</value></data>
   <data name="Media_Remaining" xml:space="preserve"><value>Al momento puoi caricare ancora {0} foto (al massimo 30 all’ora e 100 al giorno). Scegline meno o riprova più tardi.</value></data>
@@ -672,7 +672,7 @@
   <data name="Stations_Help_All" xml:space="preserve"><value>Tutte le stazioni di ricarica con stato e data dell’ultimo controllo.</value></data>
   <data name="Stations_Help_NewFromSusv" xml:space="preserve"><value>Nuove voci della FSSS. Diventano pubbliche solo dopo l’approvazione in «Proposte».</value></data>
   <data name="Stations_Help_RemovedAtSusv" xml:space="preserve"><value>La FSSS non elenca più queste stazioni. Restano pubbliche finché non le archivi.</value></data>
-  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>Non si sa chi può ricaricare qui.</value></data>
+  <data name="Stations_Help_AccessUnknown" xml:space="preserve"><value>Non si sa chi può ricaricare qui. Completa l’accesso con «Modifica» se lo conosci.</value></data>
   <data name="Stations_Help_Archived" xml:space="preserve"><value>Non pubbliche. La sincronizzazione con la FSSS non le propone più.</value></data>
   <data name="Stations_RemovedAtSusv" xml:space="preserve"><value>rimossa dalla FSSS</value></data>
   <data name="Stations_View" xml:space="preserve"><value>Vedi</value></data>
@@ -712,4 +712,10 @@
   <data name="Gas_Trimix" xml:space="preserve"><value>Trimix</value></data>
   <data name="Gas_Oxygen" xml:space="preserve"><value>Ossigeno</value></data>
   <data name="Gas_Argon" xml:space="preserve"><value>Argon</value></data>
+  <data name="Stations_Edit" xml:space="preserve"><value>Modifica</value></data>
+  <data name="Value_Yes" xml:space="preserve"><value>Sì</value></data>
+  <data name="Value_No" xml:space="preserve"><value>No</value></data>
+  <data name="StationOperator_Shop" xml:space="preserve"><value>Negozio</value></data>
+  <data name="StationOperator_Club" xml:space="preserve"><value>Club</value></data>
+  <data name="StationOperator_Other" xml:space="preserve"><value>Altro gestore</value></data>
 </root>

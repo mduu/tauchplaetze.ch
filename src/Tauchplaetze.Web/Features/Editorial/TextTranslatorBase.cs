@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Components;
 using Tauchplaetze.Core.Features.Translations;
-using Tauchplaetze.Core.Features.Translations.Commands;
 using Tauchplaetze.Core.Features.Translations.Queries;
 using Tauchplaetze.Web.CrossCutting.Localization;
 
@@ -12,8 +11,13 @@ namespace Tauchplaetze.Web.Features.Editorial;
 /// </summary>
 public abstract class TextTranslatorBase : AdminPage
 {
+    /// <summary>Hat die Sprache schon einen Text?</summary>
     [Parameter, EditorRequired]
-    public SiteForm Form { get; set; } = default!;
+    public Func<string, bool> HasText { get; set; } = default!;
+
+    /// <summary>Übersetzt aus der ersten in die zweite Sprache und schreibt das Ergebnis ins Formular. <c>null</c>: gelungen.</summary>
+    [Parameter, EditorRequired]
+    public Func<string, string, Task<TranslationError?>> Translate { get; set; } = default!;
 
     [Parameter, EditorRequired]
     public string Target { get; set; } = "";
@@ -34,7 +38,7 @@ public abstract class TextTranslatorBase : AdminPage
     protected bool Failed { get; private set; }
 
     /// <summary>Sprachen mit Text, Deutsch zuerst.</summary>
-    protected IReadOnlyList<string> Sources => [.. Languages.All.Where(l => l != Target && Form.Texts[l].HasText).OrderBy(l => l == Languages.Default ? 0 : 1)];
+    protected IReadOnlyList<string> Sources => [.. Languages.All.Where(l => l != Target && HasText(l)).OrderBy(l => l == Languages.Default ? 0 : 1)];
 
     /// <summary>Ohne Recht oder ohne Schlüssel fehlt der Button ganz. Bei Limit oder Budget steht er mit Hinweis da.</summary>
     protected bool Visible => Allowance is { Blocker: not (TranslationError.NotAllowed or TranslationError.Unavailable) } && Sources.Count > 0;
@@ -47,7 +51,7 @@ public abstract class TextTranslatorBase : AdminPage
 
     protected async Task Start()
     {
-        if (Form.Texts[Target].HasText && !Confirming)
+        if (HasText(Target) && !Confirming)
         {
             Confirming = true;
             return;
@@ -56,19 +60,13 @@ public abstract class TextTranslatorBase : AdminPage
         Confirming = false;
         Running = true;
         Message = null;
-        var source = SelectedSource;
-        var result = await Command<TranslateSiteTextCommand, TranslationResult>(new TranslateSiteTextCommand(UserId, Form.Texts[source].ToContent(source), Target));
+        var error = await Translate(SelectedSource, Target);
         Running = false;
-        Failed = result.Text is null;
-        if (result.Text is { } text)
+        Failed = error is not null;
+        Message = error is null ? L["Translate_Done"] : L[$"Translate_Error_{error}"];
+        if (error is null)
         {
-            Form.Texts[Target] = TextForm.From(text);
-            Message = L["Translate_Done"];
             await Changed.InvokeAsync();
-        }
-        else
-        {
-            Message = L[$"Translate_Error_{result.Error}"];
         }
 
         await Refresh();

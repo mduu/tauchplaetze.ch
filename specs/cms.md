@@ -218,7 +218,7 @@ Dienst: Claude API mit dem Glossar aus `ubiquitous-language.md` als Kontext (Ent
 **Schutz gegen Missbrauch und Kosten:**
 
 - Der Schlüssel der Claude API liegt nur auf dem Server (`Translation:ApiKey`, Key Vault). Ohne Schlüssel ist die Funktion aus.
-- Kein freier Text: nur die sechs Textfelder eines Platzes mit ihren Längen (Unter Wasser 8000 Zeichen, Gefahren, Anfahrt und Umgebung je 2000, Restaurants und Toiletten 1000, Tauchverbot 500). Nur DE, EN, FR und IT.
+- Kein freier Text: nur die sechs Texte einer Füllstation mit ihren Preisen (`TranslateStationTexts`) oder die sechs Textfelder eines Platzes mit ihren Längen (Unter Wasser 8000 Zeichen, Gefahren, Anfahrt und Umgebung je 2000, Restaurants und Toiletten 1000, Tauchverbot 500). Nur DE, EN, FR und IT.
 - Nur bestätigte, nicht gesperrte Konten.
 - Tageslimit pro Konto und Schweizer Tag: Mitwirkende 50, Moderation 500, Admins ohne Limit (`Translation:DailyLimitContributor`, `Translation:DailyLimitModerator`).
 - Budget pro Monat für alle zusammen: 5 USD (`Translation:MonthlyBudgetUsd`). Die Kosten rechnet der Core aus den Tokens der Antworten und den Preisen in `Translation:InputPricePerMillion` und `Translation:OutputPricePerMillion`. Zusätzlich gilt ein Spend-Limit im Workspace der Claude Console.
@@ -248,7 +248,7 @@ Dienst: Claude API mit dem Glossar aus `ubiquitous-language.md` als Kontext (Ent
 ### Füllstationen (`/admin/fuellstationen`)
 
 - Tabelle aller Stationen mit Ort, Status, Zugang, offenen Vorschlägen und Datum der Prüfung. Listen: «Neu beim SUSV» (Entwürfe), «Beim SUSV entfernt» (bleiben öffentlich, bis die Moderation sie archiviert), «Zugang unbekannt», «Archiviert».
-- Archivieren und zurückholen. Kein eigener Editor: Bearbeitet wird auf der Website (Story 016).
+- Archivieren und zurückholen. Kein eigener Editor: «Bearbeiten» führt auf die Website (Story 016).
 - Vorschläge zu Stationen stehen in derselben Liste wie die zu Plätzen, mit dem Chip «Füllstation».
 - Versionen wie bei den Plätzen (`/admin/fuellstationen/{id}/versionen`). Dort entfernt ein Admin den Vermerk des SUSV.
 - Eine Mail pro Abgleich an Moderation und Admins, wenn Stationen neu oder entfernt sind. Übernommene Änderungen stehen nur in den Versionen. Einen abgelehnten Eintrag gleicht der Abgleich nicht mehr ab. Zurück kommt er über «Wiederherstellen» und dann «Zurückholen».

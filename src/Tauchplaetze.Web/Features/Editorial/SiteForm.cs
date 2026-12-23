@@ -2,6 +2,8 @@ using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Editorial;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.Media;
+using Tauchplaetze.Core.Features.Translations;
+using Tauchplaetze.Core.Features.Translations.Commands;
 using Tauchplaetze.Web.CrossCutting.Localization;
 
 namespace Tauchplaetze.Web.Features.Editorial;
@@ -147,6 +149,17 @@ public class SiteForm
     private DischargeThresholds? Discharge => DischargeLowFrom is null && DischargeMediumFrom is null && DischargeStrongFrom is null
         ? null
         : new DischargeThresholds(DischargeLowFrom ?? 0, DischargeMediumFrom ?? 0, DischargeStrongFrom ?? 0);
+
+    public async Task<TranslationError?> Translate(string userId, string source, string target, Func<TranslateSiteTextCommand, Task<TranslationResult>> run)
+    {
+        var result = await run(new TranslateSiteTextCommand(userId, Texts[source].ToContent(source), target));
+        if (result.Text is { } text)
+        {
+            Texts[target] = TextForm.From(text);
+        }
+
+        return result.Error;
+    }
 }
 
 public class TextForm

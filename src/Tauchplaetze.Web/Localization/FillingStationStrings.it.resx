@@ -73,4 +73,20 @@
   <data name="Tile_None" xml:space="preserve"><value>Nessuna stazione di ricarica entro 10 km.</value></data>
   <data name="Tile_All" xml:space="preserve"><value>Stazioni di ricarica per distanza</value></data>
   <data name="Osm_Credit" xml:space="preserve"><value>Alcune indicazioni provengono da OpenStreetMap (© collaboratori di OpenStreetMap, ODbL)</value></data>
+  <data name="Link_Edit" xml:space="preserve"><value>Modifica la stazione di ricarica</value></data>
+  <data name="History_Back" xml:space="preserve"><value>Torna alla stazione di ricarica</value></data>
+  <data name="History_Lead" xml:space="preserve"><value>Ogni modifica approvata di questa stazione di ricarica, la più recente per prima. I nomi appaiono solo se la persona lo permette.</value></data>
+  <data name="New_Title" xml:space="preserve"><value>Proponi una nuova stazione di ricarica</value></data>
+  <data name="New_Lead" xml:space="preserve"><value>Una stazione di ricarica ha bisogno solo di un nome, un gestore e una coordinata. Tutto il resto è facoltativo.</value></data>
+  <data name="New_Nearby" xml:space="preserve"><value>Nelle vicinanze ci sono già queste stazioni di ricarica. C’è anche la tua?</value></data>
+  <data name="New_Submit_Moderator" xml:space="preserve"><value>Crea la stazione di ricarica</value></data>
+  <data name="Edit_Location_Help" xml:space="preserve"><value>Clicca sulla stazione di ricarica nella mappa o inserisci latitudine e longitudine.</value></data>
+  <data name="Edit_Access" xml:space="preserve"><value>Chi può ricaricare qui?</value></data>
+  <data name="Edit_Phone_Help" xml:space="preserve"><value>Il numero della stazione, non un numero privato.</value></data>
+  <data name="Edit_Section_Texts" xml:space="preserve"><value>Gas, prezzi e orari</value></data>
+  <data name="Edit_Check_Help" xml:space="preserve"><value>Spunta la casella se hai verificato prezzi e orari presso la stazione. La pagina mostra allora questa data.</value></data>
+  <data name="Edit_Price_Help" xml:space="preserve"><value>Per esempio «CHF 8.– per bombola fino a 12 l».</value></data>
+  <data name="Edit_Hours_Help" xml:space="preserve"><value>Quando si può ricaricare? Per esempio «24 ore su 24» o «su appuntamento».</value></data>
+  <data name="Edit_AccessDetails_Help" xml:space="preserve"><value>Per esempio tessera, codice o abbonamento, e come si paga.</value></data>
+  <data name="Edit_Requirements_Help" xml:space="preserve"><value>Per esempio «nitrox solo con brevetto».</value></data>
 </root>

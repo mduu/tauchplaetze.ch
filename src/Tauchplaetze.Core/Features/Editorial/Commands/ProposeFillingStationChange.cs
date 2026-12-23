@@ -3,6 +3,7 @@ using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Features.Accounts;
 using Tauchplaetze.Core.Features.FillingStations;
+using Tauchplaetze.Core.Features.Translations;
 
 namespace Tauchplaetze.Core.Features.Editorial.Commands;
 
@@ -37,7 +38,7 @@ internal class ProposeFillingStationChangeHandler(
         }
 
         var current = FillingStationContentMapping.FromEntity(station);
-        var content = Proposals.ClearMachineTranslationOfEditedTexts(command.Content, current);
+        var content = Proposals.ClearMachineTranslationOfEditedTexts(command.Content, current, await MachineTranslatedCultures(command.Content, ct));
         content = rights.CanAdminister ? content : content with { SusvAttributionRemoved = current.SusvAttributionRemoved };
         var errors = FillingStationValidation.Errors(content);
         if (errors.Count > 0)
@@ -65,5 +66,13 @@ internal class ProposeFillingStationChangeHandler(
             ? notifications.StationChanged(revision, content.Name, ct)
             : notifications.ProposalSubmitted(revision, content.Name, isNewSite: false, ct));
         return new EditorialResult([], Number: revision.Number, Status: revision.Status, FillingStationId: station.Id);
+    }
+
+    /// <summary>Sprachen, deren Text genau so aus einer maschinellen Übersetzung stammt (`MachineTranslations`).</summary>
+    private async Task<IReadOnlySet<string>> MachineTranslatedCultures(FillingStationContent content, CancellationToken ct)
+    {
+        var hashes = content.Translations.Where(t => t.IsMachineTranslated).ToDictionary(StationTextFields.HashOf, t => t.Culture);
+        var known = await dbContext.MachineTranslations.Where(t => hashes.Keys.Contains(t.ResultHash)).Select(t => t.ResultHash).Distinct().ToListAsync(ct);
+        return known.Select(h => hashes[h]).ToHashSet();
     }
 }

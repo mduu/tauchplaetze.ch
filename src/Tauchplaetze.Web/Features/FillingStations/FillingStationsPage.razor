@@ -24,7 +24,7 @@
     <Intro>
         <h1 class="page-title">@S["Title"]</h1>
         <p class="lead">@S["Count", found.StationCount] @S["Lead"]</p>
-        <p class="directory-propose">@S["Propose_Missing"] <a href="@PublicRoutes.Contact(Language, S["Title"])">@S["Propose_Link"]</a></p>
+        <p class="directory-propose">@S["Propose_Missing"] <a href="@PublicRoutes.NewFillingStation(Language)" data-enhance-nav="false">@S["Propose_Link"]</a></p>
     </Intro>
     <ChildContent>
         @if (HasLocation)

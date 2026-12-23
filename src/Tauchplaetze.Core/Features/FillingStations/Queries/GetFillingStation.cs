@@ -41,7 +41,8 @@ public record FillingStationDetail(
     string? OsmUrl,
     DateOnly? CheckedAt,
     bool IsStale,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt,
+    bool MachineTranslated = false);
 
 internal class GetFillingStationHandler(PublicFillingStations publicStations, TimeProvider time) : IQueryHandler<GetFillingStationQuery, FillingStationDetail?>
 {
@@ -71,7 +72,7 @@ internal class GetFillingStationHandler(PublicFillingStations publicStations, Ti
             station.PriceListUrl,
             station.Phone,
             FillingStationRules.PhoneLinkOf(station.Phone),
-            [.. station.Gases.OrderBy(g => g.Gas).Select(g => new FillingStationGasItem(g.Gas, g.Price))],
+            [.. station.Gases.OrderBy(g => g.Gas).Select(g => new FillingStationGasItem(g.Gas, FillingStationProjection.PriceOf(g, query.Culture)))],
             Text(t => t.SusvDescription),
             Text(t => t.FillingHours),
             station.Operator == FillingStationOperator.Shop ? Text(t => t.ShopHours) : null,
@@ -83,6 +84,7 @@ internal class GetFillingStationHandler(PublicFillingStations publicStations, Ti
             station.OsmId is { } osmId ? $"https://www.openstreetmap.org/{osmId}" : null,
             station.CheckedAt,
             FillingStationRules.IsStale(station.CheckedAt, SwissTime.Today(time)),
-            station.UpdatedAt);
+            station.UpdatedAt,
+            station.Translations.Any(t => t.Culture == query.Culture && t.IsMachineTranslated));
     }
 }

@@ -24,4 +24,15 @@ internal static class FieldLabels
             _ => l[$"Field_{field}"],
         };
     }
+
+    /// <summary>Ja und Nein sowie die festen Werte einer Füllstation in der Sprache der Seite. Alles andere steht, wie es gespeichert ist.</summary>
+    public static string? Value(IStringLocalizer<AdminStrings> l, string field, string? value) => (field, value) switch
+    {
+        (_, "True") => l["Value_Yes"],
+        (_, "False") => l["Value_No"],
+        ("Operator", { } operatorName) => l[$"StationOperator_{operatorName}"],
+        ("Access", "Public" or "MembersOnly" or "Unknown") => l[$"StationAccess_{value}"],
+        ("Gases", { } gases) => string.Join(", ", gases.Split(", ").Select(g => l[$"Gas_{g}"].Value)),
+        _ => value,
+    };
 }

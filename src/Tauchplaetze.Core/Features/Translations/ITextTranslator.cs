@@ -1,6 +1,6 @@
 namespace Tauchplaetze.Core.Features.Translations;
 
-/// <summary>Übersetzt die Felder eines Platzes. In Prod die Claude API, im Test ein Double.</summary>
+/// <summary>Übersetzt die Felder eines Platzes oder einer Füllstation. In Prod die Claude API, im Test ein Double.</summary>
 internal interface ITextTranslator
 {
     /// <summary>Kennzeichnet Modell und Prompt. Ändert sich der Wert, gilt der Cache nicht mehr.</summary>

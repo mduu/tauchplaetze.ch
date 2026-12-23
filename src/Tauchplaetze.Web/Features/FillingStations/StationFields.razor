@@ -1,0 +1,139 @@
+@* Die Felder einer Füllstation, gemeinsam für den Bearbeiten-Modus und «Neue Füllstation vorschlagen». *@
+@using Tauchplaetze.Core.Features.Editorial
+@using Tauchplaetze.Core.Features.FillingStations
+@using Tauchplaetze.Core.Features.Translations
+@inject IStringLocalizer<FillingStationStrings> S
+@inject IStringLocalizer<DiveSiteStrings> Site
+@inject IStringLocalizer<AdminStrings> L
+
+<section class="page-section edit-section" aria-labelledby="station-basics">
+    <h2 id="station-basics" class="edit-section-title">@Site["EditMode_Section_Basics"]</h2>
+    <div class="edit-grid">
+        <FormText Label="@L["Field_Name"]" @bind-Value="Form.Name" MaxLength="200" Required="true" />
+        <FormSelect TValue="FillingStationOperator" Label="@L["Field_Operator"]" @bind-Value="Form.Operator"
+                    Options="@([.. Enum.GetValues<FillingStationOperator>().Select(o => (o, S[$"Operator_{o}"].Value))])" />
+        <FormText Label="@L["Field_PostalCode"]" @bind-Value="Form.PostalCode" MaxLength="10" />
+        <FormText Label="@L["Field_Locality"]" @bind-Value="Form.Locality" MaxLength="100" />
+    </div>
+    <LocationField Id="edit-station-location" Label="@L["Field_Location"]" Help="@S["Edit_Location_Help"]" Error="@LocationError"
+                   Latitude="Form.Latitude" Longitude="Form.Longitude" Changed="Locate" />
+</section>
+
+<section class="page-section edit-section" aria-labelledby="station-access">
+    <h2 id="station-access" class="edit-section-title">@S["Section_Access"]</h2>
+    <div class="edit-grid">
+        <FormSelect TValue="FillingStationAccess" Label="@S["Edit_Access"]" @bind-Value="Form.Access"
+                    Options="@([.. Enum.GetValues<FillingStationAccess>().Select(a => (a, S[$"Access_{a}"].Value))])" />
+        @if (Form.Access == FillingStationAccess.MembersOnly)
+        {
+            <FormText Label="@L["Field_MembershipUrl"]" @bind-Value="Form.MembershipUrl" MaxLength="500" />
+        }
+    </div>
+    <div class="chips">
+        <FormChip Label="@L["Field_HasOutdoorFilling"]" @bind-Checked="Form.HasOutdoorFilling" />
+    </div>
+</section>
+
+<section class="page-section edit-section" aria-labelledby="station-contact">
+    <h2 id="station-contact" class="edit-section-title">@S["Section_Contact"]</h2>
+    <div class="edit-grid">
+        <FormText Label="@L["Field_WebsiteUrl"]" @bind-Value="Form.WebsiteUrl" MaxLength="500" />
+        <FormText Label="@L["Field_Phone"]" @bind-Value="Form.Phone" MaxLength="30" Help="@S["Edit_Phone_Help"]" />
+        <FormText Label="@L["Field_PriceListUrl"]" @bind-Value="Form.PriceListUrl" MaxLength="500" />
+    </div>
+</section>
+
+<section class="page-section edit-section" aria-labelledby="station-texts">
+    <h2 id="station-texts" class="edit-section-title">@S["Edit_Section_Texts"]</h2>
+    <fieldset class="chips-field">
+        <legend class="field-label">@L["Field_Gases"]</legend>
+        <div class="chips">
+            @foreach (var gas in Enum.GetValues<FillingGas>())
+            {
+                <FormChip Label="@S[$"Gas_{gas}"]" Checked="Form.Gases.Contains(gas)" CheckedChanged="@(on => Toggle(gas, on))" />
+            }
+        </div>
+    </fieldset>
+    @if (Translate is null)
+    {
+        <div class="edit-texts">@TextsIn(language)</div>
+    }
+    else
+    {
+        <LanguageTabs Label="@S["Edit_Section_Texts"]" @bind-Selected="language">
+            <div class="edit-texts">
+                <TextTranslator HasText="Form.HasText" Translate="Translate" Target="@context" Changed="StateHasChanged" />
+                @TextsIn(context)
+            </div>
+        </LanguageTabs>
+    }
+    <div class="chips check-chip">
+        <FormChip Label="@L["Versions_ConfirmsCheck"]" @bind-Checked="Form.ConfirmsCheck" />
+    </div>
+    <p class="field-help">@S["Edit_Check_Help"]</p>
+</section>
+
+@code {
+    private string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    [Parameter, EditorRequired]
+    public StationForm Form { get; set; } = default!;
+
+    [Parameter]
+    public string? LocationError { get; set; }
+
+    [Parameter]
+    public EventCallback Located { get; set; }
+
+    /// <summary>
+    /// Nach jedem Zeichnen, also auch nach jeder Eingabe. Kein <see cref="EventCallback"/>: Der zeichnet die Seite immer neu, und sie damit wieder dieses Formular, ohne Ende.
+    /// </summary>
+    [Parameter]
+    public Action? Rendered { get; set; }
+
+    protected override void OnAfterRender(bool firstRender) => Rendered?.Invoke();
+
+    /// <summary>Mit Übersetzung zeigt das Formular alle Sprachen, ohne nur die Sprache der Seite.</summary>
+    [Parameter]
+    public Func<string, string, Task<TranslationError?>>? Translate { get; set; }
+
+    private RenderFragment TextsIn(string culture) => @<text>
+        @if (Form.Gases.Count > 0)
+        {
+            <div class="edit-grid">
+                @foreach (var gas in Enum.GetValues<FillingGas>().Where(Form.Gases.Contains))
+                {
+                    <FormText Label="@L["Field_Price", S[$"Gas_{gas}"]]" Value="@Form.Texts[culture].Prices.GetValueOrDefault(gas)" ValueChanged="@(v => Form.Texts[culture].Prices[gas] = v)" MaxLength="200" />
+                }
+            </div>
+            <p class="field-help">@S["Edit_Price_Help"]</p>
+        }
+        <FormTextArea Label="@L["Field_FillingHours"]" @bind-Value="Form.Texts[culture].FillingHours" Rows="3" MaxLength="4000" Help="@S["Edit_Hours_Help"]" />
+        @if (Form.Operator == FillingStationOperator.Shop)
+        {
+            <FormTextArea Label="@L["Field_ShopHours"]" @bind-Value="Form.Texts[culture].ShopHours" Rows="3" MaxLength="4000" />
+        }
+        <FormTextArea Label="@L["Field_AccessDetails"]" @bind-Value="Form.Texts[culture].AccessDetails" Rows="3" MaxLength="4000" Help="@S["Edit_AccessDetails_Help"]" />
+        <FormTextArea Label="@L["Field_Requirements"]" @bind-Value="Form.Texts[culture].Requirements" Rows="2" MaxLength="4000" Help="@S["Edit_Requirements_Help"]" />
+        <FormTextArea Label="@L["Field_Instructions"]" @bind-Value="Form.Texts[culture].Instructions" Rows="3" MaxLength="4000" />
+        <FormTextArea Label="@L["Field_Directions"]" @bind-Value="Form.Texts[culture].Directions" Rows="3" MaxLength="4000" />
+    </text>;
+
+    private async Task Locate((double Latitude, double Longitude) point)
+    {
+        (Form.Latitude, Form.Longitude) = (point.Latitude, point.Longitude);
+        await Located.InvokeAsync();
+    }
+
+    private void Toggle(FillingGas gas, bool on)
+    {
+        if (on)
+        {
+            Form.Gases.Add(gas);
+        }
+        else
+        {
+            Form.Gases.Remove(gas);
+        }
+    }
+}

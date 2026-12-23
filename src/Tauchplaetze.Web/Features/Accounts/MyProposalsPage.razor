@@ -53,9 +53,9 @@
                         <p class="proposal-reason">@L["MyProposals_Reason"]: @(proposal.ReviewComment ?? "–")</p>
                     }
                     <p class="proposal-actions">
-                        @if (proposal is { Subject: RevisionSubject.DiveSite, SiteSlug: { } versionsSlug })
+                        @if (proposal.SiteSlug is { } versionsSlug)
                         {
-                            <a href="@PublicRoutes.DiveSiteVersions(Language, versionsSlug)">@L["MyProposals_Compare"]</a>
+                            <a href="@(proposal.Subject == RevisionSubject.FillingStation ? PublicRoutes.FillingStationVersions(Language, versionsSlug) : PublicRoutes.DiveSiteVersions(Language, versionsSlug))">@L["MyProposals_Compare"]</a>
                         }
                         @if (proposal.Status == RevisionStatus.Pending)
                         {
