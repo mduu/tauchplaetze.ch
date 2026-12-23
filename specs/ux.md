@@ -10,6 +10,7 @@ Die Oberfläche beantwortet zuerst die Frage «Wo soll ich tauchen gehen?». Dan
 - **Bilder tragen.** Unterwasserfotos sind das stärkste Element. Platzhalter nur, solange keine Fotos da sind.
 - **Sicherheit sichtbar.** Notfallnummern und Hinweise (Schiffsverkehr, Verbote) auf jeder Platzseite.
 - **Keine Konten für Besucher.** Favoriten und Standort bleiben im Browser. Ein Konto braucht nur, wer beiträgt.
+- **Ein Klick auf einen Punkt der Karte öffnet seine Seite.** Das gilt für Tauchplätze, Füllstationen und Gewässer auf jeder Karte, ohne Zwischenschritt über die Beschriftung (Entscheid Marc, 23.12.2026).
 
 ## Informationsarchitektur
 

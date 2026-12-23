@@ -62,13 +62,7 @@ window.tauchplaetzeMap = (function () {
     bind(!minZoom);
 
     return item.url ? marker.on('click', function () {
-      const element = marker.getTooltip() && marker.getTooltip().getElement();
-      const visible = marker.labelPermanent && element && !element.classList.contains('map-label-covered');
-      if (visible) {
-        window.location.href = item.url;
-      } else {
-        marker.openTooltip();
-      }
+      window.location.href = item.url;
     }) : marker;
   }
 
