@@ -1,0 +1,7 @@
+@* Knopf zum Anwenden der Filter, nur ohne JavaScript. Mit JavaScript sendet das Formular bei jeder Änderung. *@
+<noscript><button type="submit" class="filter-apply">@Text</button></noscript>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = "";
+}

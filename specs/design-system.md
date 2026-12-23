@@ -226,6 +226,8 @@ body {
 }
 ```
 
+CSS für eine Seite oder eine Komponente steht in der CSS Isolation (`*.razor.css`), nicht in einem globalen Stylesheet (Test in `StyleSheetTests`).
+
 ## Formulare (Bearbeiten-Modus, neuer Platz)
 
 Bausteine in `Components/Forms`, nur Tokens, kein MudBlazor:

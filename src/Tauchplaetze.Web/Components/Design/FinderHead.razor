@@ -1,0 +1,45 @@
+@* Kopf eines Finders mit Suche, Standort und Filtern. Die Seite liefert Titel, Einleitung und Filter. *@
+<section class="page-section finder-head">
+    @Intro
+
+    <form method="get" action="@Action" class="finder-form" role="search" data-autosubmit>
+        <div class="search-row">
+            <label class="visually-hidden" for="@InputId">@SearchLabel</label>
+            <input id="@InputId" type="search" name="q" value="@Query" placeholder="@Placeholder" autocomplete="off" />
+            <button type="submit" class="search-submit">@SubmitText</button>
+            <button type="button" class="near-button" data-near hidden>@NearText</button>
+        </div>
+
+        @ChildContent
+    </form>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public RenderFragment Intro { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public string Action { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string InputId { get; set; } = "";
+
+    [Parameter]
+    public string? Query { get; set; }
+
+    [Parameter, EditorRequired]
+    public string SearchLabel { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Placeholder { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string SubmitText { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string NearText { get; set; } = "";
+
+    /// <summary>Aktive Filter als Chips und die Auswahl der Filter, im Formular unter der Suche.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

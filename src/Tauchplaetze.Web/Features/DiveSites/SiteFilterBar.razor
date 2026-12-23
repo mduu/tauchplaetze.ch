@@ -18,17 +18,17 @@
         </fieldset>
         @foreach (var choice in Choices)
         {
-            <select name="@choice.Name" aria-label="@choice.Label" class="filter-select" data-active="@(choice.Selected is not null)">
+            <FilterSelect Name="@choice.Name" Label="@choice.Label" Active="choice.Selected is not null">
                 <option value="">@choice.Label</option>
                 @foreach (var (value, text) in choice.Options)
                 {
                     <option value="@value" selected="@(value == choice.Selected)">@text</option>
                 }
-            </select>
+            </FilterSelect>
         }
         @if (ShowApply)
         {
-            <noscript><button type="submit" class="filter-apply">@L["Filter_Apply"]</button></noscript>
+            <FilterApplyButton Text="@L["Filter_Apply"]" />
         }
     </div>
 </div>
