@@ -42,9 +42,6 @@
   <data name="View_List" xml:space="preserve"><value>Elenco</value></data>
   <data name="View_Map" xml:space="preserve"><value>Mappa</value></data>
   <data name="Map_Label" xml:space="preserve"><value>Mappa delle stazioni di ricarica</value></data>
-  <data name="Pager_Previous" xml:space="preserve"><value>Precedente</value></data>
-  <data name="Pager_Next" xml:space="preserve"><value>Successivo</value></data>
-  <data name="Pager_Page" xml:space="preserve"><value>Pagina {0} di {1}</value></data>
   <data name="Susv_FromSusv" xml:space="preserve"><value>Informazioni della FSSS</value></data>
   <data name="Susv_BasedOnSusv" xml:space="preserve"><value>Sulla base della FSSS</value></data>
   <data name="Section_About" xml:space="preserve"><value>Sulla stazione</value></data>

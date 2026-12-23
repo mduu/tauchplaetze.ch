@@ -2,7 +2,6 @@ using System.Runtime.ExceptionServices;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Tauchplaetze.Core.CrossCutting.UseCases;
-using Tauchplaetze.Core.Features.FillingStations.Commands;
 
 namespace Tauchplaetze.Core.Features.Susv.Commands;
 
@@ -13,7 +12,12 @@ namespace Tauchplaetze.Core.Features.Susv.Commands;
 /// </summary>
 public record SyncSusvCommand(bool ForceStations = false);
 
-public record SyncSusvResult(ImportSusvEntriesResult Entries, ImportSusvFillingStationsResult Stations);
+public record SyncSusvResult(ImportSusvEntriesResult Entries, ImportSusvFillingStationsResult Stations) : IPublicChange
+{
+    /// <inheritdoc />
+    /// <remarks>Jeder Import der Einträge ändert das Echolot: Es zeigt die Zeit des letzten Abgleichs.</remarks>
+    public bool ChangedPublicPages => !Entries.Locked || Stations.ChangedPublicPages;
+}
 
 internal class SyncSusvHandler(IServiceScopeFactory scopes, ILogger<SyncSusvHandler> logger) : ICommandHandler<SyncSusvCommand, SyncSusvResult>
 {

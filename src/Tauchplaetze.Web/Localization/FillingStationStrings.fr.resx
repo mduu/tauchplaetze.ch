@@ -42,9 +42,6 @@
   <data name="View_List" xml:space="preserve"><value>Liste</value></data>
   <data name="View_Map" xml:space="preserve"><value>Carte</value></data>
   <data name="Map_Label" xml:space="preserve"><value>Carte des stations de gonflage</value></data>
-  <data name="Pager_Previous" xml:space="preserve"><value>Précédent</value></data>
-  <data name="Pager_Next" xml:space="preserve"><value>Suivant</value></data>
-  <data name="Pager_Page" xml:space="preserve"><value>Page {0} sur {1}</value></data>
   <data name="Susv_FromSusv" xml:space="preserve"><value>Informations de la FSSS</value></data>
   <data name="Susv_BasedOnSusv" xml:space="preserve"><value>Sur la base de la FSSS</value></data>
   <data name="Section_About" xml:space="preserve"><value>À propos de la station</value></data>

@@ -1,6 +1,5 @@
 using Tauchplaetze.Core.Features.Jobs;
 using Tauchplaetze.Core.CrossCutting.UseCases;
-using Tauchplaetze.Core.Features.FillingStations.Commands;
 using Tauchplaetze.Core.Features.Susv.Commands;
 using Tauchplaetze.Web.CrossCutting.Jobs;
 
@@ -19,20 +18,28 @@ internal class SusvWorker(JobRunner runner, TimeProvider time, ILogger<SusvWorke
         return Outcome(result.Entries, result.Stations);
     }
 
-    /// <summary>Die Zähler der Stationen nur, wenn der Abgleich der Stationen lief: An den übrigen Tagen stünden dort Nullen.</summary>
-    private static JobResult Outcome(ImportSusvEntriesResult result, ImportSusvFillingStationsResult stations)
+    /// <summary>Zähler nur für den Teil, der lief: Ein gesperrter Import der Einträge oder ein Tag ohne Abgleich der Stationen ergäbe sonst Nullen.</summary>
+    internal static JobResult Outcome(ImportSusvEntriesResult entries, ImportSusvFillingStationsResult stations)
     {
-        var ran = !stations.NotDue && !stations.Locked;
-        var counters = new List<(string, int)>
+        var stationsRan = !stations.NotDue && !stations.Locked;
+        if (entries.Locked && !stationsRan)
         {
-            ("entries", result.Entries), ("new", result.New), ("changed", result.Changed), ("removed", result.Removed), ("failedTopics", result.FailedTopics),
-        };
-        if (ran && !stations.Failed)
-        {
-            counters.AddRange([("stations", stations.Stations), ("newStations", stations.New), ("removedStations", stations.Removed)]);
+            return JobResult.Skipped();
         }
 
-        var failed = result.FailedTopics > 0 || stations.Failed;
-        return result.Locked && !ran ? JobResult.Skipped() : failed ? JobResult.Partial([.. counters]) : JobResult.Done([.. counters]);
+        var counters = new List<(string, int)>();
+        if (!entries.Locked)
+        {
+            counters.AddRange([("entries", entries.Entries), ("new", entries.New), ("changed", entries.Changed), ("removed", entries.Removed), ("failedTopics", entries.FailedTopics)]);
+        }
+
+        var missingCultures = stations.MissingCultures?.Count ?? 0;
+        if (stationsRan && !stations.Failed)
+        {
+            counters.AddRange([("stations", stations.Stations), ("newStations", stations.New), ("removedStations", stations.Removed), ("missingCultures", missingCultures)]);
+        }
+
+        var failed = entries.FailedTopics > 0 || stations.Failed || missingCultures > 0;
+        return failed ? JobResult.Partial([.. counters]) : JobResult.Done([.. counters]);
     }
 }

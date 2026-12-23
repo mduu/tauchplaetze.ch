@@ -28,6 +28,21 @@
     font-size: 19px;
 }
 
+.station-osm {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.station-osm a {
+    color: inherit;
+}
+
+.station-map ::deep .site-map {
+    height: 100%;
+    min-height: 260px;
+}
+
 .station-columns {
     display: grid;
     gap: 32px;
@@ -117,13 +132,6 @@
     overflow-wrap: anywhere;
 }
 
-
-
-.station-map ::deep .site-map {
-    height: 100%;
-    min-height: 260px;
-}
-
 .station-footer {
     display: flex;
     flex-wrap: wrap;
@@ -148,14 +156,4 @@
     .station-head {
         align-items: stretch;
     }
-}
-
-.station-osm {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: 14px;
-}
-
-.station-osm a {
-    color: inherit;
 }

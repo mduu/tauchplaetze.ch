@@ -132,20 +132,7 @@
                         </li>
                     }
                 </ul>
-                @if (found.PageCount > 1)
-                {
-                    <nav class="pager" aria-label="@D["Finder_Pages"]">
-                        @if (found.Page > 1)
-                        {
-                            <a href="@Url(page: found.Page - 1)" rel="prev">← @S["Pager_Previous"]</a>
-                        }
-                        <span>@S["Pager_Page", found.Page, found.PageCount]</span>
-                        @if (found.Page < found.PageCount)
-                        {
-                            <a href="@Url(page: found.Page + 1)" rel="next">@S["Pager_Next"] →</a>
-                        }
-                    </nav>
-                }
+                <FinderPager Page="found.Page" PageCount="found.PageCount" Url="page => Url(page: page)" />
             }
         </div>
         <div class="finder-map">

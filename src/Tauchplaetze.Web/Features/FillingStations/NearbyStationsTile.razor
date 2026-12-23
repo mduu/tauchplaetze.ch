@@ -16,7 +16,10 @@
                 <li>
                     <div class="nearby-name">
                         <a href="@PublicRoutes.FillingStation(Language, station.Slug)">@station.Name</a>
-                        <span class="distance">@(station.DistanceKm?.ToString("0.0", CultureInfo.CurrentCulture)) km</span>
+                        @if (station.DistanceKm is { } km)
+                        {
+                            <span class="distance">@km.ToString("0.0", CultureInfo.CurrentCulture) km</span>
+                        }
                     </div>
                     <StationChips Operator="station.Operator" HasOutdoorFilling="station.HasOutdoorFilling" Access="station.Access" Gases="station.Gases" />
                     <StationSusvCredit Credit="station.Susv" Compact="true" />
@@ -24,7 +27,7 @@
             }
         </ul>
     }
-    <p class="nearby-all"><a href="@AllUrl">@S["Tile_All"] →</a></p>
+    <p class="nearby-all"><a href="@AllUrl" rel="nofollow">@S["Tile_All"] →</a></p>
 </div>
 
 @code {

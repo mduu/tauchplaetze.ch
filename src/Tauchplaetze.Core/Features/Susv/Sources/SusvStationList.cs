@@ -1,8 +1,8 @@
-using System.Globalization;
 using System.Text.Json;
-using Tauchplaetze.Core.Features.Susv;
+using static Tauchplaetze.Core.Features.Susv.Sources.SusvJson;
+using Tauchplaetze.Core.Features.FillingStations;
 
-namespace Tauchplaetze.Core.Features.FillingStations.Sources;
+namespace Tauchplaetze.Core.Features.Susv.Sources;
 
 /// <summary>Ein Eintrag der Karte «Füllstationen» auf susv.ch, so weit wir ihn brauchen. Keine E-Mail-Adressen.</summary>
 internal record SusvStation(
@@ -25,7 +25,7 @@ internal record SusvStationList(IReadOnlyList<SusvStation> Stations, int Skipped
     public static SusvStationList Parse(string json, Uri baseUri)
     {
         using var document = JsonDocument.Parse(json);
-        var list = Entries(document.RootElement) ?? throw new FormatException("Keine Liste der Einträge gefunden.");
+        var list = FindEntries(document.RootElement) ?? throw new FormatException("Keine Liste der Einträge gefunden.");
         var stations = new List<SusvStation>();
         var skipped = 0;
         foreach (var element in list.EnumerateArray())
@@ -43,14 +43,6 @@ internal record SusvStationList(IReadOnlyList<SusvStation> Stations, int Skipped
         return new SusvStationList(stations.DistinctBy(s => s.Id).ToList(), skipped);
     }
 
-    private static JsonElement? Entries(JsonElement root) => root.ValueKind switch
-    {
-        JsonValueKind.Array => root,
-        JsonValueKind.Object when Property(root, "content") is { ValueKind: JsonValueKind.Object } content && Property(content, "entries") is { ValueKind: JsonValueKind.Array } entries => entries,
-        JsonValueKind.Object when Property(root, "entries") is { ValueKind: JsonValueKind.Array } entries => entries,
-        _ => null,
-    };
-
     private static SusvStation? Read(JsonElement element, Uri baseUri)
     {
         if (element.ValueKind != JsonValueKind.Object
@@ -58,8 +50,8 @@ internal record SusvStationList(IReadOnlyList<SusvStation> Stations, int Skipped
             || Text(Property(element, "title")) is not { } title
             || Number(Property(element, "lat")) is not { } latitude
             || Number(Property(element, "lng") ?? Property(element, "lon")) is not { } longitude
-            || latitude is not (> 45.6 and < 48.0) || longitude is not (> 5.8 and < 10.7)
-            || SusvLink(Text(Property(element, "detailUrl")), baseUri) is not { } detailUrl)
+            || !InSwitzerland(latitude, longitude)
+            || SusvLink(Text(Property(element, "detailUrl")), baseUri, FillingStationRules.UrlLength) is not { } detailUrl)
         {
             return null;
         }
@@ -67,8 +59,8 @@ internal record SusvStationList(IReadOnlyList<SusvStation> Stations, int Skipped
         return new SusvStation(
             id,
             SusvRules.Shorten(SusvRules.OneLine(title), FillingStationRules.NameLength),
-            Math.Round(latitude, 6),
-            Math.Round(longitude, 6),
+            FillingStationRules.Coordinate(latitude),
+            FillingStationRules.Coordinate(longitude),
             detailUrl,
             Short(Text(Property(element, "zip")), 10),
             Short(Text(Property(element, "location")), 100),
@@ -79,10 +71,6 @@ internal record SusvStationList(IReadOnlyList<SusvStation> Stations, int Skipped
     }
 
     private static string? Short(string? text, int max) => text is null ? null : SusvRules.OneLine(text) is { Length: > 0 } line && line.Length <= max ? line : null;
-
-    private static string? SusvLink(string? value, Uri baseUri) =>
-        value is not null && Uri.TryCreate(baseUri, value, out var uri) && uri.Scheme == Uri.UriSchemeHttps && SusvRules.IsOwnHost(uri, baseUri)
-            && uri.ToString() is { Length: <= FillingStationRules.UrlLength } link ? link : null;
 
     /// <summary>Nur absolute Links mit http oder https. Ohne Schema gilt https.</summary>
     private static string? WebLink(string? value)
@@ -104,24 +92,4 @@ internal record SusvStationList(IReadOnlyList<SusvStation> Stations, int Skipped
 
     private static IReadOnlyList<int> Tags(JsonElement? element) =>
         element is { ValueKind: JsonValueKind.Array } array ? [.. array.EnumerateArray().Select(e => Integer(e)).OfType<int>().Distinct()] : [];
-
-    private static JsonElement? Property(JsonElement element, string name) =>
-        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value) ? value : null;
-
-    private static string? Text(JsonElement? element) =>
-        element is { ValueKind: JsonValueKind.String } value && value.GetString() is { } text && !string.IsNullOrWhiteSpace(text) ? text.Trim() : null;
-
-    private static int? Integer(JsonElement? element) => element switch
-    {
-        { ValueKind: JsonValueKind.Number } value when value.TryGetInt32(out var number) && number > 0 => number,
-        { ValueKind: JsonValueKind.String } value when int.TryParse(value.GetString(), NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number > 0 => number,
-        _ => null,
-    };
-
-    private static double? Number(JsonElement? element) => element switch
-    {
-        { ValueKind: JsonValueKind.Number } value => value.GetDouble(),
-        { ValueKind: JsonValueKind.String } value when double.TryParse(value.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) => number,
-        _ => null,
-    };
 }

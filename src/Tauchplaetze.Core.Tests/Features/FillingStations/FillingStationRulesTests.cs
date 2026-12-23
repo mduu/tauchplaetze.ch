@@ -62,6 +62,8 @@ public class FillingStationRulesTests
     [Theory]
     [InlineData("Gefüllt werden kann rund um die Uhr. Verfügbar si …", "Gefüllt werden kann rund um die Uhr.")]
     [InlineData("Füllt während der Öffnungszeiten, 200 Bar, Luft, EAN Nitrox Zur Website", "Füllt während der Öffnungszeiten, 200 Bar, Luft, EAN Nitrox")]
+    [InlineData("Remplissage pendant les heures d’ouverture, 200 bars, air comprimé. Accéder au site web", "Remplissage pendant les heures d’ouverture, 200 bars, air comprimé.")]
+    [InlineData("Ricarica durante gli orari di apertura, 200 bar, aria compressa. Vai al sito web", "Ricarica durante gli orari di apertura, 200 bar, aria compressa.")]
     [InlineData("Ohne Satzende gekürzt …", "Ohne Satzende gekürzt …")]
     [InlineData("Ein ganzer Text.", "Ein ganzer Text.")]
     [InlineData("…", null)]

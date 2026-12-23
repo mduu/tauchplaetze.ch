@@ -1,6 +1,6 @@
-using Tauchplaetze.Core.Features.FillingStations.Sources;
+using Tauchplaetze.Core.Features.Susv.Sources;
 
-namespace Tauchplaetze.Core.Tests.Features.FillingStations;
+namespace Tauchplaetze.Core.Tests.Features.Susv;
 
 public class SusvStationListTests
 {

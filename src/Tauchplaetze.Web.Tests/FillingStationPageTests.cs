@@ -107,7 +107,7 @@ public class FillingStationPageTests : IClassFixture<WebApp>
     }
 
     [Fact]
-    public async Task Die_Seite_einer_Station_zeigt_Gase_Stand_Anfahrt_und_naechste_Plaetze()
+    public async Task Die_Seite_einer_Station_zeigt_Gase_Stand_und_Anfahrt()
     {
         // Arrange
         using var browser = app.Browser();

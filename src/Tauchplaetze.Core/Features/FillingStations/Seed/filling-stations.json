@@ -1237,7 +1237,7 @@
       "outdoorFilling": false,
       "lat": 47.2111635,
       "lng": 9.487781,
-      "postalCode": "6469",
+      "postalCode": "9469",
       "locality": "Haag",
       "canton": "SG",
       "website": "https://www.tauchersupply-vero.com/",
@@ -1849,7 +1849,7 @@
         {
           "culture": "fr",
           "fillingHours": "24 h sur 24, 365 jours par an",
-          "accessDetails": "Station de remplissage extérieure avec monnayeur et système de cartes Bicont."
+          "accessDetails": "Station de gonflage extérieure avec monnayeur et système de cartes Bicont."
         },
         {
           "culture": "it",

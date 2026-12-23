@@ -1,0 +1,28 @@
+@inject IStringLocalizer<DiveSiteStrings> L
+
+@if (PageCount > 1)
+{
+    <nav class="pager" aria-label="@L["Finder_Pages"]">
+        @if (Page > 1)
+        {
+            <a href="@Url(Page - 1)" rel="prev">← @L["Finder_Previous"]</a>
+        }
+        <span>@L["Finder_Page", Page, PageCount]</span>
+        @if (Page < PageCount)
+        {
+            <a href="@Url(Page + 1)" rel="next">@L["Finder_Next"] →</a>
+        }
+    </nav>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public int Page { get; set; }
+
+    [Parameter, EditorRequired]
+    public int PageCount { get; set; }
+
+    /// <summary>Die Adresse einer Seite, mit Suche und Filtern.</summary>
+    [Parameter, EditorRequired]
+    public Func<int, string> Url { get; set; } = default!;
+}

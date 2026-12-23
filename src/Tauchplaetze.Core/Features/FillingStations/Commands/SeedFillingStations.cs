@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using NetTopologySuite.Geometries;
 using Tauchplaetze.Core.CrossCutting.Geo;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
@@ -56,7 +57,7 @@ internal class SeedFillingStationsHandler(TauchplaetzeDbContext dbContext, TimeP
             Operator = seed.Operator,
             HasOutdoorFilling = seed.OutdoorFilling,
             Access = seed.Access,
-            Location = GeoPoints.Create(seed.Lat, seed.Lng),
+            Location = RoundedPoint(seed.Lat, seed.Lng),
             PostalCode = seed.PostalCode,
             Locality = seed.Locality,
             Canton = seed.Canton,
@@ -82,11 +83,14 @@ internal class SeedFillingStationsHandler(TauchplaetzeDbContext dbContext, TimeP
             station.SusvOperator = susv.Operator;
             station.SusvNitrox = susv.Nitrox;
             station.SusvOutdoorFilling = susv.OutdoorFilling;
-            station.SusvLocation = GeoPoints.Create(susv.Lat, susv.Lng);
+            station.SusvLocation = RoundedPoint(susv.Lat, susv.Lng);
         }
 
         return station;
     }
+
+    private static Point RoundedPoint(double lat, double lng) =>
+        GeoPoints.Create(FillingStationRules.Coordinate(lat), FillingStationRules.Coordinate(lng));
 
     /// <summary>Zwei Stationen mit gleichem Namen unterscheidet der Ort, erst dann eine Nummer.</summary>
     private static string SlugOf(FillingStationSeed seed, HashSet<string> slugs)

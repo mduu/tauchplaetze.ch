@@ -28,8 +28,10 @@ internal static class FillingStationRules
     /// <summary>Umkreis der Kachel «Nächste Füllstation» auf der Platzseite.</summary>
     public const double NearbyRadiusKm = 10;
 
-    /// <summary>So viele Stationen zeigt die Kachel höchstens.</summary>
     public const int NearbyCount = 2;
+
+    /// <summary>Sechs Stellen wie beim SUSV: Eine genauere Koordinate aus dem Seed gälte beim Abgleich als verschoben.</summary>
+    public static double Coordinate(double degrees) => Math.Round(degrees, 6);
 
     /// <summary>Älter als so viele Monate gilt die Prüfung als alt.</summary>
     public const int StaleAfterMonths = 12;
@@ -85,6 +87,8 @@ internal static class FillingStationRules
     public static IReadOnlyList<FillingGas> GasesOf(IReadOnlyCollection<int> tags) =>
         tags.Contains(NitroxTag) ? [FillingGas.Nitrox] : [];
 
+    private static readonly string[] SusvLinkTexts = ["Zur Website", "Accéder au site web", "Vai al sito web"];
+
     /// <summary>
     /// Die Karte des SUSV kürzt lange Texte mitten im Wort («Verfügbar si …») und hängt «Zur Website» an.
     /// Gezeigt wird der Text bis zum letzten ganzen Satz, ohne den Rest des Links.
@@ -97,9 +101,9 @@ internal static class FillingStationRules
         }
 
         var readable = text.Trim();
-        if (readable.EndsWith("Zur Website", StringComparison.Ordinal))
+        if (SusvLinkTexts.FirstOrDefault(l => readable.EndsWith(l, StringComparison.Ordinal)) is { } link)
         {
-            readable = readable[..^"Zur Website".Length].TrimEnd();
+            readable = readable[..^link.Length].TrimEnd();
         }
 
         if (readable.EndsWith('…'))

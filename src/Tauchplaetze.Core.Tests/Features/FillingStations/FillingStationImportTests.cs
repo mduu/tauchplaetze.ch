@@ -6,6 +6,7 @@ using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.FillingStations.Commands;
 using Tauchplaetze.Core.Features.FillingStations.Queries;
+using Tauchplaetze.Core.Features.Susv.Commands;
 using Tauchplaetze.Core.Tests.Features.Forecasts;
 using Tauchplaetze.Core.Tests.Sql;
 
@@ -104,6 +105,27 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
         // Assert
         Assert.Equal((true, false, false), (monday.Failed, tuesday.NotDue || tuesday.Failed, wednesday.Failed));
         Assert.True(wednesday.NotDue);
+    }
+
+    [SqlFact]
+    public async Task Fehlt_eine_Sprache_bleibt_der_Abgleich_faellig_und_der_naechste_Tag_holt_die_Texte_nach()
+    {
+        // Arrange
+        Sql.Sources.Statuses["/it/api/v1/map-result"] = HttpStatusCode.NotFound;
+        Sql.Time.Now = new DateTimeOffset(2026, 10, 19, 4, 30, 0, TimeSpan.Zero);
+        var monday = await Command<ImportSusvFillingStationsCommand, ImportSusvFillingStationsResult>(new ImportSusvFillingStationsCommand());
+        Sql.Sources.Statuses.Clear();
+        Sql.Time.Now = new DateTimeOffset(2026, 10, 20, 4, 30, 0, TimeSpan.Zero);
+
+        // Act
+        var tuesday = await Command<ImportSusvFillingStationsCommand, ImportSusvFillingStationsResult>(new ImportSusvFillingStationsCommand());
+
+        // Assert
+        Assert.Equal(["it"], monday.MissingCultures);
+        Assert.Equal((false, false), (tuesday.NotDue, tuesday.Failed));
+        Assert.Empty(tuesday.MissingCultures ?? []);
+        var sevenOceans = (await Stations()).Single(s => s.SusvId == SevenOceans);
+        Assert.NotNull(sevenOceans.Translations.Single(t => t.Culture == "it").SusvDetailUrl);
     }
 
     [SqlFact]
@@ -268,6 +290,7 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
         // Arrange
         await Seed();
         var seeded = await Stations();
+        Sql.Sources.Requests.Clear();
 
         // Act
         var result = await Command<ImportSusvFillingStationsCommand, ImportSusvFillingStationsResult>(new ImportSusvFillingStationsCommand());
@@ -276,6 +299,8 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
         var stations = await Stations();
         Assert.Equal((52, 0, false, false), (result.Stations, result.New, result.NotDue, result.Failed));
         Assert.Equal(seeded.Count, stations.Count);
+        Assert.Equal(3, Sql.Sources.Requests.Count);
+        Assert.Equal(seeded.OrderBy(s => s.Id).Select(s => s.Canton), stations.OrderBy(s => s.Id).Select(s => s.Canton));
         var bikeAndDive = stations.Single(s => s.SusvId == 23806);
         Assert.Equal(seeded.Single(s => s.SusvId == 23806).Location, bikeAndDive.Location);
         Assert.Equal("https://susv.ch/de/supporter/bike-dive-gmbh/", bikeAndDive.Translations.Single(t => t.Culture == "de").SusvDetailUrl);

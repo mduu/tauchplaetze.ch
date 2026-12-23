@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using NetTopologySuite.Geometries;
 using Tauchplaetze.Core.CrossCutting.Geo;
 using Tauchplaetze.Core.CrossCutting.Locks;
 using Tauchplaetze.Core.CrossCutting.Storage;
@@ -8,13 +9,13 @@ using Tauchplaetze.Core.CrossCutting.Time;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
+using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.FillingStations.Sources;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.IndexNow;
-using Tauchplaetze.Core.Features.Susv;
 using Tauchplaetze.Core.Features.Susv.Sources;
 
-namespace Tauchplaetze.Core.Features.FillingStations.Commands;
+namespace Tauchplaetze.Core.Features.Susv.Commands;
 
 /// <summary>
 /// Abgleich der Füllstationen mit dem SUSV (Story 016, «SUSV als Hauptquelle»). Läuft am <see cref="FillingStationRules.SyncDay"/>
@@ -26,8 +27,9 @@ public record ImportSusvFillingStationsCommand(bool Force = false);
 /// <summary>
 /// <see cref="NotDue"/>: kein Tag des Abgleichs, nichts geschah. <see cref="Locked"/>: Ein anderer Lauf hielt den Lock.
 /// <see cref="Failed"/>: keine brauchbare deutsche Antwort, nichts geändert. <see cref="Unreadable"/>: Einträge des SUSV, die sich nicht lesen liessen.
+/// <see cref="MissingCultures"/>: Sprachen ohne Antwort. Der Abgleich bleibt dann fällig und läuft am nächsten Tag erneut.
 /// </summary>
-public record ImportSusvFillingStationsResult(int Stations, int New, int Removed, bool Failed = false, bool NotDue = false, bool Locked = false, int Unreadable = 0) : IPublicChange
+public record ImportSusvFillingStationsResult(int Stations, int New, int Removed, bool Failed = false, bool NotDue = false, bool Locked = false, int Unreadable = 0, IReadOnlyList<string>? MissingCultures = null) : IPublicChange
 {
     /// <inheritdoc />
     public bool ChangedPublicPages => !(Failed || NotDue || Locked);
@@ -86,6 +88,7 @@ internal class ImportSusvFillingStationsHandler(
             logger.LogWarning("Filling stations: {Skipped} SUSV entries unreadable", german.Skipped);
         }
 
+        var syncedBefore = known.ToDictionary(s => s.Id, s => s.SusvSyncedAt);
         var slugs = (await dbContext.FillingStations.Select(s => s.Slug).ToListAsync(ct)).ToHashSet(StringComparer.Ordinal);
         var added = 0;
         foreach (var source in german.Stations)
@@ -114,11 +117,26 @@ internal class ImportSusvFillingStationsHandler(
         }
 
         var removed = CountMissing(active, german, now);
+        var missing = SusvRules.Cultures.Where(c => lists[c] is null).ToList();
+        if (missing.Count > 0)
+        {
+            logger.LogWarning("Filling stations: SUSV list missing for {Cultures}, sync stays due", string.Join(", ", missing));
+            KeepDue(known, syncedBefore, now);
+        }
+
         await dbContext.SaveChangesAsync(ct);
         await LookUpCantons(recorder, [.. known.Where(s => s.Canton is null && s.SusvRemovedAt is null)], now, ct);
         await dbContext.SaveChangesAsync(ct);
         AnnounceChanged(known, now);
-        return new ImportSusvFillingStationsResult(german.Stations.Count, added, removed, Unreadable: german.Skipped);
+        return new ImportSusvFillingStationsResult(german.Stations.Count, added, removed, Unreadable: german.Skipped, MissingCultures: missing);
+    }
+
+    private static void KeepDue(IEnumerable<FillingStation> stations, Dictionary<Guid, DateTimeOffset?> syncedBefore, DateTimeOffset now)
+    {
+        foreach (var station in stations.Where(s => s.SusvSyncedAt == now))
+        {
+            station.SusvSyncedAt = syncedBefore.GetValueOrDefault(station.Id);
+        }
     }
 
     private void AnnounceChanged(IEnumerable<FillingStation> stations, DateTimeOffset now)
@@ -237,8 +255,8 @@ internal class ImportSusvFillingStationsHandler(
     private static void FollowLocation(FillingStation station, SusvStation source, ref bool changed)
     {
         var last = station.SusvLocation;
-        var isLast = last is not null && last.X == station.Location.X && last.Y == station.Location.Y;
-        var moved = station.Location.X != source.Longitude || station.Location.Y != source.Latitude;
+        var isLast = last is not null && SamePoint(last, station.Location);
+        var moved = FillingStationRules.Coordinate(station.Location.X) != source.Longitude || FillingStationRules.Coordinate(station.Location.Y) != source.Latitude;
         if (isLast && moved)
         {
             station.Location = GeoPoints.Create(source.Latitude, source.Longitude);
@@ -246,6 +264,9 @@ internal class ImportSusvFillingStationsHandler(
             changed = true;
         }
     }
+
+    private static bool SamePoint(Point a, Point b) =>
+        FillingStationRules.Coordinate(a.X) == FillingStationRules.Coordinate(b.X) && FillingStationRules.Coordinate(a.Y) == FillingStationRules.Coordinate(b.Y);
 
     /// <summary><c>true</c>: Ein Text hat sich geändert.</summary>
     private static bool SetTexts(FillingStation station, string culture, SusvStation source)
