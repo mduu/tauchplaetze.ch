@@ -1,0 +1,159 @@
+.station-head {
+    display: grid;
+    gap: 24px;
+    padding-bottom: 0;
+}
+
+.station-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.station-head .eyebrow a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.station-title {
+    margin: 0;
+    font-size: clamp(34px, 5vw, 64px);
+    overflow-wrap: anywhere;
+}
+
+.station-where {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 19px;
+}
+
+.station-osm {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.station-osm a {
+    color: inherit;
+}
+
+.station-map ::deep .site-map {
+    height: 100%;
+    min-height: 260px;
+}
+
+.station-columns {
+    display: grid;
+    gap: 32px;
+}
+
+.station-content .section-heading {
+    margin: 36px 0 12px;
+}
+
+.station-content .section-heading:first-child,
+.station-notice + .section-heading {
+    margin-top: 0;
+}
+
+.station-notice {
+    margin-bottom: 32px;
+    padding: 18px 22px;
+}
+
+.station-notice p {
+    margin: 0;
+}
+
+.station-text {
+    margin: 0;
+    color: var(--color-text-body);
+    line-height: 1.55;
+    white-space: pre-line;
+}
+
+.station-missing {
+    margin: 0;
+    color: var(--color-text-subtle);
+}
+
+.gas-list {
+    display: grid;
+    margin: 0;
+}
+
+.gas-list div {
+    display: grid;
+    grid-template-columns: minmax(110px, 0.4fr) 1fr;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--color-divider);
+}
+
+.gas-list dt {
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.gas-list dd {
+    margin: 0;
+    color: var(--color-text-body);
+}
+
+.hours {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.station-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.station-coordinates {
+    font-family: var(--font-mono);
+    font-size: 15px;
+}
+
+.route-links {
+    display: grid;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.route-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+}
+
+.station-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 40px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-divider);
+    color: var(--color-text-muted);
+}
+
+.station-disclaimer {
+    color: var(--color-text-subtle);
+}
+
+@media (min-width: 960px) {
+    .station-head,
+    .station-columns {
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .station-head {
+        align-items: stretch;
+    }
+}

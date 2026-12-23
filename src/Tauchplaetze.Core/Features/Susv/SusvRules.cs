@@ -67,6 +67,10 @@ internal static partial class SusvRules
     /// </summary>
     public static bool HasDetailText(SusvTopic topic) => topic == SusvTopic.Restriction;
 
+    /// <summary>Gleicher Host oder eine echte Subdomain: <c>boesesusv.ch</c> zählt nicht.</summary>
+    public static bool IsOwnHost(Uri uri, Uri baseUri) =>
+        uri.Host.Equals(baseUri.Host, StringComparison.OrdinalIgnoreCase) || uri.Host.EndsWith("." + baseUri.Host, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Ersetzt Tabulatoren, Zeilenumbrüche und mehrfachen Leerraum durch ein Leerzeichen.</summary>
     public static string OneLine(string text) => Whitespace().Replace(text, " ").Trim();
 

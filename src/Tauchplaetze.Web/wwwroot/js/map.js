@@ -1,5 +1,5 @@
 // Karte mit Landeskarte von swisstopo (data-sources.md, swisstopo). Liest Plätze aus data-sites, Gewässer aus data-waters,
-// den eigenen Platz einer Platzseite aus data-here und seine Einstiege aus data-points. Mit data-contours zeichnet sie Tiefenlinien.
+// Füllstationen aus data-stations, den eigenen Platz einer Platzseite aus data-here und seine Einstiege aus data-points. Mit data-contours zeichnet sie Tiefenlinien.
 // Blazor ersetzt beim Seitenwechsel (enhanced navigation) den Inhalt der Elemente, nicht die Elemente selbst.
 // Darum baut jeder Wechsel alle Karten neu auf.
 window.tauchplaetzeMap = (function () {
@@ -151,6 +151,18 @@ window.tauchplaetzeMap = (function () {
       fillOpacity: 1
     });
     return labelled(marker, site, escapeHtml(site.name) + index, 0, site.index ? parseFloat(site.index) : 0, siteLabelZoom);
+  }
+
+  function stationMarker(station) {
+    const color = { public: '--color-primary', members: '--color-signal' }[station.access] || '--color-text-subtle';
+    const marker = L.circleMarker([station.lat, station.lng], {
+      radius: 7,
+      color: token('--color-bg'),
+      weight: 2,
+      fillColor: token(color),
+      fillOpacity: 1
+    });
+    return labelled(marker, station, escapeHtml(station.name), 0, 0, siteLabelZoom);
   }
 
   function waterMarker(water) {
@@ -485,6 +497,7 @@ window.tauchplaetzeMap = (function () {
 
     const markers = JSON.parse(element.dataset.sites || '[]').map(siteMarker)
       .concat(JSON.parse(element.dataset.waters || '[]').map(waterMarker))
+      .concat(JSON.parse(element.dataset.stations || '[]').map(stationMarker))
       .concat(element.dataset.here ? [hereMarker(JSON.parse(element.dataset.here))] : [])
       .concat(JSON.parse(element.dataset.points || '[]').map(entryMarker));
     if (element.dataset.cluster && L.markerClusterGroup) {

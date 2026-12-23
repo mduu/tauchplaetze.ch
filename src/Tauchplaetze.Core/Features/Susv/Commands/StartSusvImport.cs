@@ -3,13 +3,18 @@ using Tauchplaetze.Core.Features.Accounts;
 
 namespace Tauchplaetze.Core.Features.Susv.Commands;
 
-/// <summary>«Jetzt abgleichen» auf `/admin/susv`. Nur Admins, die nicht gesperrt sind. Läuft schon ein Import, startet nichts (Lock).</summary>
+/// <summary>
+/// «Jetzt abgleichen» auf `/admin/susv`: Einträge und Füllstationen (Story 016), die Füllstationen auch ausserhalb des Tags des Abgleichs.
+/// Nur Admins, die nicht gesperrt sind. Jeder der beiden Abgleiche hat einen eigenen Lock.
+/// </summary>
 public record StartSusvImportCommand(string AdminId);
 
 /// <summary>Ergebnis eines Starts von Hand. Mit <see cref="Error"/> lief nichts.</summary>
-public record StartSusvImportResult(AccountError? Error, ImportSusvEntriesResult? Import);
+public record StartSusvImportResult(AccountError? Error, ImportSusvEntriesResult? Import, ImportSusvFillingStationsResult? Stations = null);
 
-internal class StartSusvImportHandler(AccountRoles roles, ICommandHandler<ImportSusvEntriesCommand, ImportSusvEntriesResult> import)
+internal class StartSusvImportHandler(
+    AccountRoles roles,
+    ICommandHandler<SyncSusvCommand, SyncSusvResult> sync)
     : ICommandHandler<StartSusvImportCommand, StartSusvImportResult>
 {
     public async Task<StartSusvImportResult> Handle(StartSusvImportCommand command, CancellationToken ct = default)
@@ -20,6 +25,7 @@ internal class StartSusvImportHandler(AccountRoles roles, ICommandHandler<Import
             return new StartSusvImportResult(rights.IsBlocked ? AccountError.Blocked : AccountError.NotAllowed, null);
         }
 
-        return new StartSusvImportResult(null, await import.Handle(new ImportSusvEntriesCommand(), ct));
+        var result = await sync.Handle(new SyncSusvCommand(ForceStations: true), ct);
+        return new StartSusvImportResult(null, result.Entries, result.Stations);
     }
 }

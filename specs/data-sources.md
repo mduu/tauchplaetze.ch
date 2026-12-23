@@ -216,6 +216,7 @@ Gemessene Werte ergänzen die Prognose. Sie zeigen den aktuellen Stand und den R
 | Landeskarte farbig und grau und Luftbild (WMTS: `ch.swisstopo.pixelkarte-farbe`, `ch.swisstopo.pixelkarte-grau`, `ch.swisstopo.swissimage`) | Karte auf Verzeichnis, Gewässer- und Platzseite sowie im CMS, mit Umschalter Karte/Karte grau/Luftbild (Standard Landeskarte; die Wahl bleibt im Browser. Ausschnitt auf die Schweiz begrenzt, kleinster Zoom 7, weil das Luftbild ausserhalb weiss ist) | WMTS von geo.admin.ch, ohne Registrierung | MVP |
 | swissTLM3D Gewässernetz | Stammdaten aller Seen und Flüsse (Name, Geometrie) | Download, STAC `ch.swisstopo.swisstlm3d` | MVP (Seed der Gewässer) |
 | swissBATHY3D | Tiefenlinien von 22 Seen (u.a. Zürichsee, Thunersee, Brienzersee, Walensee, Genfersee, Neuenburgersee, Vierwaldstättersee, Zugersee, Lago Maggiore, Bodensee) für Platzkarte und Tauchskizze | DTM als Download (STAC `ch.swisstopo.swissbathy3d`, ESRI ASCII Grid, LV95, 1 m); als WMTS nur Hillshade | MVP, siehe «Tiefenlinien» |
+| Kantonsgrenzen (`ch.swisstopo.swissboundaries3d-kanton-flaeche.fill`) | Kanton einer Füllstation zur Koordinate, für den Filter nach Region (Story 016) | REST `api3.geo.admin.ch/rest/services/api/MapServer/identify`, ohne Registrierung. Ein Call pro Station ohne Kanton, im Job, nie aus einer Seitenanfrage | Story 016 |
 
 - Bedingungen: Open Government Data. Quellenangabe «© swisstopo».
 
@@ -277,11 +278,14 @@ Erstbestand des Verzeichnisses: alle Punkte mit `sport=scuba_diving` in der Schw
 - **Abruf über curl:** .NET baut zu overpass-api.de keine TLS-Verbindung auf (macOS, 18.10.2026). Das Skript ruft darum curl auf.
 - **Lizenz:** ODbL. Quellenangabe «© OpenStreetMap contributors» bei den Daten. Die übernommenen Felder (Name, Koordinate, Gewässer) bleiben unter ODbL verfügbar (Share-Alike). Eigene Inhalte der Redaktion (Texte, Bewertungen, Fotos) sind davon getrennt.
 - **Herkunft:** Rund zwei Drittel der Punkte tragen `source=www.dive-links.com`. Entscheid Marc, 18.10.2026: alle übernehmen. Tauchplätze sind allgemein bekannte Ortsmarken, die in vielen Tauchführern stehen, kein besonderer Inhalt. Ob die Daten in OSM sein dürfen, verantwortet OSM. Wir übernehmen nur Name, Koordinate und Gewässer.
+- **Füllstationen** (Story 016): `shop=scuba_diving` und `amenity=dive_centre` in der Schweiz, einmalig am 22.12.2026 über die Overpass API (40 Objekte). Marc hat sie mit den Einträgen des SUSV bereinigt. Übernommen: Name, Koordinate, PLZ, Ort, Website, Gase. Keine Telefonnummern, keine Öffnungszeiten. Die Station trägt `OsmId`, ihre Seite nennt «© OpenStreetMap-Mitwirkende, ODbL» mit Link auf das Objekt. Der Seed steht ebenfalls unter der ODbL. Einen Abgleich mit OSM gibt es erst mit Etappe 3.
 - **Abfrage:** eine Overpass-Query, dazu eine kleine Query pro Punkt ohne Gewässer (Fläche um den Punkt, für Plätze mitten im See), `User-Agent` mit Projekt, Retry mit Backoff (Overpass antwortet bei Last mit 502 oder 504).
 
 ## SUSV
 
 Der Schweizer Unterwasser-Sport-Verband veröffentlicht Einschränkungen und Projekte pro Tauchplatz. Ein Job übernimmt sie täglich über die Karten-Schnittstelle von susv.ch, mit Zusage des SUSV. Endpunkt, Eigenheiten, Job und Bedingungen stehen in `stories/002-susv-import-und-moderation.md`.
+
+**Füllstationen** (Story 016): Karte «Füllstationen» (Filter 15726) in `de`, `fr` und `it`, über dieselbe Schnittstelle. Der Job liest dazu PLZ, Ort, Website, Telefon, Text und die Tags (`tagIds`). Keine E-Mail-Adressen. Der Abgleich läuft im täglichen Job des SUSV, aber nur am Montag (und solange es keinen Erstbestand gibt): drei Calls pro Woche. Die Zusage des SUSV gilt auch für die Füllstationen (Entscheid Marc, 20.12.2026).
 
 ## Wikidata
 

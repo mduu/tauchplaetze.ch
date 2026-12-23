@@ -11,6 +11,7 @@ internal class SusvModule : ICoreModule
     {
         services.AddOptions<SusvOptions>().BindConfiguration(SusvOptions.Section);
         ForecastsModule.AddSourceClient<SusvClient>(services, (_, client) => client.BaseAddress = new Uri("https://susv.ch/"));
+        ForecastsModule.AddSourceClient<SwisstopoCantonClient>(services, "https://api3.geo.admin.ch/");
         services.AddScoped<SusvNotifications>();
         services.AddScoped<SusvEnglish>();
         services.AddSingleton<PublicSusvData>();

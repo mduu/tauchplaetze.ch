@@ -42,7 +42,7 @@
   <data name="About_Source_Swisstopo_Name" xml:space="preserve"><value>swisstopo</value></data>
   <data name="About_Source_Swisstopo_Text" xml:space="preserve"><value>Landeskarte, Luftbild (SWISSIMAGE) und Tiefendaten der Seen (swissBATHY3D) für die Tiefenlinien. Open Government Data, © swisstopo.</value></data>
   <data name="About_Source_Osm_Name" xml:space="preserve"><value>OpenStreetMap</value></data>
-  <data name="About_Source_Osm_Text" xml:space="preserve"><value>Grundbestand der Tauchplätze mit Name, Lage und einigen Angaben. © OpenStreetMap-Mitwirkende, Open Database License (ODbL). Die übernommenen Daten stehen ebenfalls unter der ODbL. Dazu Fahrlinien der Kursschiffe und Häfen für die Ebene «Schifffahrt».</value></data>
+  <data name="About_Source_Osm_Text" xml:space="preserve"><value>Grundbestand der Tauchplätze und einiger Füllstationen mit Name, Lage und einigen Angaben. © OpenStreetMap-Mitwirkende, Open Database License (ODbL). Die übernommenen Daten stehen ebenfalls unter der ODbL. Dazu Fahrlinien der Kursschiffe und Häfen für die Ebene «Schifffahrt».</value></data>
   <data name="About_Imprint_Title" xml:space="preserve"><value>Impressum</value></data>
   <data name="About_Imprint_Operator" xml:space="preserve"><value>Betrieb</value></data>
   <data name="About_Imprint_Contact" xml:space="preserve"><value>Kontakt</value></data>

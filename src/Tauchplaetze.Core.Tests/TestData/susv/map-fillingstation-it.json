@@ -1,0 +1,2641 @@
+{
+ "content": {
+  "entries": [
+   {
+    "slug": "7oceansgmbh",
+    "detailUrl": "https://susv.ch/it/supporter/7oceans-gmbh/",
+    "title": "7Oceans GmbH",
+    "id": 15728,
+    "date": {
+     "date": "2025-04-04 17:08:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.2606658",
+    "lng": "8.5974425",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "impiantodiriempimentopubblico",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "zurigo"
+    ],
+    "teaserText": "",
+    "zip": "8810",
+    "location": "Horgen",
+    "website": "https://www.7oceans.ch",
+    "websiteShort": "7oceans.ch",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Impianto di riempimento pubblico",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Zurigo"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     293,
+     14444,
+     14456
+    ]
+   },
+   {
+    "slug": "abyssclubdeplongee",
+    "detailUrl": "https://susv.ch/it/club/abyss-club-de-plongee/",
+    "title": "ABYSS - Club de Plongée",
+    "id": 16277,
+    "date": {
+     "date": "2025-04-04 23:40:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.064346069465614",
+    "lng": "6.759711228835944",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "romandierom",
+     "troislacs"
+    ],
+    "teaserText": "",
+    "zip": "2400",
+    "location": "Le Locle",
+    "website": "",
+    "websiteShort": "",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Romandie (ROM)",
+     "Trois-Lacs"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14445,
+     15942
+    ]
+   },
+   {
+    "slug": "adventuresportsag",
+    "detailUrl": "https://susv.ch/it/supporter/adventure-sports-ag/",
+    "title": "Adventure Sports AG / Divecorner",
+    "id": 23799,
+    "date": {
+     "date": "2025-06-05 18:44:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.509067",
+    "lng": "8.720782",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "immersione",
+     "apneafreediving",
+     "mermaiding",
+     "svizzeratedescaeromanciadrs",
+     "zurigo",
+     "padi",
+     "ssi"
+    ],
+    "teaserText": "",
+    "zip": "8400",
+    "location": "Winterthur",
+    "website": "https://divecorner.ch",
+    "websiteShort": "divecorner.ch",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Immersione",
+     "Apnea / Freediving",
+     "Mermaiding",
+     "Svizzera tedesca e romancia (DRS)",
+     "Zurigo",
+     "PADI",
+     "SSI"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     293,
+     294,
+     313,
+     14444,
+     14456,
+     323,
+     324
+    ]
+   },
+   {
+    "slug": "bikedivegmbh",
+    "detailUrl": "https://susv.ch/it/supporter/bike-dive-gmbh/",
+    "title": "Bike & Dive GmbH",
+    "id": 23806,
+    "date": {
+     "date": "2025-06-05 18:46:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.2116429",
+    "lng": "8.3633231",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "impiantodiriempimentopubblico",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeranordoccidentale"
+    ],
+    "teaserText": "",
+    "zip": "5644",
+    "location": "Auw",
+    "website": "https://bikeanddive.ch/",
+    "websiteShort": "bikeanddive.ch",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Impianto di riempimento pubblico",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera nord-occidentale"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     293,
+     14444,
+     15936
+    ]
+   },
+   {
+    "slug": "cssv",
+    "detailUrl": "https://susv.ch/it/club/cssv/",
+    "title": "CSSV",
+    "id": 14224,
+    "date": {
+     "date": "2025-03-27 12:58:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.46743",
+    "lng": "6.83263",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "romandierom",
+     "leman"
+    ],
+    "teaserText": "",
+    "zip": "1802",
+    "location": "Corseaux",
+    "website": "https://cssv.ch",
+    "websiteShort": "cssv.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Romandie (ROM)",
+     "Léman"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14445,
+     15939
+    ]
+   },
+   {
+    "slug": "centreinternationaldeplongeecip",
+    "detailUrl": "https://susv.ch/it/club/centre-international-de-plongee-cip/",
+    "title": "Centre International de Plongée/CIP",
+    "id": 331,
+    "date": {
+     "date": "2024-12-11 05:59:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.9942362",
+    "lng": "6.9454086",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "romandierom"
+    ],
+    "teaserText": "",
+    "zip": "2000",
+    "location": "Neuchâtel",
+    "website": "https://www.cip-ne.ch/",
+    "websiteShort": "cip-ne.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Romandie (ROM)"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14445
+    ]
+   },
+   {
+    "slug": "clubmasqarade",
+    "detailUrl": "https://susv.ch/it/club/club-masq-a-rade/",
+    "title": "Club Masq’ à Rade",
+    "id": 16237,
+    "date": {
+     "date": "2025-04-04 23:32:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.204828419687765",
+    "lng": "6.160676871164056",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "impiantodiriempimentopubblico",
+     "immersione",
+     "romandierom",
+     "ginevra"
+    ],
+    "teaserText": "",
+    "zip": "1207",
+    "location": "Genève",
+    "website": "",
+    "websiteShort": "",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Impianto di riempimento pubblico",
+     "Immersione",
+     "Romandie (ROM)",
+     "Ginevra"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24292,
+     293,
+     14445,
+     15940
+    ]
+   },
+   {
+    "slug": "clubplongeedegrandson",
+    "detailUrl": "https://susv.ch/it/club/club-plongee-de-grandson/",
+    "title": "Club Plongée de Grandson",
+    "id": 36851,
+    "date": {
+     "date": "2025-07-15 16:27:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.810608648040514",
+    "lng": "6.649743346563959",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "romandierom",
+     "troislacs",
+     "cmas",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "1422",
+    "location": "Grandson",
+    "website": "https://www.clubplongeegrandson.ch/",
+    "websiteShort": "clubplongeegrandson.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Romandie (ROM)",
+     "Trois-Lacs",
+     "CMAS",
+     "PADI"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14445,
+     15942,
+     325,
+     323
+    ]
+   },
+   {
+    "slug": "clubsubaquatiquedenyon",
+    "detailUrl": "https://susv.ch/it/club/club-subaquatique-de-nyon/",
+    "title": "Club Subaquatique de Nyon",
+    "id": 36881,
+    "date": {
+     "date": "2025-07-16 09:01:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.37635584571499",
+    "lng": "6.234978984656395",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "impiantodiriempimentopermembri",
+     "immersione",
+     "romandierom",
+     "leman"
+    ],
+    "teaserText": "",
+    "zip": "1260",
+    "location": "Nyon",
+    "website": "https://www.csnyon.ch",
+    "websiteShort": "csnyon.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Impianto di riempimento per membri",
+     "Immersione",
+     "Romandie (ROM)",
+     "Léman"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24290,
+     293,
+     14445,
+     15939
+    ]
+   },
+   {
+    "slug": "clubdeplongeeacquacool",
+    "detailUrl": "https://susv.ch/it/club/club-de-plongee-acquacool/",
+    "title": "Club de Plongée Acquacool",
+    "id": 29478,
+    "date": {
+     "date": "2025-06-30 12:08:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.220450351150085",
+    "lng": "6.2562845",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "impiantodiriempimentopermembri",
+     "immersione",
+     "romandierom",
+     "ginevra"
+    ],
+    "teaserText": "",
+    "zip": "1241",
+    "location": "",
+    "website": "https://acquacool.ch/",
+    "websiteShort": "acquacool.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Impianto di riempimento per membri",
+     "Immersione",
+     "Romandie (ROM)",
+     "Ginevra"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24290,
+     293,
+     14445,
+     15940
+    ]
+   },
+   {
+    "slug": "clubdenatationdauphinsgeneve",
+    "detailUrl": "https://susv.ch/it/club/club-de-natation-dauphins-geneve/",
+    "title": "Club de natation Dauphins-Genève",
+    "id": 14327,
+    "date": {
+     "date": "2025-03-27 13:39:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.229685011382",
+    "lng": "6.0736436130081",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "nuotopinnato",
+     "romandierom"
+    ],
+    "teaserText": "",
+    "zip": "1217",
+    "location": "Meyrin",
+    "website": "https://www.dauphins.ch/",
+    "websiteShort": "dauphins.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Nuoto pinnato",
+     "Romandie (ROM)"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     312,
+     14445
+    ]
+   },
+   {
+    "slug": "clubdeplongeedesaintsulpice",
+    "detailUrl": "https://susv.ch/it/club/club-de-plongee-de-saint-sulpice/",
+    "title": "Club de plongée de Saint-Sulpice",
+    "id": 36861,
+    "date": {
+     "date": "2025-07-16 08:40:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.51187499732893",
+    "lng": "6.550148",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "impiantodiriempimentopermembri",
+     "immersione",
+     "romandierom",
+     "leman"
+    ],
+    "teaserText": "",
+    "zip": "1025",
+    "location": "St-Sulpice (VD)",
+    "website": "https://cpss.vpdive.com/",
+    "websiteShort": "cpss.vpdive.com",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Impianto di riempimento per membri",
+     "Immersione",
+     "Romandie (ROM)",
+     "Léman"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24290,
+     293,
+     14445,
+     15939
+    ]
+   },
+   {
+    "slug": "divefactory",
+    "detailUrl": "https://susv.ch/it/supporter/dive-factory/",
+    "title": "DIVE FACTORY",
+    "id": 23792,
+    "date": {
+     "date": "2025-06-05 18:42:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.3579778",
+    "lng": "7.9872718",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "altopianosvizzero"
+    ],
+    "teaserText": "",
+    "zip": "5014",
+    "location": "Gretzenbach",
+    "website": "https://divefactory.ch",
+    "websiteShort": "divefactory.ch",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Altopiano svizzero"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     293,
+     14444,
+     15935
+    ]
+   },
+   {
+    "slug": "divestorech",
+    "detailUrl": "https://susv.ch/it/supporter/dive-store-ch/",
+    "title": "Dive-Store.ch",
+    "id": 23771,
+    "date": {
+     "date": "2025-06-05 18:37:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.5351395",
+    "lng": "7.709293",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "immersione",
+     "apneafreediving",
+     "nuotopinnato",
+     "mermaiding",
+     "svizzeratedescaeromanciadrs",
+     "svizzeranordoccidentale"
+    ],
+    "teaserText": "",
+    "zip": "4303",
+    "location": "Augst",
+    "website": "https://dive-store.ch",
+    "websiteShort": "dive-store.ch",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Immersione",
+     "Apnea / Freediving",
+     "Nuoto pinnato",
+     "Mermaiding",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera nord-occidentale"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     293,
+     294,
+     312,
+     313,
+     14444,
+     15936
+    ]
+   },
+   {
+    "slug": "eatsleepanddive",
+    "detailUrl": "https://susv.ch/it/supporter/eat-sleep-and-dive/",
+    "title": "Eat Sleep and Dive",
+    "id": 23730,
+    "date": {
+     "date": "2025-06-05 18:24:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.477653",
+    "lng": "9.494288",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "impiantodiriempimentopubblico",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeraorientale",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "9400",
+    "location": "Rorschach",
+    "website": "https://tauchweb.ch/",
+    "websiteShort": "tauchweb.ch",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Impianto di riempimento pubblico",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera orientale",
+     "PADI"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     293,
+     14444,
+     14455,
+     323
+    ]
+   },
+   {
+    "slug": "funnydivinggmbh",
+    "detailUrl": "https://susv.ch/it/supporter/funny-diving-gmbh/",
+    "title": "Funny Diving GmbH",
+    "id": 23714,
+    "date": {
+     "date": "2025-06-05 18:20:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.5124024",
+    "lng": "7.617251",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "impiantodiriempimentopubblico",
+     "immersione",
+     "apneafreediving",
+     "mermaiding",
+     "svizzeratedescaeromanciadrs",
+     "svizzeranordoccidentale"
+    ],
+    "teaserText": "",
+    "zip": "4142",
+    "location": "Münchenstein",
+    "website": "https://www.funnydiving.ch",
+    "websiteShort": "funnydiving.ch",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Impianto di riempimento pubblico",
+     "Immersione",
+     "Apnea / Freediving",
+     "Mermaiding",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera nord-occidentale"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     293,
+     294,
+     313,
+     14444,
+     15936
+    ]
+   },
+   {
+    "slug": "grupposubverzasca",
+    "detailUrl": "https://susv.ch/it/club/gruppo-sub-verzasca/",
+    "title": "Gruppo Sub Verzasca",
+    "id": 30694,
+    "date": {
+     "date": "2025-07-01 17:57:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.2593764",
+    "lng": "8.8379693",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "tessinti"
+    ],
+    "teaserText": "",
+    "zip": "6633",
+    "location": "Lavertezzo",
+    "website": "https://grupposubverzasca.ch/",
+    "websiteShort": "grupposubverzasca.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Ticino (TI)"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14446
+    ]
+   },
+   {
+    "slug": "kdivetools",
+    "detailUrl": "https://susv.ch/it/supporter/k-dive-tools/",
+    "title": "K-Dive Tools",
+    "id": 23699,
+    "date": {
+     "date": "2025-06-05 18:14:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.2361185",
+    "lng": "9.0143776",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "impiantodiriempimentopubblico",
+     "immersione",
+     "apneafreediving",
+     "nuotopinnato",
+     "svizzeratedescaeromanciadrs",
+     "svizzeracentrale"
+    ],
+    "teaserText": "",
+    "zip": "8737",
+    "location": "Gommiswald",
+    "website": "https://www.k-divetools.com/kontakt",
+    "websiteShort": "k-divetools.com/kontakt",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Impianto di riempimento pubblico",
+     "Immersione",
+     "Apnea / Freediving",
+     "Nuoto pinnato",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera centrale"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     293,
+     294,
+     312,
+     14444,
+     15937
+    ]
+   },
+   {
+    "slug": "otcmanta",
+    "detailUrl": "https://susv.ch/it/club/otc-manta/",
+    "title": "OTC Manta",
+    "id": 14199,
+    "date": {
+     "date": "2025-03-27 12:45:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.4934077",
+    "lng": "9.4609687",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "impiantodiriempimentopubblico",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeraorientale"
+    ],
+    "teaserText": "",
+    "zip": "9000",
+    "location": "",
+    "website": "https://www.otcmanta.ch",
+    "websiteShort": "otcmanta.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Impianto di riempimento pubblico",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24292,
+     293,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "prodiveshopschoolgmbh",
+    "detailUrl": "https://susv.ch/it/supporter/pro-dive-shop-school-gmbh/",
+    "title": "Pro Dive Shop & School GmbH",
+    "id": 23625,
+    "date": {
+     "date": "2025-06-05 17:53:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.9876384",
+    "lng": "8.3105022",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "nitrox",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeracentrale",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "6052",
+    "location": "Hergiswil",
+    "website": "https://tauchenprodive.ch",
+    "websiteShort": "tauchenprodive.ch",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Nitrox",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera centrale",
+     "PADI"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     101308,
+     293,
+     14444,
+     15937,
+     323
+    ]
+   },
+   {
+    "slug": "slrgsektionoberwallis",
+    "detailUrl": "https://susv.ch/it/club/slrg-sektion-oberwallis/",
+    "title": "SLRG Sektion Oberwallis",
+    "id": 30463,
+    "date": {
+     "date": "2025-07-01 13:51:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.3278739",
+    "lng": "7.7215338",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "impiantodiriempimentopermembri",
+     "immersione",
+     "apneafreediving",
+     "nuotopinnato",
+     "romandierom",
+     "vallese",
+     "salvataggio"
+    ],
+    "teaserText": "",
+    "zip": "3945",
+    "location": "",
+    "website": "https://www.slrgo.ch",
+    "websiteShort": "slrgo.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Impianto di riempimento per membri",
+     "Immersione",
+     "Apnea / Freediving",
+     "Nuoto pinnato",
+     "Romandie (ROM)",
+     "Vallese",
+     "Salvataggio"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24290,
+     293,
+     294,
+     312,
+     14445,
+     15941,
+     30873
+    ]
+   },
+   {
+    "slug": "schwimmundtauchclub",
+    "detailUrl": "https://susv.ch/it/club/schwimm-und-tauchclub/",
+    "title": "Schwimm- und Tauchclub",
+    "id": 16173,
+    "date": {
+     "date": "2025-04-04 22:55:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.4484875",
+    "lng": "9.6456555",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeraorientale"
+    ],
+    "teaserText": "",
+    "zip": "9430",
+    "location": "St. Margrethen SG",
+    "website": "https://www.tauchclub-stmargrethen.ch/",
+    "websiteShort": "tauchclub-stmargrethen.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "societedeplongeedestavayerlelac",
+    "detailUrl": "https://susv.ch/it/club/societe-de-plongee-destavayer-le-lac/",
+    "title": "Société de Plongée d’Estavayer-le-Lac",
+    "id": 24335,
+    "date": {
+     "date": "2025-06-12 14:48:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.8523114138328",
+    "lng": "6.842956742328112",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "romandierom",
+     "troislacs"
+    ],
+    "teaserText": "",
+    "zip": "1473",
+    "location": "Estavayer-le-Lac",
+    "website": "http://www.staviasub.ch",
+    "websiteShort": "staviasub.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Romandie (ROM)",
+     "Trois-Lacs"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14445,
+     15942
+    ]
+   },
+   {
+    "slug": "societedesauvetagedevilleneuve",
+    "detailUrl": "https://susv.ch/it/club/societe-de-sauvetage-de-villeneuve/",
+    "title": "Société de sauvetage de Villeneuve",
+    "id": 36956,
+    "date": {
+     "date": "2025-07-16 09:36:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.394453789691056",
+    "lng": "6.922627415343776",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "impiantodiriempimentopermembri",
+     "immersione",
+     "romandierom",
+     "leman"
+    ],
+    "teaserText": "",
+    "zip": "1844",
+    "location": "Villeneuve",
+    "website": "https://www.sauvetage-villeneuve.ch/plongeacutee.html",
+    "websiteShort": "sauvetage-villeneuve.ch/plongeacutee.html",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Impianto di riempimento per membri",
+     "Immersione",
+     "Romandie (ROM)",
+     "Léman"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24290,
+     293,
+     14445,
+     15939
+    ]
+   },
+   {
+    "slug": "stazionediricaricadeltauchclubsolothurn",
+    "detailUrl": "https://susv.ch/it/stazione-di-ricarica-del-tauchclub-solothurn/",
+    "title": "Stazione di ricarica del Tauchclub Solothurn",
+    "id": 122030,
+    "date": {
+     "date": "2026-09-07 08:00:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [],
+    "lat": "47.20042567934614",
+    "lng": "7.425907020364378",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "La stazione di ricarica esterna consente di ricaricare le bombole da immersione 24 ore su 24, 7 giorni su 7, nel rispett …",
+    "filterTags": [
+     "stazionediricarica"
+    ],
+    "teaserText": "",
+    "zip": "",
+    "location": "",
+    "website": "",
+    "websiteShort": "",
+    "pinType": null,
+    "tags": [
+     "Stazione di ricarica"
+    ],
+    "tagIds": [
+     15726
+    ]
+   },
+   {
+    "slug": "fuellstationbeitauchshopdawata",
+    "detailUrl": "https://susv.ch/it/fuellstation-bei-tauchshop-dawata/",
+    "title": "Stazione di ricarica presso Dawata",
+    "id": 119688,
+    "date": {
+     "date": "2026-09-01 14:22:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [],
+    "lat": "46.9563153",
+    "lng": "7.505929",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "Ricarica durante gli orari di apertura, 200 bar, aria compressa, EAN Nitrox, elio e Trimix. Vai al sito web",
+    "filterTags": [
+     "stazionediricarica"
+    ],
+    "teaserText": "",
+    "zip": "",
+    "location": "",
+    "website": "",
+    "websiteShort": "",
+    "pinType": null,
+    "tags": [
+     "Stazione di ricarica"
+    ],
+    "tagIds": [
+     15726
+    ]
+   },
+   {
+    "slug": "fuellstationbeitauchshoptecdiving",
+    "detailUrl": "https://susv.ch/it/fuellstation-bei-tauchshop-tec-diving/",
+    "title": "Stazione di ricarica presso Tec Diving",
+    "id": 118781,
+    "date": {
+     "date": "2026-09-07 09:07:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [],
+    "lat": "47.20042567934614",
+    "lng": "7.425907020364378",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "Le bombole da sub possono essere ricaricate presso la stazione di ricarica esterna. Per gli orari di apertura, consultar …",
+    "filterTags": [
+     "stazionediricarica"
+    ],
+    "teaserText": "",
+    "zip": "",
+    "location": "",
+    "website": "",
+    "websiteShort": "",
+    "pinType": null,
+    "tags": [
+     "Stazione di ricarica"
+    ],
+    "tagIds": [
+     15726
+    ]
+   },
+   {
+    "slug": "stazionediricaricapressowassersportzentrumzurigotiefenbrunnenwzt",
+    "detailUrl": "https://susv.ch/it/stazione-di-ricarica-presso-wassersportzentrum-zurigo-tiefenbrunnen-wzt/",
+    "title": "Stazione di ricarica presso Wassersportzentrum Zurigo-Tiefenbrunnen, WZT",
+    "id": 127974,
+    "date": {
+     "date": "2025-08-07 11:14:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [],
+    "lat": "47.345998",
+    "lng": "08.563506",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "Le bombole da sub possono essere ricaricate presso la stazione di ricarica esterna. Per gli orari di apertura, consultar …",
+    "filterTags": [
+     "stazionediricarica"
+    ],
+    "teaserText": "",
+    "zip": "",
+    "location": "",
+    "website": "",
+    "websiteShort": "",
+    "pinType": null,
+    "tags": [
+     "Stazione di ricarica"
+    ],
+    "tagIds": [
+     15726
+    ]
+   },
+   {
+    "slug": "subteam76",
+    "detailUrl": "https://susv.ch/it/club/subteam76/",
+    "title": "SubTeam76",
+    "id": 15330,
+    "date": {
+     "date": "2025-04-03 08:06:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [],
+    "lat": "47.443235",
+    "lng": "9.146896",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "impiantodiriempimentopermembri",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeraorientale"
+    ],
+    "teaserText": "",
+    "zip": "9244",
+    "location": "Niederuzwil",
+    "website": "https://www.subteam76.ch",
+    "websiteShort": "subteam76.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Impianto di riempimento per membri",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24290,
+     293,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "sunshinedivers",
+    "detailUrl": "https://susv.ch/it/club/sunshine-divers/",
+    "title": "Sunshine Divers",
+    "id": 16327,
+    "date": {
+     "date": "2025-04-04 23:49:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.42850385",
+    "lng": "9.37796925817307",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "apneafreediving",
+     "svizzeratedescaeromanciadrs",
+     "svizzeraorientale"
+    ],
+    "teaserText": "",
+    "zip": "9000",
+    "location": "St. Gallen",
+    "website": "https://www.sunshine-divers.ch",
+    "websiteShort": "sunshine-divers.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Apnea / Freediving",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     294,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "tcrheindivech",
+    "detailUrl": "https://susv.ch/it/club/tc-rheindive-ch/",
+    "title": "TC Rheindive.ch",
+    "id": 30252,
+    "date": {
+     "date": "2025-07-01 11:41:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.651421215994404",
+    "lng": "8.8639964288359",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeraorientale",
+     "padi",
+     "ssi"
+    ],
+    "teaserText": "",
+    "zip": "8264",
+    "location": "Eschenz",
+    "website": "https://www.tc-rheindive.ch",
+    "websiteShort": "tc-rheindive.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera orientale",
+     "PADI",
+     "SSI"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     14455,
+     323,
+     324
+    ]
+   },
+   {
+    "slug": "tskbern",
+    "detailUrl": "https://susv.ch/it/supporter/tsk-bern/",
+    "title": "TSK Bern",
+    "id": 15919,
+    "date": {
+     "date": "2025-04-04 18:54:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.936066600000004",
+    "lng": "7.417126359776239",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "immersione",
+     "apneafreediving",
+     "nuotopinnato",
+     "mermaiding",
+     "svizzeratedescaeromanciadrs",
+     "altopianosvizzero",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "3097",
+    "location": "Liebefeld Bern",
+    "website": "https://tsk.ch",
+    "websiteShort": "tsk.ch",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Immersione",
+     "Apnea / Freediving",
+     "Nuoto pinnato",
+     "Mermaiding",
+     "Svizzera tedesca e romancia (DRS)",
+     "Altopiano svizzero",
+     "PADI"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     293,
+     294,
+     312,
+     313,
+     14444,
+     15935,
+     323
+    ]
+   },
+   {
+    "slug": "tskzuerich",
+    "detailUrl": "https://susv.ch/it/supporter/tsk-zuerich/",
+    "title": "TSK Zürich",
+    "id": 15857,
+    "date": {
+     "date": "2025-04-04 18:34:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.369591",
+    "lng": "8.5257611",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "impiantodiriempimentopubblico",
+     "immersione",
+     "nuotopinnato",
+     "mermaiding",
+     "svizzeratedescaeromanciadrs",
+     "zurigo",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "8004",
+    "location": "Zürich",
+    "website": "https://www.tsk.ch",
+    "websiteShort": "tsk.ch",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Impianto di riempimento pubblico",
+     "Immersione",
+     "Nuoto pinnato",
+     "Mermaiding",
+     "Svizzera tedesca e romancia (DRS)",
+     "Zurigo",
+     "PADI"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     293,
+     312,
+     313,
+     14444,
+     14456,
+     323
+    ]
+   },
+   {
+    "slug": "tachschulesaeuliamt",
+    "detailUrl": "https://susv.ch/it/club/tachschule-saeuliamt/",
+    "title": "Tachschule Säuliamt",
+    "id": 25831,
+    "date": {
+     "date": "2025-06-17 14:11:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.27226500550677",
+    "lng": "8.444223869312792",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "impiantodiriempimentopubblico",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "zurigo",
+     "padi",
+     "ssi"
+    ],
+    "teaserText": "",
+    "zip": "8910",
+    "location": "Affoltern A/A",
+    "website": "https://www.ts-s.ch",
+    "websiteShort": "ts-s.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Impianto di riempimento pubblico",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Zurigo",
+     "PADI",
+     "SSI"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24292,
+     293,
+     14444,
+     14456,
+     323,
+     324
+    ]
+   },
+   {
+    "slug": "tauchuwassersportvereinbrunnen",
+    "detailUrl": "https://susv.ch/it/club/tauch-u-wassersportverein-brunnen/",
+    "title": "Tauch- u. Wassersportverein Brunnen",
+    "id": 15208,
+    "date": {
+     "date": "2025-04-03 05:55:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.0008379",
+    "lng": "8.5776702",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "apneafreediving",
+     "nuotopinnato",
+     "svizzeratedescaeromanciadrs",
+     "svizzeracentrale",
+     "salvataggio"
+    ],
+    "teaserText": "",
+    "zip": "6440",
+    "location": "Schattdorf",
+    "website": "https://tawas.ch",
+    "websiteShort": "tawas.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Apnea / Freediving",
+     "Nuoto pinnato",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera centrale",
+     "Salvataggio"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     294,
+     312,
+     14444,
+     15937,
+     30873
+    ]
+   },
+   {
+    "slug": "tauchundforschungsgruppe66",
+    "detailUrl": "https://susv.ch/it/club/tauch-und-forschungsgruppe-66/",
+    "title": "Tauch- und Forschungsgruppe 66",
+    "id": 15201,
+    "date": {
+     "date": "2025-04-03 05:53:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.487111517742804",
+    "lng": "9.471647780537637",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeraorientale",
+     "cmas"
+    ],
+    "teaserText": "",
+    "zip": "9305",
+    "location": "Berg (SG)",
+    "website": "https://www.tfg66.ch",
+    "websiteShort": "tfg66.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera orientale",
+     "CMAS"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     14455,
+     325
+    ]
+   },
+   {
+    "slug": "tauchclubthunersee",
+    "detailUrl": "https://susv.ch/it/club/tauch-club-thunersee/",
+    "title": "Tauch-Club Thunersee",
+    "id": 18188,
+    "date": {
+     "date": "2025-04-23 12:00:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.7313738",
+    "lng": "7.6687101",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione"
+    ],
+    "teaserText": "",
+    "zip": "3600",
+    "location": "",
+    "website": "https://www.tc-thunersee.ch/",
+    "websiteShort": "tc-thunersee.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293
+    ]
+   },
+   {
+    "slug": "tauchtreffzug",
+    "detailUrl": "https://susv.ch/it/tauch-treff-zug/",
+    "title": "Tauch-Treff Zug",
+    "id": 27773,
+    "date": {
+     "date": "2025-06-23 17:42:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.196058",
+    "lng": "8.4770999",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "immersione",
+     "apneafreediving",
+     "svizzeratedescaeromanciadrs",
+     "svizzeracentrale"
+    ],
+    "teaserText": "",
+    "zip": "6312",
+    "location": "",
+    "website": "https://www.tauch-treff.ch",
+    "websiteShort": "tauch-treff.ch",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Immersione",
+     "Apnea / Freediving",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera centrale"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     293,
+     294,
+     14444,
+     15937
+    ]
+   },
+   {
+    "slug": "tauchclubastacus",
+    "detailUrl": "https://susv.ch/it/club/tauchclub-astacus/",
+    "title": "Tauchclub Astacus",
+    "id": 16255,
+    "date": {
+     "date": "2025-04-04 23:35:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.052923",
+    "lng": "8.6087261",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeracentrale"
+    ],
+    "teaserText": "",
+    "zip": "6452",
+    "location": "Sisikon",
+    "website": "https://astacus.ch",
+    "websiteShort": "astacus.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera centrale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     15937
+    ]
+   },
+   {
+    "slug": "tauchclubbodensee",
+    "detailUrl": "https://susv.ch/it/club/tauchclub-bodensee/",
+    "title": "Tauchclub Bodensee",
+    "id": 30203,
+    "date": {
+     "date": "2025-07-01 11:25:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.6442817",
+    "lng": "9.1596123",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeraorientale"
+    ],
+    "teaserText": "",
+    "zip": "8280",
+    "location": "Kreuzlingen",
+    "website": "https://www.tauchclub-bodensee.ch",
+    "websiteShort": "tauchclub-bodensee.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "tauchclubdelphinschaffhausen",
+    "detailUrl": "https://susv.ch/it/club/tauchclub-delphin-schaffhausen/",
+    "title": "Tauchclub Delphin Schaffhausen",
+    "id": 24787,
+    "date": {
+     "date": "2025-06-13 08:55:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.692484",
+    "lng": "8.625318",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeraorientale"
+    ],
+    "teaserText": "",
+    "zip": "8200",
+    "location": "",
+    "website": "https://www.tauchclub-delphin.ch",
+    "websiteShort": "tauchclub-delphin.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "tauchclubfridlidiversglarnerland",
+    "detailUrl": "https://susv.ch/it/club/tauchclub-fridli-divers-glarnerland/",
+    "title": "Tauchclub Fridli Divers Glarnerland",
+    "id": 36871,
+    "date": {
+     "date": "2025-07-16 08:51:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.11147458109925",
+    "lng": "9.061253715343604",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "impiantodiriempimentopubblico",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeraorientale"
+    ],
+    "teaserText": "",
+    "zip": "8868",
+    "location": "Oberurnen",
+    "website": "https://fridlidivers.ch",
+    "websiteShort": "fridlidivers.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Impianto di riempimento pubblico",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24292,
+     293,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "tauchclubnapoleon",
+    "detailUrl": "https://susv.ch/it/club/tauchclub-napoleon/",
+    "title": "Tauchclub Napoleon",
+    "id": 16182,
+    "date": {
+     "date": "2025-04-04 22:59:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.4568268",
+    "lng": "9.3881268",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeraorientale"
+    ],
+    "teaserText": "",
+    "zip": "9300",
+    "location": "Wittenbach",
+    "website": "http://tcnapoleon.ch/",
+    "websiteShort": "tcnapoleon.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera orientale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     14455
+    ]
+   },
+   {
+    "slug": "tauchcluboctopusliestal",
+    "detailUrl": "https://susv.ch/it/club/tauchclub-octopus-liestal/",
+    "title": "Tauchclub Octopus Liestal",
+    "id": 15397,
+    "date": {
+     "date": "2025-04-03 10:34:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.449330944737",
+    "lng": "7.7379871736842",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeranordoccidentale"
+    ],
+    "teaserText": "",
+    "zip": "4416",
+    "location": "",
+    "website": "https://tauchclub-octopus-liestal.ch",
+    "websiteShort": "tauchclub-octopus-liestal.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera nord-occidentale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     15936
+    ]
+   },
+   {
+    "slug": "tauchersupplyverogmbh",
+    "detailUrl": "https://susv.ch/it/supporter/tauchersupply-vero-gmbh/",
+    "title": "Tauchersupply VERO GmbH",
+    "id": 16045,
+    "date": {
+     "date": "2025-04-04 19:43:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [],
+    "lat": "47.2111635",
+    "lng": "9.487781",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "svizzeratedescaeromanciadrs",
+     "svizzeracentrale"
+    ],
+    "teaserText": "",
+    "zip": "6469",
+    "location": "Haag",
+    "website": "https://www.tauchersupply-vero.com/",
+    "websiteShort": "tauchersupply-vero.com",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera centrale"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     14444,
+     15937
+    ]
+   },
+   {
+    "slug": "tauchfreunderheintal",
+    "detailUrl": "https://susv.ch/it/club/tauchfreunde-rheintal/",
+    "title": "Tauchfreunde Rheintal",
+    "id": 30270,
+    "date": {
+     "date": "2025-07-01 13:01:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.3618289",
+    "lng": "9.5282551",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "stazionediricarica",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeraorientale",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "9452",
+    "location": "",
+    "website": "https://tauchfreunde-rheintal.ch",
+    "websiteShort": "tauchfreunde-rheintal.ch",
+    "pinType": "club",
+    "tags": [
+     "Stazione di ricarica",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera orientale",
+     "PADI"
+    ],
+    "tagIds": [
+     15726,
+     293,
+     14444,
+     14455,
+     323
+    ]
+   },
+   {
+    "slug": "tauchgruppehallwilersee",
+    "detailUrl": "https://susv.ch/it/club/tauchgruppe-hallwilersee/",
+    "title": "Tauchgruppe Hallwilersee",
+    "id": 16137,
+    "date": {
+     "date": "2025-04-04 22:32:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.418942",
+    "lng": "8.4252256",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeranordoccidentale"
+    ],
+    "teaserText": "",
+    "zip": "5616",
+    "location": "Meisterschwanden",
+    "website": "https://tauchen-tgh.ch",
+    "websiteShort": "tauchen-tgh.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera nord-occidentale"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     293,
+     14444,
+     15936
+    ]
+   },
+   {
+    "slug": "tauchgruppewidnau",
+    "detailUrl": "https://susv.ch/it/club/tauchgruppe-widnau/",
+    "title": "Tauchgruppe Widnau",
+    "id": 16318,
+    "date": {
+     "date": "2025-04-04 23:48:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.3943728",
+    "lng": "9.6369616",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "stazionediricarica",
+     "impiantodiriempimentopermembri",
+     "immersione",
+     "cmas"
+    ],
+    "teaserText": "",
+    "zip": "9464",
+    "location": "Rüthi",
+    "website": "https://tauchgruppe.ch",
+    "websiteShort": "tauchgruppe.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Stazione di ricarica",
+     "Impianto di riempimento per membri",
+     "Immersione",
+     "CMAS"
+    ],
+    "tagIds": [
+     287,
+     15726,
+     24290,
+     293,
+     325
+    ]
+   },
+   {
+    "slug": "tauchsportuster",
+    "detailUrl": "https://susv.ch/it/supporter/tauchsport-uster/",
+    "title": "Tauchsport Uster",
+    "id": 16024,
+    "date": {
+     "date": "2025-04-04 19:31:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.34748235",
+    "lng": "8.7151397106627",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "impiantodiriempimentopubblico",
+     "svizzeratedescaeromanciadrs",
+     "zurigo",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "8610",
+    "location": "Uster",
+    "website": "https://www.tauchsportuster.ch/",
+    "websiteShort": "tauchsportuster.ch",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Impianto di riempimento pubblico",
+     "Svizzera tedesca e romancia (DRS)",
+     "Zurigo",
+     "PADI"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     14444,
+     14456,
+     323
+    ]
+   },
+   {
+    "slug": "tiefensteinunterwasserwelten",
+    "detailUrl": "https://susv.ch/it/supporter/tiefenstein-unterwasserwelten/",
+    "title": "Tiefenstein UnterwasserWelten",
+    "id": 15974,
+    "date": {
+     "date": "2025-04-04 19:10:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.4918176",
+    "lng": "9.4676134",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "associazione",
+     "sostenitore",
+     "stazionediricarica",
+     "impiantodiriempimentopubblico",
+     "nitrox",
+     "immersione",
+     "svizzeratedescaeromanciadrs",
+     "svizzeraorientale",
+     "ssi"
+    ],
+    "teaserText": "",
+    "zip": "9326",
+    "location": "Horn",
+    "website": "https://tauchcenter-tiefenstein.ch/",
+    "websiteShort": "tauchcenter-tiefenstein.ch",
+    "pinType": "club",
+    "tags": [
+     "Associazione",
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Impianto di riempimento pubblico",
+     "Nitrox",
+     "Immersione",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera orientale",
+     "SSI"
+    ],
+    "tagIds": [
+     287,
+     457,
+     15726,
+     24292,
+     101308,
+     293,
+     14444,
+     14455,
+     324
+    ]
+   },
+   {
+    "slug": "mydivegmbh",
+    "detailUrl": "https://susv.ch/it/supporter/mydive-gmbh/",
+    "title": "mydive GmbH",
+    "id": 15712,
+    "date": {
+     "date": "2025-04-04 16:48:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "47.665502",
+    "lng": "8.984166",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "immersione",
+     "apneafreediving",
+     "svizzeratedescaeromanciadrs",
+     "svizzeraorientale",
+     "padi"
+    ],
+    "teaserText": "",
+    "zip": "8266",
+    "location": "Steckborn",
+    "website": "https://www.mydive.ch",
+    "websiteShort": "mydive.ch",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Immersione",
+     "Apnea / Freediving",
+     "Svizzera tedesca e romancia (DRS)",
+     "Svizzera orientale",
+     "PADI"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     293,
+     294,
+     14444,
+     14455,
+     323
+    ]
+   },
+   {
+    "slug": "subticinoch",
+    "detailUrl": "https://susv.ch/it/supporter/subticino-ch/",
+    "title": "subticino.ch",
+    "id": 16087,
+    "date": {
+     "date": "2025-04-04 19:56:00.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/Zurich"
+    },
+    "groupId": 15726,
+    "icon": "iconpin",
+    "services": [
+     "fillingStation"
+    ],
+    "lat": "46.2318273",
+    "lng": "8.7124592",
+    "category": "stazionediricarica",
+    "categoryTitle": "Stazione di ricarica",
+    "description": "",
+    "filterTags": [
+     "sostenitore",
+     "stazionediricarica",
+     "impiantodiriempimentopubblico",
+     "impiantodiriempimentopermembri",
+     "immersione",
+     "tessinti"
+    ],
+    "teaserText": "",
+    "zip": "6677",
+    "location": "Aurigeno",
+    "website": "https://www.subticino.ch",
+    "websiteShort": "subticino.ch",
+    "pinType": "club",
+    "tags": [
+     "Sostenitore",
+     "Stazione di ricarica",
+     "Impianto di riempimento pubblico",
+     "Impianto di riempimento per membri",
+     "Immersione",
+     "Ticino (TI)"
+    ],
+    "tagIds": [
+     457,
+     15726,
+     24292,
+     24290,
+     293,
+     14446
+    ]
+   }
+  ],
+  "groups": [
+   {
+    "slug": "stazionediricarica",
+    "title": "Stazione di ricarica",
+    "id": 15726,
+    "type": {
+     "label": "Checkbox",
+     "value": "checkbox",
+     "selected": true,
+     "valid": true,
+     "icon": null,
+     "color": null
+    },
+    "icon": "iconpin"
+   }
+  ]
+ },
+ "i18n": {
+  "readMore": "leggi di più",
+  "readMoreAbout": "leggi di più su",
+  "showMore": "mostra di più",
+  "startNavigation": "avvia la navigazione",
+  "openWebsite": "Visitare il sito web",
+  "callNumber": "chiama ora",
+  "writeAnEMail": "Inviare un’e-mail",
+  "noResults": "Keine Treffer gefunden",
+  "filter": "Filter",
+  "reset": "Zurücksetzen",
+  "details": "Dettagli",
+  "openInMaps": "In Karten öffnen",
+  "distanceInfoLabel": "Info sulla distanza",
+  "distanceInfoTemplate": "In linea d’aria sei a {km} – circa {kicks} colpi di pinne.",
+  "distanceLineSuffix": "in linea d’aria",
+  "finkicksPerKm": 1000
+ }
+}

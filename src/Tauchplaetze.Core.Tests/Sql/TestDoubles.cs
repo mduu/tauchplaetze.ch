@@ -27,8 +27,16 @@ internal sealed class InMemoryRawDataStore : IRawDataStore
 {
     public ConcurrentDictionary<string, string> Files { get; } = new();
 
+    /// <summary>Speichern unter diesem Pfad wirft, etwa wenn Blob Storage ausfällt.</summary>
+    public string? FailingPrefix { get; set; }
+
     public Task Save(string path, string content, CancellationToken ct)
     {
+        if (FailingPrefix is { } prefix && path.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            throw new IOException($"Raw data store unavailable: {path}");
+        }
+
         Files[path] = content;
         return Task.CompletedTask;
     }
@@ -70,6 +78,7 @@ internal sealed class FakeSources : HttpMessageHandler
         ("models=meteoswiss_icon_ch2", "open-meteo", "forecast-meteoswiss_icon_ch2.json"),
         ("models=icon_seamless", "open-meteo", "forecast-icon_seamless.json"),
         ("parameters=flow", "hydro", "daterange-2104-flow.json"),
+        ("MapServer/identify", "swisstopo", "identify-canton-zh.json"),
     ];
 
     public ConcurrentBag<string> Requests { get; } = [];
@@ -112,6 +121,7 @@ internal sealed class FakeSources : HttpMessageHandler
         ["12629"] = "mobiletoilet",
         ["12628"] = "supportproject",
         ["70259"] = "inclusivesite",
+        ["15726"] = "fillingstation",
     };
 
     private HttpResponseMessage Answer(string url, string? body)

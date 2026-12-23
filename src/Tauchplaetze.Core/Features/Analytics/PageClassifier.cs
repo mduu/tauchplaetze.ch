@@ -36,7 +36,7 @@ internal static class PageClassifier
         Segments(path).Any(segment => segment.StartsWith('.') || segment.StartsWith("wp-", StringComparison.OrdinalIgnoreCase)
             || ProbeSegments.Contains(segment) || ProbeExtensions.Contains(Path.GetExtension(segment)));
 
-    /// <summary>Die Seite mit Sprache und Key (Slug bei Platz und Gewässer, sonst leer). <c>null</c>: keine öffentliche Seite mit Sprache.</summary>
+    /// <summary>Die Seite mit Sprache und Key (Slug bei Platz, Gewässer und Füllstation, sonst leer). <c>null</c>: keine öffentliche Seite mit Sprache.</summary>
     public static PageHit? Classify(string path)
     {
         if (IsIgnored(path) || Segments(path) is not [var language, .. var rest] || !PublicPaths.Languages.Contains(language))
@@ -51,6 +51,8 @@ internal static class PageClassifier
             [var section, var slug] when section == PublicPaths.DiveSites[language] && !ReservedSlugs.All.Contains(slug) => new PageHit(PageKind.DiveSite, Key(slug), language),
             [var section] when section == PublicPaths.WaterBodies[language] => new PageHit(PageKind.WaterBodies, "", language),
             [var section, var slug] when section == PublicPaths.WaterBodies[language] => new PageHit(PageKind.WaterBody, Key(slug), language),
+            [var section] when section == PublicPaths.FillingStations[language] => new PageHit(PageKind.FillingStations, "", language),
+            [var section, var slug] when section == PublicPaths.FillingStations[language] => new PageHit(PageKind.FillingStation, Key(slug), language),
             [var section] when Sections.FirstOrDefault(s => s.Segments[language] == section) is { Segments: not null } match => new PageHit(match.Kind, "", language),
             _ => new PageHit(PageKind.Other, "", language),
         };

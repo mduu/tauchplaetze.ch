@@ -443,6 +443,10 @@
   <data name="Susv_SyncDone" xml:space="preserve"><value>Synchronisé : {0} entrées, {1} nouvelles, {2} modifiées, {3} supprimées.</value></data>
   <data name="Susv_SyncFailed" xml:space="preserve"><value>{0} thèmes n’ont pas pu être synchronisés. Ils gardent le dernier état.</value></data>
   <data name="Susv_SyncLocked" xml:space="preserve"><value>Une synchronisation est déjà en cours.</value></data>
+  <data name="Susv_SyncStations" xml:space="preserve"><value>Stations de gonflage : {0} stations, {1} nouvelles, {2} supprimées.</value></data>
+  <data name="Susv_SyncStationsFailed" xml:space="preserve"><value>Stations de gonflage : la synchronisation a échoué, rien n’a été modifié.</value></data>
+  <data name="Susv_SyncStationsMissingCultures" xml:space="preserve"><value>Stations de gonflage : {0} stations, {1} nouvelles. Pas de réponse en {2} : la synchronisation reprend demain.</value></data>
+  <data name="Susv_SyncStationsLocked" xml:space="preserve"><value>Stations de gonflage : une synchronisation est déjà en cours.</value></data>
   <data name="Susv_FilterTopic" xml:space="preserve"><value>Thème</value></data>
   <data name="Susv_FilterStatus" xml:space="preserve"><value>Statut</value></data>
   <data name="Susv_All" xml:space="preserve"><value>Tous</value></data>
@@ -554,6 +558,9 @@
   <data name="JobCounter_new" xml:space="preserve"><value>{0} nouvelles</value></data>
   <data name="JobCounter_changed" xml:space="preserve"><value>{0} modifiées</value></data>
   <data name="JobCounter_removed" xml:space="preserve"><value>{0} supprimées</value></data>
+  <data name="JobCounter_newStations" xml:space="preserve"><value>{0} nouvelles stations</value></data>
+  <data name="JobCounter_missingCultures" xml:space="preserve"><value>{0} langues sans réponse</value></data>
+  <data name="JobCounter_removedStations" xml:space="preserve"><value>{0} stations supprimées</value></data>
   <data name="JobCounter_failedTopics" xml:space="preserve"><value>{0} thèmes en échec</value></data>
   <data name="JobCounter_checked" xml:space="preserve"><value>{0} calculés</value></data>
   <data name="JobCounter_ready" xml:space="preserve"><value>{0} avec grille</value></data>
@@ -633,6 +640,8 @@
   <data name="Analytics_Page_About" xml:space="preserve"><value>À propos</value></data>
   <data name="Analytics_Page_Partner" xml:space="preserve"><value>Partenaires</value></data>
   <data name="Analytics_Page_Shipping" xml:space="preserve"><value>Navigation</value></data>
+  <data name="Analytics_Page_FillingStations" xml:space="preserve"><value>Stations de gonflage</value></data>
+  <data name="Analytics_Page_FillingStation" xml:space="preserve"><value>Station de gonflage</value></data>
   <data name="Analytics_Page_Other" xml:space="preserve"><value>Autres</value></data>
   <data name="Nav_Waters" xml:space="preserve"><value>Eaux</value></data>
   <data name="Waters_Title" xml:space="preserve"><value>Eaux</value></data>

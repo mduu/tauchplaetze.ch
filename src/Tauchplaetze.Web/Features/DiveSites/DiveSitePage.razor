@@ -15,6 +15,9 @@
 @using Tauchplaetze.Core.Features.Reports.Queries
 @using Tauchplaetze.Web.Features.Reports
 @using Tauchplaetze.Web.CrossCutting.Caching
+@using Tauchplaetze.Core.Features.FillingStations
+@using Tauchplaetze.Core.Features.FillingStations.Queries
+@using Tauchplaetze.Web.Features.FillingStations
 @inject Microsoft.Extensions.Options.IOptions<Tauchplaetze.Core.CrossCutting.Mail.PublicSiteOptions> Site
 @inject IQueryHandler<GetDiveSiteQuery, DiveSiteLookup> DiveSites
 @inject IQueryHandler<GetSiteForecastQuery, SiteForecast> Forecasts
@@ -23,6 +26,7 @@
 @inject IQueryHandler<GetSiteIndexHistoryQuery, SiteIndexHistory> IndexHistory
 @inject IQueryHandler<GetSiteReportsQuery, IReadOnlyList<SiteReport>> SiteReportsQuery
 @inject IQueryHandler<GetSiteShippingQuery, SiteShipping> ShippingQuery
+@inject IQueryHandler<GetNearbyFillingStationsQuery, IReadOnlyList<FillingStationListItem>> NearbyStationsQuery
 @inject IStringLocalizer<SharedStrings> Shared
 @inject IStringLocalizer<DiveSiteStrings> L
 @inject NavigationManager Navigation
@@ -164,6 +168,7 @@
                     }
                     <p class="emergency-note">@L["Emergency_Dan_Note"] <a href="@L["Emergency_Factsheet_Url"]" rel="noopener" target="_blank" data-emergency-factsheet>@L["Emergency_Factsheet"]</a></p>
                 </div>
+                <NearbyStationsTile Stations="nearbyStations" Latitude="site.Latitude" Longitude="site.Longitude" Place="@site.Name" />
             </div>
 
             @if (site.IsDirectoryOnly)
@@ -214,6 +219,8 @@
 
     private SiteShipping shipping = SiteShipping.None;
 
+    private IReadOnlyList<FillingStationListItem> nearbyStations = [];
+
     [Parameter]
     public string Slug { get; set; } = "";
 
@@ -244,6 +251,7 @@
 
                 history = await IndexHistory.Handle(new GetSiteIndexHistoryQuery(found.Site.Id));
                 shipping = await ShippingQuery.Handle(new GetSiteShippingQuery(found.Site.Id));
+                nearbyStations = await NearbyStationsQuery.Handle(new(found.Site.Latitude, found.Site.Longitude, Language));
                 reports = await SiteReportsQuery.Handle(new GetSiteReportsQuery(found.Site.Id, HttpContext is null ? null : AccountCookie.UserId(HttpContext.User)));
                 break;
             case DiveSiteLookup.Moved moved:

@@ -50,6 +50,7 @@ public class SusvSourceTests
               {"id":2,"title":"Ohne Koordinate","detailUrl":"/de/x/"},
               {"id":3,"title":"Vertauscht","lat":"8.5","lng":"47.1","detailUrl":"/de/y/"},
               {"id":4,"title":"Fremder Link","lat":"47.1","lng":"8.5","detailUrl":"https://example.org/z/"},
+              {"id":5,"title":"Ähnliche Domain","lat":"47.1","lng":"8.5","detailUrl":"https://boesesusv.ch/z/"},
               "kein Objekt"
             ]}}
             """;
@@ -59,7 +60,7 @@ public class SusvSourceTests
 
         // Assert
         Assert.Equal([1], map.Entries.Select(e => e.Id));
-        Assert.Equal(4, map.Skipped);
+        Assert.Equal(5, map.Skipped);
     }
 
     [Theory]

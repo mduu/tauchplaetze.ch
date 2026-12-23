@@ -24,7 +24,7 @@ Taucherinnen und Taucher in der Schweiz stellen vor jedem Wochenende dieselbe Fr
 | Aktive Seetaucher (Kern) | Schnell sehen, wo es sich heute oder am Wochenende lohnt |
 | Gelegenheitstaucher | Einen passenden Platz in der Nähe finden, Einstieg und Parkierung kennen |
 | Taucher aus dem Ausland | Schweizer Plätze entdecken (EN, FR, IT) |
-| Tauchshops und Clubs | Geplant (Phase 1): Sichtbarkeit als «nächste Füllstation», kostenlos und ohne Hervorhebung |
+| Tauchshops und Clubs | In Arbeit (Story 016): Sichtbarkeit als Füllstation, kostenlos und ohne Hervorhebung |
 
 ## Abgrenzung (bewusst nicht)
 
@@ -39,7 +39,7 @@ Taucherinnen und Taucher in der Schweiz stellen vor jedem Wochenende dieselbe Fr
 Phase MVP (Zürichsee, Zugersee und Rhein, je 8 bis 12 Plätze):
 
 - Leute aus der Szene reagieren mit «endlich!» und fragen nach weiteren Seen.
-- Shops und Clubs fragen, ob sie als Füllstation erscheinen können (die Funktion ist für Phase 1 geplant).
+- Shops und Clubs fragen, ob sie als Füllstation erscheinen können (Story 016).
 - Es kommen Fotos, Korrekturen oder Meldungen ohne Aufforderung.
 
 Phase 1 (alle grossen Seen):
@@ -52,7 +52,7 @@ Phase 1 (alle grossen Seen):
 Entscheid Marc, 17.10.2026: Das Projekt ist nicht kommerziell.
 
 - Marc trägt die Betriebskosten.
-- Tauchshops und Füllstationen sollen kostenlos und ohne Hervorhebung erscheinen (geplant, Phase 1).
+- Tauchshops und Füllstationen sollen kostenlos und ohne Hervorhebung erscheinen (Story 016).
 - Sponsoren für das Projekt sind später möglich. Vor einem Sponsoring prüfen wir die Bedingungen aller Datenquellen neu (ADR-007). Manche Quellen erlauben nur nicht-kommerzielle Nutzung.
 
 ## Werte

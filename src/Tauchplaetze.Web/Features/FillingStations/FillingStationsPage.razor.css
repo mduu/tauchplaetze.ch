@@ -1,0 +1,79 @@
+.station-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 20px;
+}
+
+.chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.chip-group legend {
+    float: left;
+    margin-right: 4px;
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.station-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.station-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px 0;
+    border-top: 1px solid var(--color-divider);
+}
+
+.station-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.station-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 12px;
+}
+
+.station-name a {
+    color: var(--color-text);
+    font-size: 19px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.station-name a:hover {
+    color: var(--color-primary-hover);
+}
+
+.where {
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+
+.distance {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+}

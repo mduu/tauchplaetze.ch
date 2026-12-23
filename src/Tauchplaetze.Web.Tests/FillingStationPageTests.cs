@@ -1,0 +1,145 @@
+using System.Net;
+using Tauchplaetze.Core.Features.FillingStations;
+using Tauchplaetze.Core.Features.FillingStations.Queries;
+using Tauchplaetze.Core.Features.WaterBodies;
+
+namespace Tauchplaetze.Web.Tests;
+
+public class FillingStationPageTests : IClassFixture<WebApp>
+{
+    private static readonly FillingStationListItem Wzt = new(
+        "fuellstation-bei-wassersportzentrum-zuerich-tiefenbrunnen-wzt", "Füllstation WZT", "Zürich", "ZH", FillingStationOperator.Other, true,
+        FillingStationAccess.Unknown, [FillingGas.Air, FillingGas.Nitrox], new SusvCredit(SusvAttribution.FromSusv, "https://susv.ch/de/wzt/"), 47.346, 8.5635, 2.4);
+
+    private readonly WebApp app;
+
+    public FillingStationPageTests(WebApp app)
+    {
+        this.app = app;
+        app.StationFinder.Answer = query => new FoundFillingStations([Wzt], 1, 1, 1, query.Latitude is not null, [Wzt], 52, [FillingGas.Air, FillingGas.Nitrox]);
+        app.Station.Answer = query => query.Slug == Wzt.Slug ? Detail(FillingStationAccess.Unknown) : null;
+    }
+
+    [Theory]
+    [InlineData("/de/fuellstationen", "52 Füllstationen in der Schweiz.", "Aussenfüllanlage")]
+    [InlineData("/en/filling-stations", "52 filling stations in Switzerland.", "Outdoor filling station")]
+    [InlineData("/fr/stations-de-gonflage", "52 stations de gonflage en Suisse.", "Station de gonflage extérieure")]
+    [InlineData("/it/stazioni-di-ricarica", "52 stazioni di ricarica in Svizzera.", "Stazione di ricarica esterna")]
+    public async Task Die_Seite_Fuellstationen_zeigt_Liste_Filter_und_Karte_in_jeder_Sprache(string path, string count, string outdoor)
+    {
+        // Arrange
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync(path, TestContext.Current.CancellationToken);
+
+        // Assert
+        var text = VisibleText.Of(html);
+        Assert.Contains(count, text);
+        Assert.Contains("Füllstation WZT", text);
+        Assert.Contains(outdoor, text);
+        Assert.Contains("href=\"https://susv.ch/de/wzt/\"", html);
+        Assert.Contains("data-susv-badge", html);
+        Assert.Contains("data-stations=", html);
+        Assert.Contains("name=\"gas\" value=\"nitrox\"", html);
+    }
+
+    [Fact]
+    public async Task Ungueltige_Parameter_gelten_als_nicht_gesetzt()
+    {
+        // Arrange
+        using var browser = app.Browser();
+
+        // Act
+        var response = await browser.GetAsync("/de/fuellstationen?gas=helium&gas=1&region=mars&zugang=x&betreiber=Shop%27&lat=abc&lng=999&page=-4&aussen=ja", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var query = app.StationFinder.LastQuery!;
+        Assert.Equal((null, null, false, 1), (query.Latitude, query.Longitude, query.OutdoorOnly, query.Page));
+        Assert.Empty(query.Gases!);
+        Assert.Empty(query.Accesses!);
+        Assert.Empty(query.Operators!);
+        Assert.Null(query.Regions);
+    }
+
+    [Fact]
+    public async Task Filter_kommen_aus_der_URL()
+    {
+        // Arrange
+        using var browser = app.Browser();
+
+        // Act
+        await browser.GetStringAsync("/de/fuellstationen?gas=nitrox&gas=air&region=zurich&zugang=members&betreiber=club&aussen=1&lat=47.36&lng=8.54", TestContext.Current.CancellationToken);
+
+        // Assert
+        var query = app.StationFinder.LastQuery!;
+        Assert.Equal([FillingGas.Air, FillingGas.Nitrox], query.Gases!.Order());
+        Assert.Equal([SwissRegion.Zurich], query.Regions!);
+        Assert.Equal([FillingStationAccess.MembersOnly], query.Accesses!);
+        Assert.Equal([FillingStationOperator.Club], query.Operators!);
+        Assert.Equal((true, 47.36, 8.54), (query.OutdoorOnly, query.Latitude, query.Longitude));
+    }
+
+    [Theory]
+    [InlineData(FillingStationAccess.Unknown, "data-access-notice=\"unknown\"", "Zugang unbekannt, bitte bei der Station fragen.")]
+    [InlineData(FillingStationAccess.MembersOnly, "data-access-notice=\"members\"", "Mitglied werden")]
+    [InlineData(FillingStationAccess.Public, null, null)]
+    public async Task Die_Seite_einer_Station_zeigt_den_Hinweis_zum_Zugang(FillingStationAccess access, string? marker, string? text)
+    {
+        // Arrange
+        app.Station.Answer = _ => Detail(access);
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync("/de/fuellstationen/" + Wzt.Slug, TestContext.Current.CancellationToken);
+
+        // Assert
+        if (marker is null)
+        {
+            Assert.DoesNotContain("data-access-notice", html);
+        }
+        else
+        {
+            Assert.Contains(marker, html);
+            Assert.Contains(text!, VisibleText.Of(html));
+        }
+    }
+
+    [Fact]
+    public async Task Die_Seite_einer_Station_zeigt_Gase_Stand_und_Anfahrt()
+    {
+        // Arrange
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync("/fr/stations-de-gonflage/" + Wzt.Slug, TestContext.Current.CancellationToken);
+
+        // Assert
+        var text = VisibleText.Of(html);
+        Assert.Contains("CHF 8.– pro Flasche", text);
+        Assert.Contains("Demande le prix à la station", text);
+        Assert.Contains("Informations de plus d’un an", text);
+        Assert.Contains("https://www.google.com/maps/dir/?api=1&amp;destination=47.34600,8.56350", html);
+        Assert.Contains("Informations sans garantie.", text);
+    }
+
+    [Fact]
+    public async Task Eine_unbekannte_Station_ergibt_404()
+    {
+        // Arrange
+        using var browser = app.Browser();
+
+        // Act
+        var response = await browser.GetAsync("/de/fuellstationen/gibt-es-nicht", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private static FillingStationDetail Detail(FillingStationAccess access) => new(
+        Wzt.Slug, Wzt.Name, FillingStationOperator.Other, true, access, null, 47.346, 8.5635, "8008", "Zürich", "ZH", "https://wzt.ch", null, null, null,
+        [new FillingStationGasItem(FillingGas.Air, "CHF 8.– pro Flasche"), new FillingStationGasItem(FillingGas.Nitrox, null)],
+        "Tauchflaschen können an der Aussenfüllanlage gefüllt werden.", null, null, null, null, null, null,
+        new SusvCredit(SusvAttribution.FromSusv, "https://susv.ch/de/wzt/"), null, new DateOnly(2025, 1, 10), true, DateTimeOffset.UtcNow);
+}

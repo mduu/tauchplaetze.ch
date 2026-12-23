@@ -443,6 +443,10 @@
   <data name="Susv_SyncDone" xml:space="preserve"><value>Abgeglichen: {0} Einträge, {1} neu, {2} geändert, {3} entfernt.</value></data>
   <data name="Susv_SyncFailed" xml:space="preserve"><value>{0} Themen liessen sich nicht abgleichen. Dort bleibt der letzte Stand.</value></data>
   <data name="Susv_SyncLocked" xml:space="preserve"><value>Ein Abgleich läuft schon.</value></data>
+  <data name="Susv_SyncStations" xml:space="preserve"><value>Füllstationen: {0} Stationen, {1} neu, {2} entfernt.</value></data>
+  <data name="Susv_SyncStationsFailed" xml:space="preserve"><value>Füllstationen: Der Abgleich ist gescheitert, nichts wurde geändert.</value></data>
+  <data name="Susv_SyncStationsMissingCultures" xml:space="preserve"><value>Füllstationen: {0} Stationen, {1} neu. Ohne Antwort auf {2}: Der Abgleich läuft morgen erneut.</value></data>
+  <data name="Susv_SyncStationsLocked" xml:space="preserve"><value>Füllstationen: Ein Abgleich läuft schon.</value></data>
   <data name="Susv_FilterTopic" xml:space="preserve"><value>Thema</value></data>
   <data name="Susv_FilterStatus" xml:space="preserve"><value>Status</value></data>
   <data name="Susv_All" xml:space="preserve"><value>Alle</value></data>
@@ -554,6 +558,9 @@
   <data name="JobCounter_new" xml:space="preserve"><value>{0} neu</value></data>
   <data name="JobCounter_changed" xml:space="preserve"><value>{0} geändert</value></data>
   <data name="JobCounter_removed" xml:space="preserve"><value>{0} entfernt</value></data>
+  <data name="JobCounter_newStations" xml:space="preserve"><value>{0} neue Stationen</value></data>
+  <data name="JobCounter_missingCultures" xml:space="preserve"><value>{0} Sprachen ohne Antwort</value></data>
+  <data name="JobCounter_removedStations" xml:space="preserve"><value>{0} Stationen entfernt</value></data>
   <data name="JobCounter_failedTopics" xml:space="preserve"><value>{0} Themen fehlgeschlagen</value></data>
   <data name="JobCounter_checked" xml:space="preserve"><value>{0} gerechnet</value></data>
   <data name="JobCounter_ready" xml:space="preserve"><value>{0} mit Raster</value></data>
@@ -633,6 +640,8 @@
   <data name="Analytics_Page_About" xml:space="preserve"><value>Über</value></data>
   <data name="Analytics_Page_Partner" xml:space="preserve"><value>Partner</value></data>
   <data name="Analytics_Page_Shipping" xml:space="preserve"><value>Schifffahrt</value></data>
+  <data name="Analytics_Page_FillingStations" xml:space="preserve"><value>Füllstationen</value></data>
+  <data name="Analytics_Page_FillingStation" xml:space="preserve"><value>Füllstation</value></data>
   <data name="Analytics_Page_Other" xml:space="preserve"><value>Andere</value></data>
   <data name="Nav_Waters" xml:space="preserve"><value>Gewässer</value></data>
   <data name="Waters_Title" xml:space="preserve"><value>Gewässer</value></data>

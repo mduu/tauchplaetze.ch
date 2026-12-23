@@ -9,6 +9,7 @@ internal class IndexNowOutbox
     private readonly Lock gate = new();
     private readonly Dictionary<string, int> diveSites = [];
     private readonly Dictionary<int, int> waterBodies = [];
+    private readonly Dictionary<string, int> fillingStations = [];
 
     /// <summary>Ein Platz hat sich geändert. Ein früherer Slug und das frühere Gewässer kommen mit, damit auch deren Seiten neu gelesen werden.</summary>
     public void DiveSiteChanged(string slug, string? oldSlug, int waterBodyId, int? oldWaterBodyId)
@@ -29,14 +30,23 @@ internal class IndexNowOutbox
         }
     }
 
+    public void FillingStationChanged(string slug)
+    {
+        lock (gate)
+        {
+            fillingStations.TryAdd(slug, 0);
+        }
+    }
+
     /// <summary>Nimmt alles Gesammelte heraus. Die Zahl ist die Zahl der bisherigen Versuche.</summary>
     public IndexNowBatch Take()
     {
         lock (gate)
         {
-            var batch = new IndexNowBatch(new Dictionary<string, int>(diveSites), new Dictionary<int, int>(waterBodies));
+            var batch = new IndexNowBatch(new Dictionary<string, int>(diveSites), new Dictionary<int, int>(waterBodies), new Dictionary<string, int>(fillingStations));
             diveSites.Clear();
             waterBodies.Clear();
+            fillingStations.Clear();
             return batch;
         }
     }
@@ -55,11 +65,16 @@ internal class IndexNowOutbox
             {
                 waterBodies.TryAdd(id, attempts + 1);
             }
+
+            foreach (var (slug, attempts) in batch.FillingStations.Where(e => e.Value + 1 < maxAttempts))
+            {
+                fillingStations.TryAdd(slug, attempts + 1);
+            }
         }
     }
 }
 
-internal record IndexNowBatch(IReadOnlyDictionary<string, int> DiveSites, IReadOnlyDictionary<int, int> WaterBodies)
+internal record IndexNowBatch(IReadOnlyDictionary<string, int> DiveSites, IReadOnlyDictionary<int, int> WaterBodies, IReadOnlyDictionary<string, int> FillingStations)
 {
-    public bool IsEmpty => DiveSites.Count == 0 && WaterBodies.Count == 0;
+    public bool IsEmpty => DiveSites.Count == 0 && WaterBodies.Count == 0 && FillingStations.Count == 0;
 }

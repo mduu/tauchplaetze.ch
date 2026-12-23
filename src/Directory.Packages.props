@@ -49,6 +49,8 @@
     <PackageVersion Include="Aspire.Azure.Storage.Queues" Version="13.6.5" />
     <!-- Aspire 13.6.5 bringt MessagePack 2.5.302 mit (GHSA-qhrr-8q5h-9q3h). Die korrigierte Version festhalten. -->
     <PackageVersion Include="MessagePack" Version="2.5.307" />
+    <!-- Aspire 13.6.5 bringt YamlDotNet 18.1.0 mit (GHSA-r5w3-c3gf-w53h). Die korrigierte Version festhalten. -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <ItemGroup Label="Betrieb: Resilience, Service Discovery, OpenTelemetry">

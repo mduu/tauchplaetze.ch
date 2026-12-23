@@ -1,0 +1,206 @@
+@page "/de/fuellstationen/{Slug}"
+@page "/en/filling-stations/{Slug}"
+@page "/fr/stations-de-gonflage/{Slug}"
+@page "/it/stazioni-di-ricarica/{Slug}"
+@attribute [Microsoft.AspNetCore.OutputCaching.OutputCache(PolicyName = Tauchplaetze.Web.CrossCutting.Caching.PublicPageCache.Policy)]
+@using Tauchplaetze.Core.CrossCutting.UseCases
+@using Tauchplaetze.Core.Features.FillingStations
+@using Tauchplaetze.Core.Features.FillingStations.Queries
+@inject IQueryHandler<GetFillingStationQuery, FillingStationDetail?> Stations
+@inject IStringLocalizer<SharedStrings> Shared
+@inject IStringLocalizer<FillingStationStrings> S
+@inject IStringLocalizer<DiveSiteStrings> D
+@inject NavigationManager Navigation
+
+@if (station is not null)
+{
+    <PageTitle>@SeoText.PageTitle(station.Name, Shared["Brand"])</PageTitle>
+    <HeadContent>
+        <HreflangLinks Title="@station.Name" Description="@Description(station)" Type="article" />
+    </HeadContent>
+
+    <section class="page-section station-head">
+        <div class="station-intro">
+            <p class="eyebrow"><a href="@PublicRoutes.FillingStationsPage(Language)">@S["Title"]</a></p>
+            <h1 class="page-title station-title">@station.Name</h1>
+            @if (Where(station) is { } where)
+            {
+                <p class="station-where">@where</p>
+            }
+            <StationChips Operator="station.Operator" HasOutdoorFilling="station.HasOutdoorFilling" Access="station.Access" ShowGases="false" />
+            <StationSusvCredit Credit="station.Susv" />
+            @if (station.OsmUrl is { } osmUrl)
+            {
+                <p class="station-osm"><a href="@osmUrl" rel="noopener" target="_blank">@S["Osm_Credit"]</a></p>
+            }
+        </div>
+        <div class="station-map">
+            <StationMap Stations="[AsListItem(station)]" />
+        </div>
+    </section>
+
+    <section class="page-section station-body">
+        <div class="station-columns">
+            <div class="station-content">
+                @if (station.Access == FillingStationAccess.MembersOnly)
+                {
+                    <div class="callout station-notice" data-access-notice="members">
+                        <p>@S["MembersOnly_Notice"]
+                            @if ((station.MembershipUrl ?? station.WebsiteUrl) is { } membership)
+                            {
+                                <a href="@membership" rel="noopener" target="_blank">@S["Membership_Link"]</a>
+                            }
+                        </p>
+                    </div>
+                }
+                else if (station.Access == FillingStationAccess.Unknown)
+                {
+                    <div class="callout station-notice" data-access-notice="unknown">
+                        <p>@S["Unknown_Notice"] <a href="@PublicRoutes.Contact(Language, station.Name)">@S["Unknown_Add"]</a></p>
+                    </div>
+                }
+
+                @if (station.Description is { } description)
+                {
+                    <h2 class="section-heading">@S["Section_About"]</h2>
+                    <p class="station-text">@description</p>
+                }
+
+                <h2 class="section-heading">@S["Section_Gases"]</h2>
+                @if (station.Gases.Count == 0)
+                {
+                    <p class="station-missing">@S["Gases_None"]</p>
+                }
+                else
+                {
+                    <dl class="gas-list">
+                        @foreach (var gas in station.Gases)
+                        {
+                            <div data-gas="@gas.Gas">
+                                <dt>@S[$"Gas_{gas.Gas}"]</dt>
+                                <dd>@(gas.Price ?? S["Price_Missing"])</dd>
+                            </div>
+                        }
+                    </dl>
+                }
+                @if (station.PriceListUrl is { } priceList)
+                {
+                    <p><a href="@priceList" rel="noopener" target="_blank">@S["PriceList"]</a></p>
+                }
+
+                <h2 class="section-heading">@S["Section_Hours"]</h2>
+                <div class="hours">
+                    <div class="tile">
+                        <div class="tile-label">@S["Hours_Filling"]</div>
+                        <p class="station-text">@(station.FillingHours ?? S["Hours_Missing"])</p>
+                    </div>
+                    @if (station.Operator == FillingStationOperator.Shop)
+                    {
+                        <div class="tile">
+                            <div class="tile-label">@S["Hours_Shop"]</div>
+                            <p class="station-text">@(station.ShopHours ?? S["Hours_Missing"])</p>
+                        </div>
+                    }
+                </div>
+                <CheckedLine Station="station" />
+
+                @if (station.AccessDetails is { } accessDetails)
+                {
+                    <h2 class="section-heading">@S["Section_Access"]</h2>
+                    <p class="station-text">@accessDetails</p>
+                }
+                @if (station.Requirements is { } requirements)
+                {
+                    <h2 class="section-heading">@S["Requirements"]</h2>
+                    <p class="station-text">@requirements</p>
+                }
+                @if (station.Instructions is { } instructions)
+                {
+                    <h2 class="section-heading">@S["Instructions"]</h2>
+                    <p class="station-text">@instructions</p>
+                }
+            </div>
+
+            <aside class="station-aside">
+                <div class="tile">
+                    <div class="tile-label">@S["Section_Directions"]</div>
+                    <p class="station-coordinates">@Coordinates(station)</p>
+                    <ul class="route-links">
+                        <li><a href="@GoogleRoute(station)" rel="noopener" target="_blank" data-route="google">@D["Navigate_Google"]</a></li>
+                        <li><a href="@AppleRoute(station)" rel="noopener" target="_blank" data-route="apple">@D["Navigate_Apple"]</a></li>
+                    </ul>
+                    @if (station.Directions is { } directions)
+                    {
+                        <p class="station-text">@directions</p>
+                    }
+                </div>
+                @if (station.WebsiteUrl is not null || station.Phone is not null)
+                {
+                    <div class="tile">
+                        <div class="tile-label">@S["Section_Contact"]</div>
+                        <ul class="route-links">
+                            @if (station.WebsiteUrl is { } website)
+                            {
+                                <li><a href="@website" rel="noopener" target="_blank">@S["Website"]: @Host(website)</a></li>
+                            }
+                            @if (station.Phone is { } phone)
+                            {
+                                @if (station.PhoneLink is { } dial)
+                                {
+                                    <li><a href="tel:@dial">@S["Phone"]: @phone</a></li>
+                                }
+                                else
+                                {
+                                    <li>@S["Phone"]: @phone</li>
+                                }
+                            }
+                        </ul>
+                    </div>
+                }
+            </aside>
+        </div>
+
+        <p class="station-footer">
+            @S["Report_Wrong"] <a href="@PublicRoutes.Contact(Language, station.Name)">@S["Report_Link"]</a>
+            <span class="station-disclaimer">@S["Disclaimer"]</span>
+        </p>
+    </section>
+}
+
+@code {
+    [Parameter]
+    public string Slug { get; set; } = "";
+
+    private FillingStationDetail? station;
+
+    private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        station = await Stations.Handle(new GetFillingStationQuery(Slug, Language));
+        if (station is null)
+        {
+            Navigation.NotFound();
+        }
+    }
+
+    private string Description(FillingStationDetail detail) =>
+        $"{detail.Name}: {S[$"Operator_{detail.Operator}"]}, {S[$"Access_{detail.Access}"]}. {S["MetaDescription"]}";
+
+    private static string? Where(FillingStationDetail detail) =>
+        string.Join(" ", new[] { detail.PostalCode, detail.Locality, detail.Canton }.OfType<string>()) is { Length: > 0 } where ? where : null;
+
+    private static FillingStationListItem AsListItem(FillingStationDetail detail) =>
+        new(detail.Slug, detail.Name, detail.Locality, detail.Canton, detail.Operator, detail.HasOutdoorFilling, detail.Access, [.. detail.Gases.Select(g => g.Gas)], detail.Susv, detail.Latitude, detail.Longitude, null);
+
+    private static string Host(string url) => Uri.TryCreate(url, UriKind.Absolute, out var uri) ? (uri.Host.StartsWith("www.", StringComparison.Ordinal) ? uri.Host[4..] : uri.Host) : url;
+
+    private static string GoogleRoute(FillingStationDetail detail) =>
+        string.Create(CultureInfo.InvariantCulture, $"https://www.google.com/maps/dir/?api=1&destination={detail.Latitude:0.00000},{detail.Longitude:0.00000}");
+
+    private static string AppleRoute(FillingStationDetail detail) =>
+        string.Create(CultureInfo.InvariantCulture, $"https://maps.apple.com/?daddr={detail.Latitude:0.00000},{detail.Longitude:0.00000}&dirflg=d");
+
+    private static string Coordinates(FillingStationDetail detail) =>
+        $"{detail.Latitude.ToString("0.0000", CultureInfo.CurrentCulture)}° N, {detail.Longitude.ToString("0.0000", CultureInfo.CurrentCulture)}° E";
+}

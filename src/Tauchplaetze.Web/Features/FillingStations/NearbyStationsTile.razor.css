@@ -1,0 +1,36 @@
+.nearby-stations ul {
+    display: grid;
+    gap: 14px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nearby-stations li {
+    display: grid;
+    gap: 6px;
+}
+
+.nearby-name {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.nearby-name a {
+    font-weight: 600;
+}
+
+.distance {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.nearby-all a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}

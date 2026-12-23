@@ -237,7 +237,7 @@ Tagessummen der Nutzung (Story 011, ADR-014, seit 09.12.2026). Nur Zähler, kein
 | Tabelle | Schlüssel | Zähler | Bemerkung |
 |---|---|---|---|
 | `UsageDays` | `Date` | `Visitors`, `PageViews`, `BotHits`, `BotNotFound` (int) | `Visitors`: eindeutige Besucher des Tages (Tages-Hash). `BotHits`: Anfragen von Bots auf Seiten mit 200. `BotNotFound`: Anfragen von Bots mit 404, ohne Pfad (Entscheid Marc, 09.12.2026), dazu typische Adressen von Scannern (`.php`, `.env`, `wp-` …) mit dem User-Agent eines Browsers |
-| `UsagePages` | `Date`, `Kind`, `Key`, `Language` | `Views` | `Kind`: `PageKind` als Text (string(20)), z.B. `DiveSite`, `WaterBody`, `Start`. `Key`: Slug bei Platz und Gewässer (string(120)), sonst leer. `Language`: `de`, `en`, `fr`, `it`. Nur Menschen mit 200, nie 404 |
+| `UsagePages` | `Date`, `Kind`, `Key`, `Language` | `Views` | `Kind`: `PageKind` als Text (string(20)), z.B. `DiveSite`, `WaterBody`, `Start`. `Key`: Slug bei Platz, Gewässer und Füllstation (string(120)), sonst leer. `Language`: `de`, `en`, `fr`, `it`. Nur Menschen mit 200, nie 404 |
 | `UsageSources` | `Date`, `Source` | `Visitors` | Herkunft des ersten Aufrufs eines Besuchers am Tag (string(100)): `google`, `bing`, `duckduckgo`, `ecosia`, `yahoo`, `search`, `instagram`, `facebook`, `direct`, `other`, sonst die Domain einer Website oder der Wert von `utm_source` |
 | `UsageDevices` | `Date`, `Device` | `Visitors` | `Mobile`, `Tablet`, `Desktop` (string(10)) |
 | `UsageBots` | `Date`, `Bot` | `Hits` | Name des Bots (string(40)), unbekannte als `other`. Nur Anfragen mit 200 |
@@ -464,9 +464,46 @@ Eine bezahlte maschinelle Übersetzung der Texte eines Platzes (`cms.md`, «Auto
 
 Eine unbrauchbare Antwort hat `SourceHash` und `ResultHash` aus Nullen und `ResultJson` `{}`. Sie zählt für Limit und Budget, ist aber weder Cache noch Beleg.
 
-### DiveShop (Phase 1)
+### FillingStation (Story 016)
 
-`DiveShop`: `Id`, `Name`, `WebsiteUrl`, `Address`, `Location` (geography), `Phone`, `HasFillingStation`. Die Platzseite zeigt die nächste Füllstation nach Distanz. Es gibt keine bezahlten Einträge (`vision.md`, «Finanzierung»).
+Ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Es gibt keine bezahlten Einträge (`vision.md`, «Finanzierung»).
+
+`FillingStations`:
+
+| Feld | Typ | Bedeutung |
+|---|---|---|
+| `Id` | Guid | |
+| `Slug` | string(200), eindeutig | aus dem Namen des SUSV, bei Gleichheit mit `-2` … |
+| `Name` | string(200) | |
+| `Operator` | string(20) | `Shop`, `Club`, `Other` |
+| `HasOutdoorFilling` | bool | Aussenfüllanlage |
+| `Access` | string(20) | `Unknown`, `Public`, `MembersOnly` |
+| `MembershipUrl` | string(500)? | Seite «Mitglied werden» |
+| `Location` | geography | |
+| `PostalCode`, `Locality` | string(10)?, string(100)? | PLZ und Ort |
+| `Canton` | char(2)? | von swisstopo zur Koordinate, `null` ausserhalb der Schweiz |
+| `WebsiteUrl`, `PriceListUrl` | string(500)? | |
+| `Phone` | string(30)? | Telefon der Station |
+| `SusvId` | int?, eindeutig | Nummer des Eintrags beim SUSV |
+| `OsmId` | string(30)? | Objekt in OpenStreetMap, etwa `node/123`. Die Seite der Station nennt dann «© OpenStreetMap-Mitwirkende, ODbL» |
+| `SusvName`, `SusvLocality`, `SusvWebsiteUrl`, `SusvAccess` | | Stand des SUSV beim letzten Abgleich. Weicht ein Feld der Station davon ab, hat die Redaktion es geändert: Vermerk «Grundlage: SUSV», und der Abgleich überschreibt es nicht. |
+| `SusvLocation`, `SusvPostalCode`, `SusvPhone`, `SusvOperator`, `SusvNitrox`, `SusvOutdoorFilling` | | Ebenso Stand des SUSV, nur für den Abgleich, ohne Wirkung auf den Vermerk. Eine neue Koordinate leert den Kanton, der nächste Lauf fragt swisstopo neu. |
+| `SusvSyncedAt` | datetimeoffset? | letzter Abgleich, der den Eintrag fand. Ohne Abgleich seit dem letzten Montag ist der nächste Lauf fällig, auch an einem anderen Tag |
+| `SusvMissedRuns`, `SusvRemovedAt` | byte, datetimeoffset? | wie bei `SusvEntry` |
+| `SusvAttributionRemoved` | bool | Vermerk entfernt, nur Admin |
+| `Status` | string(20) | `Published`, `Hidden` |
+| `IsInitialStock` | bool | Erstbestand, nicht auf Instagram |
+| `FirstPublishedAt` | datetimeoffset? | erste Freigabe |
+| `CheckedAt` | date? | letzte Prüfung von Preisen und Zeiten |
+| `CreatedAt`, `UpdatedAt`, `RowVersion` | | |
+
+**Erstbestand:** `Features/FillingStations/Seed/filling-stations.json`, nur in eine leere Tabelle (`SeedFillingStations`, beim Start). Bereinigt aus SUSV und OSM am 22.12.2026 (Story 016). Die Felder `Susv*` halten den Stand des SUSV bei der Bereinigung, `SusvSyncedAt` bleibt leer: Der erste Abgleich läuft sofort und bringt Texte und Telefonnummern. Verworfene Einträge liegen verborgen im Seed. Keine Telefonnummern, keine E-Mail-Adressen.
+
+`FillingStationGases`: Schlüssel (`StationId`, `Gas`), `Gas` string(20) (`Air`, `Nitrox`, `Trimix`, `Oxygen`, `Argon`), `Price` string(200)? als Text. Eine Row heisst: Das Gas gibt es.
+
+`FillingStationTranslations`: Schlüssel (`StationId`, `Culture`). `SusvDescription` und `SusvDetailUrl` aus dem SUSV, dazu `FillingHours`, `ShopHours`, `AccessDetails`, `Requirements`, `Instructions`, `Directions` (je string(4000)?). Fehlt ein Text in der Sprache der Seite, gilt der deutsche.
+
+Versionen, Stand des Abrufs der Websites und Übersetzung der Preise kommen mit den Etappen 2 und 4 der Story.
 
 ### BuddyGroup (Phase 1)
 

@@ -21,6 +21,14 @@ public static class PublicPaths
         ["it"] = "acque",
     };
 
+    public static readonly IReadOnlyDictionary<string, string> FillingStations = new Dictionary<string, string>
+    {
+        ["de"] = "fuellstationen",
+        ["en"] = "filling-stations",
+        ["fr"] = "stations-de-gonflage",
+        ["it"] = "stazioni-di-ricarica",
+    };
+
     public static readonly IReadOnlyDictionary<string, string> Forecast = new Dictionary<string, string>
     {
         ["de"] = "prognose",
@@ -65,4 +73,6 @@ public static class PublicPaths
     public static string DiveSite(string language, string slug) => $"/{language}/{DiveSites[language]}/{slug}";
 
     public static string WaterBody(string language, string slug) => $"/{language}/{WaterBodies[language]}/{slug}";
+
+    public static string FillingStation(string language, string slug) => $"/{language}/{FillingStations[language]}/{slug}";
 }

@@ -9,6 +9,7 @@
     <PackageReference Include="Aspire.Hosting.SqlServer" />
     <PackageReference Include="Aspire.Hosting.Azure.Storage" />
     <PackageReference Include="MessagePack" />
+    <PackageReference Include="YamlDotNet" />
     <!-- Transitiv über die Projekte. 10.0.12 hat bekannte Lücken (siehe Directory.Packages.props). -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" />

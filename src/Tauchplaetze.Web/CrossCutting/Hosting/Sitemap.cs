@@ -47,7 +47,7 @@ internal static class Sitemap
         new XDocument(new XElement(Ns + "sitemapindex",
             Languages.All.Select(l => new XElement(Ns + "sitemap", new XElement(Ns + "loc", site.Link($"/sitemap-{l}.xml")))))).ToString();
 
-    /// <summary>Die Seiten einer Sprache: Start, Verzeichnis, Gewässer, «Über», «Echolot», «Partner», «Tauchen und Schifffahrt», jeder Platz und jedes Gewässer.</summary>
+    /// <summary>Die Seiten einer Sprache: Start, Verzeichnis, Gewässer, «Über», «Echolot», «Partner», «Tauchen und Schifffahrt», «Füllstationen», jeder Platz, jedes Gewässer und jede Füllstation.</summary>
     public static string ForLanguage(string language, SitemapEntries entries, PublicSiteOptions site, bool partnerVisible = false)
     {
         var pages = new List<(Func<string, string> Path, DateTimeOffset? LastModified)>
@@ -58,6 +58,7 @@ internal static class Sitemap
             (l => PublicRoutes.AboutPage(l), null),
             (l => PublicRoutes.EcholotPage(l), null),
             (l => PublicRoutes.ShippingPage(l), null),
+            (l => PublicRoutes.FillingStationsPage(l), null),
         };
         if (partnerVisible)
         {
@@ -66,6 +67,7 @@ internal static class Sitemap
 
         pages.AddRange(entries.WaterBodies.Select(w => ((Func<string, string>)(l => $"/{l}/{PublicRoutes.WaterBodies[l]}/{w.Slug}"), (DateTimeOffset?)w.LastModified)));
         pages.AddRange(entries.DiveSites.Select(s => ((Func<string, string>)(l => PublicRoutes.DiveSite(l, s.Slug)), (DateTimeOffset?)s.LastModified)));
+        pages.AddRange(entries.FillingStations.Select(s => ((Func<string, string>)(l => PublicRoutes.FillingStation(l, s.Slug)), (DateTimeOffset?)s.LastModified)));
 
         return new XDocument(new XElement(Ns + "urlset",
             new XAttribute(XNamespace.Xmlns + "xhtml", Xhtml),

@@ -4,11 +4,11 @@ using Tauchplaetze.Core.Data;
 
 namespace Tauchplaetze.Core.Features.DiveSites.Queries;
 
-/// <summary>Die Seiten für die Sitemap (`seo.md`, «Sitemap und Robots»): veröffentlichte Plätze und Gewässer mit mindestens einem veröffentlichten Platz.</summary>
+/// <summary>Die Seiten für die Sitemap (`seo.md`, «Sitemap und Robots»): veröffentlichte Plätze, Gewässer mit mindestens einem veröffentlichten Platz und öffentliche Füllstationen (Story 016).</summary>
 public record GetSitemapEntriesQuery;
 
-/// <summary>Plätze und Gewässer der Sitemap, je nach Slug sortiert.</summary>
-public record SitemapEntries(IReadOnlyList<SitemapEntry> DiveSites, IReadOnlyList<SitemapEntry> WaterBodies);
+/// <summary>Plätze, Gewässer und Füllstationen der Sitemap, je nach Slug sortiert.</summary>
+public record SitemapEntries(IReadOnlyList<SitemapEntry> DiveSites, IReadOnlyList<SitemapEntry> WaterBodies, IReadOnlyList<SitemapEntry> FillingStations);
 
 /// <summary>Ein Slug mit der letzten Änderung des Inhalts. Beim Gewässer gilt die jüngste Änderung seiner Plätze.</summary>
 public record SitemapEntry(string Slug, DateTimeOffset LastModified);
@@ -30,6 +30,13 @@ internal class GetSitemapEntriesHandler(TauchplaetzeDbContext dbContext) : IQuer
             .Select(g => new { Slug = g.Key, LastModified = g.Max(d => d.UpdatedAt) })
             .ToListAsync(ct);
 
-        return new SitemapEntries(sites, [.. waterBodies.OrderBy(w => w.Slug, StringComparer.Ordinal).Select(w => new SitemapEntry(w.Slug, w.LastModified))]);
+        var stations = await dbContext.FillingStations
+            .AsNoTracking()
+            .Where(s => s.Status == FillingStations.FillingStationStatus.Published)
+            .OrderBy(s => s.Slug)
+            .Select(s => new SitemapEntry(s.Slug, s.UpdatedAt))
+            .ToListAsync(ct);
+
+        return new SitemapEntries(sites, [.. waterBodies.OrderBy(w => w.Slug, StringComparer.Ordinal).Select(w => new SitemapEntry(w.Slug, w.LastModified))], stations);
     }
 }

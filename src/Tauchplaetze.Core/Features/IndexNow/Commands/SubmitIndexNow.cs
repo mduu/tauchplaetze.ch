@@ -75,7 +75,8 @@ internal class SubmitIndexNowHandler(
         var waterIds = batch.WaterBodies.Keys.ToList();
         var waterSlugs = await dbContext.WaterBodies.AsNoTracking().Where(w => waterIds.Contains(w.Id)).Select(w => w.Slug).ToListAsync(ct);
         var paths = batch.DiveSites.Keys.SelectMany(slug => PublicPaths.Languages.Select(l => PublicPaths.DiveSite(l, slug)))
-            .Concat(waterSlugs.SelectMany(slug => PublicPaths.Languages.Select(l => PublicPaths.WaterBody(l, slug))));
+            .Concat(waterSlugs.SelectMany(slug => PublicPaths.Languages.Select(l => PublicPaths.WaterBody(l, slug))))
+            .Concat(batch.FillingStations.Keys.SelectMany(slug => PublicPaths.Languages.Select(l => PublicPaths.FillingStation(l, slug))));
         return paths.Select(site.Value.Link).Distinct().ToList();
     }
 

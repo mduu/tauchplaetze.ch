@@ -1,0 +1,23 @@
+@using Tauchplaetze.Core.Features.FillingStations.Queries
+@inject IStringLocalizer<FillingStationStrings> S
+
+<p class="checked-line" data-stale="@(Station.IsStale ? "true" : "false")">
+    @if (Station.CheckedAt is { } checkedAt)
+    {
+        <span>@S["Checked", checkedAt.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)]</span>
+        @if (Station.IsStale)
+        {
+            <span> · @S["Stale"]</span>
+        }
+    }
+    else
+    {
+        <span>@S["NotChecked"]</span>
+    }
+</p>
+
+@code {
+    /// <summary>Stand der letzten Prüfung (Story 016, «Stand»).</summary>
+    [Parameter, EditorRequired]
+    public FillingStationDetail Station { get; set; } = default!;
+}

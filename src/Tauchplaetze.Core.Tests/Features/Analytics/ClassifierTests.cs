@@ -22,6 +22,8 @@ public class ClassifierTests
     [InlineData("/fr/partenaires", PageKind.Partner, "", "fr")]
     [InlineData("/de/schifffahrt", PageKind.Shipping, "", "de")]
     [InlineData("/de/prognose", PageKind.Forecast, "", "de")]
+    [InlineData("/it/stazioni-di-ricarica", PageKind.FillingStations, "", "it")]
+    [InlineData("/fr/stations-de-gonflage/7oceans-gmbh", PageKind.FillingStation, "7oceans-gmbh", "fr")]
     [InlineData("/en/tauchplaetze", PageKind.Other, "", "en")]
     public void Der_Pfad_bestimmt_Art_Key_und_Sprache_der_Seite_in_allen_Sprachen(string path, PageKind kind, string key, string language)
     {

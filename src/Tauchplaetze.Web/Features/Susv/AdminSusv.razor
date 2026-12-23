@@ -324,6 +324,15 @@
                 { Import: { } import } => (L["Susv_SyncDone", import.Entries, import.New, import.Changed, import.Removed].Value, Severity.Success),
                 _ => (null, Severity.Info),
             };
+            if (result.Stations is { } stations)
+            {
+                syncMessage = $"{syncMessage} {StationsLine(stations)}".Trim();
+                if ((stations.Failed || stations.MissingCultures is { Count: > 0 }) && syncSeverity is Severity.Success or Severity.Info)
+                {
+                    syncSeverity = Severity.Warning;
+                }
+            }
+
             await Load();
             await SusvSignal.Notify();
         }
@@ -332,6 +341,14 @@
             busy = false;
         }
     }
+
+    private string StationsLine(ImportSusvFillingStationsResult stations) => stations switch
+    {
+        { Locked: true } => L["Susv_SyncStationsLocked"].Value,
+        { Failed: true } => L["Susv_SyncStationsFailed"].Value,
+        { MissingCultures: { Count: > 0 } missing } => L["Susv_SyncStationsMissingCultures", stations.Stations, stations.New, string.Join(", ", missing)].Value,
+        _ => L["Susv_SyncStations", stations.Stations, stations.New, stations.Removed].Value,
+    };
 
     private static DateOnly? ToDate(DateTime? value) => value is { } date ? DateOnly.FromDateTime(date) : null;
 

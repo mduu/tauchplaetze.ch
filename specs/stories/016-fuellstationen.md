@@ -1,6 +1,6 @@
 # Story 016: Füllstationen
 
-**Status:** 📝 geplant. Aus dem Backlog übernommen am 20.12.2026. Offene Entscheide: siehe «Offene Punkte».
+**Status:** 👷‍♂️ in Arbeit, Etappe 1. Aus dem Backlog übernommen am 20.12.2026. Offene Entscheide: siehe «Offene Punkte».
 
 ## Ziel
 
@@ -12,7 +12,7 @@ Füllstationen erscheinen kostenlos und ohne Hervorhebung (`vision.md`, «Finanz
 
 ### Seite «Füllstationen»
 
-- Eigener Punkt in der Navigation. Adressen: `/de/fuellstationen`, `/en/filling-stations`, `/fr/stations-de-gonflage`, `/it/stazioni-di-ricarica`. Eintrag in der Sitemap (`seo.md`).
+- Eigener Punkt «Füllstationen» im Kopf, wie «Tauchplätze» (Entscheid Marc, 22.12.2026). Adressen: `/de/fuellstationen`, `/en/filling-stations`, `/fr/stations-de-gonflage`, `/it/stazioni-di-ricarica`. Eintrag in der Sitemap (`seo.md`).
 - Nicht nach Seen gegliedert. Eine Karte der Schweiz mit allen Stationen und daneben die Liste, wie im Verzeichnis (Desktop nebeneinander, schmal per Umschalter «Liste | Karte»).
 - **Filter**, als GET-Formular wie im Verzeichnis (Static SSR, Output Cache):
   - Region: die Grossregionen des BFS, wie in der Gewässer-Übersicht.
@@ -40,10 +40,9 @@ Adresse `/de/fuellstationen/{slug}` (übrige Sprachen entsprechend).
 - **Zugang zur Anlage:** zum Beispiel Karte, Code, Abo, Einführung nötig, und wie man bezahlt. Text der Station.
 - **Anleitung:** für Stationen mit Selbstbedienung, mit Bildern.
 - **Anfahrt und Parkplatz:** Text und Bilder, Koordinate, Links zu Google Maps und Apple Karten, wie in der Kachel «Anfahrt» der Platzseite (`ux.md`, «Tauchplatzseite»).
-- **Bilder:** Galerie wie bei den Plätzen (Station, Preisliste, Anfahrt).
+- **Bilder:** Galerie wie bei den Plätzen (Station, Preisliste, Anfahrt). Das Titelbild steht als Hero über die ganze Breite über dem Kopf, darunter bleiben Titel und Karte nebeneinander. Die weiteren Bilder stehen als Galerie unter dem Inhalt in der linken Spalte. Ohne Bilder entfällt der Hero (Entscheid Marc, 23.12.2026). Bilder kommen mit der Redaktion (Etappe 2).
 - **Kontakt:** Website und Telefon der Station oder des Betreibers. Keine Personennamen.
-- **Nächste Plätze:** die drei nächsten Tauchplätze mit Distanz.
-- **Stand:** Jeder Block mit Preisen und Öffnungszeiten zeigt das Datum der letzten Prüfung. Ist es älter als 12 Monate, steht dort «Stand älter als ein Jahr, bitte bei der Station prüfen».
+- **Stand:** Unter den Öffnungszeiten steht einmal das Datum der letzten Prüfung, es gilt für Preise und Zeiten (Entscheid Marc, 23.12.2026). Ist es älter als 12 Monate, steht dort «Stand älter als ein Jahr, bitte bei der Station prüfen».
 
 ### Platzseite
 
@@ -51,12 +50,19 @@ Kachel «Nächste Füllstation» unter «Praktisch» (`ux.md`): Name, Distanz in
 
 ### Redaktion
 
-- Füllstationen haben Versionen und Freigabe wie die Plätze (`cms.md`).
+- Füllstationen haben Versionen und Freigabe genau wie die Plätze (`cms.md`): dieselben Rollen, dieselbe Moderation, dieselbe Liste der Versionen mit Wiederherstellen. Kein eigener Ablauf für Stationen (Entscheid Marc, 23.12.2026).
 - **Neue Füllstation vorschlagen:** wie «Neuer Platz» (`ux.md`). Pflicht sind Name, Betreiber und Koordinate per Klick in die Karte. Alle anderen Felder sind optional. Link auf der Seite «Füllstationen» und in der Kachel der Platzseite.
 - **Bestehende Füllstation bearbeiten:** wie der Bearbeiten-Modus der Plätze (`ux.md`). Jedes Konto kann jedes Feld ändern. Die Moderation gibt frei, die Station zeigt bis dahin den freigegebenen Stand.
 - Ein Shop schlägt die Änderungen an seiner Station mit einem normalen Konto vor. Es gibt keine eigene Rolle für Shops.
 - Besucher melden «Angabe stimmt nicht mehr» über die bestehenden Meldungen (Slice `Reports`).
 - Aufgenommen werden auch Füllanlagen nur für Mitglieder (Entscheid Marc, 20.12.2026). Anders als ein Club-Hausplatz sagt eine Füllanlage für Mitglieder etwas Nützliches: Hier kann man füllen, wenn man Mitglied wird.
+- **Öffnungszeiten in fester Form** (Entscheid Marc, 23.12.2026), damit «Jetzt offen» und «Heute bis 18:30» möglich werden:
+  - Wochenplan: je Wochentag null bis mehrere Zeitfenster, getrennt für Füllanlage und Shop.
+  - Kennzeichen «rund um die Uhr», etwa für Aussenfüllanlagen mit Automat.
+  - Ausnahmen mit Datum von–bis: Saison, Betriebsferien, Feiertage, geschlossen oder mit anderen Zeiten.
+  - Die Bemerkung als Text bleibt für alles, was nicht in die feste Form passt («nach Absprache»).
+  - Der Core rechnet «offen» aus Plan und Ausnahmen in Schweizer Zeit. Ohne Plan zeigt die Seite nur den Text und keine Aussage zu «offen».
+  - Die Redaktion überträgt den Text aus Etappe 1 nach und nach. Etappe 4 schlägt die feste Form direkt vor.
 - Ist der Zugang nicht bekannt, gilt «unbekannt». Die Redaktion ergänzt ihn nach und nach. Die Moderation sieht eine Liste der Stationen mit Zugang «unbekannt».
 
 ## Herkunft der Daten
@@ -173,9 +179,10 @@ Eine neue Füllstation nach dem Erstbestand erscheint auf Instagram wie ein neu 
 
 ## Daten
 
-Die Spec plant bisher `DiveShop` mit `HasFillingStation` (`datastructure.md`, «DiveShop»). Die Story ersetzt das durch `FillingStation` (Begriff aus `ubiquitous-language.md`):
+`FillingStation` ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Tauchshops ohne Füllanlage erscheinen nicht: Die Frage der Besucher ist «Wo fülle ich?».
 
 - `FillingStation`: `Id`, `Slug`, `Name`, `Operator` (`Shop`, `Club`, `Other`), `HasOutdoorFilling` (bool), `Access` (`Public`, `MembersOnly`, `Unknown`), `MembershipUrl` (optional), `Location` (geography), Adresse, Gemeinde, Kanton, `WebsiteUrl`, `PriceListUrl`, `Phone`, `SusvId`, `SusvDetailUrl` und `OsmId` (optional, eine Station kann beide haben), `SusvAttributionRemoved` (nur Admin), `FirstPublishedAt`, `Status` (öffentlich, verborgen), `CheckedAt`, `CrawlEnabled`.
+- **Kanton:** Der SUSV liefert nur PLZ und Ort. Der Import holt den Kanton zur Koordinate bei swisstopo (Kantonsgrenzen, Schnittstelle «identify» von geo.admin.ch), ein Call pro neue Station (Entscheid Marc, 22.12.2026). Den Kanton braucht der Filter nach Region.
 - Stand des Abrufs: Hash des Texts, Zeit des letzten Abrufs, Fehler in Folge. Nicht Teil der Version.
 - Gase: pro Gas (`Air`, `Nitrox`, `Trimix`, `Oxygen`, `Argon`) verfügbar ja oder nein und Preis als Text in vier Sprachen.
 - Texte in vier Sprachen: Öffnungszeiten der Füllanlage, Öffnungszeiten des Shops (nur bei einem Shop), Zugang und Bezahlung, Voraussetzungen, Anleitung, Anfahrt und Parkplatz.
@@ -183,6 +190,20 @@ Die Spec plant bisher `DiveShop` mit `HasFillingStation` (`datastructure.md`, «
 - Versionen wie bei `DiveSite` (Snapshot als JSON).
 
 Die Texte übersetzt die bestehende Übersetzung im CMS.
+
+## Etappen
+
+Die Story ist gross. Sie geht in Etappen, je ein Pull Request (Entscheid Marc, 22.12.2026).
+
+| Etappe | Inhalt |
+|---|---|
+| **1** | Datenmodell, Erstbestand aus dem SUSV mit Kanton von swisstopo, wöchentlicher Abgleich mit dem SUSV, Seite «Füllstationen» mit Karte, Liste und Filtern, Seite pro Station, Kachel auf der Platzseite, Navigation, Sitemap, Eintrag im Echolot (`filling-stations`). |
+| **2** | Redaktion: Versionen und Freigabe, vorschlagen und bearbeiten, Vermerk des SUSV entfernen (Admin), Meldungen, Listen der Moderation, Übersetzung der Texte. |
+| **3** | OSM als zweite Quelle, Prüfung beim Import, Zusammenführen der Doppelten, Liste «veraltet». |
+| **4** | Monatlicher Abruf der Websites mit Claude, Vorschläge zur Freigabe. |
+| **5** | Instagram für neue Stationen nach dem Erstbestand. |
+
+Der Erstbestand kommt in Etappe 1 als Seed: Einträge aus SUSV und OSM, bereinigt von Marc am 22.12.2026 (84 Einträge, davon 69 öffentlich und 15 verworfen und verborgen). Doppelte sind zusammengeführt, die Station trägt dann `SusvId` und `OsmId`. So ist beim Go-live alles auf Stand. In Etappe 1 erscheinen die Einträge des SUSV ohne die Prüfung beim Import. Der SUSV pflegt seine Liste selbst. Die Prüfung aus Etappe 3 läuft danach auch über die bestehenden Stationen. Neue Einträge des SUSV nach dem Erstbestand bleiben verborgen, bis die Moderation sie in Etappe 2 bestätigen kann. Fehlt ein Eintrag zwei Abgleiche lang beim SUSV, bleibt die Station öffentlich, und das Log nennt sie als Warnung; die Liste «bei der Quelle entfernt» folgt in Etappe 2. Der erste Lauf braucht mindestens 30 Einträge, sonst legt er keinen Erstbestand an. Ohne Moderation übernimmt der Abgleich in Etappe 1 Änderungen des SUSV an Name, Ort, Website, Zugang, Koordinate, PLZ, Telefon, Betreiber, Nitrox und Aussenfüllanlage direkt, solange die Redaktion das Feld nicht geändert hat. Den Vorschlag zur Bestätigung bringt Etappe 2. Ein gescheiterter Abgleich am Montag läuft am nächsten Tag erneut. Luft ist der Standard: Eine Station ohne Angaben zu Gasen oder mit Nitrox erscheint beim Filter «Luft» (Entscheid Marc, 22.12.2026). Die Seite einer Station zeigt keine nächsten Tauchplätze, die Karte steht rechts neben dem Kopf (Entscheid Marc, 22.12.2026). Der Filter zeigt nur Gase, die mindestens eine öffentliche Station füllt. Preise sind in Etappe 1 nur auf Deutsch, die Übersetzung kommt mit der Redaktion. «Füllen heute möglich» braucht Öffnungszeiten in fester Form. Es folgt mit der Redaktion, Etappe 1 zeigt die Zeiten nur als Text. «Ergänzen», «Fehlt eine Füllstation?» und «Angaben stimmen nicht mehr?» führen bis Etappe 2 aufs Kontaktformular.
 
 ## Akzeptanzkriterien
 
@@ -205,8 +226,6 @@ Die Texte übersetzt die bestehende Übersetzung im CMS.
 
 | Punkt | Nächster Schritt |
 |---|---|
-| **Navigationspunkt:** eigener Punkt im Kopf oder nur im Fuss und auf der Platzseite? Der Kopf hat wenig Platz, schmal noch weniger. | Entscheid Marc. Vorschlag: im Kopf, schmal im Menü. |
-| **`DiveShop` ersetzen:** Tauchshops ohne Füllstation erscheinen dann nicht. | Entscheid Marc. Vorschlag: ja, ersetzen. Die Frage der Besucher ist «Wo fülle ich?». |
 | **Erstbestand:** rund 75 Stationen aus SUSV (52) und OSM (etwa 23 zusätzlich). Viele mit Zugang «unbekannt» und ohne Gase. | Die Redaktion ergänzt nach und nach, zuerst die Shops mit Angaben zum Füllen. |
 | **Rückfluss an den SUSV:** Möchte der SUSV unsere Angaben (Gase, Preise, Zeiten, Zugang) zurück? | Marc fragt beim nächsten Kontakt. |
 | **Argon:** Argon gibt es meist als Tausch der Flasche, nicht als Füllung. | In der Durchsicht prüfen, ob das Gas bleibt. |

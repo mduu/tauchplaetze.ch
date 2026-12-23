@@ -26,7 +26,7 @@ Die Features sind nach Phasen gruppiert. Die Phasen stehen in `roadmap.md`. Der 
   - Bewertungen 1–5: Schwierigkeit, Steilwand, UW-Leben, Wracks und Gegenstände, Strömung, Umgebung (siehe `dive-site.md`).
   - Unter Wasser (Text, Fotos), Gefahren (Text, Bilder), Tauchskizze.
   - Einstiege: einer oder mehrere, mit Pin auf der Karte, Text und Bildern.
-  - Praktisch: Anfahrt und Parkplatz, Umgebung, Restaurants und Toiletten, Notfallnummern. Die nächste Füllstation kommt mit Phase 1.
+  - Praktisch: Anfahrt und Parkplatz, Umgebung, Restaurants und Toiletten, Notfallnummern, nächste Füllstationen im Umkreis von 10 km (Story 016).
   - Alle Angaben sind optional. Abschnitte ohne Inhalt fehlen.
   - Link zur Buddy-Gruppe der Region.
 - Ein Platz der Ausbaustufe 0 zeigt Prognose und Karte. Dazu den Hinweis «Dieser Platz ist erst im Verzeichnis».
@@ -70,7 +70,7 @@ Die Features sind nach Phasen gruppiert. Die Phasen stehen in `roadmap.md`. Der 
 
 ## Phase 1
 
-- **Füllstationen (Slice `DiveShops`):** Tauchshops und Füllstationen. Die Platzseite zeigt die nächste Füllstation nach Distanz. Kostenlos, ohne Hervorhebung. Verwaltung im CMS.
+- **Füllstationen (Slice `FillingStations`, Story 016):** Seite «Füllstationen» mit Karte, Liste und Filtern, eine Seite pro Station. Die Platzseite zeigt die nächsten Stationen im Umkreis von 10 km. Kostenlos, ohne Hervorhebung.
 - **Buddy-Gruppen (Slice `BuddyGroups`):** WhatsApp-Gruppen pro Region verwalten und auf Platz- und Gewässerseiten verlinken.
 - **Registrierung für alle (gebaut):** Selbstregistrierung für Mitwirkende mit Bestätigung der E-Mail. Admins ernennen Moderatoren (`/admin/plattform/konten`). Mails bei Freigabe oder Ablehnung. In Prod ist die Registrierung noch zu (`Accounts:RegistrationOpen`).
 - **Videos:** Links auf YouTube-Videos pro Platz, eingebettet auf der Platzseite.

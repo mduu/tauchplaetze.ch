@@ -33,6 +33,7 @@
   <data name="Nav_Forecast" xml:space="preserve"><value>Forecast</value></data>
   <data name="Nav_DiveSites" xml:space="preserve"><value>Dive sites</value></data>
   <data name="Nav_WaterBodies" xml:space="preserve"><value>Waters</value></data>
+  <data name="Nav_FillingStations" xml:space="preserve"><value>Filling stations</value></data>
   <data name="Footer_Osm" xml:space="preserve"><value>Dive sites partly from OpenStreetMap: © OpenStreetMap contributors, ODbL</value></data>
   <data name="Start_HowLink" xml:space="preserve"><value>How the forecast works</value></data>
   <data name="Footer_About" xml:space="preserve"><value>About</value></data>
