@@ -1,0 +1,64 @@
+@* Ergebnisse eines Finders: Liste und Karte nebeneinander, schmal mit Umschalter ohne JavaScript. *@
+<section class="page-section finder" aria-labelledby="@HeadingId">
+    <input type="radio" name="finder-view" id="finder-view-list" class="view-radio" data-map-view checked />
+    <input type="radio" name="finder-view" id="finder-view-map" class="view-radio" data-map-view />
+    <div class="results-head">
+        <h2 id="@HeadingId" class="results-count">@Count</h2>
+        <div class="view-switch">
+            <label for="finder-view-list">@ListLabel</label>
+            <label for="finder-view-map">@MapLabel</label>
+        </div>
+    </div>
+
+    <div class="finder-layout">
+        <div class="finder-list">
+            @if (IsEmpty)
+            {
+                <div class="empty">
+                    <p>@EmptyText</p>
+                    <p><a href="@ResetUrl">@ResetText</a></p>
+                </div>
+            }
+            else
+            {
+                @List
+            }
+        </div>
+        <div class="finder-map">
+            @Map
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public string HeadingId { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Count { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string ListLabel { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string MapLabel { get; set; } = "";
+
+    [Parameter]
+    public bool IsEmpty { get; set; }
+
+    [Parameter, EditorRequired]
+    public string EmptyText { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string ResetText { get; set; } = "";
+
+    /// <summary>Der Finder ohne Suche und Filter.</summary>
+    [Parameter, EditorRequired]
+    public string ResetUrl { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public RenderFragment List { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public RenderFragment Map { get; set; } = default!;
+}

@@ -33,7 +33,6 @@ public enum DiveSiteFeatures
     /// <summary>Keine.</summary>
     None = 0,
 
-    /// <summary>Plateau.</summary>
     Plateau = 1,
 
     /// <summary>Höhle.</summary>
@@ -64,7 +63,6 @@ public enum EntryPointKind
     /// <summary>Parkplatz.</summary>
     Parking,
 
-    /// <summary>Toilette.</summary>
     Toilet,
 
     /// <summary>Fester Halter für die Taucherflagge «A».</summary>

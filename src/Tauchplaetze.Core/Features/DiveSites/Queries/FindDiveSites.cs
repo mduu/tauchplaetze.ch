@@ -61,7 +61,6 @@ public enum SiteSort
     /// <summary>Index heute, höchster zuerst. Plätze ohne Index am Ende.</summary>
     Index,
 
-    /// <summary>Name.</summary>
     Name,
 
     /// <summary>Distanz zum Standort. Ohne Standort wie <see cref="Index"/>.</summary>
