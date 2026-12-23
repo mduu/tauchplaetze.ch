@@ -236,10 +236,18 @@ window.tauchplaetzeMap = (function () {
   const swissBounds = L.latLngBounds([[45.15, 5.0], [48.85, 11.2]]);
   const swissMinZoom = 7;
 
+  // MarkerCluster baut seine Gruppen ab der kleinsten Zoomstufe neu. Steht die Karte darunter, zeigt sie keine Gruppe:
+  // Darum zuerst auf die neue Stufe zoomen und erst danach die Grenze setzen.
   function limitZoom(map, photo) {
     const size = map.getSize();
     const inside = photo && size.x > 0 && size.y > 0 ? map.getBoundsZoom(swissBounds, true) : swissMinZoom;
-    map.setMinZoom(Math.max(swissMinZoom, inside));
+    const min = Math.max(swissMinZoom, inside);
+    if (map._loaded && map.getZoom() < min) {
+      map.once('zoomend', function () { map.setMinZoom(min); });
+      map.setZoom(min);
+    } else {
+      map.setMinZoom(min);
+    }
   }
 
   function compactAttribution(map) {
@@ -285,6 +293,7 @@ window.tauchplaetzeMap = (function () {
     const initial = storedLayer();
     base[initial].addTo(map);
     map.getContainer().dataset.base = initial;
+    limitZoom(map, initial === 'photo');
     // Die Grösse der Karte steht beim ersten Laden oft noch nicht fest. Darum bei jeder Grössenänderung und nach jeder Bewegung neu prüfen.
     map.on('resize moveend', function () {
       limitZoom(map, map.hasLayer(base.photo));
