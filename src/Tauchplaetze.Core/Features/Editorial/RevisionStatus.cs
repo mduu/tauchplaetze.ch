@@ -1,6 +1,6 @@
 namespace Tauchplaetze.Core.Features.Editorial;
 
-/// <summary>Status einer Version eines Tauchplatzes (`cms.md`, «Versionen»).</summary>
+/// <summary>Status einer Version eines Platzes oder einer Füllstation (`cms.md`, «Versionen»).</summary>
 public enum RevisionStatus
 {
     /// <summary>Änderungsvorschlag, wartet auf Freigabe.</summary>

@@ -10,6 +10,8 @@ internal class EditorialModule : ICoreModule
         services.AddOptions<NotificationOptions>().BindConfiguration(NotificationOptions.Section);
         services.AddSingleton<IRevisionStore, BlobRevisionStore>();
         services.AddScoped<RevisionWriter>();
+        services.AddScoped<FillingStationRevisionWriter>();
+        services.AddScoped<AccountRevisions>();
         services.AddScoped<EditorialNotifications>();
         services.AddScoped<RevisionNames>();
     }

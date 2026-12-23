@@ -162,10 +162,19 @@ public enum EditorialError
 
     /// <summary>Die Version ist geschwärzt und lässt sich weder freigeben noch wiederherstellen.</summary>
     RedactedRevision,
+
+    /// <summary>Jemand hat gleichzeitig dasselbe geändert. Neu laden und nochmals speichern.</summary>
+    Conflict,
+
+    /// <summary>Website, Preisliste oder Mitgliedschaft einer Füllstation ist keine absolute http- oder https-Adresse oder zu lang.</summary>
+    InvalidLink,
+
+    /// <summary>Eine Angabe zur Füllstation ist zu lang, doppelt oder unbekannt.</summary>
+    InvalidStationDetails,
 }
 
 /// <summary>Ergebnis eines Commands der Redaktion. <see cref="NoChange"/>: Der Inhalt war gleich wie die Basis, es entstand keine Version.</summary>
-public record EditorialResult(IReadOnlyList<EditorialError> Errors, Guid? DiveSiteId = null, int? Number = null, RevisionStatus? Status = null, bool NoChange = false)
+public record EditorialResult(IReadOnlyList<EditorialError> Errors, Guid? DiveSiteId = null, int? Number = null, RevisionStatus? Status = null, bool NoChange = false, Guid? FillingStationId = null)
 {
     public bool Succeeded => Errors.Count == 0;
 

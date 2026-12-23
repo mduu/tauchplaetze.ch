@@ -14,7 +14,7 @@ namespace Tauchplaetze.Core.Features.Editorial.Commands;
 /// </summary>
 public record ProposeChangeCommand(string EditorId, Guid DiveSiteId, int BaseNumber, DiveSiteContent Content, string? Comment);
 
-internal class ProposeChangeHandler(TauchplaetzeDbContext dbContext, RevisionWriter revisions, AccountRoles roles, MediaPublisher media, EditorialNotifications notifications) : ICommandHandler<ProposeChangeCommand, EditorialResult>
+internal class ProposeChangeHandler(TauchplaetzeDbContext dbContext, RevisionWriter revisions, AccountRoles roles, AccountRevisions accountRevisions, MediaPublisher media, EditorialNotifications notifications) : ICommandHandler<ProposeChangeCommand, EditorialResult>
 {
     public async Task<EditorialResult> Handle(ProposeChangeCommand command, CancellationToken ct = default)
     {
@@ -32,7 +32,7 @@ internal class ProposeChangeHandler(TauchplaetzeDbContext dbContext, RevisionWri
             return EditorialResult.Fail(EditorialError.NotFound);
         }
 
-        if (!rights.IsModerator && await dbContext.DiveSiteRevisions.CountAsync(r => r.AuthorId == command.EditorId && r.Status == RevisionStatus.Pending, ct) >= Proposals.MaxPending)
+        if (!rights.IsModerator && await accountRevisions.CountPending(command.EditorId, ct) >= Proposals.MaxPending)
         {
             return EditorialResult.Fail(EditorialError.TooManyPending);
         }

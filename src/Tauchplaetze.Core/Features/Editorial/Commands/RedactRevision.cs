@@ -28,23 +28,12 @@ internal class RedactRevisionHandler(TauchplaetzeDbContext dbContext, AccountRol
             return EditorialResult.Fail(EditorialError.NotFound);
         }
 
-        if (command.Redact && revision.RedactedAt is null)
+        var published = await dbContext.DiveSiteRevisions
+            .Where(r => r.DiveSiteId == command.DiveSiteId && r.Status == RevisionStatus.Approved)
+            .MaxAsync(r => (int?)r.Number, ct);
+        if (RevisionFlow.Redact(revision, command.Redact, published, command.ModeratorId, time.GetUtcNow()) is { } error)
         {
-            var published = await dbContext.DiveSiteRevisions
-                .Where(r => r.DiveSiteId == command.DiveSiteId && r.Status == RevisionStatus.Approved)
-                .MaxAsync(r => (int?)r.Number, ct);
-            if (published == revision.Number)
-            {
-                return EditorialResult.Fail(EditorialError.PublishedRevision);
-            }
-
-            revision.RedactedAt = time.GetUtcNow();
-            revision.RedactedBy = command.ModeratorId;
-        }
-        else if (!command.Redact && revision.RedactedAt is not null)
-        {
-            revision.RedactedAt = null;
-            revision.RedactedBy = null;
+            return EditorialResult.Fail(error);
         }
 
         await dbContext.SaveChangesAsync(ct);

@@ -84,6 +84,7 @@ Die Platzliste im CMS zeigt die Stufe als Badge. So ist sichtbar, wo noch Arbeit
 - **Autor und Approver:** Jede Version speichert, wer sie geschrieben hat und wer sie freigegeben oder abgelehnt hat, mit Zeit und Notiz.
 - **Speicherort:** Die Metadaten einer Version stehen in SQL. Der Inhalt (Snapshot als JSON) liegt in Blob Storage (Entscheid Marc, 17.10.2026). Die aktuelle freigegebene Version steht zusätzlich in den normalen Tabellen. Die öffentlichen Seiten lesen nur diese Tabellen. Alte Versionen lädt nur die History aus Blob Storage.
 - Versionen sind unveränderlich (Ausnahme: Schwärzung, siehe «Datenschutz in der History»). «Wiederherstellen» erzeugt eine neue Version mit dem alten Inhalt. Nichts wird überschrieben oder gelöscht.
+- **Füllstationen** haben denselben Ablauf (Story 016). Zusätzlich gibt es Versionen ohne Person mit der Herkunft «Erstbestand» oder «SUSV». Ein neuer Eintrag des SUSV wartet als Entwurf auf die Freigabe. Abgelehnt kommt er ins Archiv, damit der Abgleich ihn nicht neu vorschlägt.
 
 ### Ablauf
 

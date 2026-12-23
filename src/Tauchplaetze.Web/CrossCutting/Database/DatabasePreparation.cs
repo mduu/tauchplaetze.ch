@@ -60,6 +60,7 @@ internal static class DatabasePreparation
         await app.Timed("SeedWaterBodies", () => services.GetRequiredService<ICommandHandler<SeedWaterBodiesCommand, SeedWaterBodiesResult>>().Handle(new SeedWaterBodiesCommand()));
         await app.Timed("SeedShipping", () => services.GetRequiredService<ICommandHandler<SeedShippingFeaturesCommand, SeedShippingFeaturesResult>>().Handle(new SeedShippingFeaturesCommand()));
         await app.Timed("SeedFillingStations", () => services.GetRequiredService<ICommandHandler<SeedFillingStationsCommand, SeedFillingStationsResult>>().Handle(new SeedFillingStationsCommand()));
+        await app.Timed("BackfillFillingStationRevisions", () => services.GetRequiredService<ICommandHandler<BackfillFillingStationRevisionsCommand, BackfillFillingStationRevisionsResult>>().Handle(new BackfillFillingStationRevisionsCommand()));
 
         var admins = app.Configuration.GetSection(AdminsSection).Get<List<AdminAccount>>() ?? [];
         var adminIds = await app.Timed("EnsureAdmins", () => services.GetRequiredService<ICommandHandler<EnsureAdminsCommand, EnsureAdminsResult>>().Handle(new EnsureAdminsCommand(admins)));

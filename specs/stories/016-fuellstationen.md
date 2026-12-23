@@ -54,7 +54,11 @@ Kachel «Nächste Füllstation» unter «Praktisch» (`ux.md`): Name, Distanz in
 - **Neue Füllstation vorschlagen:** wie «Neuer Platz» (`ux.md`). Pflicht sind Name, Betreiber und Koordinate per Klick in die Karte. Alle anderen Felder sind optional. Link auf der Seite «Füllstationen» und in der Kachel der Platzseite.
 - **Bestehende Füllstation bearbeiten:** wie der Bearbeiten-Modus der Plätze (`ux.md`). Jedes Konto kann jedes Feld ändern. Die Moderation gibt frei, die Station zeigt bis dahin den freigegebenen Stand.
 - Ein Shop schlägt die Änderungen an seiner Station mit einem normalen Konto vor. Es gibt keine eigene Rolle für Shops.
-- Besucher melden «Angabe stimmt nicht mehr» über die bestehenden Meldungen (Slice `Reports`).
+- «Angaben stimmen nicht mehr»: Mit Konto führt der Link in den Bearbeiten-Modus, ohne Konto aufs Kontaktformular (Entscheid Marc, 23.12.2026). Die Meldungen (Slice `Reports`) sind Beobachtungen nach einem Tauchgang und passen dafür nicht.
+- Kein eigener Editor im CMS: Auch die Moderation bearbeitet Stationen im Bearbeiten-Modus der Website (Entscheid Marc, 23.12.2026).
+- Das Datum der Prüfung (`CheckedAt`) setzt nur das Häkchen «Preise und Zeiten geprüft», nicht jede Freigabe (Entscheid Marc, 23.12.2026).
+- Der Slug einer Station bleibt fest, auch nach einem neuen Namen. Er ist nicht Teil der Version (Entscheid Marc, 23.12.2026).
+- Eine Version ohne Person zeigt ihre Herkunft: «SUSV» oder «Erstbestand».
 - Aufgenommen werden auch Füllanlagen nur für Mitglieder (Entscheid Marc, 20.12.2026). Anders als ein Club-Hausplatz sagt eine Füllanlage für Mitglieder etwas Nützliches: Hier kann man füllen, wenn man Mitglied wird.
 - **Öffnungszeiten in fester Form** (Entscheid Marc, 23.12.2026), damit «Jetzt offen» und «Heute bis 18:30» möglich werden:
   - Wochenplan: je Wochentag null bis mehrere Zeitfenster, getrennt für Füllanlage und Shop.
@@ -97,7 +101,7 @@ Damit gilt:
 - **Vermerk entfernen:** nur `Admin`, nicht `Moderator`. Häkchen «Vermerk des SUSV entfernen» an der Station, für Fälle, in denen die Station nichts mehr mit dem Eintrag des SUSV gemein hat. Lässt sich zurücknehmen. Die Änderung steht mit Konto und Zeit in den Versionen. Der Core prüft die Rolle selbst.
 - **Ergänzte Angaben:** Gase, Preise, Öffnungszeiten und Anleitung kommen nicht vom SUSV. Sie stehen ohne Vermerk des SUSV, mit dem eigenen Datum der Prüfung.
 - **Zusage:** Der SUSV erlaubt die Nutzung seiner Daten. Das gilt auch für die Füllstationen, und wir nutzen sie (Entscheid Marc, 20.12.2026).
-- **Abgleich:** Neue Einträge des SUSV erscheinen in der Moderation zur Bestätigung, wie bei den Einschränkungen. Ändert der SUSV Name, Ort, Website oder Tag, schlägt der Job die Änderung vor. Ein Wert, den die Redaktion geändert hat, bleibt.
+- **Abgleich:** Neue Einträge des SUSV erscheinen in der Moderation zur Bestätigung, wie bei den Einschränkungen. Ändert der SUSV ein Feld, das die Redaktion nicht geändert hat, übernimmt der Abgleich den Wert direkt, sichtbar als Version mit der Herkunft «SUSV» (Entscheid Marc, 23.12.2026). Ein Wert, den die Redaktion geändert hat, bleibt.
 
 ### OpenStreetMap als zweite Quelle
 
@@ -162,12 +166,14 @@ Regeln für den Abruf der Websites:
 
 ## Instagram
 
+**Noch ausgeschaltet** (Entscheid Marc, 23.12.2026): Neue Füllstationen erscheinen vorerst nicht auf Instagram. Der Job kennt sie nicht. Etappe 5 schaltet die Posts ein. Dann zählen nur Stationen, die nach dem Einschalten zum ersten Mal öffentlich werden, damit keine Warteschlange aus der Zeit davor nachkommt.
+
 Eine neue Füllstation nach dem Erstbestand erscheint auf Instagram wie ein neu beschriebener Platz (Story 010, Entscheid Marc, 21.12.2026).
 
 - **Termin:** im Abendslot um 19:00, in derselben Warteschlange wie das Echolot. Höchstens ein Post pro Abend.
 - **Reihenfolge:** zuerst neue Funktionen, dann neu beschriebene Plätze und neue Füllstationen gemeinsam, je die ältesten zuerst.
 - **Was zählt als neu:** eine Station, die nach dem Erstbestand zum ersten Mal öffentlich wird. Das gilt für Vorschläge von Benutzern und für neue Einträge aus SUSV und OSM nach der Bestätigung durch die Moderation. Massgebend ist die erste Freigabe (`FirstPublishedAt`).
-- **Was nicht zählt:** die Stationen des Erstbestands, verborgene und veraltete Stationen. Was älter als 60 Tage ist, fällt aus der Warteschlange.
+- **Was nicht zählt:** die Stationen des Erstbestands, archivierte Stationen, Entwürfe und veraltete Stationen. Was älter als 60 Tage ist, fällt aus der Warteschlange.
 - Stationen nur für Mitglieder erscheinen auch. Sie zeigen, wo sich eine Mitgliedschaft lohnt.
 - **Nie doppelt:** Reservierung in `SocialPosts` wie Story 010, Gegenstand `station:{id}`.
 - **Bild** (1080 × 1350, Farben und Schriften wie Story 009):
@@ -181,7 +187,7 @@ Eine neue Füllstation nach dem Erstbestand erscheint auf Instagram wie ein neu 
 
 `FillingStation` ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Tauchshops ohne Füllanlage erscheinen nicht: Die Frage der Besucher ist «Wo fülle ich?».
 
-- `FillingStation`: `Id`, `Slug`, `Name`, `Operator` (`Shop`, `Club`, `Other`), `HasOutdoorFilling` (bool), `Access` (`Public`, `MembersOnly`, `Unknown`), `MembershipUrl` (optional), `Location` (geography), Adresse, Gemeinde, Kanton, `WebsiteUrl`, `PriceListUrl`, `Phone`, `SusvId`, `SusvDetailUrl` und `OsmId` (optional, eine Station kann beide haben), `SusvAttributionRemoved` (nur Admin), `FirstPublishedAt`, `Status` (öffentlich, verborgen), `CheckedAt`, `CrawlEnabled`.
+- `FillingStation`: `Id`, `Slug`, `Name`, `Operator` (`Shop`, `Club`, `Other`), `HasOutdoorFilling` (bool), `Access` (`Public`, `MembersOnly`, `Unknown`), `MembershipUrl` (optional), `Location` (geography), Adresse, Gemeinde, Kanton, `WebsiteUrl`, `PriceListUrl`, `Phone`, `SusvId`, `SusvDetailUrl` und `OsmId` (optional, eine Station kann beide haben), `SusvAttributionRemoved` (nur Admin), `FirstPublishedAt`, `Status` (Entwurf, öffentlich, archiviert), `CheckedAt`, `CrawlEnabled`.
 - **Kanton:** Der SUSV liefert nur PLZ und Ort. Der Import holt den Kanton zur Koordinate bei swisstopo (Kantonsgrenzen, Schnittstelle «identify» von geo.admin.ch), ein Call pro neue Station (Entscheid Marc, 22.12.2026). Den Kanton braucht der Filter nach Region.
 - Stand des Abrufs: Hash des Texts, Zeit des letzten Abrufs, Fehler in Folge. Nicht Teil der Version.
 - Gase: pro Gas (`Air`, `Nitrox`, `Trimix`, `Oxygen`, `Argon`) verfügbar ja oder nein und Preis als Text in vier Sprachen.
@@ -198,12 +204,12 @@ Die Story ist gross. Sie geht in Etappen, je ein Pull Request (Entscheid Marc, 2
 | Etappe | Inhalt |
 |---|---|
 | **1** | Datenmodell, Erstbestand aus dem SUSV mit Kanton von swisstopo, wöchentlicher Abgleich mit dem SUSV, Seite «Füllstationen» mit Karte, Liste und Filtern, Seite pro Station, Kachel auf der Platzseite, Navigation, Sitemap, Eintrag im Echolot (`filling-stations`). |
-| **2** | Redaktion: Versionen und Freigabe, vorschlagen und bearbeiten, Vermerk des SUSV entfernen (Admin), Meldungen, Listen der Moderation, Übersetzung der Texte. |
+| **2** | Redaktion, in dieser Reihenfolge: Versionen und Abgleich mit dem SUSV darüber; Moderation mit Listen und Vermerk des SUSV entfernen (Admin); bearbeiten und vorschlagen auf der Website, Übersetzung der Texte; Fotos; Öffnungszeiten in fester Form. |
 | **3** | OSM als zweite Quelle, Prüfung beim Import, Zusammenführen der Doppelten, Liste «veraltet». |
 | **4** | Monatlicher Abruf der Websites mit Claude, Vorschläge zur Freigabe. |
 | **5** | Instagram für neue Stationen nach dem Erstbestand. |
 
-Der Erstbestand kommt in Etappe 1 als Seed: Einträge aus SUSV und OSM, bereinigt von Marc am 22.12.2026 (84 Einträge, davon 69 öffentlich und 15 verworfen und verborgen). Doppelte sind zusammengeführt, die Station trägt dann `SusvId` und `OsmId`. So ist beim Go-live alles auf Stand. In Etappe 1 erscheinen die Einträge des SUSV ohne die Prüfung beim Import. Der SUSV pflegt seine Liste selbst. Die Prüfung aus Etappe 3 läuft danach auch über die bestehenden Stationen. Neue Einträge des SUSV nach dem Erstbestand bleiben verborgen, bis die Moderation sie in Etappe 2 bestätigen kann. Fehlt ein Eintrag zwei Abgleiche lang beim SUSV, bleibt die Station öffentlich, und das Log nennt sie als Warnung; die Liste «bei der Quelle entfernt» folgt in Etappe 2. Der erste Lauf braucht mindestens 30 Einträge, sonst legt er keinen Erstbestand an. Ohne Moderation übernimmt der Abgleich in Etappe 1 Änderungen des SUSV an Name, Ort, Website, Zugang, Koordinate, PLZ, Telefon, Betreiber, Nitrox und Aussenfüllanlage direkt, solange die Redaktion das Feld nicht geändert hat. Den Vorschlag zur Bestätigung bringt Etappe 2. Ein gescheiterter Abgleich am Montag läuft am nächsten Tag erneut. Luft ist der Standard: Eine Station ohne Angaben zu Gasen oder mit Nitrox erscheint beim Filter «Luft» (Entscheid Marc, 22.12.2026). Die Seite einer Station zeigt keine nächsten Tauchplätze, die Karte steht rechts neben dem Kopf (Entscheid Marc, 22.12.2026). Der Filter zeigt nur Gase, die mindestens eine öffentliche Station füllt. Preise sind in Etappe 1 nur auf Deutsch, die Übersetzung kommt mit der Redaktion. «Füllen heute möglich» braucht Öffnungszeiten in fester Form. Es folgt mit der Redaktion, Etappe 1 zeigt die Zeiten nur als Text. «Ergänzen», «Fehlt eine Füllstation?» und «Angaben stimmen nicht mehr?» führen bis Etappe 2 aufs Kontaktformular.
+Der Erstbestand kommt in Etappe 1 als Seed: Einträge aus SUSV und OSM, bereinigt von Marc am 22.12.2026 (84 Einträge, davon 69 öffentlich und 15 verworfen und archiviert). Doppelte sind zusammengeführt, die Station trägt dann `SusvId` und `OsmId`. So ist beim Go-live alles auf Stand. In Etappe 1 erscheinen die Einträge des SUSV ohne die Prüfung beim Import. Der SUSV pflegt seine Liste selbst. Die Prüfung aus Etappe 3 läuft danach auch über die bestehenden Stationen. Neue Einträge des SUSV nach dem Erstbestand warten als Entwurf, bis die Moderation sie bestätigt. Fehlt ein Eintrag zwei Abgleiche lang beim SUSV, bleibt die Station öffentlich, und das Log nennt sie als Warnung; die Liste «bei der Quelle entfernt» folgt in Etappe 2. Der erste Lauf braucht mindestens 30 Einträge, sonst legt er keinen Erstbestand an. Ohne Moderation übernimmt der Abgleich in Etappe 1 Änderungen des SUSV an Name, Ort, Website, Zugang, Koordinate, PLZ, Telefon, Betreiber, Nitrox und Aussenfüllanlage direkt, solange die Redaktion das Feld nicht geändert hat. Ein gescheiterter Abgleich am Montag läuft am nächsten Tag erneut. Luft ist der Standard: Eine Station ohne Angaben zu Gasen oder mit Nitrox erscheint beim Filter «Luft» (Entscheid Marc, 22.12.2026). Die Seite einer Station zeigt keine nächsten Tauchplätze, die Karte steht rechts neben dem Kopf (Entscheid Marc, 22.12.2026). Der Filter zeigt nur Gase, die mindestens eine öffentliche Station füllt. Preise sind in Etappe 1 nur auf Deutsch, die Übersetzung kommt mit der Redaktion. «Füllen heute möglich» braucht Öffnungszeiten in fester Form. Es folgt mit der Redaktion, Etappe 1 zeigt die Zeiten nur als Text. «Ergänzen», «Fehlt eine Füllstation?» und «Angaben stimmen nicht mehr?» führen bis Etappe 2 aufs Kontaktformular.
 
 ## Akzeptanzkriterien
 

@@ -417,6 +417,9 @@
   <data name="Versions_RedactText" xml:space="preserve"><value>Version #{0} disappears from the public history and comparison. It stays visible in the CMS with a note. For spam or personal data.</value></data>
   <data name="Error_PublishedRevision" xml:space="preserve"><value>The published version cannot be redacted. Approve a corrected version first.</value></data>
   <data name="Error_RedactedRevision" xml:space="preserve"><value>The version is redacted. It cannot be approved or restored.</value></data>
+  <data name="Error_Conflict" xml:space="preserve"><value>Someone changed the same thing at the same time. Reload the page and save again.</value></data>
+  <data name="Error_InvalidLink" xml:space="preserve"><value>A link is invalid. It starts with https:// or http:// and has at most 500 characters.</value></data>
+  <data name="Error_InvalidStationDetails" xml:space="preserve"><value>A detail of the filling station is too long, duplicated or unknown.</value></data>
   <data name="Reports_Changed" xml:space="preserve"><value>The comment has changed in the meantime. Check it again.</value></data>
   <data name="Reports_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Reports_DeleteTitle" xml:space="preserve"><value>Delete report?</value></data>

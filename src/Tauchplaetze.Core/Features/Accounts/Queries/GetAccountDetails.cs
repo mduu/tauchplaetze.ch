@@ -35,7 +35,7 @@ public record AccountDetails(
     int Photos,
     int Passkeys = 0);
 
-internal class GetAccountDetailsHandler(TauchplaetzeDbContext dbContext, UserManager<User> users, AccountRoles roles) : IQueryHandler<GetAccountDetailsQuery, AccountDetails?>
+internal class GetAccountDetailsHandler(TauchplaetzeDbContext dbContext, UserManager<User> users, AccountRoles roles, AccountRevisions revisions) : IQueryHandler<GetAccountDetailsQuery, AccountDetails?>
 {
     public async Task<AccountDetails?> Handle(GetAccountDetailsQuery query, CancellationToken ct = default)
     {
@@ -45,7 +45,6 @@ internal class GetAccountDetailsHandler(TauchplaetzeDbContext dbContext, UserMan
         }
 
         var blockedBy = user.BlockedBy is null ? null : await dbContext.Users.Where(u => u.Id == user.BlockedBy).Select(u => u.DisplayName).FirstOrDefaultAsync(ct);
-        var revisions = dbContext.DiveSiteRevisions.Where(r => r.AuthorId == user.Id);
 
         return new AccountDetails(
             user.Id,
@@ -63,8 +62,8 @@ internal class GetAccountDetailsHandler(TauchplaetzeDbContext dbContext, UserMan
             [.. (await users.GetLoginsAsync(user)).Select(l => l.ProviderDisplayName ?? l.LoginProvider)],
             user.BlockedAt,
             blockedBy,
-            await revisions.CountAsync(ct),
-            await revisions.CountAsync(r => r.Status == RevisionStatus.Pending, ct),
+            await revisions.Count(user.Id, ct),
+            await revisions.CountPending(user.Id, ct),
             await dbContext.MediaItems.CountAsync(m => m.UploadedBy == user.Id, ct),
             (await users.GetPasskeysAsync(user)).Count);
     }

@@ -99,8 +99,14 @@ internal class FillingStationGas
 
     public FillingGas Gas { get; set; }
 
-    /// <summary>Preis als Text, etwa «CHF 8.– pro Flasche bis 12 l».</summary>
+    /// <summary>Preis als Text auf Deutsch, etwa «CHF 8.– pro Flasche bis 12 l».</summary>
     public string? Price { get; set; }
+
+    public string? PriceEn { get; set; }
+
+    public string? PriceFr { get; set; }
+
+    public string? PriceIt { get; set; }
 }
 
 /// <summary>Texte einer Station in einer Sprache.</summary>
@@ -126,4 +132,6 @@ internal class FillingStationTranslation
     public string? Instructions { get; set; }
 
     public string? Directions { get; set; }
+
+    public bool IsMachineTranslated { get; set; }
 }

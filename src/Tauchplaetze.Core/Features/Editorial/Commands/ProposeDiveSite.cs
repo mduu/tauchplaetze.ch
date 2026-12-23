@@ -28,7 +28,7 @@ public record NewSiteDetails(
     byte? SurroundingsRating,
     DiveSiteContentTranslation? Text);
 
-internal class ProposeDiveSiteHandler(TauchplaetzeDbContext dbContext, RevisionWriter revisions, AccountRoles roles, EditorialNotifications notifications) : ICommandHandler<ProposeDiveSiteCommand, EditorialResult>
+internal class ProposeDiveSiteHandler(TauchplaetzeDbContext dbContext, RevisionWriter revisions, AccountRoles roles, AccountRevisions accountRevisions, EditorialNotifications notifications) : ICommandHandler<ProposeDiveSiteCommand, EditorialResult>
 {
     public async Task<EditorialResult> Handle(ProposeDiveSiteCommand command, CancellationToken ct = default)
     {
@@ -38,7 +38,7 @@ internal class ProposeDiveSiteHandler(TauchplaetzeDbContext dbContext, RevisionW
             return EditorialResult.Fail(EditorialError.Blocked);
         }
 
-        if (!rights.IsModerator && await PendingOf(command.EditorId, ct) >= Proposals.MaxPending)
+        if (!rights.IsModerator && await accountRevisions.CountPending(command.EditorId, ct) >= Proposals.MaxPending)
         {
             return EditorialResult.Fail(EditorialError.TooManyPending);
         }
@@ -68,9 +68,6 @@ internal class ProposeDiveSiteHandler(TauchplaetzeDbContext dbContext, RevisionW
             : notifications.ProposalSubmitted(revision, content.Name, isNewSite: true, ct));
         return new EditorialResult([], site.Id, revision.Number, revision.Status);
     }
-
-    private Task<int> PendingOf(string editorId, CancellationToken ct) =>
-        dbContext.DiveSiteRevisions.CountAsync(r => r.AuthorId == editorId && r.Status == RevisionStatus.Pending, ct);
 
     private async Task<string> FreeSlug(string wanted, CancellationToken ct)
     {

@@ -142,7 +142,7 @@ public class FindFillingStationsTests(SqlServer sql) : SqlTest(sql)
         await using var scope = Sql.Services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<TauchplaetzeDbContext>();
         var station = await dbContext.FillingStations.SingleAsync(s => s.SusvId == susvId, TestContext.Current.CancellationToken);
-        station.Status = FillingStationStatus.Hidden;
+        station.Status = FillingStationStatus.Archived;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
         await Sql.Services.GetRequiredService<PublicDataCache>().Evict(PublicCacheTags.All, TestContext.Current.CancellationToken);
         return station.Slug;

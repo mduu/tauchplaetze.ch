@@ -25,7 +25,7 @@ public record RevisionSummary(
 /// </summary>
 internal class RevisionNames(TauchplaetzeDbContext dbContext)
 {
-    public async Task<IReadOnlyList<RevisionSummary>> Summaries(IReadOnlyList<DiveSiteRevision> revisions, bool publicView, CancellationToken ct)
+    public async Task<IReadOnlyList<RevisionSummary>> Summaries(IReadOnlyList<Revision> revisions, bool publicView, CancellationToken ct)
     {
         var ids = revisions.SelectMany(r => new[] { r.AuthorId, r.ReviewerId }).OfType<string>().Distinct().ToList();
         var users = await dbContext.Users.AsNoTracking()

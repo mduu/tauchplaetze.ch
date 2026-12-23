@@ -48,10 +48,7 @@ public record ReportReference(string SiteSlug, string SiteName, DateOnly Date, d
 /// <summary>Ein hochgeladenes Foto mit Platz, Fotograf, Datum, Legenden und ob es öffentlich ist.</summary>
 public record PhotoReference(Guid Id, string SiteSlug, string SiteName, string Photographer, string? PhotographerUrl, int? Depth, DateTimeOffset UploadedAt, bool IsPublic, IReadOnlyList<MediaText> Texts);
 
-/// <summary>Eine Version mit Platz, Status, Datum und Notiz.</summary>
-public record RevisionReference(string SiteSlug, string SiteName, int Number, RevisionStatus Status, DateTimeOffset At, string? Comment);
-
-internal class GetPersonalDataHandler(TauchplaetzeDbContext dbContext, UserManager<User> users) : IQueryHandler<GetPersonalDataQuery, PersonalData?>
+internal class GetPersonalDataHandler(TauchplaetzeDbContext dbContext, UserManager<User> users, AccountRevisions revisions) : IQueryHandler<GetPersonalDataQuery, PersonalData?>
 {
     public async Task<PersonalData?> Handle(GetPersonalDataQuery query, CancellationToken ct = default)
     {
@@ -61,8 +58,8 @@ internal class GetPersonalDataHandler(TauchplaetzeDbContext dbContext, UserManag
             return null;
         }
 
-        var contributions = await References(r => r.AuthorId == user.Id, ct);
-        var reviews = await References(r => r.ReviewerId == user.Id && r.AuthorId != user.Id, ct);
+        var contributions = await revisions.Contributions(user.Id, ct);
+        var reviews = await revisions.Reviews(user.Id, ct);
 
         return new PersonalData(
             user.Email ?? "",
@@ -103,14 +100,5 @@ internal class GetPersonalDataHandler(TauchplaetzeDbContext dbContext, UserManag
             .Join(dbContext.DiveSites, r => r.DiveSiteId, d => d.Id, (r, d) => new { d.Slug, d.Name, Report = r })
             .OrderByDescending(r => r.Report.Date)
             .Select(r => new ReportReference(r.Slug, r.Name, r.Report.Date, r.Report.Visibility, r.Report.Temperature, r.Report.TemperatureDepth, r.Report.Comment, r.Report.HiddenAt != null))
-            .ToListAsync(ct);
-
-    private async Task<IReadOnlyList<RevisionReference>> References(System.Linq.Expressions.Expression<Func<DiveSiteRevision, bool>> filter, CancellationToken ct) =>
-        await dbContext.DiveSiteRevisions
-            .AsNoTracking()
-            .Where(filter)
-            .Join(dbContext.DiveSites, r => r.DiveSiteId, d => d.Id, (r, d) => new { d.Slug, d.Name, r.Number, r.Status, At = r.ReviewedAt ?? r.CreatedAt, r.Comment })
-            .OrderByDescending(r => r.At)
-            .Select(r => new RevisionReference(r.Slug, r.Name, r.Number, r.Status, r.At, r.Comment))
             .ToListAsync(ct);
 }

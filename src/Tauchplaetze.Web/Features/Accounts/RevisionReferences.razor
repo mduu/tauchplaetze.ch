@@ -1,4 +1,4 @@
-@using Tauchplaetze.Core.Features.Accounts.Queries
+@using Tauchplaetze.Core.Features.Editorial
 @inject IStringLocalizer<AccountStrings> L
 
 @if (Items.Count == 0)
@@ -28,7 +28,10 @@ else
 
     private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
-    private static string Link(RevisionReference item) => item.Status == Tauchplaetze.Core.Features.Editorial.RevisionStatus.Approved
-        ? $"{PublicRoutes.DiveSiteVersions(Language, item.SiteSlug)}?v={item.Number}"
-        : PublicRoutes.DiveSite(Language, item.SiteSlug);
+    private static string Link(RevisionReference item) => item switch
+    {
+        { Subject: RevisionSubject.FillingStation } => PublicRoutes.FillingStation(Language, item.SiteSlug),
+        { Status: RevisionStatus.Approved } => $"{PublicRoutes.DiveSiteVersions(Language, item.SiteSlug)}?v={item.Number}",
+        _ => PublicRoutes.DiveSite(Language, item.SiteSlug),
+    };
 }

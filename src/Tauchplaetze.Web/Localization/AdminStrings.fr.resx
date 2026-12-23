@@ -417,6 +417,9 @@
   <data name="Versions_RedactText" xml:space="preserve"><value>La version n° {0} disparaît de l'historique public et de la comparaison. Elle reste visible dans le CMS avec une mention. Pour le spam ou les données personnelles.</value></data>
   <data name="Error_PublishedRevision" xml:space="preserve"><value>La version publiée ne peut pas être caviardée. Valide d'abord une version corrigée.</value></data>
   <data name="Error_RedactedRevision" xml:space="preserve"><value>La version est caviardée. Elle ne peut être ni validée ni restaurée.</value></data>
+  <data name="Error_Conflict" xml:space="preserve"><value>Quelqu’un a modifié la même chose en même temps. Recharge la page et enregistre à nouveau.</value></data>
+  <data name="Error_InvalidLink" xml:space="preserve"><value>Un lien n’est pas valable. Il commence par https:// ou http:// et compte au plus 500 caractères.</value></data>
+  <data name="Error_InvalidStationDetails" xml:space="preserve"><value>Une indication sur la station de gonflage est trop longue, en double ou inconnue.</value></data>
   <data name="Reports_Changed" xml:space="preserve"><value>Le commentaire a été modifié entre-temps. Vérifie-le à nouveau.</value></data>
   <data name="Reports_Delete" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Reports_DeleteTitle" xml:space="preserve"><value>Supprimer le signalement ?</value></data>

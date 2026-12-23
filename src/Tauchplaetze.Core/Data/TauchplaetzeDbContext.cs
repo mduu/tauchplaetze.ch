@@ -83,6 +83,8 @@ internal class TauchplaetzeDbContext(DbContextOptions<TauchplaetzeDbContext> opt
 
     public DbSet<FillingStation> FillingStations => Set<FillingStation>();
 
+    public DbSet<FillingStationRevision> FillingStationRevisions => Set<FillingStationRevision>();
+
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -113,6 +115,7 @@ internal class TauchplaetzeDbContext(DbContextOptions<TauchplaetzeDbContext> opt
         configurationBuilder.Properties<FillingStationOperator>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<FillingStationAccess>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<FillingStationStatus>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<RevisionOrigin>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<FillingGas>().HaveConversion<string>().HaveMaxLength(20);
     }
 }

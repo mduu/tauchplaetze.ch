@@ -17,16 +17,16 @@ internal class FillingStationConfiguration : IEntityTypeConfiguration<FillingSta
         builder.Property(s => s.Name).HasMaxLength(FillingStationRules.NameLength);
         builder.Property(s => s.OsmId).HasMaxLength(30);
         builder.Property(s => s.SusvName).HasMaxLength(FillingStationRules.NameLength);
-        builder.Property(s => s.PostalCode).HasMaxLength(10);
+        builder.Property(s => s.PostalCode).HasMaxLength(FillingStationRules.PostalCodeLength);
         builder.Property(s => s.SusvPostalCode).HasMaxLength(10);
-        builder.Property(s => s.Locality).HasMaxLength(100);
+        builder.Property(s => s.Locality).HasMaxLength(FillingStationRules.LocalityLength);
         builder.Property(s => s.SusvLocality).HasMaxLength(100);
         builder.Property(s => s.Canton).HasMaxLength(2).IsFixedLength();
         builder.Property(s => s.WebsiteUrl).HasMaxLength(FillingStationRules.UrlLength);
         builder.Property(s => s.SusvWebsiteUrl).HasMaxLength(FillingStationRules.UrlLength);
         builder.Property(s => s.PriceListUrl).HasMaxLength(FillingStationRules.UrlLength);
         builder.Property(s => s.MembershipUrl).HasMaxLength(FillingStationRules.UrlLength);
-        builder.Property(s => s.Phone).HasMaxLength(30);
+        builder.Property(s => s.Phone).HasMaxLength(FillingStationRules.PhoneLength);
         builder.Property(s => s.SusvPhone).HasMaxLength(30);
         builder.Property(s => s.RowVersion).IsRowVersion();
         builder.HasMany(s => s.Gases).WithOne().HasForeignKey(g => g.StationId).OnDelete(DeleteBehavior.Cascade);
@@ -40,7 +40,10 @@ internal class FillingStationGasConfiguration : IEntityTypeConfiguration<Filling
     {
         builder.ToTable("FillingStationGases");
         builder.HasKey(g => new { g.StationId, g.Gas });
-        builder.Property(g => g.Price).HasMaxLength(200);
+        builder.Property(g => g.Price).HasMaxLength(FillingStationRules.PriceLength);
+        builder.Property(g => g.PriceEn).HasMaxLength(FillingStationRules.PriceLength);
+        builder.Property(g => g.PriceFr).HasMaxLength(FillingStationRules.PriceLength);
+        builder.Property(g => g.PriceIt).HasMaxLength(FillingStationRules.PriceLength);
     }
 }
 

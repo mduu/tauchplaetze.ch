@@ -9,6 +9,7 @@ using Tauchplaetze.Core.CrossCutting.Time;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
+using Tauchplaetze.Core.Features.Editorial;
 using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.IndexNow;
@@ -19,7 +20,8 @@ namespace Tauchplaetze.Core.Features.Susv.Commands;
 /// <summary>
 /// Abgleich der Füllstationen mit dem SUSV (Story 016, «SUSV als Hauptquelle»). Läuft am <see cref="FillingStationRules.SyncDay"/>
 /// und immer, solange es noch keinen Erstbestand gibt. Der erste Lauf veröffentlicht alle Einträge als Erstbestand.
-/// Spätere neue Einträge bleiben verborgen, bis die Moderation sie bestätigt. Ein Wert, den die Redaktion geändert hat, bleibt.
+/// Spätere neue Einträge warten als Entwurf auf die Moderation. Ein Wert, den die Redaktion geändert hat, bleibt.
+/// Jede Änderung am Inhalt ergibt eine Version mit der Herkunft «SUSV».
 /// </summary>
 public record ImportSusvFillingStationsCommand(bool Force = false);
 
@@ -27,17 +29,19 @@ public record ImportSusvFillingStationsCommand(bool Force = false);
 /// <see cref="NotDue"/>: kein Tag des Abgleichs, nichts geschah. <see cref="Locked"/>: Ein anderer Lauf hielt den Lock.
 /// <see cref="Failed"/>: keine brauchbare deutsche Antwort, nichts geändert. <see cref="Unreadable"/>: Einträge des SUSV, die sich nicht lesen liessen.
 /// <see cref="MissingCultures"/>: Sprachen ohne Antwort. Der Abgleich bleibt dann fällig und läuft am nächsten Tag erneut.
+/// <see cref="Cantons"/>: Stationen, die den Kanton von swisstopo bekamen, auch an Tagen ohne Abgleich.
 /// </summary>
-public record ImportSusvFillingStationsResult(int Stations, int New, int Removed, bool Failed = false, bool NotDue = false, bool Locked = false, int Unreadable = 0, IReadOnlyList<string>? MissingCultures = null) : IPublicChange
+public record ImportSusvFillingStationsResult(int Stations, int New, int Removed, bool Failed = false, bool NotDue = false, bool Locked = false, int Unreadable = 0, IReadOnlyList<string>? MissingCultures = null, int Cantons = 0) : IPublicChange
 {
     /// <inheritdoc />
-    public bool ChangedPublicPages => !(Failed || NotDue || Locked);
+    public bool ChangedPublicPages => Cantons > 0 || !(Failed || NotDue || Locked);
 }
 
 internal class ImportSusvFillingStationsHandler(
     TauchplaetzeDbContext dbContext,
     SusvClient susv,
     SwisstopoCantonClient cantons,
+    FillingStationRevisionWriter revisions,
     IRawDataStore rawData,
     IRunLock runLock,
     IndexNowOutbox indexNow,
@@ -46,34 +50,33 @@ internal class ImportSusvFillingStationsHandler(
     ILogger<ImportSusvFillingStationsHandler> logger)
     : ICommandHandler<ImportSusvFillingStationsCommand, ImportSusvFillingStationsResult>
 {
-    public const string LockName = "fillingstations";
-
     private int calls;
 
     public async Task<ImportSusvFillingStationsResult> Handle(ImportSusvFillingStationsCommand command, CancellationToken ct = default)
     {
-        await using var acquired = await runLock.TryAcquire(LockName, ct);
+        await using var acquired = await runLock.TryAcquire(FillingStationRevisionWriter.LockName, ct);
         if (acquired is null)
         {
             return new ImportSusvFillingStationsResult(0, 0, 0, Locked: true);
         }
 
-        var known = await dbContext.FillingStations.Include(s => s.Translations).Include(s => s.Gases).AsSplitQuery().Where(s => s.SusvId != null).ToListAsync(ct);
-        var initial = known.Count == 0;
-        var lastSync = known.Max(s => s.SusvSyncedAt) is { } synced ? SwissTime.DayOf(synced) : (DateOnly?)null;
-        if (!command.Force && !initial && !FillingStationRules.IsSyncDue(lastSync, SwissTime.Today(time)))
-        {
-            return new ImportSusvFillingStationsResult(0, 0, 0, NotDue: true);
-        }
-
         var now = time.GetUtcNow();
         var recorder = new SourceRecorder(rawData, $"fillingstations/{now:yyyy-MM-dd}/{now:HHmm}");
+        var fromSusv = dbContext.FillingStations.Where(s => s.SusvId != null);
+        var initial = !await fromSusv.AnyAsync(ct);
+        var lastSync = await fromSusv.MaxAsync(s => s.SusvSyncedAt, ct) is { } synced ? SwissTime.DayOf(synced) : (DateOnly?)null;
+        if (!command.Force && !initial && !FillingStationRules.IsSyncDue(lastSync, SwissTime.Today(time)))
+        {
+            return new ImportSusvFillingStationsResult(0, 0, 0, NotDue: true, Cantons: await LookUpCantons(recorder, now, ct));
+        }
+
         var lists = new Dictionary<string, SusvStationList?>();
         foreach (var culture in SusvRules.Cultures)
         {
             lists[culture] = await Call(() => recorder.Record(SusvClient.Source, $"fillingstations-{culture}", susv.GetMap(culture, FillingStationRules.SusvFilter, SusvStationList.Parse, ct), ct), ct);
         }
 
+        var known = await dbContext.FillingStations.WithContent().Where(s => s.SusvId != null).ToListAsync(ct);
         var german = lists["de"];
         var active = known.Where(s => s.SusvRemovedAt is null).ToList();
         if (german is null || (german.Stations.Count == 0 && active.Count > 0) || (initial && german.Stations.Count < FillingStationRules.MinInitialStations))
@@ -87,124 +90,150 @@ internal class ImportSusvFillingStationsHandler(
             logger.LogWarning("Filling stations: {Skipped} SUSV entries unreadable", german.Skipped);
         }
 
-        var syncedBefore = known.ToDictionary(s => s.Id, s => s.SusvSyncedAt);
+        var missing = SusvRules.Cultures.Where(c => lists[c] is null).ToList();
+        if (missing.Count > 0)
+        {
+            logger.LogWarning("Filling stations: SUSV list missing for {Cultures}, sync stays due", string.Join(", ", missing));
+        }
+
         var slugs = (await dbContext.FillingStations.Select(s => s.Slug).ToListAsync(ct)).ToHashSet(StringComparer.Ordinal);
         var added = 0;
         foreach (var source in german.Stations)
         {
             var station = known.FirstOrDefault(s => s.SusvId == source.Id);
+            var syncedAt = missing.Count == 0 ? now : station?.SusvSyncedAt;
             if (station is null)
             {
                 station = Create(source, initial, now, slugs);
                 dbContext.FillingStations.Add(station);
-                known.Add(station);
-                added++;
+                SetTexts(station, source, lists);
+                RememberSource(station, source, syncedAt);
+                await revisions.EnsureFirst(station, ct);
+                added += await Save(station, ct) ? 1 : 0;
             }
             else
             {
-                Update(station, source, now);
+                await Sync(station, source, lists, syncedAt, now, ct);
             }
+        }
 
-            foreach (var culture in SusvRules.Cultures)
+        var removed = missing.Count == 0 ? await CountMissing(active, german, now, ct) : 0;
+        var filled = await LookUpCantons(recorder, now, ct);
+        await AnnounceChanged(now, ct);
+        return new ImportSusvFillingStationsResult(german.Stations.Count, added, removed, Unreadable: german.Skipped, MissingCultures: missing, Cantons: filled);
+    }
+
+    /// <summary>Speichert jede Station für sich: Hat die Moderation sie gleichzeitig geändert, fällt nur sie aus. Der nächste Abgleich holt sie nach.</summary>
+    private async Task<bool> Save(FillingStation station, CancellationToken ct)
+    {
+        if (await dbContext.TrySave(ct))
+        {
+            return true;
+        }
+
+        logger.LogWarning("Filling stations: {Slug} (SUSV {SusvId}) changed at the same time, skipped until the next sync", station.Slug, station.SusvId);
+        foreach (var entry in dbContext.ChangeTracker.Entries().Where(e => e.State != EntityState.Unchanged).ToList())
+        {
+            entry.State = EntityState.Detached;
+        }
+
+        return false;
+    }
+
+    private async Task Sync(FillingStation station, SusvStation source, Dictionary<string, SusvStationList?> lists, DateTimeOffset? syncedAt, DateTimeOffset now, CancellationToken ct)
+    {
+        await revisions.EnsureFirst(station, ct);
+        var before = FillingStationContentMapping.FromEntity(station);
+        Update(station, source);
+        RememberSource(station, source, syncedAt);
+        if (SetTexts(station, source, lists))
+        {
+            station.UpdatedAt = now;
+        }
+
+        var after = FillingStationContentMapping.FromEntity(station);
+        if (!FillingStationSnapshot.ToJson(after).AsSpan().SequenceEqual(FillingStationSnapshot.ToJson(before)))
+        {
+            await AppendVersion(station, after, now, ct);
+        }
+
+        await Save(station, ct);
+    }
+
+    /// <summary>Bei einem Entwurf ersetzt die neue Version die wartende. Sonst ist sie sofort freigegeben.</summary>
+    private async Task AppendVersion(FillingStation station, FillingStationContent content, DateTimeOffset now, CancellationToken ct)
+    {
+        station.UpdatedAt = now;
+        if (station.Status == FillingStationStatus.Draft)
+        {
+            foreach (var waiting in await dbContext.FillingStationRevisions
+                         .Where(r => r.FillingStationId == station.Id && r.Status == RevisionStatus.Pending && r.Origin == RevisionOrigin.Susv).ToListAsync(ct))
             {
-                var translated = culture == "de" ? source : lists[culture]?.Stations.FirstOrDefault(s => s.Id == source.Id);
-                if (translated is not null && SetTexts(station, culture, translated))
-                {
-                    station.UpdatedAt = now;
-                }
+                waiting.Status = RevisionStatus.Withdrawn;
             }
         }
 
-        var missing = SusvRules.Cultures.Where(c => lists[c] is null).ToList();
-        var removed = 0;
-        if (missing.Count > 0)
+        var revision = await revisions.Append(station, content, await revisions.LatestApproved(station.Id, ct), null, null, ct, RevisionOrigin.Susv);
+        if (station.Status != FillingStationStatus.Draft)
         {
-            logger.LogWarning("Filling stations: SUSV list missing for {Cultures}, sync stays due", string.Join(", ", missing));
-            KeepDue(known, syncedBefore, now);
-        }
-        else
-        {
-            removed = CountMissing(active, german, now);
-        }
-
-        await dbContext.SaveChangesAsync(ct);
-        await LookUpCantons(recorder, [.. known.Where(s => s.Canton is null && s.SusvRemovedAt is null)], now, ct);
-        await dbContext.SaveChangesAsync(ct);
-        AnnounceChanged(known, now);
-        return new ImportSusvFillingStationsResult(german.Stations.Count, added, removed, Unreadable: german.Skipped, MissingCultures: missing);
-    }
-
-    private static void KeepDue(IEnumerable<FillingStation> stations, Dictionary<Guid, DateTimeOffset?> syncedBefore, DateTimeOffset now)
-    {
-        foreach (var station in stations.Where(s => s.SusvSyncedAt == now))
-        {
-            station.SusvSyncedAt = syncedBefore.GetValueOrDefault(station.Id);
+            RevisionFlow.Approve(revision, null, now);
         }
     }
 
-    private void AnnounceChanged(IEnumerable<FillingStation> stations, DateTimeOffset now)
+    private async Task AnnounceChanged(DateTimeOffset now, CancellationToken ct)
     {
-        foreach (var station in stations.Where(s => s.Status == FillingStationStatus.Published && s.UpdatedAt == now))
+        foreach (var slug in await dbContext.FillingStations.Where(s => s.Status == FillingStationStatus.Published && s.UpdatedAt == now).Select(s => s.Slug).ToListAsync(ct))
         {
-            indexNow.FillingStationChanged(station.Slug);
+            indexNow.FillingStationChanged(slug);
         }
     }
 
     private static FillingStation Create(SusvStation source, bool initial, DateTimeOffset now, HashSet<string> slugs)
     {
-        var access = FillingStationRules.AccessOf(source.Tags);
-        var station = new FillingStation
+        return new FillingStation
         {
             Id = Guid.NewGuid(),
             Slug = FillingStationRules.FreeSlug(FillingStationRules.SlugOf(source.Title, source.Id), slugs),
             Name = source.Title,
             Operator = FillingStationRules.OperatorOf(source.Tags),
             HasOutdoorFilling = FillingStationRules.MentionsOutdoorFilling(source.Description),
-            Access = access,
+            Access = FillingStationRules.AccessOf(source.Tags),
             Location = GeoPoints.Create(source.Latitude, source.Longitude),
             PostalCode = source.PostalCode,
             Locality = source.Locality,
             WebsiteUrl = source.Website,
             Phone = source.Phone,
             SusvId = source.Id,
-            Status = initial ? FillingStationStatus.Published : FillingStationStatus.Hidden,
+            Status = initial ? FillingStationStatus.Published : FillingStationStatus.Draft,
             IsInitialStock = initial,
             FirstPublishedAt = initial ? now : null,
             CreatedAt = now,
             UpdatedAt = now,
             Gases = [.. FillingStationRules.GasesOf(source.Tags).Select(g => new FillingStationGas { Gas = g })],
         };
-        RememberSource(station, source, now);
-        return station;
     }
 
     /// <summary>Übernimmt einen neuen Wert des SUSV nur, wenn das Feld noch dem letzten Stand des SUSV entspricht.</summary>
-    private static void Update(FillingStation station, SusvStation source, DateTimeOffset now)
+    private static void Update(FillingStation station, SusvStation source)
     {
-        var changed = false;
-        station.Name = Follow(station.Name, station.SusvName, source.Title, ref changed)!;
-        station.Locality = Follow(station.Locality, station.SusvLocality, source.Locality, ref changed);
-        station.WebsiteUrl = Follow(station.WebsiteUrl, station.SusvWebsiteUrl, source.Website, ref changed);
-        station.PostalCode = Follow(station.PostalCode, station.SusvPostalCode, source.PostalCode, ref changed);
-        station.Phone = Follow(station.Phone, station.SusvPhone, source.Phone, ref changed);
-        station.Access = Follow(station.Access, station.SusvAccess, FillingStationRules.AccessOf(source.Tags), ref changed);
-        station.Operator = Follow(station.Operator, station.SusvOperator, FillingStationRules.OperatorOf(source.Tags), ref changed);
-        station.HasOutdoorFilling = Follow(station.HasOutdoorFilling, station.SusvOutdoorFilling, FillingStationRules.MentionsOutdoorFilling(source.Description), ref changed);
-        FollowNitrox(station, source, ref changed);
-        FollowLocation(station, source, ref changed);
-
-        RememberSource(station, source, now);
+        station.Name = Follow(station.Name, station.SusvName, source.Title)!;
+        station.Locality = Follow(station.Locality, station.SusvLocality, source.Locality);
+        station.WebsiteUrl = Follow(station.WebsiteUrl, station.SusvWebsiteUrl, source.Website);
+        station.PostalCode = Follow(station.PostalCode, station.SusvPostalCode, source.PostalCode);
+        station.Phone = Follow(station.Phone, station.SusvPhone, source.Phone);
+        station.Access = Follow(station.Access, station.SusvAccess, FillingStationRules.AccessOf(source.Tags));
+        station.Operator = Follow(station.Operator, station.SusvOperator, FillingStationRules.OperatorOf(source.Tags));
+        station.HasOutdoorFilling = Follow(station.HasOutdoorFilling, station.SusvOutdoorFilling, FillingStationRules.MentionsOutdoorFilling(source.Description));
+        FollowNitrox(station, source);
+        FollowLocation(station, source);
         station.SusvMissedRuns = 0;
         station.SusvRemovedAt = null;
-        if (changed)
-        {
-            station.UpdatedAt = now;
-        }
     }
 
-    private static void RememberSource(FillingStation station, SusvStation source, DateTimeOffset now)
+    /// <summary><paramref name="syncedAt"/> bleibt der alte Wert, wenn eine Sprache fehlte: So bleibt der Abgleich fällig.</summary>
+    private static void RememberSource(FillingStation station, SusvStation source, DateTimeOffset? syncedAt)
     {
-        station.SusvSyncedAt = now;
+        station.SusvSyncedAt = syncedAt;
         station.SusvName = source.Title;
         station.SusvLocality = source.Locality;
         station.SusvWebsiteUrl = source.Website;
@@ -217,33 +246,15 @@ internal class ImportSusvFillingStationsHandler(
         station.SusvLocation = GeoPoints.Create(source.Latitude, source.Longitude);
     }
 
-    private static string? Follow(string? current, string? lastFromSource, string? fromSource, ref bool changed)
-    {
-        if (current != lastFromSource || current == fromSource)
-        {
-            return current;
-        }
+    private static string? Follow(string? current, string? lastFromSource, string? fromSource) => current == lastFromSource ? fromSource : current;
 
-        changed = true;
-        return fromSource;
-    }
+    private static T Follow<T>(T current, T? lastFromSource, T fromSource)
+        where T : struct => Equals(current, lastFromSource) ? fromSource : current;
 
-    private static T Follow<T>(T current, T? lastFromSource, T fromSource, ref bool changed)
-        where T : struct
-    {
-        if (!Equals(current, lastFromSource) || Equals(current, fromSource))
-        {
-            return current;
-        }
-
-        changed = true;
-        return fromSource;
-    }
-
-    private static void FollowNitrox(FillingStation station, SusvStation source, ref bool changed)
+    private static void FollowNitrox(FillingStation station, SusvStation source)
     {
         var hasNitrox = station.Gases.Any(g => g.Gas == FillingGas.Nitrox);
-        var nitrox = Follow(hasNitrox, station.SusvNitrox, FillingStationRules.GasesOf(source.Tags).Contains(FillingGas.Nitrox), ref changed);
+        var nitrox = Follow(hasNitrox, station.SusvNitrox, FillingStationRules.GasesOf(source.Tags).Contains(FillingGas.Nitrox));
         if (nitrox && !hasNitrox)
         {
             station.Gases.Add(new FillingStationGas { StationId = station.Id, Gas = FillingGas.Nitrox });
@@ -255,7 +266,7 @@ internal class ImportSusvFillingStationsHandler(
     }
 
     /// <summary>Eine neue Koordinate kann in einem anderen Kanton liegen: Der Kanton wird leer, bis swisstopo antwortet.</summary>
-    private static void FollowLocation(FillingStation station, SusvStation source, ref bool changed)
+    private static void FollowLocation(FillingStation station, SusvStation source)
     {
         var last = station.SusvLocation;
         var isLast = last is not null && SamePoint(last, station.Location);
@@ -264,12 +275,23 @@ internal class ImportSusvFillingStationsHandler(
         {
             station.Location = GeoPoints.Create(source.Latitude, source.Longitude);
             station.Canton = null;
-            changed = true;
         }
     }
 
     private static bool SamePoint(Point a, Point b) =>
         FillingStationRules.Coordinate(a.X) == FillingStationRules.Coordinate(b.X) && FillingStationRules.Coordinate(a.Y) == FillingStationRules.Coordinate(b.Y);
+
+    private static bool SetTexts(FillingStation station, SusvStation german, Dictionary<string, SusvStationList?> lists)
+    {
+        var changed = false;
+        foreach (var culture in SusvRules.Cultures)
+        {
+            var source = culture == "de" ? german : lists[culture]?.Stations.FirstOrDefault(s => s.Id == german.Id);
+            changed |= source is not null && SetTexts(station, culture, source);
+        }
+
+        return changed;
+    }
 
     /// <summary><c>true</c>: Ein Text hat sich geändert.</summary>
     private static bool SetTexts(FillingStation station, string culture, SusvStation source)
@@ -289,7 +311,7 @@ internal class ImportSusvFillingStationsHandler(
     }
 
     /// <summary>Wie bei den übrigen Einträgen des SUSV: entfernt erst nach zwei Läufen ohne den Eintrag, nie bei einer verdächtig kurzen Liste.</summary>
-    private int CountMissing(List<FillingStation> active, SusvStationList german, DateTimeOffset now)
+    private async Task<int> CountMissing(List<FillingStation> active, SusvStationList german, DateTimeOffset now, CancellationToken ct)
     {
         var delivered = german.Stations.Select(s => s.Id).ToHashSet();
         var missing = active.Where(s => !delivered.Contains(s.SusvId!.Value)).ToList();
@@ -309,30 +331,36 @@ internal class ImportSusvFillingStationsHandler(
                 removed++;
                 logger.LogWarning("Filling stations: {Slug} (SUSV {SusvId}) removed at SUSV, still {Status}", station.Slug, station.SusvId, station.Status);
             }
+
+            await Save(station, ct);
         }
 
         return removed;
     }
 
     /// <summary>
-    /// Für Stationen ohne Kanton, nach dem Speichern der Stationen: Der Kanton ist optional. Scheitert der Call, bleibt er leer, und der nächste Abgleich fragt wieder.
-    /// Eine Station knapp ausserhalb der Schweiz bekommt nie einen Kanton und kostet so einen Call pro Abgleich. Das sind wenige.
+    /// Für Stationen ohne Kanton, auch für vorgeschlagene und verschobene: Der Kanton ist optional. Scheitert der Call, bleibt er leer, und der nächste Lauf fragt wieder.
+    /// Eine Station knapp ausserhalb der Schweiz bekommt nie einen Kanton und kostet so einen Call pro Lauf. Das sind wenige.
     /// </summary>
-    private async Task LookUpCantons(SourceRecorder recorder, List<FillingStation> stations, DateTimeOffset now, CancellationToken ct)
+    private async Task<int> LookUpCantons(SourceRecorder recorder, DateTimeOffset now, CancellationToken ct)
     {
+        var filled = 0;
+        var stations = await dbContext.FillingStations.Where(s => s.Canton == null && s.SusvRemovedAt == null && s.Status != FillingStationStatus.Archived).ToListAsync(ct);
         foreach (var station in stations)
         {
-            var answer = await Call(() => recorder.Record(SwisstopoCantonClient.Source, $"canton-{station.SusvId}", cantons.GetCanton(station.Location.Y, station.Location.X, ct), ct, optional: true), ct);
-            if (answer?.Code is { } code)
+            var answer = await Call(() => recorder.Record(SwisstopoCantonClient.Source, $"canton-{station.Slug}", cantons.GetCanton(station.Location.Y, station.Location.X, ct), ct, optional: true), ct);
+            if (answer?.Code is not { } code)
             {
-                station.Canton = code;
-                station.UpdatedAt = now;
+                logger.LogWarning("Filling stations: no canton for {Slug}, call failed or outside Switzerland", station.Slug);
+                continue;
             }
-            else
-            {
-                logger.LogWarning("Filling stations: no canton for {Slug} (SUSV {SusvId}), call failed or outside Switzerland", station.Slug, station.SusvId);
-            }
+
+            station.Canton = code;
+            station.UpdatedAt = now;
+            filled += await Save(station, ct) ? 1 : 0;
         }
+
+        return filled;
     }
 
     private async Task<T?> Call<T>(Func<Task<T?>> call, CancellationToken ct)

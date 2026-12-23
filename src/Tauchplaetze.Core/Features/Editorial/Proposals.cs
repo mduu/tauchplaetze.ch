@@ -31,6 +31,28 @@ internal static class Proposals
             : text)],
     };
 
+    /// <summary>Wie bei den Plätzen: Wer einen Text einer Füllstation ändert, hebt «automatisch übersetzt» auf.</summary>
+    public static FillingStationContent ClearMachineTranslationOfEditedTexts(FillingStationContent proposed, FillingStationContent current) => proposed with
+    {
+        Translations = [.. proposed.Translations.Select(text => text.IsMachineTranslated && IsEdited(text, current.Translations.FirstOrDefault(t => t.Culture == text.Culture))
+            ? text with { IsMachineTranslated = false }
+            : text)],
+    };
+
+    public static FillingStationContent WithoutMachineTranslation(FillingStationContent proposed) => proposed with
+    {
+        Translations = [.. proposed.Translations.Select(text => text with { IsMachineTranslated = false })],
+    };
+
+    private static bool IsEdited(StationTexts text, StationTexts? before) =>
+        before is null
+        || Differs(text.FillingHours, before.FillingHours)
+        || Differs(text.ShopHours, before.ShopHours)
+        || Differs(text.AccessDetails, before.AccessDetails)
+        || Differs(text.Requirements, before.Requirements)
+        || Differs(text.Instructions, before.Instructions)
+        || Differs(text.Directions, before.Directions);
+
     private static bool IsEdited(DiveSiteContentTranslation text, DiveSiteContentTranslation? before) =>
         before is null
         || Differs(text.UnderwaterDescription, before.UnderwaterDescription)

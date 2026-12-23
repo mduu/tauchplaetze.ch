@@ -708,7 +708,7 @@
       "lng": 8.3112963,
       "locality": "Hergiswil (NW)",
       "canton": "NW",
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/12858029207"
     },
     {
@@ -982,7 +982,7 @@
       "locality": "Brunnen",
       "canton": "SZ",
       "website": "http://www.taucherhelm.ch",
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/4511048815"
     },
     {
@@ -1428,7 +1428,7 @@
       "gases": [
         "Air"
       ],
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/665087366"
     },
     {
@@ -1511,7 +1511,7 @@
       "locality": "Sarnen",
       "canton": "OW",
       "website": "https://www.tcow.ch/",
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/8153933086"
     },
     {
@@ -1578,7 +1578,7 @@
         "Air",
         "Nitrox"
       ],
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/6213117301"
     },
     {
@@ -1610,7 +1610,7 @@
       "locality": "Brugg AG",
       "canton": "AG",
       "website": "http://www.diving4all.ch/",
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/5511484564"
     },
     {
@@ -1650,7 +1650,7 @@
       "locality": "Lutry",
       "canton": "VD",
       "website": "http://nauti-fun.ch",
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/1188650828"
     },
     {
@@ -1682,7 +1682,7 @@
       "locality": "Füllinsdorf",
       "canton": "BL",
       "website": "https://shop.promosystem.ch/",
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/11197190972"
     },
     {
@@ -1721,7 +1721,7 @@
       "locality": "Chur",
       "canton": "GR",
       "website": "https://www.scubalino.ch",
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/3841749045"
     },
     {
@@ -1748,7 +1748,7 @@
       "locality": "Puidoux",
       "canton": "VD",
       "website": "https://www.sftech.ch",
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/6394742109"
     },
     {
@@ -1780,7 +1780,7 @@
       "locality": "Neuchâtel",
       "canton": "NE",
       "website": "https://www.subsport.ch/",
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/6426487468"
     },
     {
@@ -1794,7 +1794,7 @@
       "locality": "Belmont-sur-Lausanne",
       "canton": "VD",
       "website": "http://www.swissub.ch/",
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/9999450992"
     },
     {
@@ -1807,7 +1807,7 @@
       "locality": "Zürich",
       "canton": "ZH",
       "website": "https://www.tauchershop.ch",
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/6957958322"
     },
     {
@@ -1819,7 +1819,7 @@
       "lng": 8.5466401,
       "locality": "Kilchberg (ZH)",
       "canton": "ZH",
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/107459322"
     },
     {
@@ -1867,7 +1867,7 @@
       "lng": 9.4204444,
       "locality": "Mörschwil",
       "canton": "SG",
-      "status": "Hidden",
+      "status": "Archived",
       "osmId": "node/665087356"
     },
     {

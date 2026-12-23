@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Tauchplaetze.Core.CrossCutting.UseCases;
-using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.Editorial;
 
@@ -13,7 +11,7 @@ namespace Tauchplaetze.Core.Features.Accounts.Commands;
 /// </summary>
 public record BlockAccountCommand(string ModeratorId, string UserId, bool Blocked);
 
-internal class BlockAccountHandler(TauchplaetzeDbContext dbContext, UserManager<User> users, AccountRoles roles, TimeProvider time) : ICommandHandler<BlockAccountCommand, AccountResult>
+internal class BlockAccountHandler(UserManager<User> users, AccountRoles roles, AccountRevisions revisions, TimeProvider time) : ICommandHandler<BlockAccountCommand, AccountResult>
 {
     public async Task<AccountResult> Handle(BlockAccountCommand command, CancellationToken ct = default)
     {
@@ -47,12 +45,7 @@ internal class BlockAccountHandler(TauchplaetzeDbContext dbContext, UserManager<
         if (command.Blocked)
         {
             await users.UpdateSecurityStampAsync(user);
-            await dbContext.DiveSiteRevisions
-                .Where(r => r.AuthorId == user.Id && r.Status == RevisionStatus.Pending)
-                .ExecuteUpdateAsync(r => r
-                    .SetProperty(x => x.Status, RevisionStatus.Rejected)
-                    .SetProperty(x => x.ReviewerId, command.ModeratorId)
-                    .SetProperty(x => x.ReviewedAt, now), ct);
+            await revisions.RejectPending(user.Id, command.ModeratorId, now, ct);
         }
 
         return AccountErrors.From(await users.UpdateAsync(user));

@@ -13,9 +13,9 @@ internal class RestoreRevisionHandler(TauchplaetzeDbContext dbContext, RevisionW
     public async Task<EditorialResult> Handle(RestoreRevisionCommand command, CancellationToken ct = default)
     {
         var rights = await roles.Of(command.EditorId);
-        if (!rights.CanModerate)
+        if (RevisionFlow.ModerationError(rights) is { } notAllowed)
         {
-            return EditorialResult.Fail(rights.IsBlocked ? EditorialError.Blocked : EditorialError.NotAllowed);
+            return EditorialResult.Fail(notAllowed);
         }
 
         var source = await dbContext.DiveSiteRevisions.SingleOrDefaultAsync(r => r.DiveSiteId == command.DiveSiteId && r.Number == command.Number, ct);

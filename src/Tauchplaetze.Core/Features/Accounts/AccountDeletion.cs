@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
+using Tauchplaetze.Core.Features.Editorial;
 using Tauchplaetze.Core.Features.Media;
 using Tauchplaetze.Core.Features.Reports;
 
@@ -13,7 +14,7 @@ namespace Tauchplaetze.Core.Features.Accounts;
 /// ohne Bezug zum Konto; ihre Originale (mit EXIF) werden gelöscht.
 /// Meldungen bleiben ohne Autor und ohne Kommentar (`dive-site.md`, «Meldungen»). Der letzte aktive Admin wird nie gelöscht.
 /// </summary>
-internal class AccountDeletion(TauchplaetzeDbContext dbContext, UserManager<User> users, AccountRoles roles, IMediaStore media)
+internal class AccountDeletion(TauchplaetzeDbContext dbContext, UserManager<User> users, AccountRoles roles, AccountRevisions revisions, IMediaStore media)
 {
     public async Task<AccountResult> Delete(User user, CancellationToken ct)
     {
@@ -22,9 +23,7 @@ internal class AccountDeletion(TauchplaetzeDbContext dbContext, UserManager<User
             return AccountResult.Fail(AccountError.LastAdmin);
         }
 
-        await dbContext.DiveSiteRevisions.Where(r => r.AuthorId == user.Id).ExecuteUpdateAsync(r => r.SetProperty(x => x.AuthorId, (string?)null), ct);
-        await dbContext.DiveSiteRevisions.Where(r => r.ReviewerId == user.Id).ExecuteUpdateAsync(r => r.SetProperty(x => x.ReviewerId, (string?)null), ct);
-        await dbContext.DiveSiteRevisions.Where(r => r.RedactedBy == user.Id).ExecuteUpdateAsync(r => r.SetProperty(x => x.RedactedBy, (string?)null), ct);
+        await revisions.Anonymize(user.Id, ct);
         await dbContext.DiveSites.Where(d => d.CreatedBy == user.Id).ExecuteUpdateAsync(d => d.SetProperty(x => x.CreatedBy, (string?)null), ct);
         await dbContext.DiveSites.Where(d => d.UpdatedBy == user.Id).ExecuteUpdateAsync(d => d.SetProperty(x => x.UpdatedBy, (string?)null), ct);
         await dbContext.Reports.Where(r => r.AuthorId == user.Id).ExecuteUpdateAsync(r => r

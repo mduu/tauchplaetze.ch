@@ -473,7 +473,7 @@ Ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Es gibt keine beza
 | Feld | Typ | Bedeutung |
 |---|---|---|
 | `Id` | Guid | |
-| `Slug` | string(200), eindeutig | aus dem Namen des SUSV, bei Gleichheit mit `-2` … |
+| `Slug` | string(200), eindeutig | aus dem Namen des SUSV, bei Gleichheit mit `-2` … Bleibt fest, auch nach einem neuen Namen |
 | `Name` | string(200) | |
 | `Operator` | string(20) | `Shop`, `Club`, `Other` |
 | `HasOutdoorFilling` | bool | Aussenfüllanlage |
@@ -491,17 +491,23 @@ Ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Es gibt keine beza
 | `SusvSyncedAt` | datetimeoffset? | letzter Abgleich, der den Eintrag fand. Ohne Abgleich seit dem letzten Montag ist der nächste Lauf fällig, auch an einem anderen Tag |
 | `SusvMissedRuns`, `SusvRemovedAt` | byte, datetimeoffset? | wie bei `SusvEntry` |
 | `SusvAttributionRemoved` | bool | Vermerk entfernt, nur Admin |
-| `Status` | string(20) | `Published`, `Hidden` |
+| `Status` | string(20) | `Draft` (noch keine freigegebene Version, etwa ein neuer Eintrag des SUSV), `Published`, `Archived` (offline oder verworfen) |
 | `IsInitialStock` | bool | Erstbestand, nicht auf Instagram |
 | `FirstPublishedAt` | datetimeoffset? | erste Freigabe |
 | `CheckedAt` | date? | letzte Prüfung von Preisen und Zeiten |
 | `CreatedAt`, `UpdatedAt`, `RowVersion` | | |
 
-**Erstbestand:** `Features/FillingStations/Seed/filling-stations.json`, nur in eine leere Tabelle (`SeedFillingStations`, beim Start). Bereinigt aus SUSV und OSM am 22.12.2026 (Story 016). Die Felder `Susv*` halten den Stand des SUSV bei der Bereinigung, `SusvSyncedAt` bleibt leer: Der erste Abgleich läuft sofort und bringt Texte und Telefonnummern. Verworfene Einträge liegen verborgen im Seed. Keine Telefonnummern, keine E-Mail-Adressen.
+**Erstbestand:** `Features/FillingStations/Seed/filling-stations.json`, nur in eine leere Tabelle (`SeedFillingStations`, beim Start). Bereinigt aus SUSV und OSM am 22.12.2026 (Story 016). Die Felder `Susv*` halten den Stand des SUSV bei der Bereinigung, `SusvSyncedAt` bleibt leer: Der erste Abgleich läuft sofort und bringt Texte und Telefonnummern. Verworfene Einträge liegen archiviert im Seed. Keine Telefonnummern, keine E-Mail-Adressen.
 
-`FillingStationGases`: Schlüssel (`StationId`, `Gas`), `Gas` string(20) (`Air`, `Nitrox`, `Trimix`, `Oxygen`, `Argon`), `Price` string(200)? als Text. Eine Row heisst: Das Gas gibt es.
+`FillingStationGases`: Schlüssel (`StationId`, `Gas`), `Gas` string(20) (`Air`, `Nitrox`, `Trimix`, `Oxygen`, `Argon`), `Price` string(200)? als Text auf Deutsch, dazu `PriceEn`, `PriceFr` und `PriceIt`. Eine Row heisst: Das Gas gibt es.
 
-`FillingStationTranslations`: Schlüssel (`StationId`, `Culture`). `SusvDescription` und `SusvDetailUrl` aus dem SUSV, dazu `FillingHours`, `ShopHours`, `AccessDetails`, `Requirements`, `Instructions`, `Directions` (je string(4000)?). Fehlt ein Text in der Sprache der Seite, gilt der deutsche.
+`FillingStationTranslations`: Schlüssel (`StationId`, `Culture`). `SusvDescription` und `SusvDetailUrl` aus dem SUSV, dazu `FillingHours`, `ShopHours`, `AccessDetails`, `Requirements`, `Instructions`, `Directions` (je string(4000)?). Fehlt ein Text in der Sprache der Seite, gilt der deutsche. `IsMachineTranslated` wie bei den Plätzen.
+
+`FillingStationRevisions`: eine Version einer Station, mit denselben Spalten wie `DiveSiteRevisions` (gemeinsame Basisklasse `Revision`) und denselben Regeln (`RevisionFlow`). Eigene Tabelle statt einer gemeinsamen (Entscheid Marc, 23.12.2026): Die Migration fügt nur hinzu, und jede Version gehört durch den Fremdschlüssel sicher zu einer Station. Was über ein ganzes Konto geht (Limite, Sperre, Auskunft, Löschung), liest `AccountRevisions` aus beiden Tabellen. Zusätzlich:
+- `Origin` string(20): `Account`, `InitialStock` oder `Susv`. Ohne Person nennt sie die Herkunft.
+- `ConfirmsCheck` bool: Preise und Zeiten sind geprüft. Die Freigabe setzt `CheckedAt` auf den Tag der Version.
+
+Der Inhalt liegt in Blob Storage (`revisions/stations/{stationId}/{revisionId}.json`, `FillingStationSnapshot`). Slug, Kanton, `CheckedAt` und die Felder `Susv*` sind nicht dabei. Stationen aus der Zeit vor den Versionen bekommen Version 1 beim Start der App (`BackfillFillingStationRevisions`).
 
 Versionen, Stand des Abrufs der Websites und Übersetzung der Preise kommen mit den Etappen 2 und 4 der Story.
 

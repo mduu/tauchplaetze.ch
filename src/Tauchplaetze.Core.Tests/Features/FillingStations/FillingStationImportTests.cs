@@ -129,7 +129,7 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
-    public async Task Ein_neuer_Eintrag_nach_dem_Erstbestand_bleibt_verborgen_bis_zur_Bestaetigung()
+    public async Task Ein_neuer_Eintrag_nach_dem_Erstbestand_wartet_als_Entwurf_auf_die_Bestaetigung()
     {
         // Arrange
         await Import();
@@ -141,7 +141,7 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
         // Assert
         Assert.Equal(1, result.New);
         var station = (await Stations()).Single(s => s.SusvId == 999001);
-        Assert.Equal((FillingStationStatus.Hidden, false, null), (station.Status, station.IsInitialStock, station.FirstPublishedAt));
+        Assert.Equal((FillingStationStatus.Draft, false, null), (station.Status, station.IsInitialStock, station.FirstPublishedAt));
         var found = await Query<FindFillingStationsQuery, FoundFillingStations>(new FindFillingStationsQuery("de", "Neue Füllstation"));
         Assert.Equal(0, found.Total);
     }
@@ -279,7 +279,7 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
         var stations = await Stations();
         Assert.Equal((stations.Count, 0), (first.Added, second.Added));
         Assert.All(stations.Where(s => s.Status == FillingStationStatus.Published), s => Assert.True(s.IsInitialStock));
-        Assert.All(stations.Where(s => s.Status == FillingStationStatus.Hidden), s => Assert.False(s.IsInitialStock));
+        Assert.All(stations.Where(s => s.Status == FillingStationStatus.Archived), s => Assert.False(s.IsInitialStock));
         Assert.All(stations, s => Assert.NotNull(s.Canton));
         Assert.Equal(["scuba-viva", "scuba-viva-winterthur"], stations.Where(s => s.Name == "Scuba Viva").Select(s => s.Slug).Order());
     }
@@ -353,7 +353,6 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
             .ToListAsync(TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Steht für eine Änderung der Redaktion, bis es sie gibt (Story 016, Etappe 2).</summary>
     private async Task Change(int susvId, Action<Data.Entities.FillingStation> change)
     {
         await using var scope = Sql.Services.CreateAsyncScope();

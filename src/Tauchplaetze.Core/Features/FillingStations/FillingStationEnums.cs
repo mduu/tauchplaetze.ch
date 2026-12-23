@@ -33,8 +33,11 @@ public enum FillingStationStatus
 {
     Published,
 
-    /// <summary>Nicht öffentlich, etwa ein neuer Eintrag des SUSV vor der Bestätigung.</summary>
-    Hidden,
+    /// <summary>Noch ohne freigegebene Version, etwa ein neuer Eintrag des SUSV vor der Bestätigung.</summary>
+    Draft,
+
+    /// <summary>Nicht mehr öffentlich oder bei der Durchsicht verworfen. Der Abgleich schlägt die Station nicht neu vor.</summary>
+    Archived,
 }
 
 /// <summary>Wortlaut des Vermerks des SUSV (Story 016, «Wortlaut nach Herkunft»).</summary>

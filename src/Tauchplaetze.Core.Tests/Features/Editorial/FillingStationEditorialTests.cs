@@ -1,0 +1,390 @@
+using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Tauchplaetze.Core.Data;
+using Tauchplaetze.Core.Data.Entities;
+using Tauchplaetze.Core.Features.Accounts;
+using Tauchplaetze.Core.Features.Accounts.Commands;
+using Tauchplaetze.Core.Features.Accounts.Queries;
+using Tauchplaetze.Core.Features.Editorial;
+using Tauchplaetze.Core.Features.Editorial.Commands;
+using Tauchplaetze.Core.Features.FillingStations;
+using Tauchplaetze.Core.Features.FillingStations.Commands;
+using Tauchplaetze.Core.Features.FillingStations.Queries;
+using Tauchplaetze.Core.Features.Susv.Commands;
+using Tauchplaetze.Core.Features.WaterBodies.Commands;
+using Tauchplaetze.Core.Tests.Features.Forecasts;
+using Tauchplaetze.Core.Tests.Sql;
+
+namespace Tauchplaetze.Core.Tests.Features.Editorial;
+
+/// <remarks>Ausgangslage: die 52 Stationen aus der Karte des SUSV, je mit Version 1, ein Admin und eine Mitwirkende «Anna».</remarks>
+public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
+{
+    private const int SevenOceans = 15728;
+
+    [SqlFact]
+    public async Task Ein_Vorschlag_zu_einer_Station_ist_erst_nach_der_Freigabe_online_und_die_Adresse_bleibt()
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        var station = await Station(SevenOceans);
+        var content = ContentOf(station) with { Name = "7Oceans Horgen", Gases = [new(FillingGas.Trimix, [new("de", "nach Absprache"), new("fr", "sur demande")])] };
+
+        // Act
+        var proposed = await Propose(anna, station.Id, content);
+        var before = await Public(station.Slug);
+        var approved = await Command<ApproveRevisionCommand, EditorialResult>(new ApproveRevisionCommand(admin, (await Latest(station.Id)).Id));
+
+        // Assert
+        Assert.Equal((2, RevisionStatus.Pending), (proposed.Number, proposed.Status));
+        Assert.Equal("7Oceans GmbH", before!.Name);
+        Assert.True(approved.Succeeded);
+        var after = await Public(station.Slug);
+        Assert.Equal(("7Oceans Horgen", FillingGas.Trimix, "nach Absprache"), (after!.Name, after.Gases.Single().Gas, after.Gases.Single().Price));
+        await Sql.DeliverMail();
+        Assert.Contains(Sql.Mail.Sent, m => m.To == "anna@example.org" && m.Body.Contains($"/de/fuellstationen/{station.Slug}", StringComparison.Ordinal));
+    }
+
+    [SqlFact]
+    public async Task Eine_vorgeschlagene_Station_ist_bis_zur_Freigabe_nicht_oeffentlich_und_bekommt_den_Kanton_auch_ohne_faelligen_Abgleich()
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        var content = ContentOf(await Station(SevenOceans)) with { Name = "Neu", Latitude = 47.1, Longitude = 8.2 };
+
+        // Act
+        var proposed = await Command<ProposeFillingStationCommand, EditorialResult>(new ProposeFillingStationCommand(anna, content, null));
+        var before = await Public("neu-2");
+        await Command<ApproveRevisionCommand, EditorialResult>(new ApproveRevisionCommand(admin, (await Latest(proposed.FillingStationId!.Value)).Id));
+        var sync = await Command<ImportSusvFillingStationsCommand, ImportSusvFillingStationsResult>(new ImportSusvFillingStationsCommand());
+
+        // Assert
+        Assert.Null(before);
+        Assert.Equal((true, 1, true), (sync.NotDue, sync.Cantons, sync.ChangedPublicPages));
+        var station = await Read(d => d.FillingStations.AsNoTracking().SingleAsync(s => s.Id == proposed.FillingStationId));
+        Assert.Equal((FillingStationStatus.Published, "ZH", false), (station.Status, station.Canton, station.IsInitialStock));
+        Assert.NotNull(await Public("neu-2"));
+    }
+
+    [SqlFact]
+    public async Task Der_Abgleich_legt_nur_bei_einer_Aenderung_eine_Version_mit_Herkunft_SUSV_an_und_laesst_Werte_der_Redaktion()
+    {
+        // Arrange
+        var (admin, _) = await Prepare();
+        var station = await Station(SevenOceans);
+        await Propose(admin, station.Id, ContentOf(station) with { Name = "7Oceans Horgen" });
+        SusvSends("\"title\": \"7Oceans GmbH\"", "\"title\": \"7Oceans AG\"");
+        await Import();
+        SusvSends("https://www.7oceans.ch\"", "https://7oceans.ch/fuellen\"");
+
+        // Act
+        await Import();
+        await Import();
+
+        // Assert
+        var after = await Station(SevenOceans);
+        Assert.Equal(("7Oceans Horgen", "https://7oceans.ch/fuellen"), (after.Name, after.WebsiteUrl));
+        var revisions = await Revisions(station.Id);
+        Assert.Equal(
+            [(1, RevisionOrigin.InitialStock, null), (2, RevisionOrigin.Account, admin), (3, RevisionOrigin.Susv, (string?)null)],
+            revisions.Select(r => (r.Number, r.Origin, r.ReviewerId)));
+        Assert.All(revisions, r => Assert.Equal(RevisionStatus.Approved, r.Status));
+        Assert.Equal(52 + 2, await Read(d => d.FillingStationRevisions.CountAsync()));
+    }
+
+    [SqlFact]
+    public async Task Ein_abgelehnter_neuer_Eintrag_des_SUSV_kommt_ins_Archiv_und_nicht_wieder()
+    {
+        // Arrange
+        var (admin, _) = await Prepare();
+        SusvAdds(999001, "Neue Füllstation am See");
+        await Import();
+        var station = await Station(999001);
+        var waiting = await Latest(station.Id);
+
+        // Act
+        await Command<RejectRevisionCommand, EditorialResult>(new RejectRevisionCommand(admin, waiting.Id, "Gibt es nicht mehr."));
+        var next = await Import();
+
+        // Assert
+        Assert.Equal((RevisionStatus.Pending, RevisionOrigin.Susv), (waiting.Status, waiting.Origin));
+        Assert.Equal((0, FillingStationStatus.Archived), (next.New, (await Station(999001)).Status));
+        Assert.Equal(RevisionStatus.Rejected, (await Revisions(station.Id)).Single().Status);
+    }
+
+    [SqlFact]
+    public async Task Aendert_der_SUSV_einen_wartenden_Eintrag_ersetzt_die_neue_Version_die_alte_und_die_Freigabe_macht_ihn_oeffentlich()
+    {
+        // Arrange
+        var (admin, _) = await Prepare();
+        SusvAdds(999001, "Neue Füllstation am See");
+        await Import();
+        SusvAdds(999001, "Neue Füllstation Horgen");
+        await Import();
+        var station = await Station(999001);
+
+        // Act
+        await Command<ApproveRevisionCommand, EditorialResult>(new ApproveRevisionCommand(admin, (await Latest(station.Id)).Id));
+
+        // Assert
+        Assert.Equal([RevisionStatus.Withdrawn, RevisionStatus.Approved], (await Revisions(station.Id)).Select(r => r.Status));
+        Assert.Equal("Neue Füllstation Horgen", (await Public(station.Slug))!.Name);
+    }
+
+    [SqlFact]
+    public async Task Aendert_die_Moderation_eine_Station_waehrend_des_Abgleichs_bleibt_ihre_Aenderung_und_die_uebrigen_laufen_weiter()
+    {
+        // Arrange
+        await Command<SeedWaterBodiesCommand, SeedWaterBodiesResult>(new SeedWaterBodiesCommand());
+        var admin = await Admin();
+        Sql.Sources.OnRequest = url =>
+        {
+            if (url.Contains("geometry=8.597442", StringComparison.Ordinal))
+            {
+                Sql.Sources.OnRequest = null;
+                Task.Run(async () =>
+                {
+                    var station = await Station(SevenOceans);
+                    await Propose(admin, station.Id, ContentOf(station) with { Name = "7Oceans Horgen" });
+                }).GetAwaiter().GetResult();
+            }
+        };
+
+        // Act
+        var result = await Import();
+
+        // Assert
+        var stations = await Read(d => d.FillingStations.AsNoTracking().ToListAsync());
+        Assert.Equal((52, 51), (result.New, result.Cantons));
+        Assert.Equal(("7Oceans Horgen", null), (stations.Single(s => s.SusvId == SevenOceans).Name, stations.Single(s => s.SusvId == SevenOceans).Canton));
+    }
+
+    [SqlFact]
+    public async Task Jede_Station_des_Erstbestands_bekommt_genau_eine_freigegebene_Version()
+    {
+        // Arrange
+        var seeded = await Command<SeedFillingStationsCommand, SeedFillingStationsResult>(new SeedFillingStationsCommand());
+
+        // Act
+        var first = await Backfill();
+        var second = await Backfill();
+
+        // Assert
+        Assert.Equal((seeded.Added, 0), (first.Added, second.Added));
+        var revisions = await Read(d => d.FillingStationRevisions.AsNoTracking().ToListAsync());
+        Assert.All(revisions, r => Assert.Equal((1, RevisionStatus.Approved, RevisionOrigin.InitialStock), (r.Number, r.Status, r.Origin)));
+    }
+
+    [SqlFact]
+    public async Task Wiederherstellen_bringt_den_alten_Inhalt_als_neue_Version_und_die_veroeffentlichte_laesst_sich_nicht_schwaerzen()
+    {
+        // Arrange
+        var (admin, _) = await Prepare();
+        var station = await Station(SevenOceans);
+        await Propose(admin, station.Id, ContentOf(station) with { Name = "Falsch" });
+
+        // Act
+        var restored = await Command<RestoreFillingStationRevisionCommand, EditorialResult>(new RestoreFillingStationRevisionCommand(admin, station.Id, 1));
+        var redactWrong = await Command<RedactFillingStationRevisionCommand, EditorialResult>(new RedactFillingStationRevisionCommand(admin, station.Id, 2));
+        var redactPublished = await Command<RedactFillingStationRevisionCommand, EditorialResult>(new RedactFillingStationRevisionCommand(admin, station.Id, 3));
+        var restoreRedacted = await Command<RestoreFillingStationRevisionCommand, EditorialResult>(new RestoreFillingStationRevisionCommand(admin, station.Id, 2));
+
+        // Assert
+        Assert.Equal((3, "7Oceans GmbH"), (restored.Number, (await Public(station.Slug))!.Name));
+        Assert.True(redactWrong.Succeeded);
+        Assert.Equal([EditorialError.PublishedRevision], redactPublished.Errors);
+        Assert.Equal([EditorialError.RedactedRevision], restoreRedacted.Errors);
+    }
+
+    [SqlFact]
+    public async Task Eine_archivierte_Station_ist_offline_und_laesst_sich_nur_mit_freigegebener_Version_zurueckholen()
+    {
+        // Arrange
+        var (admin, _) = await Prepare();
+        SusvAdds(999001, "Neue Füllstation am See");
+        await Import();
+        var rejected = await Station(999001);
+        await Command<RejectRevisionCommand, EditorialResult>(new RejectRevisionCommand(admin, (await Latest(rejected.Id)).Id, ""));
+        var station = await Station(SevenOceans);
+
+        // Act
+        await Archive(admin, station.Id, true);
+        var offline = await Public(station.Slug);
+        await Archive(admin, station.Id, false);
+        var withoutVersion = await Archive(admin, rejected.Id, false);
+
+        // Assert
+        Assert.Null(offline);
+        Assert.NotNull(await Public(station.Slug));
+        Assert.Equal([EditorialError.NotFound], withoutVersion.Errors);
+    }
+
+    [SqlFact]
+    public async Task Nur_das_Haekchen_setzt_das_Datum_der_Pruefung_auf_den_Tag_des_Vorschlags()
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        var station = await Station(SevenOceans);
+        await Propose(admin, station.Id, ContentOf(station) with { Name = "7Oceans Horgen" });
+        var withoutCheck = (await Station(SevenOceans)).CheckedAt;
+        var content = ContentOf(await Station(SevenOceans));
+        var day = DateOnly.FromDateTime(Sql.Time.Now.Date);
+        await Command<ProposeFillingStationChangeCommand, EditorialResult>(new ProposeFillingStationChangeCommand(anna, station.Id, 2, content, null, ConfirmsCheck: true));
+        Sql.Time.Now = Sql.Time.Now.AddDays(3);
+
+        // Act
+        await Command<ApproveRevisionCommand, EditorialResult>(new ApproveRevisionCommand(admin, (await Latest(station.Id)).Id));
+
+        // Assert
+        Assert.Null(withoutCheck);
+        Assert.Equal(day, (await Station(SevenOceans)).CheckedAt);
+    }
+
+    [SqlFact]
+    public async Task Den_Vermerk_des_SUSV_entfernt_nur_ein_Admin_auch_ein_Vorschlag_und_Wiederherstellen_aendern_ihn_nicht()
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        var station = await Station(SevenOceans);
+
+        // Act
+        await Propose(anna, station.Id, ContentOf(station) with { Name = "Anna", SusvAttributionRemoved = true });
+        await Command<ApproveRevisionCommand, EditorialResult>(new ApproveRevisionCommand(admin, (await Latest(station.Id)).Id));
+        var afterProposal = (await Station(SevenOceans)).SusvAttributionRemoved;
+        await Propose(admin, station.Id, ContentOf(await Station(SevenOceans)) with { SusvAttributionRemoved = true });
+        await Command<RestoreFillingStationRevisionCommand, EditorialResult>(new RestoreFillingStationRevisionCommand(admin, station.Id, 1));
+
+        // Assert
+        Assert.False(afterProposal);
+        Assert.True((await Station(SevenOceans)).SusvAttributionRemoved);
+    }
+
+    [SqlTheory]
+    [InlineData("javascript:alert(1)", null, EditorialError.InvalidLink)]
+    [InlineData("www.7oceans.ch", null, EditorialError.InvalidLink)]
+    [InlineData("https://www.7oceans.ch@boese.example/", null, EditorialError.InvalidLink)]
+    [InlineData("https://www.7oceans.ch", "0123456789012345678901234567890", EditorialError.InvalidStationDetails)]
+    public async Task Ungueltige_Angaben_ergeben_keine_Version(string website, string? phone, EditorialError expected)
+    {
+        // Arrange
+        var (_, anna) = await Prepare();
+        var station = await Station(SevenOceans);
+
+        // Act
+        var result = await Propose(anna, station.Id, ContentOf(station) with { WebsiteUrl = website, Phone = phone });
+
+        // Assert
+        Assert.Equal([expected], result.Errors);
+        Assert.Single(await Revisions(station.Id));
+    }
+
+    [SqlFact]
+    public async Task Die_Limite_offener_Vorschlaege_zaehlt_Plaetze_und_Stationen_zusammen()
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        await ProposeSite(admin, anna);
+        var station = await Station(SevenOceans);
+        for (var i = 0; i < 19; i++)
+        {
+            await Propose(anna, station.Id, ContentOf(station) with { Name = $"Name {i}" });
+        }
+
+        // Act
+        var result = await Propose(anna, station.Id, ContentOf(station) with { Name = "Einer zu viel" });
+
+        // Assert
+        Assert.Equal([EditorialError.TooManyPending], result.Errors);
+    }
+
+    [SqlFact]
+    public async Task Sperre_Auskunft_und_Loeschung_eines_Kontos_erfassen_Versionen_von_Plaetzen_und_Stationen()
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        await ProposeSite(admin, anna);
+        var station = await Station(SevenOceans);
+        await Propose(anna, station.Id, ContentOf(station) with { Name = "Vorschlag" });
+
+        // Act
+        await Command<BlockAccountCommand, AccountResult>(new BlockAccountCommand(admin, anna, true));
+        var data = await Query<GetPersonalDataQuery, PersonalData?>(new GetPersonalDataQuery(anna));
+        await Command<DeleteAccountCommand, AccountResult>(new DeleteAccountCommand(anna));
+
+        // Assert
+        Assert.Equal([RevisionSubject.DiveSite, RevisionSubject.FillingStation], data!.Contributions.Select(c => c.Subject).Order());
+        Assert.All(data.Contributions, c => Assert.Equal(RevisionStatus.Rejected, c.Status));
+        Assert.Equal(0, await Read(d => d.DiveSiteRevisions.CountAsync(r => r.AuthorId == anna)) + await Read(d => d.FillingStationRevisions.CountAsync(r => r.AuthorId == anna)));
+    }
+
+    private async Task<(string Admin, string Anna)> Prepare()
+    {
+        await Command<SeedWaterBodiesCommand, SeedWaterBodiesResult>(new SeedWaterBodiesCommand());
+        var admin = await Admin();
+        var anna = await RegisterConfirmed("anna@example.org", "Anna");
+        await Import();
+        Sql.Mail.Sent.Clear();
+        return (admin, anna);
+    }
+
+    private async Task<string> Admin() =>
+        (await Command<EnsureAdminsCommand, EnsureAdminsResult>(new EnsureAdminsCommand([new AdminAccount("admin@example.org", "Admin")]))).UserIds[0];
+
+    private Task<ImportSusvFillingStationsResult> Import() =>
+        Command<ImportSusvFillingStationsCommand, ImportSusvFillingStationsResult>(new ImportSusvFillingStationsCommand(Force: true));
+
+    private Task<BackfillFillingStationRevisionsResult> Backfill() =>
+        Command<BackfillFillingStationRevisionsCommand, BackfillFillingStationRevisionsResult>(new BackfillFillingStationRevisionsCommand());
+
+    private async Task<EditorialResult> Propose(string editor, Guid stationId, FillingStationContent content) =>
+        await Command<ProposeFillingStationChangeCommand, EditorialResult>(
+            new ProposeFillingStationChangeCommand(editor, stationId, (await Revisions(stationId)).Last(r => r.Status == RevisionStatus.Approved).Number, content, null), CancellationToken.None);
+
+    private Task<EditorialResult> Archive(string editor, Guid stationId, bool archived) =>
+        Command<ArchiveFillingStationCommand, EditorialResult>(new ArchiveFillingStationCommand(editor, stationId, archived));
+
+    private async Task ProposeSite(string admin, string editor)
+    {
+        await AddRiffWilliams(admin);
+        var waterBody = await Read(d => d.WaterBodies.Select(w => w.Id).FirstAsync());
+        await Command<ProposeDiveSiteCommand, EditorialResult>(new ProposeDiveSiteCommand(editor, "Neuer Platz", waterBody, 47.28, 8.6, null, null, null));
+    }
+
+    private Task<FillingStationDetail?> Public(string slug) => Query<GetFillingStationQuery, FillingStationDetail?>(new GetFillingStationQuery(slug, "de"));
+
+    private Task<FillingStation> Station(int susvId) =>
+        Read(d => d.FillingStations.AsNoTracking().Include(s => s.Gases).Include(s => s.Translations).SingleAsync(s => s.SusvId == susvId));
+
+    private Task<List<FillingStationRevision>> Revisions(Guid stationId) =>
+        Read(d => d.FillingStationRevisions.AsNoTracking().Where(r => r.FillingStationId == stationId).OrderBy(r => r.Number).ToListAsync());
+
+    private async Task<FillingStationRevision> Latest(Guid stationId) => (await Revisions(stationId))[^1];
+
+    private static FillingStationContent ContentOf(FillingStation station) => new(
+        station.Name, station.Operator, station.HasOutdoorFilling, station.Access, station.MembershipUrl, station.Location.Y, station.Location.X,
+        station.PostalCode, station.Locality, station.WebsiteUrl, station.PriceListUrl, station.Phone,
+        [.. station.Gases.Select(g => new StationGasContent(g.Gas, []))], [], station.SusvAttributionRemoved);
+
+    private async Task<T> Read<T>(Func<TauchplaetzeDbContext, Task<T>> read)
+    {
+        await using var scope = Sql.Services.CreateAsyncScope();
+        return await read(scope.ServiceProvider.GetRequiredService<TauchplaetzeDbContext>());
+    }
+
+    private string SusvMap() => Sql.Sources.SusvMaps.TryGetValue("fillingstation-de", out var map) ? map : TestData.Read("susv", "map-fillingstation-de.json");
+
+    private void SusvSends(string before, string after) => Sql.Sources.SusvMaps["fillingstation-de"] = SusvMap().Replace(before, after, StringComparison.Ordinal);
+
+    private void SusvAdds(int id, string title)
+    {
+        var node = JsonNode.Parse(TestData.Read("susv", "map-fillingstation-de.json"))!;
+        var entries = node["content"]!["entries"]!.AsArray();
+        var copy = entries[0]!.DeepClone();
+        copy["id"] = id;
+        copy["title"] = title;
+        copy["detailUrl"] = $"https://susv.ch/de/neu-{id}/";
+        entries.Add(copy);
+        Sql.Sources.SusvMaps["fillingstation-de"] = node.ToJsonString();
+    }
+}

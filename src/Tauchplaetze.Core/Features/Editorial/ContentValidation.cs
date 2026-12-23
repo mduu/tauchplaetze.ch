@@ -99,7 +99,7 @@ internal static partial class ContentValidation
         || feature.Texts.Any(t => t.Label?.Trim().Length > SketchRules.LabelLength);
 
     /// <remarks>Grob die Landesgrenze mit etwas Rand, damit Plätze an der Grenze (Bodensee, Genfersee, Rhein bei Basel) gelten.</remarks>
-    private static bool InSwitzerland(double latitude, double longitude) => latitude is >= 45.7 and <= 47.9 && longitude is >= 5.8 and <= 10.6;
+    public static bool InSwitzerland(double latitude, double longitude) => latitude is >= 45.7 and <= 47.9 && longitude is >= 5.8 and <= 10.6;
 
     private const decimal MaxDischarge = 100_000;
 

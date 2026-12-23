@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
+using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.Accounts;
 
 namespace Tauchplaetze.Core.Features.Editorial.Commands;
@@ -17,7 +18,8 @@ internal class WithdrawRevisionHandler(TauchplaetzeDbContext dbContext, AccountR
             return EditorialResult.Fail(EditorialError.Blocked);
         }
 
-        var revision = await dbContext.DiveSiteRevisions.SingleOrDefaultAsync(r => r.Id == command.RevisionId && r.AuthorId == command.EditorId, ct);
+        Revision? revision = await dbContext.DiveSiteRevisions.SingleOrDefaultAsync(r => r.Id == command.RevisionId && r.AuthorId == command.EditorId, ct);
+        revision ??= await dbContext.FillingStationRevisions.SingleOrDefaultAsync(r => r.Id == command.RevisionId && r.AuthorId == command.EditorId, ct);
         if (revision is null)
         {
             return EditorialResult.Fail(EditorialError.NotFound);
@@ -30,6 +32,6 @@ internal class WithdrawRevisionHandler(TauchplaetzeDbContext dbContext, AccountR
 
         revision.Status = RevisionStatus.Withdrawn;
         await dbContext.SaveChangesAsync(ct);
-        return new EditorialResult([], revision.DiveSiteId, revision.Number, revision.Status);
+        return new EditorialResult([], (revision as DiveSiteRevision)?.DiveSiteId, revision.Number, revision.Status, FillingStationId: (revision as FillingStationRevision)?.FillingStationId);
     }
 }

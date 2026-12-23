@@ -5,34 +5,29 @@ using Tauchplaetze.Core.Features.Accounts;
 
 namespace Tauchplaetze.Core.Features.Editorial.Commands;
 
-/// <summary>Gibt einen Vorschlag frei: Sein Inhalt geht online (`cms.md`, «Ablauf»). Nur Moderation und Admin.</summary>
+/// <summary>Gibt einen Vorschlag zu einem Platz oder einer Füllstation frei: Sein Inhalt geht online (`cms.md`, «Ablauf»). Nur Moderation und Admin.</summary>
 public record ApproveRevisionCommand(string ReviewerId, Guid RevisionId);
 
-internal class ApproveRevisionHandler(TauchplaetzeDbContext dbContext, RevisionWriter revisions, AccountRoles roles, EditorialNotifications notifications)
+internal class ApproveRevisionHandler(TauchplaetzeDbContext dbContext, RevisionWriter revisions, FillingStationRevisionWriter stationRevisions, AccountRoles roles, EditorialNotifications notifications)
     : ICommandHandler<ApproveRevisionCommand, EditorialResult>
 {
     public async Task<EditorialResult> Handle(ApproveRevisionCommand command, CancellationToken ct = default)
     {
         var rights = await roles.Of(command.ReviewerId);
-        if (!rights.CanModerate)
+        if (RevisionFlow.ModerationError(rights) is { } notAllowed)
         {
-            return EditorialResult.Fail(rights.IsBlocked ? EditorialError.Blocked : EditorialError.NotAllowed);
+            return EditorialResult.Fail(notAllowed);
         }
 
         var revision = await dbContext.DiveSiteRevisions.SingleOrDefaultAsync(r => r.Id == command.RevisionId, ct);
         if (revision is null)
         {
-            return EditorialResult.Fail(EditorialError.NotFound);
+            return await ApproveStation(command, ct);
         }
 
-        if (revision.Status != RevisionStatus.Pending)
+        if (RevisionFlow.ApprovalError(revision) is { } error)
         {
-            return EditorialResult.Fail(EditorialError.NotPending);
-        }
-
-        if (revision.RedactedAt is not null)
-        {
-            return EditorialResult.Fail(EditorialError.RedactedRevision);
+            return EditorialResult.Fail(error);
         }
 
         var site = await dbContext.DiveSites.Include(d => d.Translations).Include(d => d.EntryPoints).ThenInclude(e => e.Translations).Include(d => d.Notices).ThenInclude(n => n.Translations)
@@ -48,5 +43,30 @@ internal class ApproveRevisionHandler(TauchplaetzeDbContext dbContext, RevisionW
 
         await notifications.Approved(revision, site.Name, site.Slug, ct);
         return new EditorialResult([], site.Id, revision.Number, revision.Status);
+    }
+
+    private async Task<EditorialResult> ApproveStation(ApproveRevisionCommand command, CancellationToken ct)
+    {
+        var revision = await dbContext.FillingStationRevisions.SingleOrDefaultAsync(r => r.Id == command.RevisionId, ct);
+        if (revision is null)
+        {
+            return EditorialResult.Fail(EditorialError.NotFound);
+        }
+
+        if (RevisionFlow.ApprovalError(revision) is { } error)
+        {
+            return EditorialResult.Fail(error);
+        }
+
+        var station = await dbContext.FillingStations.WithContent().SingleAsync(s => s.Id == revision.FillingStationId, ct);
+        var content = await stationRevisions.Load(revision, ct);
+        stationRevisions.Approve(station, revision, content with { SusvAttributionRemoved = station.SusvAttributionRemoved }, command.ReviewerId);
+        if (!await dbContext.TrySave(ct))
+        {
+            return EditorialResult.Fail(EditorialError.Conflict);
+        }
+
+        await notifications.StationApproved(revision, station.Name, station.Slug, ct);
+        return new EditorialResult([], Number: revision.Number, Status: revision.Status, FillingStationId: station.Id);
     }
 }
