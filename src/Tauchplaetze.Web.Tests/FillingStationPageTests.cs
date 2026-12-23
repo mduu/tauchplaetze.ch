@@ -137,6 +137,31 @@ public class FillingStationPageTests : IClassFixture<WebApp>
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Die_Seite_einer_Station_traegt_strukturierte_Daten_mit_Adresse_und_dem_Pfad_ueber_die_Fuellstationen()
+    {
+        // Arrange
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync($"/fr/stations-de-gonflage/{Wzt.Slug}", TestContext.Current.CancellationToken);
+
+        // Assert
+        var graph = JsonLdGraph(html);
+        var station = graph.Single(n => n.GetProperty("@type").GetString() == "LocalBusiness");
+        Assert.Equal(("Füllstation WZT", "8008", "ZH", "https://wzt.ch"), (station.GetProperty("name").GetString(), station.GetProperty("address").GetProperty("postalCode").GetString(), station.GetProperty("address").GetProperty("addressRegion").GetString(), station.GetProperty("sameAs").GetString()));
+        Assert.Equal($"https://tauchplaetze.ch/fr/stations-de-gonflage/{Wzt.Slug}", station.GetProperty("url").GetString());
+        var crumbs = graph.Single(n => n.GetProperty("@type").GetString() == "BreadcrumbList").GetProperty("itemListElement").EnumerateArray().Select(i => i.GetProperty("name").GetString()).ToList();
+        Assert.Equal(["tauchplaetze.ch", "Stations de gonflage", "Füllstation WZT"], crumbs);
+    }
+
+    private static List<System.Text.Json.JsonElement> JsonLdGraph(string html)
+    {
+        var json = System.Text.RegularExpressions.Regex.Match(html, "<script type=\"application/ld\\+json\">(.*?)</script>", System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value;
+        using var document = System.Text.Json.JsonDocument.Parse(json);
+        return [.. document.RootElement.GetProperty("@graph").EnumerateArray().Select(e => e.Clone())];
+    }
+
     private static FillingStationDetail Detail(FillingStationAccess access) => new(
         Wzt.Slug, Wzt.Name, FillingStationOperator.Other, true, access, null, 47.346, 8.5635, "8008", "Zürich", "ZH", "https://wzt.ch", null, null, null,
         [new FillingStationGasItem(FillingGas.Air, "CHF 8.– pro Flasche"), new FillingStationGasItem(FillingGas.Nitrox, null)],

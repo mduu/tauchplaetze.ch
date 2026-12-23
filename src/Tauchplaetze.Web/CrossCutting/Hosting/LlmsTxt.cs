@@ -32,6 +32,7 @@ internal static class LlmsTxt
         - [Dove ci immergiamo oggi? (Italiano)]({site.Link("/it")})
         - [Tauchplätze]({site.Link($"/de/{PublicRoutes.DiveSites["de"]}")}): Verzeichnis aller Plätze mit Karte
         - [Gewässer]({site.Link($"/de/{PublicRoutes.WaterBodies["de"]}")}): Seen und Flüsse mit Plätzen und Sichtweite heute
+        - [Füllstationen]({site.Link(PublicRoutes.FillingStationsPage("de"))}): Füllstationen für Tauchflaschen in der Schweiz mit Gasen, Zugang und Karte
 
         ## Methode
 
@@ -46,6 +47,6 @@ internal static class LlmsTxt
 
         ## Optional
 
-        - [Sitemap]({site.Link("/sitemap.xml")}): alle Plätze und Gewässer in allen Sprachen
+        - [Sitemap]({site.Link("/sitemap.xml")}): alle Plätze, Gewässer und Füllstationen in allen Sprachen
         """;
 }

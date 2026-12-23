@@ -11,12 +11,14 @@
 @inject IStringLocalizer<FillingStationStrings> S
 @inject IStringLocalizer<DiveSiteStrings> D
 @inject NavigationManager Navigation
+@inject Microsoft.Extensions.Options.IOptions<Tauchplaetze.Core.CrossCutting.Mail.PublicSiteOptions> Site
 
 @if (station is not null)
 {
     <PageTitle>@SeoText.PageTitle(station.Name, Shared["Brand"])</PageTitle>
     <HeadContent>
         <HreflangLinks Title="@station.Name" Description="@Description(station)" Type="article" />
+        <JsonLd Json="@StructuredData.FillingStation(Site.Value, Language, station, Description(station), Shared["Brand"], S["Title"])" />
     </HeadContent>
 
     <section class="page-section station-head">

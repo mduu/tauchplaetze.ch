@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Tauchplaetze.Core.CrossCutting.Mail;
 using Tauchplaetze.Core.Features.DiveSites;
+using Tauchplaetze.Core.Features.FillingStations;
+using Tauchplaetze.Core.Features.FillingStations.Queries;
 using Tauchplaetze.Core.Features.WaterBodies;
 using Tauchplaetze.Core.Features.WaterBodies.Queries;
 using Tauchplaetze.Web.CrossCutting.Localization;
@@ -102,13 +104,60 @@ internal static class StructuredData
         });
     }
 
+    /// <summary>Füllstation: Shop, Club oder anderer Betrieb mit Adresse und Koordinaten, dazu der Pfad Startseite › Füllstationen › Station.</summary>
+    public static string FillingStation(PublicSiteOptions site, string language, FillingStationDetail station, string description, string homeName, string overviewName)
+    {
+        var url = site.Link(PublicRoutes.FillingStation(language, station.Slug));
+        var place = new Dictionary<string, object>
+        {
+            ["@type"] = StationType(station.Operator),
+            ["name"] = station.Name,
+            ["description"] = description,
+            ["url"] = url,
+            ["geo"] = new Dictionary<string, object>
+            {
+                ["@type"] = "GeoCoordinates",
+                ["latitude"] = Math.Round(station.Latitude, 5),
+                ["longitude"] = Math.Round(station.Longitude, 5),
+            },
+            ["address"] = Address(station.Locality, station.Canton, station.PostalCode),
+        };
+        if (station.WebsiteUrl is { } website)
+        {
+            place["sameAs"] = website;
+        }
+
+        if (station.Phone is { } phone)
+        {
+            place["telephone"] = phone;
+        }
+
+        return Serialize(new Dictionary<string, object>
+        {
+            ["@context"] = "https://schema.org",
+            ["@graph"] = new object[] { place, Breadcrumbs((homeName, site.Link($"/{language}")), (overviewName, site.Link(PublicRoutes.FillingStationsPage(language))), (station.Name, url)) },
+        });
+    }
+
+    private static string StationType(FillingStationOperator owner) => owner switch
+    {
+        FillingStationOperator.Shop => "SportingGoodsStore",
+        FillingStationOperator.Club => "SportsClub",
+        _ => "LocalBusiness",
+    };
+
     private static string WaterBodyPath(string language, string slug) => $"/{language}/{PublicRoutes.WaterBodies[language]}/{slug}";
 
     private static string BodyType(WaterBodyType type) => type == WaterBodyType.River ? "RiverBodyOfWater" : "LakeBodyOfWater";
 
-    private static Dictionary<string, object> Address(string? municipality, string? canton)
+    private static Dictionary<string, object> Address(string? municipality, string? canton, string? postalCode = null)
     {
         var address = new Dictionary<string, object> { ["@type"] = "PostalAddress", ["addressCountry"] = "CH" };
+        if (postalCode is not null)
+        {
+            address["postalCode"] = postalCode;
+        }
+
         if (municipality is not null)
         {
             address["addressLocality"] = municipality;

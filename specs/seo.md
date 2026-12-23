@@ -45,6 +45,7 @@ Umgesetzt am 24.10.2026 (`StructuredData`, Komponente `JsonLd`), als `<script ty
 
 - Tauchplatz: `TouristAttraction` mit `name`, `description` (= Meta-Description), `url`, `geo` (`GeoCoordinates`, 5 Dezimalen), `address` (`addressLocality` = Gemeinde, `addressRegion` = Kanton, `addressCountry` = `CH`), `containedInPlace` (das Gewässer mit Typ und URL), `image` (Titelbild, falls vorhanden).
 - Gewässer: `LakeBodyOfWater` (See) bzw. `RiverBodyOfWater` (Fluss) mit `geo`.
+- Füllstation (Story 016): `SportingGoodsStore` (Shop), `SportsClub` (Club) oder `LocalBusiness` (anderer Betreiber) mit `name`, `description` (= Meta-Description), `url`, `geo`, `address` (`postalCode`, `addressLocality`, `addressRegion`, `addressCountry`), `sameAs` (Website der Station) und `telephone`, falls vorhanden. Breadcrumbs: tauchplaetze.ch › Füllstationen › Station.
 - Breadcrumbs: `BreadcrumbList` – Platz: tauchplaetze.ch › Gewässer › Platz; Gewässer: tauchplaetze.ch › Gewässer.
 - Startseite: `WebSite` (Name, URL der Sprache, `inLanguage`, Beschreibung) und `Organization` (Name, URL, Logo, `sameAs` mit dem Konto auf Instagram, keine Personendaten).
 - Sicherheit: `System.Text.Json` mit dem Standard-Encoder maskiert `<`, `>` und `&`; ein Name kann das `<script>` nicht schliessen (Test). Razor rendert kein `<script>` aus dem Markup einer Komponente, darum gibt `JsonLd` das ganze Element als Fragment aus.
@@ -62,7 +63,7 @@ Umgesetzt am 24.10.2026 (`StructuredData`, Komponente `JsonLd`), als `<script ty
 Entscheid Marc, 24.10.2026: KI-Crawler dürfen die Website lesen, auch für das Training. Ziel ist, dass Sprachmodelle und KI-Suchen tauchplaetze.ch kennen und darauf verweisen.
 
 - **robots.txt:** keine eigenen Blöcke für GPTBot, ClaudeBot, Google-Extended, CCBot usw. Die Sperren unter `User-agent: *` gelten für alle. Oben steht der Kommentar «# KI-Crawler (Suche, Antworten, Training) erlaubt. Siehe /llms.txt».
-- **llms.txt:** `/llms.txt` nach der Konvention von llmstxt.org, erzeugt in der App (`LlmsTxt`) mit absoluten Adressen aus `PublicSite:BaseUri`. Inhalt Deutsch mit Hinweis auf die anderen Sprachen: Kurzbeschreibung, Startseiten der vier Sprachen, Verzeichnis, Gewässer, «So entsteht die Prognose», Datenquellen mit Quellenangabe, Sitemap. Keine Personendaten. `Cache-Control: public, max-age=86400`.
+- **llms.txt:** `/llms.txt` nach der Konvention von llmstxt.org, erzeugt in der App (`LlmsTxt`) mit absoluten Adressen aus `PublicSite:BaseUri`. Inhalt Deutsch mit Hinweis auf die anderen Sprachen: Kurzbeschreibung, Startseiten der vier Sprachen, Verzeichnis, Gewässer, Füllstationen, «So entsteht die Prognose», Datenquellen mit Quellenangabe, Sitemap. Keine Personendaten. `Cache-Control: public, max-age=86400`.
 
 ## IndexNow
 
