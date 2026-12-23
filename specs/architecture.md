@@ -107,6 +107,8 @@ Später möglich: `Tauchplaetze.Cli` als zweite Fassade (Import, Training des Mo
 
 Derselbe Slice-Name in Core und Web meint dasselbe Thema.
 
+Die erlaubten Abhängigkeiten zwischen den Slices im Core stehen in `ArchitectureTests` (`AllowedSliceDependencies`). Ein Regeltest mit Mono.Cecil prüft sie. Eine neue Kante braucht einen Entscheid (Entscheid Marc).
+
 ## Ein Use Case
 
 Contracts in `Tauchplaetze.Core/CrossCutting/UseCases`:

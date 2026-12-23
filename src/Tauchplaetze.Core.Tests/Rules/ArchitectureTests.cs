@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Tauchplaetze.Core.CrossCutting.Modules;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.Echolot;
+using Tauchplaetze.Core.Features.Susv;
 
 namespace Tauchplaetze.Core.Tests.Rules;
 
@@ -34,6 +35,35 @@ public class ArchitectureTests
 
     /// <summary>Längere XML-Kommentare: «Pfad ab `src` Member» und Grund in einer Zeile.</summary>
     private static readonly Dictionary<string, string> LongDocCommentExceptions = [];
+
+    /// <summary>
+    /// Erlaubte Abhängigkeiten zwischen den Slices im Core (architecture.md, Slices). Eine neue Kante braucht einen Entscheid.
+    /// `FillingStations` nutzt `Susv` nicht. Nur `Susv` nutzt `FillingStations`.
+    /// </summary>
+    private static readonly Dictionary<string, string[]> AllowedSliceDependencies = new()
+    {
+        ["Accounts"] = ["Editorial", "Media", "Reports"],
+        ["Analytics"] = ["Accounts", "DiveSites"],
+        ["Contact"] = [],
+        ["Content"] = ["Accounts", "DiveSites", "Editorial", "Media", "WaterBodies"],
+        ["DiveSites"] = ["Editorial", "FillingStations", "Forecasts", "Media", "Susv", "WaterBodies"],
+        ["Echolot"] = ["DiveSites", "Forecasts", "Susv", "WaterBodies"],
+        ["Editorial"] = ["Accounts", "DiveSites", "Forecasts", "IndexNow", "Media", "Translations"],
+        ["FillingStations"] = ["DiveSites", "WaterBodies"],
+        ["Forecasts"] = ["Accounts", "DiveSites", "Susv", "WaterBodies"],
+        ["IndexNow"] = [],
+        ["Jobs"] = ["Accounts", "Forecasts", "IndexNow", "Social", "Terrain"],
+        ["Mail"] = ["Accounts", "Contact"],
+        ["Media"] = ["Accounts", "DiveSites", "Editorial"],
+        ["Operations"] = ["Forecasts"],
+        ["Reports"] = ["Accounts", "DiveSites"],
+        ["Shipping"] = ["DiveSites"],
+        ["Social"] = ["DiveSites", "Echolot", "Forecasts", "Media", "Susv", "WaterBodies"],
+        ["Susv"] = ["Accounts", "DiveSites", "FillingStations", "Forecasts", "IndexNow", "Translations", "WaterBodies"],
+        ["Terrain"] = ["Accounts", "DiveSites", "Forecasts", "WaterBodies"],
+        ["Translations"] = ["Accounts", "Editorial"],
+        ["WaterBodies"] = ["Accounts", "DiveSites"],
+    };
 
     private static Assembly CoreAssembly => typeof(CoreRegistration).Assembly;
 
@@ -355,6 +385,35 @@ public class ArchitectureTests
         Assert.Empty(findings);
     }
 
+    [Fact]
+    public void Slices_nutzen_nur_erlaubte_andere_Slices()
+    {
+        // Arrange
+        using var core = ModuleDefinition.ReadModule(CoreAssembly.Location);
+
+        // Act
+        var findings = ForbiddenSliceDependencies(SliceTypes(core)).ToList();
+
+        // Assert
+        Assert.True(findings.Count == 0,
+            "Abhängigkeit zwischen Slices ohne Eintrag in AllowedSliceDependencies (architecture.md, Slices). Eine neue Kante braucht einen Entscheid:\n  "
+            + string.Join("\n  ", findings));
+    }
+
+    [Fact]
+    public void FillingStations_mit_einem_Aufruf_von_Susv_im_async_Body_faellt_auf()
+    {
+        // Arrange
+        using var tests = ModuleDefinition.ReadModule(typeof(ArchitectureTests).Assembly.Location);
+        var probe = tests.GetType(typeof(Probes.FillingStationsUsingSusv).FullName);
+
+        // Act
+        var findings = ForbiddenSliceDependencies([("FillingStations", probe)]).ToList();
+
+        // Assert
+        Assert.Equal([$"FillingStations -> Susv ({typeof(Probes.FillingStationsUsingSusv).FullName} nutzt {typeof(SusvRules).FullName})"], findings);
+    }
+
     private static IEnumerable<string> InfrastructureReferences(ModuleDefinition module) =>
         module.AssemblyReferences
             .Select(r => r.Name)
@@ -502,4 +561,71 @@ public class ArchitectureTests
     private static bool IsInAssert(IdentifierNameSyntax id) =>
         id.Parent is MemberAccessExpressionSyntax { Name: var name } && name == id
         && id.Ancestors().OfType<InvocationExpressionSyntax>().Any(call => call.Expression.ToString().StartsWith("Assert.", StringComparison.Ordinal));
+
+    private static IEnumerable<(string Slice, TypeDefinition Type)> SliceTypes(ModuleDefinition module) =>
+        module.Types
+            .Select(t => (Slice: SliceOf(t), Type: t))
+            .Where(t => t.Slice is not null)
+            .Select(t => (t.Slice!, t.Type));
+
+    private static string? SliceOf(TypeReference type)
+    {
+        while (type.DeclaringType is not null)
+        {
+            type = type.DeclaringType;
+        }
+
+        return type.Namespace.StartsWith(Features, StringComparison.Ordinal)
+            ? type.Namespace[Features.Length..].Split('.')[0]
+            : null;
+    }
+
+    private static IEnumerable<string> ForbiddenSliceDependencies(IEnumerable<(string Slice, TypeDefinition Type)> types) =>
+        types
+            .SelectMany(t => UsedTypes(t.Type)
+                .Select(used => (From: t.Slice, To: SliceOf(used), Example: $"{t.Type.FullName.Replace('/', '+')} nutzt {used.FullName.Replace('/', '+')}")))
+            .Where(e => e.To is not null && e.To != e.From && !AllowedSliceDependencies.GetValueOrDefault(e.From, []).Contains(e.To))
+            .GroupBy(e => $"{e.From} -> {e.To}")
+            .OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => $"{g.Key} ({g.Select(e => e.Example).Order(StringComparer.Ordinal).First()})");
+
+    private static IEnumerable<TypeReference> UsedTypes(TypeDefinition type) =>
+        new[] { type.BaseType }
+            .Concat(type.Interfaces.Select(i => i.InterfaceType))
+            .Concat(type.Fields.Select(f => f.FieldType))
+            .Concat(type.Properties.Select(p => p.PropertyType))
+            .Concat(type.Events.Select(e => e.EventType))
+            .Concat(type.Methods.SelectMany(MethodTypes))
+            .OfType<TypeReference>()
+            .SelectMany(Expand)
+            .Concat(type.NestedTypes.SelectMany(UsedTypes));
+
+    private static IEnumerable<TypeReference> MethodTypes(MethodDefinition method) =>
+        new[] { method.ReturnType }
+            .Concat(method.Parameters.Select(p => p.ParameterType))
+            .Concat(method.HasBody ? method.Body.Variables.Select(v => v.VariableType) : [])
+            .Concat(method.HasBody ? method.Body.ExceptionHandlers.Select(h => h.CatchType) : [])
+            .Concat(method.HasBody ? method.Body.Instructions.SelectMany(i => OperandTypes(i.Operand)) : []);
+
+    private static IEnumerable<TypeReference> OperandTypes(object? operand) =>
+        operand switch
+        {
+            TypeReference type => [type],
+            GenericInstanceMethod method => MethodReferenceTypes(method).Concat(method.GenericArguments),
+            MethodReference method => MethodReferenceTypes(method),
+            FieldReference field => [field.DeclaringType, field.FieldType],
+            _ => [],
+        };
+
+    private static IEnumerable<TypeReference> MethodReferenceTypes(MethodReference method) =>
+        new[] { method.DeclaringType, method.ReturnType }.Concat(method.Parameters.Select(p => p.ParameterType));
+
+    private static IEnumerable<TypeReference> Expand(TypeReference type) =>
+        type switch
+        {
+            GenericParameter => [],
+            GenericInstanceType generic => Expand(generic.ElementType).Concat(generic.GenericArguments.SelectMany(Expand)),
+            TypeSpecification specification => Expand(specification.ElementType),
+            _ => [type],
+        };
 }
