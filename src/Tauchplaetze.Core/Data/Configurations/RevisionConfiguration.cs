@@ -11,6 +11,7 @@ internal abstract class RevisionConfiguration<TRevision> : IEntityTypeConfigurat
     {
         builder.Property(r => r.Id).ValueGeneratedNever();
         builder.HasIndex(r => new { r.AuthorId, r.Status });
+        builder.Property(r => r.Status).IsConcurrencyToken();
         builder.Property(r => r.SnapshotPath).HasMaxLength(300);
         builder.Property(r => r.SnapshotHash).HasMaxLength(64).IsFixedLength();
         builder.Property(r => r.Comment).HasMaxLength(500);

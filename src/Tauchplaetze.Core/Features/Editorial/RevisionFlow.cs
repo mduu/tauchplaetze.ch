@@ -59,7 +59,7 @@ internal static class RevisionFlow
         return null;
     }
 
-    /// <summary><c>false</c>: Jemand hat dieselbe Station gleichzeitig geändert, nichts ist gespeichert.</summary>
+    /// <summary><c>false</c>: Jemand hat dieselbe Station oder den Status derselben Version gleichzeitig geändert, nichts ist gespeichert.</summary>
     public static async Task<bool> TrySave(this TauchplaetzeDbContext dbContext, CancellationToken ct)
     {
         try

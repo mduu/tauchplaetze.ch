@@ -15,6 +15,7 @@
 @inject IStringLocalizer<SharedStrings> Shared
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
+@inject ILogger<NewFillingStationPage> Logger
 
 <PageTitle>@S["New_Title"] · @Shared["Brand"]</PageTitle>
 <HeadContent>
@@ -28,9 +29,13 @@
     </header>
 
     <div class="edit-container">
-        @if (otherErrors.Any())
+        @if (saveFailed || otherErrors.Any())
         {
             <div class="message error" role="alert" tabindex="-1" @ref="messageBox">
+                @if (saveFailed)
+                {
+                    <p>@L["Edit_SaveFailed"]</p>
+                }
                 @foreach (var error in otherErrors)
                 {
                     <p>@L[$"Error_{error}"]</p>
@@ -76,6 +81,8 @@
     private IReadOnlyList<FillingStationListItem> nearby = [];
 
     private bool saving;
+
+    private bool saveFailed;
 
     private bool dirty;
 
@@ -131,7 +138,19 @@
         }
 
         saving = true;
-        var result = await Command<ProposeFillingStationCommand, EditorialResult>(new ProposeFillingStationCommand(UserId, form.ToContent(), form.Comment, form.ConfirmsCheck));
+        saveFailed = false;
+        EditorialResult result;
+        try
+        {
+            result = await Command<ProposeFillingStationCommand, EditorialResult>(new ProposeFillingStationCommand(UserId, form.ToContent(), form.Comment, form.ConfirmsCheck));
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Proposing a filling station failed");
+            (saveFailed, focusMessage, saving) = (true, true, false);
+            return;
+        }
+
         errors = result.Errors;
         focusMessage = otherErrors.Any();
         if (result is { Succeeded: true, FillingStationId: { } id })

@@ -39,7 +39,10 @@ internal class ApproveRevisionHandler(TauchplaetzeDbContext dbContext, RevisionW
         }
 
         await revisions.Approve(site, revision, content, command.ReviewerId, ct);
-        await dbContext.SaveChangesAsync(ct);
+        if (!await dbContext.TrySave(ct))
+        {
+            return EditorialResult.Fail(EditorialError.Conflict);
+        }
 
         await notifications.Approved(revision, site.Name, site.Slug, ct);
         return new EditorialResult([], site.Id, revision.Number, revision.Status);

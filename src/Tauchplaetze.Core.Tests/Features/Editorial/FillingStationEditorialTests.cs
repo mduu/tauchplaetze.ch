@@ -54,6 +54,25 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
+    public async Task Zieht_jemand_den_Vorschlag_waehrend_der_Freigabe_zurueck_geht_nichts_online()
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        var station = await Station(SevenOceans);
+        await Propose(anna, station.Id, ContentOf(station) with { Name = "7Oceans Horgen" });
+        var proposal = await Latest(station.Id);
+        Sql.Revisions.OnNextLoad = () => Command<WithdrawRevisionCommand, EditorialResult>(new WithdrawRevisionCommand(anna, proposal.Id));
+
+        // Act
+        var approved = await Command<ApproveRevisionCommand, EditorialResult>(new ApproveRevisionCommand(admin, proposal.Id));
+
+        // Assert
+        Assert.Equal([EditorialError.Conflict], approved.Errors);
+        Assert.Equal(RevisionStatus.Withdrawn, (await Latest(station.Id)).Status);
+        Assert.Equal("7Oceans GmbH", (await Public(station.Slug))!.Name);
+    }
+
+    [SqlFact]
     public async Task Feste_Oeffnungszeiten_gehen_mit_der_Version_online_und_kommen_beim_Wiederherstellen_zurueck()
     {
         // Arrange

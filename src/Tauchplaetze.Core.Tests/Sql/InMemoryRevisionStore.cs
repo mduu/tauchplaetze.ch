@@ -25,11 +25,24 @@ internal sealed class InMemoryRevisionStore : IRevisionStore
         return Task.CompletedTask;
     }
 
-    public Task<byte[]> Load(string path, CancellationToken ct) => Task.FromResult(blobs[path]);
+    /// <summary>Läuft einmal beim nächsten Laden, etwa für eine zweite Person, die gleichzeitig entscheidet.</summary>
+    public Func<Task>? OnNextLoad { get; set; }
+
+    public async Task<byte[]> Load(string path, CancellationToken ct)
+    {
+        if (OnNextLoad is { } meanwhile)
+        {
+            OnNextLoad = null;
+            await meanwhile();
+        }
+
+        return blobs[path];
+    }
 
     public void Clear()
     {
         blobs.Clear();
         SavesUntilOutage = null;
+        OnNextLoad = null;
     }
 }

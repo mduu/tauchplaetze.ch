@@ -260,7 +260,7 @@ Die Row in SQL enthält nur die Metadaten. Der Inhalt liegt als JSON in Blob Sto
 | `DiveSiteId` | Guid | |
 | `Number` | int | fortlaufend pro Platz, eindeutig mit `DiveSiteId` |
 | `BaseNumber` | int, optional | freigegebene Version, auf der die Änderung aufbaut. `null` beim ersten Vorschlag eines neuen Platzes |
-| `Status` | enum | `Pending`, `Approved`, `Rejected`, `Withdrawn` |
+| `Status` | enum | `Pending`, `Approved`, `Rejected`, `Withdrawn`. Concurrency Token, auch bei `FillingStationRevisions`: Entscheiden zwei Personen gleichzeitig, gilt die erste, die zweite bekommt einen Hinweis |
 | `SnapshotPath` | string(300) | Blob-Pfad des Inhalts |
 | `SnapshotHash` | string(64) | SHA-256 des Inhalts. Erkennt eine Speicherung ohne Änderung und prüft die Integrität. |
 | `SnapshotVersion` | int | Format des JSON. Ein neuer Code liest alle alten Formate. |

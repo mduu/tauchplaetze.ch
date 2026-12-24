@@ -31,7 +31,11 @@ internal class RedactFillingStationRevisionHandler(TauchplaetzeDbContext dbConte
             return EditorialResult.Fail(error);
         }
 
-        await dbContext.SaveChangesAsync(ct);
+        if (!await dbContext.TrySave(ct))
+        {
+            return EditorialResult.Fail(EditorialError.Conflict);
+        }
+
         return new EditorialResult([], Number: revision.Number, Status: revision.Status, FillingStationId: revision.FillingStationId);
     }
 }

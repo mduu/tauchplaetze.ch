@@ -31,7 +31,11 @@ internal class WithdrawRevisionHandler(TauchplaetzeDbContext dbContext, AccountR
         }
 
         revision.Status = RevisionStatus.Withdrawn;
-        await dbContext.SaveChangesAsync(ct);
+        if (!await dbContext.TrySave(ct))
+        {
+            return EditorialResult.Fail(EditorialError.Conflict);
+        }
+
         return new EditorialResult([], (revision as DiveSiteRevision)?.DiveSiteId, revision.Number, revision.Status, FillingStationId: (revision as FillingStationRevision)?.FillingStationId);
     }
 }

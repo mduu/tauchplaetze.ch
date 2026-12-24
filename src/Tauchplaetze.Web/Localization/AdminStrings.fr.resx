@@ -718,7 +718,7 @@
   <data name="StationOperator_Shop" xml:space="preserve"><value>Magasin</value></data>
   <data name="StationOperator_Club" xml:space="preserve"><value>Club</value></data>
   <data name="StationOperator_Other" xml:space="preserve"><value>Autre exploitant</value></data>
-  <data name="Media_Help_Station" xml:space="preserve"><value>Télécharge des photos de la station, de la liste de prix, du mode d’emploi ou de l’accès. Une photo n’est publique que lorsqu’une version validée l’utilise. Le lieu et les données de l’appareil sont retirés des images publiées. Merci de ne pas montrer de personnes reconnaissables.</value></data>
+  <data name="Media_Help_Station" xml:space="preserve"><value>Téléverse des photos de la station, de la liste de prix, du mode d’emploi ou de l’accès. Une photo n’est publique que lorsqu’une version validée l’utilise. Le lieu et les données de l’appareil sont retirés des images publiées. Merci de ne pas montrer de personnes reconnaissables.</value></data>
   <data name="MediaSection_Station" xml:space="preserve"><value>Station</value></data>
   <data name="MediaSection_PriceList" xml:space="preserve"><value>Liste de prix</value></data>
   <data name="MediaSection_Instructions" xml:space="preserve"><value>Mode d’emploi</value></data>

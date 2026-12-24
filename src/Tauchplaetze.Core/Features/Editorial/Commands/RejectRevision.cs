@@ -35,7 +35,10 @@ internal class RejectRevisionHandler(TauchplaetzeDbContext dbContext, AccountRol
         }
 
         RevisionFlow.Reject(revision, command.ReviewerId, command.Reason, time.GetUtcNow());
-        await dbContext.SaveChangesAsync(ct);
+        if (!await dbContext.TrySave(ct))
+        {
+            return EditorialResult.Fail(EditorialError.Conflict);
+        }
 
         var siteName = await dbContext.DiveSites.Where(d => d.Id == revision.DiveSiteId).Select(d => d.Name).SingleAsync(ct);
         await notifications.Rejected(revision, siteName, ct);

@@ -227,6 +227,24 @@ public class EditorialTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
+    public async Task Zieht_jemand_den_Vorschlag_waehrend_der_Freigabe_zurueck_geht_nichts_online()
+    {
+        // Arrange
+        var (moderator, anna, site) = await Prepare();
+        var edit = await ForEditing(site);
+        await Command<ProposeChangeCommand, EditorialResult>(new ProposeChangeCommand(anna, site, edit.BaseNumber, edit.Content with { MaxDepth = 33 }, null));
+        var pending = Assert.Single(await Query<GetPendingRevisionsQuery, IReadOnlyList<PendingRevision>>(new GetPendingRevisionsQuery(moderator)));
+        Sql.Revisions.OnNextLoad = () => Command<WithdrawRevisionCommand, EditorialResult>(new WithdrawRevisionCommand(anna, pending.Revision.Id));
+
+        // Act
+        var approved = await Command<ApproveRevisionCommand, EditorialResult>(new ApproveRevisionCommand(moderator, pending.Revision.Id));
+
+        // Assert
+        Assert.Equal([EditorialError.Conflict], approved.Errors);
+        Assert.Null(await PublicMaxDepth(site));
+    }
+
+    [SqlFact]
     public async Task Ein_neuer_Platz_von_Mitwirkenden_ist_Entwurf_bis_zur_Freigabe()
     {
         // Arrange

@@ -36,7 +36,11 @@ internal class RedactRevisionHandler(TauchplaetzeDbContext dbContext, AccountRol
             return EditorialResult.Fail(error);
         }
 
-        await dbContext.SaveChangesAsync(ct);
+        if (!await dbContext.TrySave(ct))
+        {
+            return EditorialResult.Fail(EditorialError.Conflict);
+        }
+
         return new EditorialResult([], revision.DiveSiteId, revision.Number, revision.Status);
     }
 }
