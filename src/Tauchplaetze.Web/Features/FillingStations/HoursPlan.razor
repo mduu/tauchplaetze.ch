@@ -1,0 +1,58 @@
+@* Wochenplan und kommende Ausnahmen. Tage mit gleichen Zeiten stehen zusammen («Mo–Fr»). *@
+@using Tauchplaetze.Core.Features.FillingStations
+@inject IStringLocalizer<FillingStationStrings> S
+
+<dl class="hours-plan">
+    @if (Plan.AlwaysOpen)
+    {
+        <div><dt>@S["Hours_Always"]</dt></div>
+    }
+    @foreach (var (days, hours) in Week(Plan))
+    {
+        <div><dt>@days</dt><dd>@hours</dd></div>
+    }
+    @foreach (var exception in Plan.Exceptions)
+    {
+        <div data-hours-exception><dt>@Period(exception)</dt><dd>@Windows(exception.Windows)</dd></div>
+    }
+</dl>
+@if (Plan.Week.Count > 0)
+{
+    <p class="hours-holidays">@S["Hours_Holidays"]</p>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public OpeningHours Plan { get; set; } = default!;
+
+    private List<(string Days, string Hours)> Week(OpeningHours plan)
+    {
+        var groups = new List<(DayOfWeek First, DayOfWeek Last, string Hours)>();
+        foreach (var day in plan.Week.Count == 0 ? [] : HoursForm.Days)
+        {
+            var hours = Windows(plan.Week.FirstOrDefault(d => d.Day == day)?.Windows ?? []);
+            if (groups.Count > 0 && groups[^1].Hours == hours)
+            {
+                groups[^1] = groups[^1] with { Last = day };
+            }
+            else
+            {
+                groups.Add((day, day, hours));
+            }
+        }
+
+        return [.. groups.Select(g => (g.First == g.Last ? Name(g.First) : $"{Name(g.First)}–{Name(g.Last)}", g.Hours))];
+    }
+
+    private string Windows(IReadOnlyList<TimeWindow> windows) =>
+        windows.Count == 0 ? S["Hours_Closed"] : string.Join(", ", windows.Select(w => $"{Time(w.From)}–{(w.To == TimeOnly.MinValue ? "24:00" : Time(w.To))}"));
+
+    private static string Time(TimeOnly time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);
+
+    private static string Period(HoursException exception) =>
+        exception.From == exception.Until ? Date(exception.From) : $"{Date(exception.From)}–{Date(exception.Until)}";
+
+    private static string Date(DateOnly date) => date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
+
+    private static string Name(DayOfWeek day) => CultureInfo.CurrentUICulture.DateTimeFormat.GetAbbreviatedDayName(day).TrimEnd('.');
+}

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Localization;
 using Tauchplaetze.Web.Localization;
 
@@ -21,6 +22,9 @@ internal static class FieldLabels
             ["Sketch", var index, var name] => $"{l["Field_Sketch", index]} · {l[$"Field_Sketch{name}"]}",
             ["Sketch", var index, var culture, "Label"] => $"{l["Field_Sketch", index]} · {l["Field_SketchLabel"]} ({culture.ToUpperInvariant()})",
             ["Media", var index, var name] => $"{l["Field_Media", index]} · {l[$"Field_Media{name}"]}",
+            [("FillingPlan" or "ShopPlan") and var plan, "AlwaysOpen"] => $"{l[$"Field_{plan}"]} · {l["Field_AlwaysOpen"]}",
+            [("FillingPlan" or "ShopPlan") and var plan, "Exception", var index] => $"{l[$"Field_{plan}"]} · {l["Field_HoursException", index]}",
+            [("FillingPlan" or "ShopPlan") and var plan, var day] => $"{l[$"Field_{plan}"]} · {CultureInfo.CurrentUICulture.DateTimeFormat.GetDayName(Enum.Parse<DayOfWeek>(day))}",
             _ => l[$"Field_{field}"],
         };
     }
@@ -33,6 +37,7 @@ internal static class FieldLabels
         ("Operator", { } operatorName) => l[$"StationOperator_{operatorName}"],
         ("Access", "Public" or "MembersOnly" or "Unknown") => l[$"StationAccess_{value}"],
         ("Gases", { } gases) => string.Join(", ", gases.Split(", ").Select(g => l[$"Gas_{g}"].Value)),
+        ({ } plan, { } hours) when plan.Contains("Plan.Exception.", StringComparison.Ordinal) => hours.Replace("Closed", l["Value_Closed"], StringComparison.Ordinal),
         ("HeroMediaId", { } id) => ShortId(id),
         ({ } media, { } id) when IsMedia(media, "Photo") => ShortId(id),
         ({ } media, { } section) when IsMedia(media, "Section") => l[$"MediaSection_{section}"],

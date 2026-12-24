@@ -11,7 +11,7 @@ public record FillingStationGasItem(FillingGas Gas, string? Price);
 /// <summary>
 /// Eine Station mit allen Angaben. Texte in der Sprache der Seite, sonst auf Deutsch.
 /// <see cref="IsStale"/>: Die letzte Prüfung ist älter als ein Jahr oder fehlt. <see cref="PhoneLink"/>: Ziel für <c>tel:</c>, nur bei einer wählbaren Nummer.
-/// <see cref="OsmUrl"/>: Objekt in OpenStreetMap, wenn Angaben von dort stammen (ODbL).
+/// <see cref="OpenDays"/>: die Füllzeiten ab heute, leer ohne feste Zeiten. <see cref="OsmUrl"/>: Objekt in OpenStreetMap, wenn Angaben von dort stammen (ODbL).
 /// </summary>
 public record FillingStationDetail(
     string Slug,
@@ -42,7 +42,10 @@ public record FillingStationDetail(
     DateOnly? CheckedAt,
     bool IsStale,
     DateTimeOffset UpdatedAt,
-    bool MachineTranslated = false);
+    bool MachineTranslated = false,
+    OpeningHours? FillingPlan = null,
+    OpeningHours? ShopPlan = null,
+    IReadOnlyList<OpenDay>? OpenDays = null);
 
 internal class GetFillingStationHandler(PublicFillingStations publicStations, TimeProvider time) : IQueryHandler<GetFillingStationQuery, FillingStationDetail?>
 {
@@ -53,6 +56,8 @@ internal class GetFillingStationHandler(PublicFillingStations publicStations, Ti
         {
             return null;
         }
+
+        var today = SwissTime.Today(time);
 
         string? Text(Func<Data.Entities.FillingStationTranslation, string?> field) => FillingStationProjection.Text(station, query.Culture, field);
 
@@ -83,8 +88,11 @@ internal class GetFillingStationHandler(PublicFillingStations publicStations, Ti
             FillingStationProjection.CreditOf(station, query.Culture),
             station.OsmId is { } osmId ? $"https://www.openstreetmap.org/{osmId}" : null,
             station.CheckedAt,
-            FillingStationRules.IsStale(station.CheckedAt, SwissTime.Today(time)),
+            FillingStationRules.IsStale(station.CheckedAt, today),
             station.UpdatedAt,
-            station.Translations.Any(t => t.Culture == query.Culture && t.IsMachineTranslated));
+            station.Translations.Any(t => t.Culture == query.Culture && t.IsMachineTranslated),
+            OpeningHoursRules.WithoutPastExceptions(station.FillingPlan, today),
+            station.Operator == FillingStationOperator.Shop ? OpeningHoursRules.WithoutPastExceptions(station.ShopPlan, today) : null,
+            OpeningHoursRules.Upcoming(station.FillingPlan, today));
     }
 }

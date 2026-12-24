@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.FillingStations;
 
@@ -7,6 +9,14 @@ namespace Tauchplaetze.Core.Data.Configurations;
 
 internal class FillingStationConfiguration : IEntityTypeConfiguration<FillingStation>
 {
+    private static readonly ValueConverter<OpeningHours?, string?> PlanConverter = new(
+        plan => plan == null ? null : OpeningHoursRules.ToJson(plan),
+        json => json == null ? null : OpeningHoursRules.FromJson(json));
+
+    private static readonly ValueComparer<OpeningHours> PlanComparer = new(
+        (a, b) => (a == null ? null : OpeningHoursRules.ToJson(a)) == (b == null ? null : OpeningHoursRules.ToJson(b)),
+        plan => OpeningHoursRules.ToJson(plan).GetHashCode());
+
     public void Configure(EntityTypeBuilder<FillingStation> builder)
     {
         builder.ToTable("FillingStations");
@@ -28,6 +38,8 @@ internal class FillingStationConfiguration : IEntityTypeConfiguration<FillingSta
         builder.Property(s => s.MembershipUrl).HasMaxLength(FillingStationRules.UrlLength);
         builder.Property(s => s.Phone).HasMaxLength(FillingStationRules.PhoneLength);
         builder.Property(s => s.SusvPhone).HasMaxLength(30);
+        builder.Property(s => s.FillingPlan).HasConversion(PlanConverter, PlanComparer);
+        builder.Property(s => s.ShopPlan).HasConversion(PlanConverter, PlanComparer);
         builder.Property(s => s.RowVersion).IsRowVersion();
         builder.HasMany(s => s.Gases).WithOne().HasForeignKey(g => g.StationId).OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(s => s.Translations).WithOne().HasForeignKey(t => t.StationId).OnDelete(DeleteBehavior.Cascade);

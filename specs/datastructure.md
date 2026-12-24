@@ -484,6 +484,7 @@ Ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Es gibt keine beza
 | `PostalCode`, `Locality` | string(10)?, string(100)? | PLZ und Ort |
 | `Canton` | char(2)? | von swisstopo zur Koordinate, `null` ausserhalb der Schweiz |
 | `WebsiteUrl`, `PriceListUrl` | string(500)? | |
+| `FillingPlan`, `ShopPlan` | JSON (nvarchar(max)), optional | Öffnungszeiten in fester Form (`OpeningHours`): `alwaysOpen`, `week` (Wochentag mit bis zu 4 Zeitfenstern, 00:00 als Ende heisst Mitternacht), `exceptions` (von, bis, Zeitfenster; leer heisst geschlossen; höchstens 40, ohne Überschneidung). Teil der Version. Leer: nicht erfasst |
 | `Phone` | string(30)? | Telefon der Station |
 | `SusvId` | int?, eindeutig | Nummer des Eintrags beim SUSV |
 | `OsmId` | string(30)? | Objekt in OpenStreetMap, etwa `node/123`. Die Seite der Station nennt dann «© OpenStreetMap-Mitwirkende, ODbL» |

@@ -107,18 +107,19 @@
                 {
                     <h2 class="section-heading">@S["Section_Hours"]</h2>
                     <div class="hours">
-                        @if (station.FillingHours is { } fillingHours)
+                        @if (station.FillingPlan is not null || station.FillingHours is not null)
                         {
                             <div class="tile">
                                 <div class="tile-label">@S["Hours_Filling"]</div>
-                                <p class="station-text">@fillingHours</p>
+                                <OpenState Days="station.OpenDays" />
+                                @Hours(station.FillingPlan, station.FillingHours)
                             </div>
                         }
-                        @if (station.ShopHours is { } shopHours)
+                        @if (station.ShopPlan is not null || station.ShopHours is not null)
                         {
                             <div class="tile">
                                 <div class="tile-label">@S["Hours_Shop"]</div>
-                                <p class="station-text">@shopHours</p>
+                                @Hours(station.ShopPlan, station.ShopHours)
                             </div>
                         }
                     </div>
@@ -237,7 +238,18 @@
 
     private static bool HasPrices(FillingStationDetail detail) => detail.Gases.Any(g => g.Price is not null);
 
-    private static bool HasHours(FillingStationDetail detail) => detail.FillingHours is not null || detail.ShopHours is not null;
+    private static bool HasHours(FillingStationDetail detail) => (detail.FillingHours ?? detail.ShopHours) is not null || (detail.FillingPlan ?? detail.ShopPlan) is not null;
+
+    private static RenderFragment Hours(OpeningHours? plan, string? remark) => @<text>
+        @if (plan is not null)
+        {
+            <HoursPlan Plan="plan" />
+        }
+        @if (remark is not null)
+        {
+            <p class="station-text">@remark</p>
+        }
+    </text>;
 
     /// <summary>Was Taucher vor dem Besuch wissen müssen und noch fehlt. Steht einmal am Schluss statt in jedem Abschnitt.</summary>
     private static List<string> Missing(FillingStationDetail detail) =>
@@ -245,7 +257,7 @@
         .. detail.Access == FillingStationAccess.Unknown ? ["Access"] : Array.Empty<string>(),
         .. detail.Gases.Count == 0 ? ["Gases"] : Array.Empty<string>(),
         .. HasPrices(detail) || detail.PriceListUrl is not null ? Array.Empty<string>() : ["Prices"],
-        .. detail.FillingHours is null ? ["FillingHours"] : Array.Empty<string>(),
+        .. detail.FillingHours is null && detail.FillingPlan is null ? ["FillingHours"] : Array.Empty<string>(),
     ];
 
     private static string? Where(FillingStationDetail detail) =>

@@ -98,6 +98,7 @@
                             <StationSusvCredit Credit="station.Susv" Compact="true" />
                         </div>
                         <span class="where">@Where(station)</span>
+                        <OpenState Days="station.OpenDays" />
                         <StationChips HasOutdoorFilling="station.HasOutdoorFilling" Access="station.Access" Gases="station.Gases" />
                     </div>
                     @if (station.DistanceKm is { } km)

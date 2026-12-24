@@ -1,4 +1,5 @@
 using System.Globalization;
+using Tauchplaetze.Core.Features.FillingStations;
 
 namespace Tauchplaetze.Core.Features.Editorial;
 
@@ -45,7 +46,31 @@ internal static class FillingStationDiff
             fields[$"Media.{index}.Section"] = use.Section.ToString();
         }
 
+        AddPlan(fields, "FillingPlan", content.FillingPlan);
+        AddPlan(fields, "ShopPlan", content.ShopPlan);
         fields["HeroMediaId"] = content.HeroMediaId?.ToString();
         return fields.Where(f => !string.IsNullOrWhiteSpace(f.Value)).ToDictionary(f => f.Key, f => f.Value);
     }
+
+    private static void AddPlan(Dictionary<string, string?> fields, string name, OpeningHours? plan)
+    {
+        if (plan is null)
+        {
+            return;
+        }
+
+        fields[$"{name}.AlwaysOpen"] = plan.AlwaysOpen ? bool.TrueString : null;
+        foreach (var day in plan.Week)
+        {
+            fields[$"{name}.{day.Day}"] = Windows(day.Windows);
+        }
+
+        foreach (var (exception, index) in plan.Exceptions.Select((e, i) => (e, i + 1)))
+        {
+            fields[$"{name}.Exception.{index}"] = string.Create(CultureInfo.InvariantCulture, $"{exception.From:dd.MM.yyyy}–{exception.Until:dd.MM.yyyy}: {Windows(exception.Windows)}");
+        }
+    }
+
+    private static string Windows(IReadOnlyList<TimeWindow> windows) =>
+        windows.Count == 0 ? "Closed" : string.Join(", ", windows.Select(w => string.Create(CultureInfo.InvariantCulture, $"{w.From:HH:mm}–{w.To:HH:mm}")));
 }

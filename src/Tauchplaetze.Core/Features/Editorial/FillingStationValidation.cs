@@ -34,6 +34,11 @@ internal static class FillingStationValidation
             errors.Add(EditorialError.InvalidMedia);
         }
 
+        if (!OpeningHoursRules.IsValid(content.FillingPlan) || !OpeningHoursRules.IsValid(content.ShopPlan))
+        {
+            errors.Add(EditorialError.InvalidOpeningHours);
+        }
+
         if (HasInvalidDetails(content))
         {
             errors.Add(EditorialError.InvalidStationDetails);

@@ -42,6 +42,8 @@ internal static class FillingStationSnapshot
         })],
         Translations = [.. content.Translations.Select(Clean).Where(HasText).OrderBy(t => t.Culture, StringComparer.Ordinal)],
         Media = content.MediaList.Count > 0 ? content.MediaList : null,
+        FillingPlan = FillingStations.OpeningHoursRules.Normalize(content.FillingPlan),
+        ShopPlan = FillingStations.OpeningHoursRules.Normalize(content.ShopPlan),
     };
 
     private static StationTexts Clean(StationTexts texts) => texts with

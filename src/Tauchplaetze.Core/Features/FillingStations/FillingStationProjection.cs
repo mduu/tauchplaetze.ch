@@ -31,7 +31,7 @@ internal static class FillingStationProjection
         _ => null,
     } ?? gas.Price;
 
-    public static FillingStationListItem ToListItem(FillingStation station, string culture, double? distanceKm) => new(
+    public static FillingStationListItem ToListItem(FillingStation station, string culture, double? distanceKm, DateOnly today) => new(
         station.Slug,
         station.Name,
         station.Locality,
@@ -43,7 +43,8 @@ internal static class FillingStationProjection
         CreditOf(station, culture),
         station.Location.Y,
         station.Location.X,
-        distanceKm is { } km ? Math.Round(km, 1) : null);
+        distanceKm is { } km ? Math.Round(km, 1) : null,
+        OpeningHoursRules.Upcoming(station.FillingPlan, today));
 
     public static IReadOnlyList<FillingGas> GasesOf(FillingStation station) => [.. station.Gases.Select(g => g.Gas).Order()];
 }

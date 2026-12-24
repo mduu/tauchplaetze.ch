@@ -700,8 +700,8 @@
   <data name="Field_Gases" xml:space="preserve"><value>Gase</value></data>
   <data name="Field_Price" xml:space="preserve"><value>Preis {0}</value></data>
   <data name="Field_SusvAttributionRemoved" xml:space="preserve"><value>Vermerk des SUSV entfernt</value></data>
-  <data name="Field_FillingHours" xml:space="preserve"><value>Öffnungszeiten Füllanlage</value></data>
-  <data name="Field_ShopHours" xml:space="preserve"><value>Öffnungszeiten Shop</value></data>
+  <data name="Field_FillingHours" xml:space="preserve"><value>Bemerkung zu den Füllzeiten</value></data>
+  <data name="Field_ShopHours" xml:space="preserve"><value>Bemerkung zu den Zeiten des Shops</value></data>
   <data name="Field_AccessDetails" xml:space="preserve"><value>Zugang und Bezahlung</value></data>
   <data name="Field_Requirements" xml:space="preserve"><value>Voraussetzungen</value></data>
   <data name="Field_Instructions" xml:space="preserve"><value>Anleitung</value></data>
@@ -722,4 +722,10 @@
   <data name="MediaSection_Station" xml:space="preserve"><value>Station</value></data>
   <data name="MediaSection_PriceList" xml:space="preserve"><value>Preisliste</value></data>
   <data name="MediaSection_Instructions" xml:space="preserve"><value>Anleitung</value></data>
+  <data name="Error_InvalidOpeningHours" xml:space="preserve"><value>Die Öffnungszeiten sind unvollständig oder überschneiden sich. Jede Zeit braucht Beginn und Ende, jede Ausnahme einen ersten Tag.</value></data>
+  <data name="Field_FillingPlan" xml:space="preserve"><value>Zeiten Füllanlage</value></data>
+  <data name="Field_ShopPlan" xml:space="preserve"><value>Zeiten Shop</value></data>
+  <data name="Field_AlwaysOpen" xml:space="preserve"><value>Rund um die Uhr</value></data>
+  <data name="Field_HoursException" xml:space="preserve"><value>Ausnahme {0}</value></data>
+  <data name="Value_Closed" xml:space="preserve"><value>geschlossen</value></data>
 </root>

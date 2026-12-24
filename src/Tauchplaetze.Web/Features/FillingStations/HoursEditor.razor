@@ -1,0 +1,84 @@
+@* Öffnungszeiten in fester Form: rund um die Uhr oder Wochenplan, dazu Ausnahmen mit Datum. *@
+@inject IStringLocalizer<FillingStationStrings> S
+@inject IStringLocalizer<AdminStrings> L
+
+<div class="hours-editor" role="group" aria-label="@Label">
+    <h3 class="edit-subtitle">@Label</h3>
+    <FormChip Label="@S["Hours_Always"]" Checked="Hours.AlwaysOpen" CheckedChanged="@(on => Set(() => Hours.AlwaysOpen = on))" />
+
+    @if (!Hours.AlwaysOpen)
+    {
+        <ul class="hours-week">
+            @foreach (var day in HoursForm.Days)
+            {
+                var name = DayName(day);
+                <li data-day="@day">
+                    <span class="hours-day">@name</span>
+                    @Windows(Hours.Week[day], name)
+                    @if (day == DayOfWeek.Monday && Hours.Week[day].Count > 0)
+                    {
+                        <button type="button" class="link-button" data-copy-monday @onclick="() => Set(Hours.CopyMondayToFriday)">@S["Hours_CopyMonday"]</button>
+                    }
+                </li>
+            }
+        </ul>
+    }
+
+    @if (Hours.Exceptions.Count > 0)
+    {
+        <ol class="editor-list">
+            @foreach (var (exception, index) in Hours.Exceptions.Select((e, i) => (e, i)).ToList())
+            {
+                var name = S["Hours_Exception", index + 1].Value;
+                <li class="editor-item" @key="exception">
+                    <div class="editor-item-head">
+                        <h4 class="edit-subtitle">@name</h4>
+                        <button type="button" class="link-button danger" @onclick="() => Set(() => Hours.Exceptions.Remove(exception))">@L["Edit_Remove"]</button>
+                    </div>
+                    <div class="edit-grid">
+                        <FormDate Label="@S["Hours_FirstDay"]" Value="exception.From" ValueChanged="@(date => Set(() => exception.From = date))" />
+                        <FormDate Label="@S["Hours_LastDay"]" Value="exception.Until" ValueChanged="@(date => Set(() => exception.Until = date))" />
+                    </div>
+                    @Windows(exception.Windows, name)
+                </li>
+            }
+        </ol>
+    }
+    <button type="button" class="button secondary" data-add-exception @onclick="() => Set(() => Hours.Exceptions.Add(new HoursExceptionForm()))">@S["Hours_AddException"]</button>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public HoursForm Hours { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback Changed { get; set; }
+
+    private RenderFragment Windows(List<WindowForm> windows, string name) => @<div class="hours-windows">
+        @if (windows.Count == 0)
+        {
+            <span class="hours-closed">@S["Hours_Closed"]</span>
+        }
+        @foreach (var window in windows.ToList())
+        {
+            <span class="hours-window" @key="window">
+                <FormTime Label="@S["Hours_From", name]" Value="window.From" ValueChanged="@(time => Set(() => window.From = time))" />
+                <span aria-hidden="true">–</span>
+                <FormTime Label="@S["Hours_To", name]" Value="window.To" ValueChanged="@(time => Set(() => window.To = time))" />
+                <button type="button" class="link-button danger" aria-label="@S["Hours_RemoveWindow", name]" @onclick="() => Set(() => windows.Remove(window))">×</button>
+            </span>
+        }
+        <button type="button" class="link-button" data-add-window aria-label="@S["Hours_AddWindow_Label", name]" @onclick="() => Set(() => windows.Add(new WindowForm()))">+ @S["Hours_AddWindow"]</button>
+    </div>;
+
+    private static string DayName(DayOfWeek day) => CultureInfo.CurrentUICulture.DateTimeFormat.GetDayName(day);
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

@@ -756,6 +756,9 @@ namespace Tauchplaetze.Core.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("FillingPlan")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTimeOffset?>("FirstPublishedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -811,6 +814,9 @@ namespace Tauchplaetze.Core.Data.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
+
+                    b.Property<string>("ShopPlan")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Slug")
                         .IsRequired()

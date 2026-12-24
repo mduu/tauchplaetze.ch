@@ -38,6 +38,10 @@ public class StationForm : IPhotoForm
 
     public Dictionary<string, StationTextForm> Texts { get; } = Languages.All.ToDictionary(l => l, _ => new StationTextForm());
 
+    public HoursForm FillingPlan { get; private init; } = new();
+
+    public HoursForm ShopPlan { get; private init; } = new();
+
     public List<MediaUseForm> Media { get; } = [];
 
     public Guid? HeroMediaId { get; set; }
@@ -66,6 +70,8 @@ public class StationForm : IPhotoForm
             PriceListUrl = content.PriceListUrl,
             Phone = content.Phone,
             HeroMediaId = content.HeroMediaId,
+            FillingPlan = HoursForm.From(content.FillingPlan),
+            ShopPlan = HoursForm.From(content.ShopPlan),
             susvAttributionRemoved = content.SusvAttributionRemoved,
         };
         form.Media.AddRange(content.MediaList.Select(m => new MediaUseForm { MediaId = m.MediaId, Section = m.Section }));
@@ -104,7 +110,9 @@ public class StationForm : IPhotoForm
         [.. Texts.Select(t => t.Value.ToContent(t.Key) is var texts && Operator == FillingStationOperator.Shop ? texts : texts with { ShopHours = null })],
         susvAttributionRemoved,
         [.. Media.Select(m => new MediaUse(m.MediaId, m.Section))],
-        HeroMediaId);
+        HeroMediaId,
+        FillingPlan.ToContent(),
+        Operator == FillingStationOperator.Shop ? ShopPlan.ToContent() : null);
 
     public bool HasText(string language) => Texts[language].HasText(Gases);
 

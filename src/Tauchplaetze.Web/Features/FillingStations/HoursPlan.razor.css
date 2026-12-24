@@ -1,0 +1,35 @@
+.hours-plan {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 0;
+}
+
+.hours-plan div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 16px;
+}
+
+.hours-plan dt {
+    color: var(--color-text);
+}
+
+.hours-plan dt::first-letter {
+    text-transform: uppercase;
+}
+
+.hours-plan dd {
+    margin: 0;
+    color: var(--color-text-body);
+    font-variant-numeric: tabular-nums;
+}
+
+.hours-plan [data-hours-exception] dt {
+    color: var(--color-signal);
+}
+
+.hours-holidays {
+    color: var(--color-text-subtle);
+    font-size: 14px;
+}

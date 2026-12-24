@@ -35,6 +35,11 @@ internal class FillingStation
 
     public string? Phone { get; set; }
 
+    /// <summary>Öffnungszeiten der Füllanlage in fester Form. <c>null</c>: nicht erfasst.</summary>
+    public OpeningHours? FillingPlan { get; set; }
+
+    public OpeningHours? ShopPlan { get; set; }
+
     /// <summary>Titelbild der freigegebenen Version.</summary>
     public Guid? HeroMediaId { get; set; }
 

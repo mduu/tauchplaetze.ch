@@ -152,6 +152,26 @@ public class FillingStationPageTests : IClassFixture<WebApp>
     }
 
     [Fact]
+    public async Task Tage_mit_gleichen_Zeiten_stehen_zusammen_und_ob_offen_ist_rechnet_erst_der_Browser()
+    {
+        // Arrange
+        TimeWindow[] hours = [new(new(9, 0), new(12, 0)), new(new(18, 0), new(0, 0))];
+        var plan = new OpeningHours(false, [.. new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Thursday }.Select(d => new DayHours(d, hours))], [new(new(2026, 12, 24), new(2027, 1, 2), [])]);
+        app.Station.Answer = _ => Detail(FillingStationAccess.Public) with { FillingPlan = plan, OpenDays = [new(new(2026, 12, 24), hours)] };
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync("/de/fuellstationen/" + Wzt.Slug, TestContext.Current.CancellationToken);
+
+        // Assert
+        var text = VisibleText.Of(html);
+        Assert.Matches(@"Mo–Di\s*09:00–12:00, 18:00–24:00\s*Mi\s*geschlossen\s*Do\s*09:00–12:00, 18:00–24:00\s*Fr–So\s*geschlossen\s*24\.12\.2026–02\.01\.2027\s*geschlossen", text);
+        Assert.Contains("[[540,720],[1080,1440]]", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-missing=\"FillingHours", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Jetzt offen", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Eine_unbekannte_Station_ergibt_404()
     {
         // Arrange

@@ -65,7 +65,9 @@ Kachel «Nächste Füllstation» unter «Praktisch» (`ux.md`): Name, Distanz in
   - Kennzeichen «rund um die Uhr», etwa für Aussenfüllanlagen mit Automat.
   - Ausnahmen mit Datum von–bis: Saison, Betriebsferien, Feiertage, geschlossen oder mit anderen Zeiten.
   - Die Bemerkung als Text bleibt für alles, was nicht in die feste Form passt («nach Absprache»).
-  - Der Core rechnet «offen» aus Plan und Ausnahmen in Schweizer Zeit. Ohne Plan zeigt die Seite nur den Text und keine Aussage zu «offen».
+  - Der Core rechnet aus Plan und Ausnahmen die Zeiten der nächsten acht Tage. Ob gerade offen ist, rechnet der Browser in Schweizer Zeit (`opening-hours.js`), weil die Seite bis zu einer Stunde im Output Cache liegt. Ohne Plan zeigt die Seite nur den Text und keine Aussage zu «offen».
+  - Eine Ausnahme gilt an jedem ihrer Tage gleich und nur einmal. Eine Saison mit eigenem Wochenplan steht als Bemerkung im Text.
+  - Feiertage kennt der Plan nur als Ausnahme. Unter dem Wochenplan steht «An Feiertagen können andere Zeiten gelten».
   - Die Redaktion überträgt den Text aus Etappe 1 nach und nach. Etappe 4 schlägt die feste Form direkt vor.
 - Ist der Zugang nicht bekannt, gilt «unbekannt». Die Redaktion ergänzt ihn nach und nach. Die Moderation sieht eine Liste der Stationen mit Zugang «unbekannt».
 

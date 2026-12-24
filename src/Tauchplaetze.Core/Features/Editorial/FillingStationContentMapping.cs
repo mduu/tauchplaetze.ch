@@ -22,7 +22,9 @@ internal static class FillingStationContentMapping
         station.Phone,
         [.. station.Gases.Select(g => new StationGasContent(g.Gas, [new("de", g.Price), new("en", g.PriceEn), new("fr", g.PriceFr), new("it", g.PriceIt)]))],
         [.. station.Translations.Select(t => new StationTexts(t.Culture, t.FillingHours, t.ShopHours, t.AccessDetails, t.Requirements, t.Instructions, t.Directions, t.IsMachineTranslated))],
-        station.SusvAttributionRemoved));
+        station.SusvAttributionRemoved,
+        FillingPlan: station.FillingPlan,
+        ShopPlan: station.ShopPlan));
 
     public static void ApplyTo(FillingStation station, FillingStationContent proposed)
     {
@@ -39,6 +41,8 @@ internal static class FillingStationContentMapping
         station.Phone = content.Phone;
         station.SusvAttributionRemoved = content.SusvAttributionRemoved;
         station.HeroMediaId = content.HeroMediaId;
+        station.FillingPlan = content.FillingPlan;
+        station.ShopPlan = content.ShopPlan;
         ApplyLocation(station, content);
         ApplyGases(station, content);
         ApplyTexts(station, content);

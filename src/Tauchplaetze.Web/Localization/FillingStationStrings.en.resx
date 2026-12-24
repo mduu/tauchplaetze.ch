@@ -82,7 +82,7 @@
   <data name="Edit_Section_Texts" xml:space="preserve"><value>Gases, prices and hours</value></data>
   <data name="Edit_Check_Help" xml:space="preserve"><value>Tick this if you have checked prices and hours with the station. The page then shows this date.</value></data>
   <data name="Edit_Price_Help" xml:space="preserve"><value>For example “CHF 8.– per cylinder up to 12 l”.</value></data>
-  <data name="Edit_Hours_Help" xml:space="preserve"><value>When can you fill? For example “around the clock” or “by arrangement”.</value></data>
+  <data name="Edit_Hours_Help" xml:space="preserve"><value>Only what does not fit the plan, for example “by arrangement”.</value></data>
   <data name="Edit_AccessDetails_Help" xml:space="preserve"><value>For example card, code or subscription, and how to pay.</value></data>
   <data name="Edit_Requirements_Help" xml:space="preserve"><value>For example “nitrox only with certification”.</value></data>
   <data name="Missing" xml:space="preserve"><value>Not yet recorded: {0}. Ask the station before you go.</value></data>
@@ -91,4 +91,23 @@
   <data name="Missing_Gases" xml:space="preserve"><value>gases</value></data>
   <data name="Missing_Prices" xml:space="preserve"><value>prices</value></data>
   <data name="Missing_FillingHours" xml:space="preserve"><value>filling hours</value></data>
+  <data name="Hours_Always" xml:space="preserve"><value>Around the clock</value></data>
+  <data name="Hours_Closed" xml:space="preserve"><value>closed</value></data>
+  <data name="Hours_CopyMonday" xml:space="preserve"><value>Copy to Tuesday to Friday</value></data>
+  <data name="Hours_AddWindow" xml:space="preserve"><value>Time</value></data>
+  <data name="Hours_AddWindow_Label" xml:space="preserve"><value>{0}: add opening time</value></data>
+  <data name="Hours_RemoveWindow" xml:space="preserve"><value>{0}: remove opening time</value></data>
+  <data name="Hours_From" xml:space="preserve"><value>{0}: open from</value></data>
+  <data name="Hours_To" xml:space="preserve"><value>{0}: open until</value></data>
+  <data name="Hours_Exception" xml:space="preserve"><value>Exception {0}</value></data>
+  <data name="Hours_AddException" xml:space="preserve"><value>Add exception</value></data>
+  <data name="Hours_FirstDay" xml:space="preserve"><value>First day</value></data>
+  <data name="Hours_LastDay" xml:space="preserve"><value>Last day</value></data>
+  <data name="Hours_Holidays" xml:space="preserve"><value>Different hours may apply on public holidays.</value></data>
+  <data name="Edit_Plan_Help" xml:space="preserve"><value>Enter the hours for each weekday and the page shows “Open now”. Add holidays and closures as exceptions. An exception without hours counts as closed.</value></data>
+  <data name="Open_Now" xml:space="preserve"><value>Open now</value></data>
+  <data name="Open_Until" xml:space="preserve"><value>Open now · until {0}</value></data>
+  <data name="Open_Today" xml:space="preserve"><value>Closed · opens today at {0}</value></data>
+  <data name="Open_Day" xml:space="preserve"><value>Closed · opens {0} at {1}</value></data>
+  <data name="Open_Closed" xml:space="preserve"><value>Currently closed</value></data>
 </root>

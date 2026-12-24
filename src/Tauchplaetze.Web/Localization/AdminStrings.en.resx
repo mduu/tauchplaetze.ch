@@ -700,8 +700,8 @@
   <data name="Field_Gases" xml:space="preserve"><value>Gases</value></data>
   <data name="Field_Price" xml:space="preserve"><value>Price {0}</value></data>
   <data name="Field_SusvAttributionRemoved" xml:space="preserve"><value>SUSV credit removed</value></data>
-  <data name="Field_FillingHours" xml:space="preserve"><value>Hours of the filling station</value></data>
-  <data name="Field_ShopHours" xml:space="preserve"><value>Hours of the shop</value></data>
+  <data name="Field_FillingHours" xml:space="preserve"><value>Note on the filling hours</value></data>
+  <data name="Field_ShopHours" xml:space="preserve"><value>Note on the shop hours</value></data>
   <data name="Field_AccessDetails" xml:space="preserve"><value>Access and payment</value></data>
   <data name="Field_Requirements" xml:space="preserve"><value>Requirements</value></data>
   <data name="Field_Instructions" xml:space="preserve"><value>Instructions</value></data>
@@ -722,4 +722,10 @@
   <data name="MediaSection_Station" xml:space="preserve"><value>Station</value></data>
   <data name="MediaSection_PriceList" xml:space="preserve"><value>Price list</value></data>
   <data name="MediaSection_Instructions" xml:space="preserve"><value>Instructions</value></data>
+  <data name="Error_InvalidOpeningHours" xml:space="preserve"><value>The opening hours are incomplete or overlap. Each time needs a start and an end, each exception a first day.</value></data>
+  <data name="Field_FillingPlan" xml:space="preserve"><value>Filling station times</value></data>
+  <data name="Field_ShopPlan" xml:space="preserve"><value>Shop times</value></data>
+  <data name="Field_AlwaysOpen" xml:space="preserve"><value>Around the clock</value></data>
+  <data name="Field_HoursException" xml:space="preserve"><value>Exception {0}</value></data>
+  <data name="Value_Closed" xml:space="preserve"><value>closed</value></data>
 </root>

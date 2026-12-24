@@ -82,7 +82,7 @@
   <data name="Edit_Section_Texts" xml:space="preserve"><value>Gas, prezzi e orari</value></data>
   <data name="Edit_Check_Help" xml:space="preserve"><value>Spunta la casella se hai verificato prezzi e orari presso la stazione. La pagina mostra allora questa data.</value></data>
   <data name="Edit_Price_Help" xml:space="preserve"><value>Per esempio «CHF 8.– per bombola fino a 12 l».</value></data>
-  <data name="Edit_Hours_Help" xml:space="preserve"><value>Quando si può ricaricare? Per esempio «24 ore su 24» o «su appuntamento».</value></data>
+  <data name="Edit_Hours_Help" xml:space="preserve"><value>Solo ciò che non rientra nel piano, per esempio «su appuntamento».</value></data>
   <data name="Edit_AccessDetails_Help" xml:space="preserve"><value>Per esempio tessera, codice o abbonamento, e come si paga.</value></data>
   <data name="Edit_Requirements_Help" xml:space="preserve"><value>Per esempio «nitrox solo con brevetto».</value></data>
   <data name="Missing" xml:space="preserve"><value>Non ancora registrati: {0}. Chiedi alla stazione prima della visita.</value></data>
@@ -91,4 +91,23 @@
   <data name="Missing_Gases" xml:space="preserve"><value>gas</value></data>
   <data name="Missing_Prices" xml:space="preserve"><value>prezzi</value></data>
   <data name="Missing_FillingHours" xml:space="preserve"><value>orari di ricarica</value></data>
+  <data name="Hours_Always" xml:space="preserve"><value>24 ore su 24</value></data>
+  <data name="Hours_Closed" xml:space="preserve"><value>chiuso</value></data>
+  <data name="Hours_CopyMonday" xml:space="preserve"><value>Copia da martedì a venerdì</value></data>
+  <data name="Hours_AddWindow" xml:space="preserve"><value>Orario</value></data>
+  <data name="Hours_AddWindow_Label" xml:space="preserve"><value>{0}: aggiungi fascia oraria</value></data>
+  <data name="Hours_RemoveWindow" xml:space="preserve"><value>{0}: rimuovi fascia oraria</value></data>
+  <data name="Hours_From" xml:space="preserve"><value>{0}: aperto dalle</value></data>
+  <data name="Hours_To" xml:space="preserve"><value>{0}: aperto fino alle</value></data>
+  <data name="Hours_Exception" xml:space="preserve"><value>Eccezione {0}</value></data>
+  <data name="Hours_AddException" xml:space="preserve"><value>Aggiungi eccezione</value></data>
+  <data name="Hours_FirstDay" xml:space="preserve"><value>Primo giorno</value></data>
+  <data name="Hours_LastDay" xml:space="preserve"><value>Ultimo giorno</value></data>
+  <data name="Hours_Holidays" xml:space="preserve"><value>Nei giorni festivi gli orari possono cambiare.</value></data>
+  <data name="Edit_Plan_Help" xml:space="preserve"><value>Inserisci gli orari di ogni giorno e la pagina mostra «Aperto ora». Aggiungi ferie e giorni festivi come eccezioni. Un’eccezione senza orari significa chiuso.</value></data>
+  <data name="Open_Now" xml:space="preserve"><value>Aperto ora</value></data>
+  <data name="Open_Until" xml:space="preserve"><value>Aperto ora · fino alle {0}</value></data>
+  <data name="Open_Today" xml:space="preserve"><value>Chiuso · apre oggi alle {0}</value></data>
+  <data name="Open_Day" xml:space="preserve"><value>Chiuso · apre {0} alle {1}</value></data>
+  <data name="Open_Closed" xml:space="preserve"><value>Attualmente chiuso</value></data>
 </root>

@@ -171,6 +171,9 @@ public enum EditorialError
 
     /// <summary>Eine Angabe zur Füllstation ist zu lang, doppelt oder unbekannt.</summary>
     InvalidStationDetails,
+
+    /// <summary>Unvollständige, verkehrte oder überlappende Zeiten in den Öffnungszeiten.</summary>
+    InvalidOpeningHours,
 }
 
 /// <summary>Ergebnis eines Commands der Redaktion. <see cref="NoChange"/>: Der Inhalt war gleich wie die Basis, es entstand keine Version.</summary>

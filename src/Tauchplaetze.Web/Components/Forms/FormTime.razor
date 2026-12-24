@@ -1,0 +1,16 @@
+@* Uhrzeit mit der Auswahl des Browsers, leer erlaubt. Die Beschriftung ist nur für Screenreader. *@
+<input type="time" class="time-input" aria-label="@Label" value="@Value?.ToString("HH:mm", CultureInfo.InvariantCulture)" @onchange="Changed" />
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    public TimeOnly? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<TimeOnly?> ValueChanged { get; set; }
+
+    private Task Changed(ChangeEventArgs e) =>
+        ValueChanged.InvokeAsync(TimeOnly.TryParse(e.Value as string, CultureInfo.InvariantCulture, out var time) ? time : null);
+}

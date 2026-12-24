@@ -6,19 +6,19 @@
     "texts": {
       "de": {
         "title": "Füllstationen selbst ergänzen",
-        "text": "Gase, Preise oder Fotos fehlen? Mit einem Konto kannst du Füllstationen jetzt bearbeiten, Fotos hochladen und neue Stationen vorschlagen. Eine Moderatorin oder ein Moderator prüft jede Änderung."
+        "text": "Gase, Preise, Öffnungszeiten oder Fotos fehlen? Mit einem Konto kannst du Füllstationen jetzt ergänzen und neue vorschlagen. Sind die Zeiten erfasst, siehst du gleich, ob eine Station jetzt offen ist."
       },
       "en": {
         "title": "Add to the filling stations yourself",
-        "text": "Are gases, prices or photos missing? With an account you can now edit filling stations, upload photos and suggest new stations. A moderator reviews every change."
+        "text": "Are gases, prices, opening hours or photos missing? With an account you can now complete filling stations and suggest new ones. Once the hours are entered, you see right away whether a station is open now."
       },
       "fr": {
         "title": "Complète toi-même les stations de gonflage",
-        "text": "Il manque des gaz, des prix ou des photos ? Avec un compte, tu peux maintenant modifier les stations de gonflage, ajouter des photos et proposer de nouvelles stations. Une modératrice ou un modérateur vérifie chaque modification."
+        "text": "Il manque des gaz, des prix, des horaires ou des photos ? Avec un compte, tu peux maintenant compléter les stations de gonflage et en proposer de nouvelles. Une fois les horaires saisis, tu vois tout de suite si une station est ouverte."
       },
       "it": {
         "title": "Completa tu le stazioni di ricarica",
-        "text": "Mancano gas, prezzi o foto? Con un account ora puoi modificare le stazioni di ricarica, caricare foto e proporre nuove stazioni. Una moderatrice o un moderatore verifica ogni modifica."
+        "text": "Mancano gas, prezzi, orari o foto? Con un account ora puoi completare le stazioni di ricarica e proporne di nuove. Una volta inseriti gli orari, vedi subito se una stazione è aperta."
       }
     }
   },

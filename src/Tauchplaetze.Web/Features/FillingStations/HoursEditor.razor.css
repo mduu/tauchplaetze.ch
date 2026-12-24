@@ -1,0 +1,58 @@
+.hours-editor {
+    margin-bottom: 32px;
+}
+
+.hours-week {
+    display: grid;
+    margin: 16px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hours-week li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    min-height: 56px;
+    padding: 6px 0;
+    border-top: 1px solid var(--color-divider);
+}
+
+.hours-day {
+    width: 110px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.hours-windows {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+}
+
+.hours-window {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hours-windows .link-button {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.hours-editor .editor-list {
+    margin-bottom: 16px;
+}
+
+.hours-closed {
+    color: var(--color-text-subtle);
+}
+
+@media (max-width: 640px) {
+    .hours-day {
+        width: 100%;
+    }
+}

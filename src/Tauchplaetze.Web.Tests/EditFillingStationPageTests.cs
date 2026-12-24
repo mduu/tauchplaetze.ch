@@ -84,6 +84,40 @@ public class EditFillingStationPageTests : IClassFixture<WebApp>
         Assert.Equal("https://www.wzt.ch", changed.WebsiteUrl);
     }
 
+    [Fact]
+    public void Ein_halbes_Zeitfenster_und_eine_Ausnahme_ohne_Tag_gehen_nicht_still_verloren()
+    {
+        // Arrange
+        var form = StationForm.From(Content);
+        form.FillingPlan.Week[DayOfWeek.Monday].AddRange([new WindowForm { From = new(9, 0) }, new WindowForm()]);
+        form.FillingPlan.Exceptions.Add(new HoursExceptionForm());
+
+        // Act
+        var plan = form.ToContent().FillingPlan!;
+
+        // Assert
+        var window = Assert.Single(plan.Week.Single().Windows);
+        Assert.True(window.To < window.From);
+        Assert.True(plan.Exceptions.Single().Until < plan.Exceptions.Single().From);
+    }
+
+    [Fact]
+    public void Montag_laesst_sich_bis_Freitag_uebernehmen_und_ein_Club_hat_keine_Zeiten_des_Shops()
+    {
+        // Arrange
+        var hours = new OpeningHours(false, [new(DayOfWeek.Monday, [new(new(9, 0), new(12, 0))]), new(DayOfWeek.Saturday, [new(new(8, 0), new(10, 0))])], []);
+        var form = StationForm.From(Content with { FillingPlan = hours, ShopPlan = hours });
+
+        // Act
+        form.FillingPlan.CopyMondayToFriday();
+        form.Operator = FillingStationOperator.Club;
+        var content = form.ToContent();
+
+        // Assert
+        Assert.Equal([9, 9, 9, 9, 9, 8], content.FillingPlan!.Week.Select(d => d.Windows.Single().From.Hour));
+        Assert.Null(content.ShopPlan);
+    }
+
     private static async Task SignIn(HttpClient browser)
     {
         using var response = await WebApp.Submit(browser, "/fr/account/sign-in", "sign-in", new() { ["Input.Email"] = "lucie@example.org", ["Input.Password"] = "x" }, TestContext.Current.CancellationToken);

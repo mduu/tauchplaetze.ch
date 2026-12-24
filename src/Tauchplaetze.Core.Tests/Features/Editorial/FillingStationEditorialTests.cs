@@ -54,6 +54,34 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
+    public async Task Feste_Oeffnungszeiten_gehen_mit_der_Version_online_und_kommen_beim_Wiederherstellen_zurueck()
+    {
+        // Arrange
+        var (admin, _) = await Prepare();
+        var station = await Station(SevenOceans);
+        var original = ContentOf(station);
+        var plan = new OpeningHours(false, [new(DayOfWeek.Monday, [new(new(9, 0), new(12, 0))])], []);
+
+        // Act
+        var invalid = await Propose(admin, station.Id, original with { FillingPlan = plan with { Week = [new(DayOfWeek.Monday, [new(new(12, 0), new(9, 0))])] } });
+        await Propose(admin, station.Id, original with { FillingPlan = plan, ShopPlan = new OpeningHours(false, [], []) });
+        var planned = await Latest(station.Id);
+        var online = await Public(station.Slug);
+        await Propose(admin, station.Id, original);
+        var removed = await Public(station.Slug);
+        await Command<RestoreFillingStationRevisionCommand, EditorialResult>(new RestoreFillingStationRevisionCommand(admin, station.Id, planned.Number));
+        var restored = await Public(station.Slug);
+
+        // Assert
+        Assert.Equal([EditorialError.InvalidOpeningHours], invalid.Errors);
+        Assert.Equal((DayOfWeek.Monday, new TimeOnly(9, 0)), (online!.FillingPlan!.Week.Single().Day, online.FillingPlan.Week.Single().Windows.Single().From));
+        Assert.Null(online.ShopPlan);
+        Assert.Equal(8, online.OpenDays!.Count);
+        Assert.Null(removed!.FillingPlan);
+        Assert.Single(restored!.FillingPlan!.Week);
+    }
+
+    [SqlFact]
     public async Task Eine_vorgeschlagene_Station_ist_bis_zur_Freigabe_nicht_oeffentlich_und_bekommt_den_Kanton_auch_ohne_faelligen_Abgleich()
     {
         // Arrange

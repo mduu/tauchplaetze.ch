@@ -43,6 +43,16 @@
     </div>
 </section>
 
+<section class="page-section edit-section" aria-labelledby="station-hours">
+    <h2 id="station-hours" class="edit-section-title">@S["Section_Hours"]</h2>
+    <p class="field-help">@S["Edit_Plan_Help"]</p>
+    <HoursEditor Label="@S["Hours_Filling"]" Hours="Form.FillingPlan" Changed="StateHasChanged" />
+    @if (Form.Operator == FillingStationOperator.Shop)
+    {
+        <HoursEditor Label="@S["Hours_Shop"]" Hours="Form.ShopPlan" Changed="StateHasChanged" />
+    }
+</section>
+
 <section class="page-section edit-section" aria-labelledby="station-texts">
     <h2 id="station-texts" class="edit-section-title">@S["Edit_Section_Texts"]</h2>
     <fieldset class="chips-field">

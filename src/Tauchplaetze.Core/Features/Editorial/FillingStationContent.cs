@@ -25,7 +25,9 @@ public record FillingStationContent(
     IReadOnlyList<StationTexts> Translations,
     bool SusvAttributionRemoved = false,
     IReadOnlyList<MediaUse>? Media = null,
-    Guid? HeroMediaId = null)
+    Guid? HeroMediaId = null,
+    OpeningHours? FillingPlan = null,
+    OpeningHours? ShopPlan = null)
 {
     [JsonIgnore]
     public IReadOnlyList<MediaUse> MediaList => Media ?? [];

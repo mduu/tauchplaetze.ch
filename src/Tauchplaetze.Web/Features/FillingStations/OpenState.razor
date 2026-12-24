@@ -1,0 +1,22 @@
+@* «Jetzt offen»: Der Server liefert nur die Zeiten der nächsten Tage. Ob offen ist, rechnet der Browser (`opening-hours.js`), denn die Seite liegt im Output Cache. *@
+@using System.Text.Json
+@using Tauchplaetze.Core.Features.FillingStations
+@inject IStringLocalizer<FillingStationStrings> S
+
+@if (Days is { Count: > 0 })
+{
+    <p class="open-state" data-open-days="@Json(Days)" data-text-open="@S["Open_Now"]" data-text-until="@S["Open_Until"]" data-text-today="@S["Open_Today"]" data-text-day="@S["Open_Day"]" data-text-closed="@S["Open_Closed"]" hidden></p>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<OpenDay>? Days { get; set; }
+
+    private static string Json(IReadOnlyList<OpenDay> days) => JsonSerializer.Serialize(days.Select(d => new
+    {
+        date = d.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        windows = d.Windows.Select(w => new[] { Minutes(w.From), w.To == TimeOnly.MinValue ? 24 * 60 : Minutes(w.To) }),
+    }));
+
+    private static int Minutes(TimeOnly time) => time.Hour * 60 + time.Minute;
+}

@@ -1,0 +1,23 @@
+.open-state {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.open-state::before {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--color-text-subtle);
+    content: "";
+}
+
+.open-state[data-open="true"] {
+    color: var(--color-text);
+}
+
+.open-state[data-open="true"]::before {
+    background: var(--color-primary);
+}

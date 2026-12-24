@@ -1,5 +1,6 @@
 using System.Globalization;
 using Tauchplaetze.Core.CrossCutting.Geo;
+using Tauchplaetze.Core.CrossCutting.Time;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.DiveSites.Queries;
 using Tauchplaetze.Core.Features.WaterBodies;
@@ -37,11 +38,12 @@ public record FoundFillingStations(
     int StationCount,
     IReadOnlyList<FillingGas> Gases);
 
-internal class FindFillingStationsHandler(PublicFillingStations publicStations) : IQueryHandler<FindFillingStationsQuery, FoundFillingStations>
+internal class FindFillingStationsHandler(PublicFillingStations publicStations, TimeProvider time) : IQueryHandler<FindFillingStationsQuery, FoundFillingStations>
 {
     public async Task<FoundFillingStations> Handle(FindFillingStationsQuery query, CancellationToken ct = default)
     {
         var stations = await publicStations.All(ct);
+        var today = SwissTime.Today(time);
 
         var origin = query is { Latitude: not null, Longitude: not null } ? GeoPoints.Create(query.Latitude.Value, query.Longitude.Value) : null;
         var search = SearchText.Of(query.Text);
@@ -58,7 +60,7 @@ internal class FindFillingStationsHandler(PublicFillingStations publicStations) 
             .Where(s => accesses.Count == 0 || accesses.Contains(s.Access))
             .Where(s => operators.Count == 0 || operators.Contains(s.Operator))
             .Where(s => !query.OutdoorOnly || s.HasOutdoorFilling)
-            .Select(s => FillingStationProjection.ToListItem(s, query.Culture, origin is null ? null : Distance.Km(origin, s.Location)))
+            .Select(s => FillingStationProjection.ToListItem(s, query.Culture, origin is null ? null : Distance.Km(origin, s.Location), today))
             .ToList();
 
         var sorted = origin is null

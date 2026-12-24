@@ -6,7 +6,7 @@ public record SusvCredit(SusvAttribution Attribution, string? Url)
     public static readonly SusvCredit None = new(SusvAttribution.None, null);
 }
 
-/// <summary>Eine Station in Liste und Karte. <see cref="DistanceKm"/> nur mit Standort.</summary>
+/// <summary>Eine Station in Liste und Karte. <see cref="DistanceKm"/> nur mit Standort. <see cref="OpenDays"/>: die Füllzeiten ab heute, leer ohne feste Zeiten.</summary>
 public record FillingStationListItem(
     string Slug,
     string Name,
@@ -19,4 +19,5 @@ public record FillingStationListItem(
     SusvCredit Susv,
     double Latitude,
     double Longitude,
-    double? DistanceKm);
+    double? DistanceKm,
+    IReadOnlyList<OpenDay>? OpenDays = null);
