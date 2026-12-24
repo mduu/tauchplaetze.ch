@@ -26,9 +26,9 @@
     }
   },
   {
-    "id": "gewaesser-index",
+    "id": "index-pro-gewaesser",
     "date": "2026-12-24",
-    "screenshot": { "path": "/de/gewaesser", "selector": ".water-panels", "center": true },
+    "screenshot": { "path": "/de/gewaesser", "selector": "#region-mittelland" },
     "texts": {
       "de": {
         "title": "Jeder See mit seinem Index",
@@ -51,7 +51,6 @@
   {
     "id": "passkeys",
     "date": "2026-12-19",
-    "instagram": false,
     "texts": {
       "de": {
         "title": "Anmelden ohne Passwort",
