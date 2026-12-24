@@ -2,36 +2,32 @@
 @using Tauchplaetze.Core.Features.DiveSites.Queries
 @inject IStringLocalizer<DiveSiteStrings> L
 @* Filter der Platzlisten: Eigenschaften als Chips, Bewertungen und Tiefe als Auswahl. Schmal hinter dem Knopf «Filter». *@
-<div class="site-filter">
-    <input type="checkbox" id="site-filter-open" class="filter-open" checked="@(!Selection.IsEmpty)" />
-    <label for="site-filter-open" class="filter-open-label">@(Selection.IsEmpty ? L["Filter_Toggle"] : L["Filter_Toggle_Count", Selection.Count])</label>
-    <div class="filter-panel">
-        <fieldset class="traits">
-            <legend class="visually-hidden">@L["Finder_Traits"]</legend>
-            @foreach (var trait in SiteFilterSelection.Chips)
+<FilterPanel Id="site-filter-open" Count="Selection.Count">
+    <fieldset class="traits">
+        <legend class="visually-hidden">@L["Finder_Traits"]</legend>
+        @foreach (var trait in SiteFilterSelection.Chips)
+        {
+            <label class="trait">
+                <input type="checkbox" name="f" value="@SiteFilterSelection.TraitKey(trait)" checked="@Selection.Traits.Contains(trait)" />
+                <span>@L[$"Trait_{trait}"]</span>
+            </label>
+        }
+    </fieldset>
+    @foreach (var choice in Choices)
+    {
+        <FilterSelect Name="@choice.Name" Label="@choice.Label" Active="choice.Selected is not null">
+            <option value="">@choice.Label</option>
+            @foreach (var (value, text) in choice.Options)
             {
-                <label class="trait">
-                    <input type="checkbox" name="f" value="@SiteFilterSelection.TraitKey(trait)" checked="@Selection.Traits.Contains(trait)" />
-                    <span>@L[$"Trait_{trait}"]</span>
-                </label>
+                <option value="@value" selected="@(value == choice.Selected)">@text</option>
             }
-        </fieldset>
-        @foreach (var choice in Choices)
-        {
-            <FilterSelect Name="@choice.Name" Label="@choice.Label" Active="choice.Selected is not null">
-                <option value="">@choice.Label</option>
-                @foreach (var (value, text) in choice.Options)
-                {
-                    <option value="@value" selected="@(value == choice.Selected)">@text</option>
-                }
-            </FilterSelect>
-        }
-        @if (ShowApply)
-        {
-            <FilterApplyButton Text="@L["Filter_Apply"]" />
-        }
-    </div>
-</div>
+        </FilterSelect>
+    }
+    @if (ShowApply)
+    {
+        <FilterApplyButton Text="@L["Filter_Apply"]" />
+    }
+</FilterPanel>
 
 @code {
     [Parameter, EditorRequired]

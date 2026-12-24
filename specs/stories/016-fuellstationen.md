@@ -36,7 +36,7 @@ Adresse `/de/fuellstationen/{slug}` (übrige Sprachen entsprechend).
 - **Öffnungszeiten des Shops:** nur bei einem Shop, eigener Text. Eine Aussenfüllanlage hat oft andere Zeiten als der Shop.
 - **Zugang:** «für alle», «für Mitglieder» oder «unbekannt».
   - **Für Mitglieder:** Hinweis «Füllen nur für Mitglieder», dazu der Link auf die Website des Clubs, um Mitglied zu werden. So sehen Besucher, wo sich eine Mitgliedschaft fürs Füllen lohnt.
-  - **Unbekannt:** Hinweis «Zugang unbekannt, bitte bei der Station fragen», dazu der Link «Ergänzen» in den Bearbeiten-Modus.
+  - **Unbekannt:** steht am Schluss unter «Noch nicht erfasst», zusammen mit den übrigen fehlenden Angaben und dem Link «Ergänzen» in den Bearbeiten-Modus (Entscheid Marc, 24.12.2026).
 - **Zugang zur Anlage:** zum Beispiel Karte, Code, Abo, Einführung nötig, und wie man bezahlt. Text der Station.
 - **Anleitung:** für Stationen mit Selbstbedienung, mit Bildern.
 - **Anfahrt und Parkplatz:** Text und Bilder, Koordinate, Links zu Google Maps und Apple Karten, wie in der Kachel «Anfahrt» der Platzseite (`ux.md`, «Tauchplatzseite»).
@@ -224,7 +224,7 @@ Der Erstbestand kommt in Etappe 1 als Seed: Einträge aus SUSV und OSM, bereinig
 9. Ein Eintrag mit nicht erreichbarer Website (drei Versuche an verschiedenen Tagen) oder geschlossenem Shop wird nicht importiert und steht mit Grund in der Liste «veraltet».
 10. Der Job findet eine geänderte Preisliste und legt einen Vorschlag zur Freigabe an. Eine unveränderte Seite erzeugt keinen Vorschlag.
 11. Jede Station aus dem SUSV trägt Signet, Vermerk und den Link auf ihren Eintrag bei susv.ch, auf der Seite der Station, in der Liste und auf der Platzseite. Unverändert heisst der Vermerk «Angaben des SUSV», nach einer Änderung von Name, Ort, Website oder Zugang «Grundlage: SUSV». Entfernen kann ihn nur ein Admin.
-12. Stationen für Mitglieder zeigen den Hinweis mit Link zur Mitgliedschaft, Stationen mit Zugang «unbekannt» den Hinweis mit Link «Ergänzen».
+12. Stationen für Mitglieder zeigen den Hinweis mit Link zur Mitgliedschaft, Stationen mit Zugang «unbekannt» nennen ihn unter «Noch nicht erfasst» mit Link «Ergänzen».
 13. Eine neue Station nach dem Erstbestand erscheint im Abendslot auf Instagram, höchstens einmal. Die Stationen des Erstbestands erscheinen nicht.
 14. Das Echolot hat einen Eintrag in den Neuigkeiten (`id` `filling-stations`, mit Screenshot der Karte).
 

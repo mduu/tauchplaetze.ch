@@ -1,0 +1,21 @@
+@* Filter eines Finders. Schmal zugeklappt hinter einem Knopf mit der Zahl der gewählten Filter, ohne JavaScript. *@
+@inject IStringLocalizer<DiveSiteStrings> L
+<div class="filter-fold">
+    <input type="checkbox" id="@Id" class="filter-open" checked="@(Count > 0)" />
+    <label for="@Id" class="filter-open-label">@(Count == 0 ? L["Filter_Toggle"] : L["Filter_Toggle_Count", Count])</label>
+    <div class="filter-panel">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = "";
+
+    /// <summary>Zahl der gewählten Filter. Ab einem ist das Feld auch schmal offen.</summary>
+    [Parameter, EditorRequired]
+    public int Count { get; set; }
+
+    [Parameter, EditorRequired]
+    public RenderFragment ChildContent { get; set; } = default!;
+}

@@ -84,10 +84,10 @@ public class FillingStationPageTests : IClassFixture<WebApp>
     }
 
     [Theory]
-    [InlineData(FillingStationAccess.Unknown, "data-access-notice=\"unknown\"", "Zugang unbekannt, bitte bei der Station fragen.")]
-    [InlineData(FillingStationAccess.MembersOnly, "data-access-notice=\"members\"", "Mitglied werden")]
-    [InlineData(FillingStationAccess.Public, null, null)]
-    public async Task Die_Seite_einer_Station_zeigt_den_Hinweis_zum_Zugang(FillingStationAccess access, string? marker, string? text)
+    [InlineData(FillingStationAccess.MembersOnly, true)]
+    [InlineData(FillingStationAccess.Unknown, false)]
+    [InlineData(FillingStationAccess.Public, false)]
+    public async Task Nur_eine_Station_fuer_Mitglieder_zeigt_den_Hinweis_zur_Mitgliedschaft(FillingStationAccess access, bool expected)
     {
         // Arrange
         app.Station.Answer = _ => Detail(access);
@@ -97,15 +97,40 @@ public class FillingStationPageTests : IClassFixture<WebApp>
         var html = await browser.GetStringAsync("/de/fuellstationen/" + Wzt.Slug, TestContext.Current.CancellationToken);
 
         // Assert
-        if (marker is null)
-        {
-            Assert.DoesNotContain("data-access-notice", html);
-        }
-        else
-        {
-            Assert.Contains(marker, html);
-            Assert.Contains(text!, VisibleText.Of(html));
-        }
+        Assert.Equal(expected, html.Contains("data-access-notice=\"members\"", StringComparison.Ordinal));
+        Assert.Equal(expected, VisibleText.Of(html).Contains("Mitglied werden", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Fehlende_Angaben_stehen_einmal_am_Schluss_und_ihre_Abschnitte_fehlen()
+    {
+        // Arrange
+        app.Station.Answer = _ => Detail(FillingStationAccess.Unknown) with { Gases = [] };
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync("/de/fuellstationen/" + Wzt.Slug, TestContext.Current.CancellationToken);
+
+        // Assert
+        var text = VisibleText.Of(html);
+        Assert.Contains("Noch nicht erfasst: Zugang, Gase, Preise, Füllzeiten.", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Gase und Preise", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Öffnungszeiten", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Zugang unbekannt", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Eine_vollstaendig_erfasste_Station_nennt_nichts_Fehlendes()
+    {
+        // Arrange
+        app.Station.Answer = _ => Detail(FillingStationAccess.Public) with { FillingHours = "rund um die Uhr" };
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync("/de/fuellstationen/" + Wzt.Slug, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.DoesNotContain("data-missing", html, StringComparison.Ordinal);
     }
 
     [Fact]

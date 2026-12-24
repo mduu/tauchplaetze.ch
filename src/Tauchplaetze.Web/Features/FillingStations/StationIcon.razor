@@ -1,0 +1,28 @@
+@* Symbol vor dem Namen: Form nach Betreiber, Farbe nach Zugang wie auf der Karte. *@
+@using Tauchplaetze.Core.Features.FillingStations
+@inject IStringLocalizer<FillingStationStrings> S
+
+<span class="station-icon" data-access="@Access" title="@Text">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">@Icon(Operator)</svg>
+    <span class="visually-hidden">@Text</span>
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public FillingStationOperator Operator { get; set; }
+
+    [Parameter, EditorRequired]
+    public FillingStationAccess Access { get; set; }
+
+    private string Text => $"{S[$"Operator_{Operator}"]}, {S[$"Access_{Access}"]}";
+
+    private static RenderFragment Icon(FillingStationOperator op) => op switch
+    {
+        FillingStationOperator.Shop =>
+            @<g><path d="M4 10v10h16V10" /><path d="M3 10l2-6h14l2 6" /><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" /><path d="M10 20v-5h4v5" /></g>,
+        FillingStationOperator.Club =>
+            @<g><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.6 2.6-6 6-6s6 2.4 6 6" /><path d="M15.5 5.2a3.2 3.2 0 0 1 0 5.6" /><path d="M17.5 14.4c2.2.8 3.5 2.8 3.5 5.6" /></g>,
+        _ =>
+            @<g><path d="M8 21V10a4 4 0 0 1 8 0v11z" /><path d="M12 6V3" /><path d="M9.5 3h5" /><path d="M8 14h8" /></g>,
+    };
+}

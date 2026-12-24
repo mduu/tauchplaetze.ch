@@ -9,7 +9,7 @@
   <data name="Count" xml:space="preserve"><value>{0} stazioni di ricarica in Svizzera.</value></data>
   <data name="Lead" xml:space="preserve"><value>Ricarica le tue bombole qui: in negozio, al club o a una stazione di ricarica esterna.</value></data>
   <data name="Propose_Missing" xml:space="preserve"><value>Manca una stazione di ricarica?</value></data>
-  <data name="Propose_Link" xml:space="preserve"><value>Scrivici</value></data>
+  <data name="Propose_Link" xml:space="preserve"><value>Proponila</value></data>
   <data name="Search_Label" xml:space="preserve"><value>Cerca una stazione di ricarica</value></data>
   <data name="Search_Placeholder" xml:space="preserve"><value>Nome o località</value></data>
   <data name="Submit" xml:space="preserve"><value>Cerca</value></data>
@@ -27,7 +27,6 @@
   <data name="Gas_Trimix" xml:space="preserve"><value>Trimix</value></data>
   <data name="Gas_Oxygen" xml:space="preserve"><value>Ossigeno</value></data>
   <data name="Gas_Argon" xml:space="preserve"><value>Argon</value></data>
-  <data name="Gases_None" xml:space="preserve"><value>Gas non ancora registrati</value></data>
   <data name="Access_Public" xml:space="preserve"><value>Aperta a tutti</value></data>
   <data name="Access_MembersOnly" xml:space="preserve"><value>Solo per soci</value></data>
   <data name="Access_Unknown" xml:space="preserve"><value>Accesso sconosciuto</value></data>
@@ -51,12 +50,9 @@
   <data name="Section_Hours" xml:space="preserve"><value>Orari di apertura</value></data>
   <data name="Hours_Filling" xml:space="preserve"><value>Stazione di ricarica</value></data>
   <data name="Hours_Shop" xml:space="preserve"><value>Negozio</value></data>
-  <data name="Hours_Missing" xml:space="preserve"><value>Non ancora registrati. Consulta il sito web della stazione.</value></data>
   <data name="Section_Access" xml:space="preserve"><value>Accesso</value></data>
   <data name="MembersOnly_Notice" xml:space="preserve"><value>Ricarica solo per i soci.</value></data>
   <data name="Membership_Link" xml:space="preserve"><value>Diventa socio</value></data>
-  <data name="Unknown_Notice" xml:space="preserve"><value>Accesso sconosciuto, chiedi alla stazione.</value></data>
-  <data name="Unknown_Add" xml:space="preserve"><value>Completa</value></data>
   <data name="Requirements" xml:space="preserve"><value>Requisiti</value></data>
   <data name="Instructions" xml:space="preserve"><value>Istruzioni</value></data>
   <data name="Section_Directions" xml:space="preserve"><value>Itinerario</value></data>
@@ -89,4 +85,10 @@
   <data name="Edit_Hours_Help" xml:space="preserve"><value>Quando si può ricaricare? Per esempio «24 ore su 24» o «su appuntamento».</value></data>
   <data name="Edit_AccessDetails_Help" xml:space="preserve"><value>Per esempio tessera, codice o abbonamento, e come si paga.</value></data>
   <data name="Edit_Requirements_Help" xml:space="preserve"><value>Per esempio «nitrox solo con brevetto».</value></data>
+  <data name="Missing" xml:space="preserve"><value>Non ancora registrati: {0}. Chiedi alla stazione prima della visita.</value></data>
+  <data name="Missing_Add" xml:space="preserve"><value>Ne sai di più? Completa</value></data>
+  <data name="Missing_Access" xml:space="preserve"><value>accesso</value></data>
+  <data name="Missing_Gases" xml:space="preserve"><value>gas</value></data>
+  <data name="Missing_Prices" xml:space="preserve"><value>prezzi</value></data>
+  <data name="Missing_FillingHours" xml:space="preserve"><value>orari di ricarica</value></data>
 </root>

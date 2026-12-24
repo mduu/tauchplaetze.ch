@@ -31,8 +31,3 @@
     border-color: var(--color-signal);
     color: var(--color-signal);
 }
-
-.station-chip-empty {
-    border-style: dashed;
-    color: var(--color-text-subtle);
-}

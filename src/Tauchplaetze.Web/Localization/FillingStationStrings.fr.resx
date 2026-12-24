@@ -9,7 +9,7 @@
   <data name="Count" xml:space="preserve"><value>{0} stations de gonflage en Suisse.</value></data>
   <data name="Lead" xml:space="preserve"><value>Fais gonfler tes bouteilles ici : en magasin, au club ou à une station de gonflage extérieure.</value></data>
   <data name="Propose_Missing" xml:space="preserve"><value>Il manque une station de gonflage ?</value></data>
-  <data name="Propose_Link" xml:space="preserve"><value>Écris-nous</value></data>
+  <data name="Propose_Link" xml:space="preserve"><value>Propose-la</value></data>
   <data name="Search_Label" xml:space="preserve"><value>Rechercher une station de gonflage</value></data>
   <data name="Search_Placeholder" xml:space="preserve"><value>Nom ou lieu</value></data>
   <data name="Submit" xml:space="preserve"><value>Rechercher</value></data>
@@ -27,7 +27,6 @@
   <data name="Gas_Trimix" xml:space="preserve"><value>Trimix</value></data>
   <data name="Gas_Oxygen" xml:space="preserve"><value>Oxygène</value></data>
   <data name="Gas_Argon" xml:space="preserve"><value>Argon</value></data>
-  <data name="Gases_None" xml:space="preserve"><value>Gaz pas encore saisis</value></data>
   <data name="Access_Public" xml:space="preserve"><value>Ouvert à tous</value></data>
   <data name="Access_MembersOnly" xml:space="preserve"><value>Réservé aux membres</value></data>
   <data name="Access_Unknown" xml:space="preserve"><value>Accès inconnu</value></data>
@@ -51,12 +50,9 @@
   <data name="Section_Hours" xml:space="preserve"><value>Horaires d’ouverture</value></data>
   <data name="Hours_Filling" xml:space="preserve"><value>Station de gonflage</value></data>
   <data name="Hours_Shop" xml:space="preserve"><value>Magasin</value></data>
-  <data name="Hours_Missing" xml:space="preserve"><value>Pas encore saisis. Consulte le site web de la station.</value></data>
   <data name="Section_Access" xml:space="preserve"><value>Accès</value></data>
   <data name="MembersOnly_Notice" xml:space="preserve"><value>Gonflage réservé aux membres.</value></data>
   <data name="Membership_Link" xml:space="preserve"><value>Devenir membre</value></data>
-  <data name="Unknown_Notice" xml:space="preserve"><value>Accès inconnu, renseigne-toi auprès de la station.</value></data>
-  <data name="Unknown_Add" xml:space="preserve"><value>Compléter</value></data>
   <data name="Requirements" xml:space="preserve"><value>Conditions</value></data>
   <data name="Instructions" xml:space="preserve"><value>Mode d’emploi</value></data>
   <data name="Section_Directions" xml:space="preserve"><value>Itinéraire</value></data>
@@ -89,4 +85,10 @@
   <data name="Edit_Hours_Help" xml:space="preserve"><value>Quand peut-on gonfler ? Par exemple « 24 h sur 24 » ou « sur rendez-vous ».</value></data>
   <data name="Edit_AccessDetails_Help" xml:space="preserve"><value>Par exemple carte, code ou abonnement, et comment payer.</value></data>
   <data name="Edit_Requirements_Help" xml:space="preserve"><value>Par exemple « nitrox seulement avec brevet ».</value></data>
+  <data name="Missing" xml:space="preserve"><value>Pas encore saisis : {0}. Renseigne-toi auprès de la station avant ta visite.</value></data>
+  <data name="Missing_Add" xml:space="preserve"><value>Tu en sais plus ? Complète</value></data>
+  <data name="Missing_Access" xml:space="preserve"><value>accès</value></data>
+  <data name="Missing_Gases" xml:space="preserve"><value>gaz</value></data>
+  <data name="Missing_Prices" xml:space="preserve"><value>prix</value></data>
+  <data name="Missing_FillingHours" xml:space="preserve"><value>heures de gonflage</value></data>
 </root>

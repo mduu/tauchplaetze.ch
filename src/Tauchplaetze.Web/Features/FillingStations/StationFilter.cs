@@ -21,6 +21,8 @@ internal sealed record StationFilter(
 
     public static readonly StationFilter Empty = new(null, new HashSet<FillingGas>(), new HashSet<FillingStationAccess>(), new HashSet<FillingStationOperator>(), false);
 
+    public int Count => (Region is null ? 0 : 1) + Gases.Count + Accesses.Count + Operators.Count + (OutdoorOnly ? 1 : 0);
+
     public static StationFilter From(string uri)
     {
         var query = QueryHelpers.ParseQuery(new Uri(uri).Query);

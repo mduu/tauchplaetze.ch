@@ -40,7 +40,7 @@
             </div>
         }
 
-        <div class="station-filters">
+        <FilterPanel Id="station-filter-open" Count="filter.Count">
             <FilterSelect Name="region" Label="@S["Filter_Region_Label"]" Active="filter.Region is not null">
                 <option value="">@S["Filter_Region"]</option>
                 @foreach (var region in Enum.GetValues<SwissRegion>())
@@ -79,7 +79,7 @@
                 </label>
             </fieldset>
             <FilterApplyButton Text="@S["Filter_Apply"]" />
-        </div>
+        </FilterPanel>
     </ChildContent>
 </FinderHead>
 
@@ -91,16 +91,14 @@
             @foreach (var station in found.Stations)
             {
                 <li>
+                    <StationIcon Operator="station.Operator" Access="station.Access" />
                     <div class="station-main">
                         <div class="station-name">
                             <a href="@PublicRoutes.FillingStation(Language, station.Slug)">@station.Name</a>
                             <StationSusvCredit Credit="station.Susv" Compact="true" />
                         </div>
-                        @if (Where(station) is { } where)
-                        {
-                            <span class="where">@where</span>
-                        }
-                        <StationChips Operator="station.Operator" HasOutdoorFilling="station.HasOutdoorFilling" Access="station.Access" Gases="station.Gases" />
+                        <span class="where">@Where(station)</span>
+                        <StationChips HasOutdoorFilling="station.HasOutdoorFilling" Access="station.Access" Gases="station.Gases" />
                     </div>
                     @if (station.DistanceKm is { } km)
                     {
@@ -194,8 +192,8 @@
         return FinderUrl.Of(BasePath, query);
     }
 
-    private static string? Where(FillingStationListItem station) =>
-        $"{station.Locality} {station.Canton}".Trim() is { Length: > 0 } where ? where : null;
+    private string Where(FillingStationListItem station) =>
+        $"{station.Locality} {station.Canton}".Trim() is { Length: > 0 } where ? $"{S[$"Operator_{station.Operator}"]} · {where}" : S[$"Operator_{station.Operator}"];
 
     private static string Invariant(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 

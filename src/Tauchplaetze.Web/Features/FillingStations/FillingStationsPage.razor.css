@@ -1,10 +1,3 @@
-.station-filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 12px 20px;
-}
-
 .chip-group {
     display: flex;
     flex-wrap: wrap;
@@ -33,9 +26,8 @@
 
 .station-list li {
     display: flex;
-    justify-content: space-between;
     align-items: flex-start;
-    gap: 16px;
+    gap: 14px;
     padding: 16px 0;
     border-top: 1px solid var(--color-divider);
 }
@@ -44,7 +36,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     min-width: 0;
 }
 
@@ -66,6 +58,10 @@
     color: var(--color-primary-hover);
 }
 
+.station-main ::deep .station-chips {
+    margin-top: 4px;
+}
+
 .where {
     font-size: 14px;
     color: var(--color-text-muted);
@@ -76,4 +72,15 @@
     color: var(--color-text-muted);
     font-family: var(--font-mono);
     font-size: 12px;
+}
+
+@media (max-width: 640px) {
+    .chip-group {
+        width: 100%;
+    }
+
+    .chip-group legend {
+        width: 100%;
+        margin: 6px 0 0;
+    }
 }

@@ -45,7 +45,7 @@
             {
                 <p class="station-where">@where</p>
             }
-            <StationChips Operator="station.Operator" HasOutdoorFilling="station.HasOutdoorFilling" Access="station.Access" ShowGases="false" />
+            <StationChips Operator="station.Operator" HasOutdoorFilling="station.HasOutdoorFilling" Access="station.Access" />
             <StationSusvCredit Credit="station.Susv" />
             @if (station.OsmUrl is { } osmUrl)
             {
@@ -71,12 +71,6 @@
                         </p>
                     </div>
                 }
-                else if (station.Access == FillingStationAccess.Unknown)
-                {
-                    <div class="callout station-notice" data-access-notice="unknown">
-                        <p>@S["Unknown_Notice"] <a href="@PublicRoutes.FillingStationEdit(Language, station.Slug)" rel="nofollow" data-enhance-nav="false">@S["Unknown_Add"]</a></p>
-                    </div>
-                }
 
                 @if (station.Description is { } description)
                 {
@@ -84,47 +78,55 @@
                     <p class="station-text">@description</p>
                 }
 
-                <h2 class="section-heading">@S["Section_Gases"]</h2>
-                @if (station.MachineTranslated)
+                @if (station.Gases.Count > 0 || station.PriceListUrl is not null)
                 {
-                    <p class="station-missing" data-machine-translated>@D["Text_MachineTranslated"]</p>
-                }
-                @if (station.Gases.Count == 0)
-                {
-                    <p class="station-missing">@S["Gases_None"]</p>
-                }
-                else
-                {
-                    <dl class="gas-list">
-                        @foreach (var gas in station.Gases)
-                        {
-                            <div data-gas="@gas.Gas">
-                                <dt>@S[$"Gas_{gas.Gas}"]</dt>
-                                <dd>@(gas.Price ?? S["Price_Missing"])</dd>
-                            </div>
-                        }
-                    </dl>
-                }
-                @if (station.PriceListUrl is { } priceList)
-                {
-                    <p><a href="@priceList" rel="noopener" target="_blank">@S["PriceList"]</a></p>
+                    <h2 class="section-heading">@(HasPrices(station) ? S["Section_Gases"] : S["Filter_Gases"])</h2>
+                    @if (HasPrices(station))
+                    {
+                        <dl class="gas-list">
+                            @foreach (var gas in station.Gases)
+                            {
+                                <div data-gas="@gas.Gas">
+                                    <dt>@S[$"Gas_{gas.Gas}"]</dt>
+                                    <dd>@(gas.Price ?? S["Price_Missing"])</dd>
+                                </div>
+                            }
+                        </dl>
+                    }
+                    else
+                    {
+                        <StationChips Gases="[.. station.Gases.Select(g => g.Gas)]" />
+                    }
+                    @if (station.PriceListUrl is { } priceList)
+                    {
+                        <p><a href="@priceList" rel="noopener" target="_blank">@S["PriceList"]</a></p>
+                    }
                 }
 
-                <h2 class="section-heading">@S["Section_Hours"]</h2>
-                <div class="hours">
-                    <div class="tile">
-                        <div class="tile-label">@S["Hours_Filling"]</div>
-                        <p class="station-text">@(station.FillingHours ?? S["Hours_Missing"])</p>
+                @if (HasHours(station))
+                {
+                    <h2 class="section-heading">@S["Section_Hours"]</h2>
+                    <div class="hours">
+                        @if (station.FillingHours is { } fillingHours)
+                        {
+                            <div class="tile">
+                                <div class="tile-label">@S["Hours_Filling"]</div>
+                                <p class="station-text">@fillingHours</p>
+                            </div>
+                        }
+                        @if (station.ShopHours is { } shopHours)
+                        {
+                            <div class="tile">
+                                <div class="tile-label">@S["Hours_Shop"]</div>
+                                <p class="station-text">@shopHours</p>
+                            </div>
+                        }
                     </div>
-                    @if (station.Operator == FillingStationOperator.Shop)
-                    {
-                        <div class="tile">
-                            <div class="tile-label">@S["Hours_Shop"]</div>
-                            <p class="station-text">@(station.ShopHours ?? S["Hours_Missing"])</p>
-                        </div>
-                    }
-                </div>
-                <CheckedLine Station="station" />
+                }
+                @if (HasPrices(station) || HasHours(station))
+                {
+                    <CheckedLine Station="station" />
+                }
 
                 @if (station.AccessDetails is { } accessDetails)
                 {
@@ -140,6 +142,19 @@
                 {
                     <h2 class="section-heading">@S["Instructions"]</h2>
                     <p class="station-text">@instructions</p>
+                }
+
+                @if (station.MachineTranslated)
+                {
+                    <p class="station-translated" data-machine-translated>@D["Text_MachineTranslated"]</p>
+                }
+
+                @if (Missing(station) is { Count: > 0 } missing)
+                {
+                    <p class="station-missing" data-missing="@string.Join(' ', missing)">
+                        @S["Missing", string.Join(", ", missing.Select(m => S[$"Missing_{m}"].Value))]
+                        <a href="@PublicRoutes.FillingStationEdit(Language, station.Slug)" rel="nofollow" data-enhance-nav="false">@S["Missing_Add"]</a>
+                    </p>
                 }
 
                 <SitePhotos Photos="photos.Photos" Class="station-photos" TitleClass="section-heading" />
@@ -218,7 +233,20 @@
     }
 
     private string Description(FillingStationDetail detail) =>
-        $"{detail.Name}: {S[$"Operator_{detail.Operator}"]}, {S[$"Access_{detail.Access}"]}. {S["MetaDescription"]}";
+        $"{detail.Name}: {S[$"Operator_{detail.Operator}"]}{(detail.Access == FillingStationAccess.Unknown ? "" : $", {S[$"Access_{detail.Access}"]}")}. {S["MetaDescription"]}";
+
+    private static bool HasPrices(FillingStationDetail detail) => detail.Gases.Any(g => g.Price is not null);
+
+    private static bool HasHours(FillingStationDetail detail) => detail.FillingHours is not null || detail.ShopHours is not null;
+
+    /// <summary>Was Taucher vor dem Besuch wissen müssen und noch fehlt. Steht einmal am Schluss statt in jedem Abschnitt.</summary>
+    private static List<string> Missing(FillingStationDetail detail) =>
+    [
+        .. detail.Access == FillingStationAccess.Unknown ? ["Access"] : Array.Empty<string>(),
+        .. detail.Gases.Count == 0 ? ["Gases"] : Array.Empty<string>(),
+        .. HasPrices(detail) || detail.PriceListUrl is not null ? Array.Empty<string>() : ["Prices"],
+        .. detail.FillingHours is null ? ["FillingHours"] : Array.Empty<string>(),
+    ];
 
     private static string? Where(FillingStationDetail detail) =>
         string.Join(" ", new[] { detail.PostalCode, detail.Locality, detail.Canton }.OfType<string>()) is { Length: > 0 } where ? where : null;

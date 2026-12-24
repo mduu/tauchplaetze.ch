@@ -1,29 +1,32 @@
+@* Was über eine Station bekannt ist. Unbekannter Zugang und fehlende Gase erscheinen nicht. *@
 @using Tauchplaetze.Core.Features.FillingStations
 @inject IStringLocalizer<FillingStationStrings> S
 
-<ul class="station-chips">
-    <li class="station-chip" data-operator="@Operator">@S[$"Operator_{Operator}"]</li>
-    @if (HasOutdoorFilling)
-    {
-        <li class="station-chip" data-outdoor>@S["Outdoor"]</li>
-    }
-    <li class="station-chip" data-access="@Access">@S[$"Access_{Access}"]</li>
-    @if (ShowGases)
-    {
-        @if (Gases.Count == 0)
+@if (Operator is not null || HasOutdoorFilling || Access != FillingStationAccess.Unknown || Gases.Count > 0)
+{
+    <ul class="station-chips">
+        @if (Operator is { } op)
         {
-            <li class="station-chip station-chip-empty">@S["Gases_None"]</li>
+            <li class="station-chip" data-operator="@op">@S[$"Operator_{op}"]</li>
+        }
+        @if (Access != FillingStationAccess.Unknown)
+        {
+            <li class="station-chip" data-access="@Access">@S[$"Access_{Access}"]</li>
+        }
+        @if (HasOutdoorFilling)
+        {
+            <li class="station-chip" data-outdoor>@S["Outdoor"]</li>
         }
         @foreach (var gas in Gases)
         {
             <li class="station-chip station-chip-gas" data-gas="@gas">@S[$"Gas_{gas}"]</li>
         }
-    }
-</ul>
+    </ul>
+}
 
 @code {
-    [Parameter, EditorRequired]
-    public FillingStationOperator Operator { get; set; }
+    [Parameter]
+    public FillingStationOperator? Operator { get; set; }
 
     [Parameter]
     public bool HasOutdoorFilling { get; set; }
@@ -33,7 +36,4 @@
 
     [Parameter]
     public IReadOnlyList<FillingGas> Gases { get; set; } = [];
-
-    [Parameter]
-    public bool ShowGases { get; set; } = true;
 }

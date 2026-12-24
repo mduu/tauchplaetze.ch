@@ -9,7 +9,7 @@
   <data name="Count" xml:space="preserve"><value>{0} filling stations in Switzerland.</value></data>
   <data name="Lead" xml:space="preserve"><value>Fill your cylinders here: at a shop, at a club or at an outdoor filling station.</value></data>
   <data name="Propose_Missing" xml:space="preserve"><value>Is a filling station missing?</value></data>
-  <data name="Propose_Link" xml:space="preserve"><value>Write to us</value></data>
+  <data name="Propose_Link" xml:space="preserve"><value>Suggest it</value></data>
   <data name="Search_Label" xml:space="preserve"><value>Search filling stations</value></data>
   <data name="Search_Placeholder" xml:space="preserve"><value>Name or place</value></data>
   <data name="Submit" xml:space="preserve"><value>Search</value></data>
@@ -27,7 +27,6 @@
   <data name="Gas_Trimix" xml:space="preserve"><value>Trimix</value></data>
   <data name="Gas_Oxygen" xml:space="preserve"><value>Oxygen</value></data>
   <data name="Gas_Argon" xml:space="preserve"><value>Argon</value></data>
-  <data name="Gases_None" xml:space="preserve"><value>Gases not yet recorded</value></data>
   <data name="Access_Public" xml:space="preserve"><value>Open to all</value></data>
   <data name="Access_MembersOnly" xml:space="preserve"><value>Members only</value></data>
   <data name="Access_Unknown" xml:space="preserve"><value>Access unknown</value></data>
@@ -51,12 +50,9 @@
   <data name="Section_Hours" xml:space="preserve"><value>Opening hours</value></data>
   <data name="Hours_Filling" xml:space="preserve"><value>Filling station</value></data>
   <data name="Hours_Shop" xml:space="preserve"><value>Shop</value></data>
-  <data name="Hours_Missing" xml:space="preserve"><value>Not yet recorded. Please check the station’s website.</value></data>
   <data name="Section_Access" xml:space="preserve"><value>Access</value></data>
   <data name="MembersOnly_Notice" xml:space="preserve"><value>Filling for members only.</value></data>
   <data name="Membership_Link" xml:space="preserve"><value>Become a member</value></data>
-  <data name="Unknown_Notice" xml:space="preserve"><value>Access unknown, please ask the station.</value></data>
-  <data name="Unknown_Add" xml:space="preserve"><value>Add information</value></data>
   <data name="Requirements" xml:space="preserve"><value>Requirements</value></data>
   <data name="Instructions" xml:space="preserve"><value>Instructions</value></data>
   <data name="Section_Directions" xml:space="preserve"><value>Directions</value></data>
@@ -89,4 +85,10 @@
   <data name="Edit_Hours_Help" xml:space="preserve"><value>When can you fill? For example “around the clock” or “by arrangement”.</value></data>
   <data name="Edit_AccessDetails_Help" xml:space="preserve"><value>For example card, code or subscription, and how to pay.</value></data>
   <data name="Edit_Requirements_Help" xml:space="preserve"><value>For example “nitrox only with certification”.</value></data>
+  <data name="Missing" xml:space="preserve"><value>Not yet recorded: {0}. Ask the station before you go.</value></data>
+  <data name="Missing_Add" xml:space="preserve"><value>Know more? Add it</value></data>
+  <data name="Missing_Access" xml:space="preserve"><value>access</value></data>
+  <data name="Missing_Gases" xml:space="preserve"><value>gases</value></data>
+  <data name="Missing_Prices" xml:space="preserve"><value>prices</value></data>
+  <data name="Missing_FillingHours" xml:space="preserve"><value>filling hours</value></data>
 </root>

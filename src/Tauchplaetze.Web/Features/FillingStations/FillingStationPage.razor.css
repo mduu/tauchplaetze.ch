@@ -100,9 +100,14 @@
     white-space: pre-line;
 }
 
-.station-missing {
-    margin: 0;
+.station-missing,
+.station-translated {
+    margin: 36px 0 0;
     color: var(--color-text-subtle);
+}
+
+.station-missing:first-child {
+    margin-top: 0;
 }
 
 .gas-list {
