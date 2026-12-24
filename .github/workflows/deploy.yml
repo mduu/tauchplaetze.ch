@@ -1,5 +1,5 @@
 # Build, Tests und Deploy der App auf prod bei einem Push auf main (infrastructure.md, CI/CD).
-# Ein Lauf pro Merge: zuerst ci.yml (Build und Tests), dann der Deploy. Ein manueller Lauf deployt ohne Tests (Rollback).
+# Ein Lauf pro Merge: ci.yml (Build und Tests) und das Paket gleichzeitig, dann der Deploy. Ein manueller Lauf deployt ohne Tests (Rollback).
 # Environment prod-app: ohne Freigabe (Entscheid Marc, 20.10.2026), nur vom Branch main.
 # Die App migriert die Datenbank beim Start und legt fehlende Stammdaten an (Database__PrepareOnStartup).
 # Läuft erst, wenn die Repository-Variable AZURE_CLIENT_ID gesetzt ist (doc/go-live.md, OIDC).
@@ -40,11 +40,41 @@ jobs:
     if: github.event_name == 'push'
     uses: ./.github/workflows/ci.yml
 
+  # Läuft neben den Tests. Deployt wird das Paket erst, wenn sie grün sind.
+  package:
+    if: vars.AZURE_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # Der Commit landet in der Version der App. /alive nennt ihn im Header X-Build, der Health-Schritt wartet darauf.
+      # ReadyToRun: Der Code wird beim Publish kompiliert, nicht beim Start (infrastructure.md, «Geduld beim Start»).
+      - name: Publish
+        env:
+          BUILD_SHA: ${{ github.sha }}
+        run: |
+          dotnet publish src/Tauchplaetze.Web/Tauchplaetze.Web.csproj --configuration Release --runtime linux-x64 --no-self-contained -p:PublishReadyToRun=true --output ./publish "-p:SourceRevisionId=$BUILD_SHA"
+          tar -czf "$RUNNER_TEMP/app.tar.gz" -C publish .
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app
+          path: ${{ runner.temp }}/app.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
   deploy:
-    needs: ci
+    needs: [ci, package]
     # !cancelled(): Beim manuellen Lauf ist der Job ci übersprungen.
     if: >-
-      !cancelled() && vars.AZURE_CLIENT_ID != '' && (
+      !cancelled() && needs.package.result == 'success' && vars.AZURE_CLIENT_ID != '' && (
         github.event_name == 'workflow_dispatch' || needs.ci.result == 'success')
     runs-on: ubuntu-latest
     environment: prod-app
@@ -77,18 +107,16 @@ jobs:
             echo "::notice::Commit $BUILD_SHA ist älter als die laufende Version $running. Deploy übersprungen."
           fi
 
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      # Ein tar behält die Dateirechte und ist ein einziger Upload statt tausend Dateien.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: steps.order.outputs.stale != 'true'
         with:
-          global-json-file: global.json
+          name: app
+          path: ${{ runner.temp }}/app
 
-      # Der Commit landet in der Version der App. /alive nennt ihn im Header X-Build, der Health-Schritt wartet darauf.
-      # ReadyToRun: Der Code wird beim Publish kompiliert, nicht beim Start (infrastructure.md, «Geduld beim Start»).
-      - name: Publish
+      - name: Paket entpacken
         if: steps.order.outputs.stale != 'true'
-        env:
-          BUILD_SHA: ${{ github.sha }}
-        run: dotnet publish src/Tauchplaetze.Web/Tauchplaetze.Web.csproj --configuration Release --runtime linux-x64 --no-self-contained -p:PublishReadyToRun=true --output ./publish "-p:SourceRevisionId=$BUILD_SHA"
+        run: mkdir publish && tar -xzf "$RUNNER_TEMP/app/app.tar.gz" -C publish
 
       - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         if: steps.order.outputs.stale != 'true'
