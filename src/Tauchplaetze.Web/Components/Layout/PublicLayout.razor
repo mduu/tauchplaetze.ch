@@ -8,6 +8,7 @@
 @inject NavigationManager Navigation
 @inject IServiceScopeFactory Scopes
 @inject IMemoryCache Cache
+@inject TimeProvider Time
 @inject ILogger<PublicLayout> Logger
 @inject Microsoft.Extensions.Options.IOptions<Tauchplaetze.Web.Features.Partner.PartnerOptions> Partner
 
@@ -15,7 +16,7 @@
 
 <header class="site-header">
     <a class="brand" href="/@CurrentLanguage" aria-label="@L["Brand_Home"]">
-        <img class="brand-mark" src="@Assets["img/logo.svg"]" width="64" height="64" alt="" />
+        <img class="brand-mark" src="@Assets[WinterTheme.IsActive(Time) ? "img/logo-winter.svg" : "img/logo.svg"]" width="64" height="64" alt="" />
         <span class="brand-name">@L["Brand"]</span>
     </a>
     <div class="nav-slot">

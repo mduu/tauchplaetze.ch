@@ -1,4 +1,6 @@
 .intro {
+    position: relative;
+    isolation: isolate;
     max-width: var(--content-max);
     margin: 0 auto;
     padding: 48px var(--space-gutter) 8px;
@@ -14,6 +16,12 @@
     font-size: 19px;
     line-height: 1.55;
     color: var(--color-text-muted);
+}
+
+@media (min-width: 761px) {
+    .intro-winter .lead {
+        max-width: 60%;
+    }
 }
 
 .coming-soon {
@@ -121,6 +129,11 @@
 .recommendations {
     display: grid;
     gap: 24px;
+}
+
+.best-pick-frame {
+    position: relative;
+    min-width: 0;
 }
 
 .best-pick {

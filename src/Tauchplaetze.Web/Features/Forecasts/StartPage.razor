@@ -18,7 +18,11 @@
     <JsonLd Json="@StructuredData.Website(Site.Value, Language, L["Start_MetaDescription"], Site.Value.Link("/" + Assets["img/logo-128.png"]))" />
 </HeadContent>
 
-<section class="intro">
+<section class="@(winter ? "intro intro-winter" : "intro")">
+    @if (winter)
+    {
+        <Snowfall />
+    }
     <p class="eyebrow">@L["Start_Eyebrow"]</p>
     <h1>@Title</h1>
     <p class="lead">@L["Start_Lead"] <a class="how-link" href="@PublicRoutes.AboutPage(Language, "prognose")">@L["Start_HowLink"]</a></p>
@@ -60,33 +64,39 @@
 <section class="page-section recommendations" aria-label="@F["Start_BestPick"]">
     @if (best is { Ranking: [var top, ..] })
     {
-        <article class="best-pick" aria-labelledby="best-pick-name">
-            <div class="best-pick-text">
-                <div class="best-pick-head">
-                    <div>
-                        <p class="eyebrow signal">@BestPickLabel</p>
-                        <h2 id="best-pick-name">@top.Name</h2>
-                        <p class="where">@Where(top)</p>
-                        <SiteSymbolBar Symbols="top.SymbolList" />
+        <div class="best-pick-frame">
+            <article class="best-pick" aria-labelledby="best-pick-name">
+                <div class="best-pick-text">
+                    <div class="best-pick-head">
+                        <div>
+                            <p class="eyebrow signal">@BestPickLabel</p>
+                            <h2 id="best-pick-name">@top.Name</h2>
+                            <p class="where">@Where(top)</p>
+                            <SiteSymbolBar Symbols="top.SymbolList" />
+                        </div>
+                        <div class="index" data-index-band="@ForecastFormat.IndexBand(top.DiveIndex)">@ForecastFormat.Number(top.DiveIndex)</div>
                     </div>
-                    <div class="index" data-index-band="@ForecastFormat.IndexBand(top.DiveIndex)">@ForecastFormat.Number(top.DiveIndex)</div>
+                    <p class="best-pick-note">@(place is null ? F["Start_BestPick_Note"] : F["Start_BestPick_Note_Area"])</p>
+                    @if (top.Reasons.Count > 0)
+                    {
+                        <p class="reason">@string.Join(" · ", top.Reasons.Take(3).Select(r => F[$"Reason_{r}"].Value))</p>
+                    }
+                    <a class="button" href="@PublicRoutes.DiveSite(Language, top.Slug)">@F["Start_ToSite"]</a>
                 </div>
-                <p class="best-pick-note">@(place is null ? F["Start_BestPick_Note"] : F["Start_BestPick_Note_Area"])</p>
-                @if (top.Reasons.Count > 0)
+                @if (top.HasDepthProfile)
                 {
-                    <p class="reason">@string.Join(" · ", top.Reasons.Take(3).Select(r => F[$"Reason_{r}"].Value))</p>
+                    <LakeCrossSection Surface="top.SurfaceTemperature" At20m="top.TemperatureAt20m" ThermoclineTop="top.ThermoclineTop" ThermoclineBottom="top.ThermoclineBottom" Undetermined="top.ThermoclineUndetermined" />
                 }
-                <a class="button" href="@PublicRoutes.DiveSite(Language, top.Slug)">@F["Start_ToSite"]</a>
-            </div>
-            @if (top.HasDepthProfile)
+                else
+                {
+                    <LakeCrossSection />
+                }
+            </article>
+            @if (winter)
             {
-                <LakeCrossSection Surface="top.SurfaceTemperature" At20m="top.TemperatureAt20m" ThermoclineTop="top.ThermoclineTop" ThermoclineBottom="top.ThermoclineBottom" Undetermined="top.ThermoclineUndetermined" />
+                <SnowDrift />
             }
-            else
-            {
-                <LakeCrossSection />
-            }
-        </article>
+        </div>
 
         <div class="card ranking">
             <h2>@(place is null ? F["Start_Ranking"] : F["Start_Ranking_Area"])</h2>
@@ -149,6 +159,8 @@
     private Place? place;
 
     private int radius = Places.DefaultRadiusKm;
+
+    private bool winter;
 
     [Parameter]
     public string? Lang { get; set; }
@@ -264,6 +276,7 @@
             return;
         }
 
+        winter = WinterTheme.IsActive(Time);
         (place, radius) = RememberedArea.Resolve(HttpContext, PlaceKey, RadiusKm, Time);
         var date = DateOnly.TryParseExact(Day, "yyyy-MM-dd", out var parsed) ? parsed : (DateOnly?)null;
         var area = place is null ? null : new Area(place.Latitude, place.Longitude, radius);

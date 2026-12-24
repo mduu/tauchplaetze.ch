@@ -1,6 +1,7 @@
 @using Tauchplaetze.Web.Features.Forecasts
 @inject IStringLocalizer<SharedStrings> L
 @inject IStringLocalizer<ForecastStrings> F
+@inject TimeProvider Time
 
 @* Querschnitt durch einen See aus dem Entwurf (design/start.html). Mit Werten zeigt er Oberfläche, 20 m und die Sprungschicht als Band mit Ober- und Unterkante wie das Tiefenprofil der Platzseite. *@
 <svg class="cross-section" viewBox="0 0 600 300" role="img" aria-label="@L["Start_CrossSection_Label"]">
@@ -51,6 +52,10 @@
     <circle cx="425" cy="120" r="1.8" fill="none" stroke="var(--color-bubble)" stroke-width="1.5" />
     <circle cx="420" cy="80" r="1.5" fill="none" stroke="var(--color-bubble)" stroke-width="1.5" />
     <polygon points="600,34 600,300 468,300 486,252 474,212 494,170 480,124 500,78 522,34" fill="var(--color-rock)" />
+    @if (WinterTheme.IsActive(Time))
+    {
+        <path d="M518 34C526 26 540 23 556 25S588 20 600 22V34Z" fill="var(--color-text)" />
+    }
 </svg>
 
 @code {

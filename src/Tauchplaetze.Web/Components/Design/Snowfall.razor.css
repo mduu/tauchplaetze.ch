@@ -1,0 +1,55 @@
+.snowfall {
+    position: absolute;
+    inset: 0 0 0 64%;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 82%, transparent);
+}
+
+/* Die Spur ist so hoch wie die Fläche, die Flocke sitzt oben: So fällt sie in Prozent der Höhe, ohne Layout und Skript. */
+.flake {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    animation: snowfall linear infinite;
+}
+
+.flake::before {
+    content: "";
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-text);
+}
+
+@keyframes snowfall {
+    from {
+        transform: translate(0, -2%);
+    }
+
+    50% {
+        transform: translate(16px, 49%);
+    }
+
+    to {
+        transform: translate(-6px, 100%);
+    }
+}
+
+@media (max-width: 760px) {
+    .snowfall {
+        left: 74%;
+        opacity: 0.7;
+    }
+
+    .flake:nth-child(n + 11) {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .snowfall {
+        display: none;
+    }
+}

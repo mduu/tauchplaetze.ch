@@ -100,6 +100,7 @@ Das Logo ist ein Kartenpin, zur Hälfte mit Wasser gefüllt. Im Wasser steigen d
 | Datei | Verwendung |
 |---|---|
 | `assets/logo/logo.svg` | Logo ohne Text. Kopie in `wwwroot/img/logo.svg`: im Kopf der Seite neben der Wortmarke (64 px, auf dem Handy 37 px) und im Kopf des Admin-Bereichs (32 px). |
+| `assets/logo/logo-winter.svg` | Logo mit Schneehaube für das Wintertheme. Kopie in `wwwroot/img/logo-winter.svg`, nur im Kopf der öffentlichen Seiten. |
 | `assets/logo/favicon.svg` | Vereinfachte Form für kleine Grössen: kräftigerer Rand, zwei grössere Blasen. Kopie in `wwwroot/icons/favicon.svg`. |
 
 Aus den Quellen erzeugte Rasterbilder in `wwwroot`:
@@ -141,6 +142,16 @@ Aus den Quellen erzeugte Rasterbilder in `wwwroot`:
 | `--content-max` | 1240 px |
 
 Layout: Raster mit `repeat(auto-fit, minmax(min(100%, 440px), 1fr))` für zweispaltige Bereiche. Auf dem Handy stapelt alles.
+
+## Wintertheme
+
+«Erster Schnee» (Entscheid Marc, 24.12.2026, aus drei Entwürfen). Es gilt jedes Jahr vom 1. Dezember bis Ende Februar (Schweizer Zeit) und schaltet sich selbst ein und aus (`WinterTheme`). Der Output Cache endet spätestens um Mitternacht, ein Deployment ist nicht nötig.
+
+- Kopf aller öffentlichen Seiten: das Logo mit Schneehaube. Admin-Bereich, Favicon und Open-Graph-Bild bleiben gleich.
+- Startseite: wenige, langsame Flocken rechts neben dem Titel (`Snowfall`), hinter dem Text. Die Einleitung ist auf dem Desktop schmaler, damit keine Flocke durch den Text zieht. Auf dem Handy sind es 10 statt 26. Bei `prefers-reduced-motion` gibt es keine Flocken.
+- Startseite: eine Schneekante auf der Karte «Beste Wahl» (`SnowDrift`) und Schnee am Ufer im Seequerschnitt.
+- Farbe: nur `--color-text`. Der See trägt nie Eis: Das sähe wie eine Angabe zum Platz aus.
+- Alles ist Schmuck und für Screenreader verborgen. Es braucht kein Skript.
 
 ## Komponenten
 

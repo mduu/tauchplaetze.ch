@@ -1,0 +1,8 @@
+.snow-drift {
+    position: absolute;
+    top: -11px;
+    left: 22px;
+    width: calc(100% - 44px);
+    height: 17px;
+    pointer-events: none;
+}

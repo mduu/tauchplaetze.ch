@@ -1,0 +1,22 @@
+<div class="snowfall" aria-hidden="true">
+    @foreach (var flake in Flakes)
+    {
+        <span class="flake" style="@flake"></span>
+    }
+</div>
+
+@code {
+    private const int Count = 26;
+
+    private static readonly IReadOnlyList<string> Flakes = [.. Enumerable.Range(0, Count).Select(Style)];
+
+    private static string Style(int index)
+    {
+        var left = (index * 61.8 + 7) % 100;
+        var size = 2 + index * 7 % 4;
+        var seconds = 34 + index * 11 % 23;
+        var delay = index * 17 % seconds;
+        var opacity = 0.3 + index * 5 % 9 * 0.05;
+        return FormattableString.Invariant($"left: {left:0.#}%; width: {size}px; opacity: {opacity:0.##}; animation-duration: {seconds}s; animation-delay: -{delay}s");
+    }
+}
