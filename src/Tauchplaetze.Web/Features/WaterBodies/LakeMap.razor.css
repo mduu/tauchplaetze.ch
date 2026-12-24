@@ -1,0 +1,80 @@
+.lake-compass {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    width: 40px;
+    height: 40px;
+    pointer-events: none;
+}
+
+.lake-compass circle {
+    fill: rgb(7 20 23 / 0.7);
+    stroke: var(--color-border);
+}
+
+.lake-compass g {
+    transform-origin: 20px 20px;
+}
+
+.lake-compass path {
+    fill: var(--color-primary);
+}
+
+.lake-compass .south {
+    fill: var(--color-text-subtle);
+}
+
+.lake-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    align-items: center;
+    margin-top: 12px;
+    color: var(--color-text-body);
+    font-size: 13px;
+}
+
+.lake-legend > span {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.scale {
+    width: 120px;
+    height: 12px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--color-lake-depth-0), var(--color-lake-depth-10), var(--color-lake-depth-40), var(--color-lake-depth-100), var(--color-lake-depth-250));
+}
+
+.swatch.wall {
+    width: 34px;
+    height: 12px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--color-lake-depth-10), var(--color-lake-wall));
+}
+
+.swatch.site {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--color-bg);
+    border-radius: 50%;
+    background: var(--color-text);
+}
+
+.deepest {
+    color: var(--color-text-muted);
+    font-size: 11px;
+}
+
+.river-arrow {
+    width: 18px;
+    height: 13px;
+    fill: var(--color-primary-hover);
+}
+
+.lake-note {
+    margin: 8px 0 0;
+    color: var(--color-text-subtle);
+    font-size: 13px;
+}

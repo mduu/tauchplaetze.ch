@@ -1,0 +1,70 @@
+@using System.Text.Json
+@using Tauchplaetze.Core.Features.DiveSites.Queries
+@using Tauchplaetze.Core.Features.WaterBodies
+@using Tauchplaetze.Core.Features.WaterBodies.Queries
+@using Tauchplaetze.Web.Features.Forecasts
+@inject IStringLocalizer<DiveSiteStrings> L
+
+@if (Water.Model is { } model)
+{
+    <Stage3d StickerText="@L["Lake3d_Sticker_Sub"]" OpenLabel="@L["Site3d_Open", Water.Name]" CanvasLabel="@L["Lake3d_Label", Water.Name]" Attribution="@L["Lake3d_Attribution"]" Texts="@TextsJson"
+             data-lake-3d data-model="@Assets[$"lakes3d/{Water.Slug}.bin"]" data-e="@Invariant(model.East)" data-n="@Invariant(model.North)" data-cell="@model.Cell"
+             data-columns="@model.Columns" data-rows="@model.Rows" data-rivers="@RiversJson(model)" data-max-depth="@(model.Gap is null ? Water.Profile?.Facts.MaxDepth : null)">
+        <Map>@Map</Map>
+        <Hud>
+            <svg class="lake-compass" data-3d-compass viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" /><g><path d="M20 6 24.5 20h-9Z" /><path class="south" d="M20 34 15.5 20h9Z" /></g></svg>
+        </Hud>
+        <Buttons>
+            <button type="button" data-view="oblique" aria-pressed="true">@L["Site3d_View_Oblique"]</button>
+            <button type="button" data-view="top" aria-pressed="false">@L["Site3d_View_Top"]</button>
+        </Buttons>
+        <Below>
+            <div class="lake-legend">
+                <span>0 m<span class="scale" aria-hidden="true"></span>250 m</span>
+                <span><span class="swatch wall"></span>@L["Lake3d_Wall"]</span>
+                <span><span class="deepest" aria-hidden="true">▼</span>@L["Lake3d_Deepest"]</span>
+                <span><span class="swatch site"></span>@L["Lake3d_Site"]</span>
+                <span><svg class="river-arrow" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 4h7V1l7 5-7 5V8H1Z" /></svg>@L["Lake3d_River"]</span>
+            </div>
+            <p class="lake-note">
+                <span data-3d-exaggeration></span>
+                @L["Lake3d_Note"]
+                @if (model.Gap is { } gap)
+                {
+                    @(" " + L[$"Lake3d_Gap_{gap}"])
+                }
+            </p>
+        </Below>
+    </Stage3d>
+}
+else
+{
+    @Map
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public WaterBodyDetails Water { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<DiveSiteListItem> Sites { get; set; } = [];
+
+    private RenderFragment Map => @<SiteMap Sites="Sites" Latitude="Water.Latitude" Longitude="Water.Longitude" Zoom="11" />;
+
+    private static string RiversJson(LakeModel model) => JsonSerializer.Serialize(model.Rivers.Select(r => new
+    {
+        lat = r.Latitude,
+        lng = r.Longitude,
+        name = r.Name.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName),
+        inflow = r.Kind == LakeRiverKind.Inflow,
+    }));
+
+    private string TextsJson => JsonSerializer.Serialize(new
+    {
+        exaggerated = L["Lake3d_Exaggerated"].Value,
+        failed = L["Site3d_Failed"].Value,
+        loading = L["Site3d_Loading"].Value,
+    });
+
+    private static string Invariant(double value) => value.ToString(CultureInfo.InvariantCulture);
+}

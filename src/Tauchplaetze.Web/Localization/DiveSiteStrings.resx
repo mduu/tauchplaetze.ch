@@ -381,6 +381,17 @@
   <data name="Site3d_Attribution" xml:space="preserve"><value>swissBATHY3D, swissALTI3D, SWISSIMAGE © swisstopo · Skizze, nicht zur Navigation</value></data>
   <data name="Site3d_Loading" xml:space="preserve"><value>3D-Ansicht lädt …</value></data>
   <data name="Site3d_Failed" xml:space="preserve"><value>Die 3D-Ansicht liess sich nicht laden.</value></data>
+  <data name="Lake3d_Sticker_Sub" xml:space="preserve"><value>See erkunden</value></data>
+  <data name="Lake3d_Label" xml:space="preserve"><value>3D-Modell von {0} mit Tiefen, steilen Ufern, Tauchplätzen, Zu- und Abflüssen. Ziehen dreht, rechte Maustaste verschiebt, Ctrl/⌘ + Mausrad zoomt, auf Touch dreht ein Finger, zwei Finger zoomen und verschieben. Mit der Tastatur: Pfeiltasten verschieben. Alle Tauchplätze stehen auch in der Liste weiter unten.</value></data>
+  <data name="Lake3d_Wall" xml:space="preserve"><value>steiles Ufer bis Wand (bis 40 m Tiefe)</value></data>
+  <data name="Lake3d_River" xml:space="preserve"><value>Zu- oder Abfluss</value></data>
+  <data name="Lake3d_Site" xml:space="preserve"><value>Tauchplatz</value></data>
+  <data name="Lake3d_Exaggerated" xml:space="preserve"><value>Tiefe {0}× überhöht</value></data>
+  <data name="Lake3d_Deepest" xml:space="preserve"><value>tiefste Stelle</value></data>
+  <data name="Lake3d_Note" xml:space="preserve"><value>Farben und Tiefen sind grob gerechnet. Einzelne Wände und Stufen fehlen.</value></data>
+  <data name="Lake3d_Gap_Obersee" xml:space="preserve"><value>Der Obersee fehlt: Dort gibt es keine Tiefendaten.</value></data>
+  <data name="Lake3d_Gap_Border" xml:space="preserve"><value>Das Modell zeigt nur den Schweizer Teil des Sees.</value></data>
+  <data name="Lake3d_Attribution" xml:space="preserve"><value>swissBATHY3D © swisstopo, BAFU · nicht zur Navigation</value></data>
   <data name="NewSite_Details" xml:space="preserve"><value>Weisst du noch mehr über den Platz?</value></data>
   <data name="NewSite_Details_Lead" xml:space="preserve"><value>Alles hier ist freiwillig. Wer einen Platz kennt, weiss oft viel, das anderen hilft. Schreib es gerne hier hin – Stichworte genügen. Die Moderation ergänzt und übersetzt.</value></data>
   <data name="NewSite_Underwater_Help" xml:space="preserve"><value>Route, Tiefen, Wand, Objekte, Fische und Pflanzen.</value></data>

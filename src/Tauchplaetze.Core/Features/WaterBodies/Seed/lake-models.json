@@ -1,0 +1,835 @@
+{
+  "aegerisee": {
+    "east": 2687227.5,
+    "north": 1217437.5,
+    "cell": 5,
+    "columns": 843,
+    "rows": 807,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 47.1273,
+        "longitude": 8.5973,
+        "name": {
+          "de": "Hüribach",
+          "en": "Hüribach",
+          "fr": "Hüribach",
+          "it": "Hüribach"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 47.137,
+        "longitude": 8.5889,
+        "name": {
+          "de": "Lorze",
+          "en": "Lorze",
+          "fr": "Lorze",
+          "it": "Lorze"
+        }
+      }
+    ]
+  },
+  "baldeggersee": {
+    "east": 2660947.5,
+    "north": 1225497.5,
+    "cell": 5,
+    "columns": 520,
+    "rows": 887,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 47.1812,
+        "longitude": 8.2739,
+        "name": {
+          "de": "Ron",
+          "en": "Ron",
+          "fr": "Ron",
+          "it": "Ron"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 47.2168,
+        "longitude": 8.2506,
+        "name": {
+          "de": "Aabach",
+          "en": "Aabach",
+          "fr": "Aabach",
+          "it": "Aabach"
+        }
+      }
+    ]
+  },
+  "bielersee": {
+    "east": 2572052.5,
+    "north": 1209537.5,
+    "cell": 15,
+    "columns": 847,
+    "rows": 733,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 47.0602,
+        "longitude": 7.1748,
+        "name": {
+          "de": "Aare",
+          "en": "Aare",
+          "fr": "Aar",
+          "it": "Aar"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 47.0517,
+        "longitude": 7.0748,
+        "name": {
+          "de": "Zihlkanal",
+          "en": "Zihlkanal",
+          "fr": "canal de la Thielle",
+          "it": "Zihlkanal"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 47.1324,
+        "longitude": 7.235,
+        "name": {
+          "de": "Schüss",
+          "en": "Suze",
+          "fr": "Suze",
+          "it": "Suze"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 47.1247,
+        "longitude": 7.2299,
+        "name": {
+          "de": "Nidau-Büren-Kanal",
+          "en": "Nidau-Büren Canal",
+          "fr": "canal de Nidau-Büren",
+          "it": "Nidau-Büren-Kanal"
+        }
+      }
+    ]
+  },
+  "bodensee-obersee": {
+    "east": 2718907.5,
+    "north": 1260312.5,
+    "cell": 75,
+    "columns": 745,
+    "rows": 502,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 47.5245,
+        "longitude": 9.6451,
+        "name": {
+          "de": "Alpenrhein",
+          "en": "Alpine Rhine",
+          "fr": "Rhin alpin",
+          "it": "Alpenrhein"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 47.504,
+        "longitude": 9.6941,
+        "name": {
+          "de": "Bregenzerach",
+          "en": "Bregenzerach",
+          "fr": "Bregenzer Ach",
+          "it": "Bregenzer Ach"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 47.5876,
+        "longitude": 9.555,
+        "name": {
+          "de": "Argen",
+          "en": "Argen",
+          "fr": "Argen",
+          "it": "Argen"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 47.607,
+        "longitude": 9.5278,
+        "name": {
+          "de": "Schussen",
+          "en": "Schussen",
+          "fr": "Schussen",
+          "it": "Schussen"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 47.6667,
+        "longitude": 9.1786,
+        "name": {
+          "de": "Seerhein",
+          "en": "Seerhein",
+          "fr": "Seerhein",
+          "it": "Seerhein"
+        }
+      }
+    ]
+  },
+  "bodensee-untersee": {
+    "east": 2706547.5,
+    "north": 1277682.5,
+    "cell": 25,
+    "columns": 964,
+    "rows": 477,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 47.6672,
+        "longitude": 9.1272,
+        "name": {
+          "de": "Seerhein",
+          "en": "Seerhein",
+          "fr": "Seerhein",
+          "it": "Seerhein"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 47.7325,
+        "longitude": 8.941,
+        "name": {
+          "de": "Radolfzeller Aach",
+          "en": "Radolfzeller Aach",
+          "fr": "Radolfzeller Aach",
+          "it": "Radolfzeller Aach"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 47.6586,
+        "longitude": 8.8587,
+        "name": {
+          "de": "Hochrhein",
+          "en": "High Rhine",
+          "fr": "Haut-Rhin",
+          "it": "Alto Reno"
+        }
+      }
+    ]
+  },
+  "brienzersee": {
+    "east": 2632862.5,
+    "north": 1170782.5,
+    "cell": 15,
+    "columns": 936,
+    "rows": 541,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 46.7425,
+        "longitude": 8.0483,
+        "name": {
+          "de": "Aare",
+          "en": "Aare",
+          "fr": "Aar",
+          "it": "Aar"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.6911,
+        "longitude": 7.8981,
+        "name": {
+          "de": "Lütschine",
+          "en": "Lütschine",
+          "fr": "Lütschine",
+          "it": "Lütschine"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.7352,
+        "longitude": 8.0205,
+        "name": {
+          "de": "Giessbach",
+          "en": "Giessbach",
+          "fr": "chutes de Giessbach",
+          "it": "Giessbach"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 46.6931,
+        "longitude": 7.8845,
+        "name": {
+          "de": "Aare",
+          "en": "Aare",
+          "fr": "Aar",
+          "it": "Aar"
+        }
+      }
+    ]
+  },
+  "genfersee": {
+    "east": 2499287.5,
+    "north": 1117692.5,
+    "cell": 75,
+    "columns": 824,
+    "rows": 465,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 46.3934,
+        "longitude": 6.8576,
+        "name": {
+          "de": "Rhone",
+          "en": "Rhône",
+          "fr": "Rhône",
+          "it": "Rodano"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.404,
+        "longitude": 6.5181,
+        "name": {
+          "de": "Dranse",
+          "en": "Dranse",
+          "fr": "Dranse",
+          "it": "Dranse"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.508,
+        "longitude": 6.5398,
+        "name": {
+          "de": "Venoge",
+          "en": "Venoge",
+          "fr": "Venoge",
+          "it": "Venoge"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.4602,
+        "longitude": 6.3912,
+        "name": {
+          "de": "Aubonne",
+          "en": "Aubonne",
+          "fr": "Aubonne",
+          "it": "Aubonne"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 46.2053,
+        "longitude": 6.1483,
+        "name": {
+          "de": "Rhone",
+          "en": "Rhône",
+          "fr": "Rhône",
+          "it": "Rodano"
+        }
+      }
+    ]
+  },
+  "hallwilersee": {
+    "east": 2657425,
+    "north": 1233020,
+    "cell": 10,
+    "columns": 273,
+    "rows": 822,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 47.2467,
+        "longitude": 8.2283,
+        "name": {
+          "de": "Aabach",
+          "en": "Aabach",
+          "fr": "Aabach",
+          "it": "Aabach"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 47.318,
+        "longitude": 8.2017,
+        "name": {
+          "de": "Aabach",
+          "en": "Aabach",
+          "fr": "Aabach",
+          "it": "Aabach"
+        }
+      }
+    ]
+  },
+  "lago-maggiore": {
+    "east": 2696842.5,
+    "north": 1101302.5,
+    "cell": 15,
+    "columns": 843,
+    "rows": 930,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 46.1558,
+        "longitude": 8.8558,
+        "name": {
+          "de": "Tessin",
+          "en": "Ticino",
+          "fr": "Tessin",
+          "it": "Ticino"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.1528,
+        "longitude": 8.8035,
+        "name": {
+          "de": "Maggia",
+          "en": "Maggia",
+          "fr": "Maggia",
+          "it": "Maggia"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.1654,
+        "longitude": 8.856,
+        "name": {
+          "de": "Verzasca",
+          "en": "Verzasca",
+          "fr": "Verzasca",
+          "it": "Verzasca"
+        }
+      }
+    ],
+    "gap": "Border"
+  },
+  "lungerersee": {
+    "east": 2654357.5,
+    "north": 1181582.5,
+    "cell": 5,
+    "columns": 379,
+    "rows": 675,
+    "rivers": [
+      {
+        "kind": "Outflow",
+        "latitude": 46.8132,
+        "longitude": 8.17,
+        "name": {
+          "de": "Sarner Aa",
+          "en": "Sarner Aa",
+          "fr": "Aa de Sarnen",
+          "it": "Aa di Sarnen"
+        }
+      }
+    ]
+  },
+  "neuenburgersee": {
+    "east": 2537980,
+    "north": 1181090,
+    "cell": 40,
+    "columns": 841,
+    "rows": 733,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 46.9818,
+        "longitude": 7.0425,
+        "name": {
+          "de": "Broye",
+          "en": "Broye",
+          "fr": "Broye",
+          "it": "Broye"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.7883,
+        "longitude": 6.6431,
+        "name": {
+          "de": "Zihl",
+          "en": "Thielle",
+          "fr": "Thièle",
+          "it": "Zihl"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.9458,
+        "longitude": 6.8709,
+        "name": {
+          "de": "Areuse",
+          "en": "Areuse",
+          "fr": "Areuse",
+          "it": "Areuse"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.8069,
+        "longitude": 6.7414,
+        "name": {
+          "de": "Mentue",
+          "en": "Menthue",
+          "fr": "Menthue",
+          "it": "Mentue"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.8249,
+        "longitude": 6.683,
+        "name": {
+          "de": "Arnon",
+          "en": "Arnon",
+          "fr": "Arnon",
+          "it": "Arnon"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.9889,
+        "longitude": 6.922,
+        "name": {
+          "de": "Seyon",
+          "en": "Seyon",
+          "fr": "Seyon",
+          "it": "Seyon"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 46.9979,
+        "longitude": 7.0155,
+        "name": {
+          "de": "Zihlkanal",
+          "en": "Zihlkanal",
+          "fr": "canal de la Thielle",
+          "it": "Zihlkanal"
+        }
+      }
+    ]
+  },
+  "sarnersee": {
+    "east": 2657212.5,
+    "north": 1188537.5,
+    "cell": 5,
+    "columns": 835,
+    "rows": 997,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 46.8518,
+        "longitude": 8.1903,
+        "name": {
+          "de": "Sarner Aa",
+          "en": "Sarner Aa",
+          "fr": "Aa de Sarnen",
+          "it": "Aa di Sarnen"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.883,
+        "longitude": 8.244,
+        "name": {
+          "de": "Grosse Melchaa",
+          "en": "Grosse Melchaa",
+          "fr": "Grosse Melchaa",
+          "it": "Grosse Melchaa"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 46.8894,
+        "longitude": 8.2412,
+        "name": {
+          "de": "Sarner Aa",
+          "en": "Sarner Aa",
+          "fr": "Aa de Sarnen",
+          "it": "Aa di Sarnen"
+        }
+      }
+    ]
+  },
+  "silsersee": {
+    "east": 2774337.5,
+    "north": 1142062.5,
+    "cell": 5,
+    "columns": 718,
+    "rows": 601,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 46.4072,
+        "longitude": 9.7061,
+        "name": {
+          "de": "Inn",
+          "en": "Inn",
+          "fr": "Inn",
+          "it": "Inn"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 46.429,
+        "longitude": 9.7478,
+        "name": {
+          "de": "Inn",
+          "en": "Inn",
+          "fr": "Inn",
+          "it": "Inn"
+        }
+      }
+    ]
+  },
+  "silvaplanersee": {
+    "east": 2779627.5,
+    "north": 1145507.5,
+    "cell": 5,
+    "columns": 537,
+    "rows": 813,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 46.4411,
+        "longitude": 9.7767,
+        "name": {
+          "de": "Inn",
+          "en": "Inn",
+          "fr": "Inn",
+          "it": "Inn"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 46.4716,
+        "longitude": 9.8126,
+        "name": {
+          "de": "Inn",
+          "en": "Inn",
+          "fr": "Inn",
+          "it": "Inn"
+        }
+      }
+    ]
+  },
+  "thunersee": {
+    "east": 2614350,
+    "north": 1166995,
+    "cell": 20,
+    "columns": 791,
+    "rows": 518,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 46.6644,
+        "longitude": 7.8031,
+        "name": {
+          "de": "Aare",
+          "en": "Aare",
+          "fr": "Aar",
+          "it": "Aar"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.7175,
+        "longitude": 7.6394,
+        "name": {
+          "de": "Kander",
+          "en": "Kander",
+          "fr": "Kander",
+          "it": "Kander"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 46.7465,
+        "longitude": 7.6387,
+        "name": {
+          "de": "Aare",
+          "en": "Aare",
+          "fr": "Aar",
+          "it": "Aar"
+        }
+      }
+    ]
+  },
+  "vierwaldstaettersee": {
+    "east": 2663905,
+    "north": 1193645,
+    "cell": 30,
+    "columns": 886,
+    "rows": 717,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 46.8992,
+        "longitude": 8.6128,
+        "name": {
+          "de": "Reuss",
+          "en": "Reuss",
+          "fr": "Reuss",
+          "it": "Reuss"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.9952,
+        "longitude": 8.5944,
+        "name": {
+          "de": "Muota",
+          "en": "Muota",
+          "fr": "Muota",
+          "it": "Muota"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.979,
+        "longitude": 8.4252,
+        "name": {
+          "de": "Engelberger Aa",
+          "en": "Engelberger Aa",
+          "fr": "Aa d'Engelberg",
+          "it": "Aa di Engelberg"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 46.9517,
+        "longitude": 8.2951,
+        "name": {
+          "de": "Sarner Aa",
+          "en": "Sarner Aa",
+          "fr": "Aa de Sarnen",
+          "it": "Aa di Sarnen"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 47.0512,
+        "longitude": 8.3089,
+        "name": {
+          "de": "Reuss",
+          "en": "Reuss",
+          "fr": "Reuss",
+          "it": "Reuss"
+        }
+      }
+    ]
+  },
+  "walensee": {
+    "east": 2726005,
+    "north": 1219385,
+    "cell": 20,
+    "columns": 769,
+    "rows": 148,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 47.1265,
+        "longitude": 9.1173,
+        "name": {
+          "de": "Linth",
+          "en": "Linth",
+          "fr": "Linth",
+          "it": "Linth"
+        }
+      },
+      {
+        "kind": "Inflow",
+        "latitude": 47.1194,
+        "longitude": 9.3006,
+        "name": {
+          "de": "Seez",
+          "en": "Seez",
+          "fr": "Seez",
+          "it": "Seez"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 47.1325,
+        "longitude": 9.0996,
+        "name": {
+          "de": "Linth",
+          "en": "Linth",
+          "fr": "Linth",
+          "it": "Linth"
+        }
+      }
+    ]
+  },
+  "zuerichsee": {
+    "east": 2682902.5,
+    "north": 1228512.5,
+    "cell": 25,
+    "columns": 851,
+    "rows": 733,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 47.2227,
+        "longitude": 8.8138,
+        "name": {
+          "de": "Linth",
+          "en": "Linth",
+          "fr": "Linth",
+          "it": "Linth"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 47.3666,
+        "longitude": 8.5431,
+        "name": {
+          "de": "Limmat",
+          "en": "Limmat",
+          "fr": "Limmat",
+          "it": "Limmat"
+        }
+      }
+    ],
+    "gap": "Obersee"
+  },
+  "zugersee": {
+    "east": 2676837.5,
+    "north": 1212807.5,
+    "cell": 15,
+    "columns": 397,
+    "rows": 899,
+    "rivers": [
+      {
+        "kind": "Inflow",
+        "latitude": 47.1768,
+        "longitude": 8.4974,
+        "name": {
+          "de": "Lorze",
+          "en": "Lorze",
+          "fr": "Lorze",
+          "it": "Lorze"
+        }
+      },
+      {
+        "kind": "Outflow",
+        "latitude": 47.1794,
+        "longitude": 8.462,
+        "name": {
+          "de": "Lorze",
+          "en": "Lorze",
+          "fr": "Lorze",
+          "it": "Lorze"
+        }
+      }
+    ]
+  }
+}

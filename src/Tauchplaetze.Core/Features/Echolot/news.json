@@ -49,6 +49,33 @@
     }
   },
   {
+    "id": "seen-in-3d",
+    "date": "2026-12-24",
+    "screenshot": { "path": "/de/gewaesser/vierwaldstaettersee",
+      "width": 760, "selector": "[data-lake-3d] .site-3d",
+      "click": "[data-lake-3d] [data-3d-open]",
+      "ready": "[data-lake-3d] [data-3d-status][hidden]",
+      "center": true },
+    "texts": {
+      "de": {
+        "title": "Ganze Seen in 3D",
+        "text": "Dreh 19 Seen und sieh, wo Wände abfallen, wo es flach ist und wo Tauchplätze liegen."
+      },
+      "en": {
+        "title": "Whole lakes in 3D",
+        "text": "Rotate 19 lakes and see where walls drop, where it is flat and where the dive sites are."
+      },
+      "fr": {
+        "title": "Des lacs entiers en 3D",
+        "text": "Fais tourner 19 lacs et vois où plongent les tombants, où le fond est plat et où se trouvent les sites."
+      },
+      "it": {
+        "title": "Laghi interi in 3D",
+        "text": "Ruota 19 laghi e scopri dove scendono le pareti, dove il fondo è piatto e dove sono i siti di immersione."
+      }
+    }
+  },
+  {
     "id": "passkeys",
     "date": "2026-12-19",
     "texts": {

@@ -381,6 +381,17 @@
   <data name="Site3d_Attribution" xml:space="preserve"><value>swissBATHY3D, swissALTI3D, SWISSIMAGE © swisstopo · Schizzo, non per la navigazione</value></data>
   <data name="Site3d_Loading" xml:space="preserve"><value>Caricamento della vista 3D …</value></data>
   <data name="Site3d_Failed" xml:space="preserve"><value>Impossibile caricare la vista 3D.</value></data>
+  <data name="Lake3d_Sticker_Sub" xml:space="preserve"><value>Esplora il lago</value></data>
+  <data name="Lake3d_Label" xml:space="preserve"><value>Modello 3D di {0} con profondità, rive ripide, siti di immersione, immissari ed emissari. Trascinare per ruotare, tasto destro per spostare, Ctrl/⌘ + rotellina per lo zoom, su touch un dito ruota, due dita per zoom e spostamento. Con la tastiera: le frecce spostano. Tutti i siti di immersione sono anche nell’elenco più sotto.</value></data>
+  <data name="Lake3d_Wall" xml:space="preserve"><value>riva da ripida a parete (fino a 40 m di profondità)</value></data>
+  <data name="Lake3d_River" xml:space="preserve"><value>Immissario o emissario</value></data>
+  <data name="Lake3d_Site" xml:space="preserve"><value>Sito di immersione</value></data>
+  <data name="Lake3d_Exaggerated" xml:space="preserve"><value>Profondità esagerata {0}×</value></data>
+  <data name="Lake3d_Deepest" xml:space="preserve"><value>punto più profondo</value></data>
+  <data name="Lake3d_Note" xml:space="preserve"><value>Colori e profondità sono calcolati in modo approssimativo. Singole pareti e gradini mancano.</value></data>
+  <data name="Lake3d_Gap_Obersee" xml:space="preserve"><value>L’Obersee manca: non ci sono dati di profondità.</value></data>
+  <data name="Lake3d_Gap_Border" xml:space="preserve"><value>Il modello mostra solo la parte svizzera del lago.</value></data>
+  <data name="Lake3d_Attribution" xml:space="preserve"><value>swissBATHY3D © swisstopo, UFAM · non per la navigazione</value></data>
   <data name="NewSite_Details" xml:space="preserve"><value>Sai qualcosa di più su questo sito?</value></data>
   <data name="NewSite_Details_Lead" xml:space="preserve"><value>Qui tutto è facoltativo. Chi conosce un sito spesso sa molte cose utili agli altri. Scrivile pure qui – bastano parole chiave. La moderazione completa e traduce.</value></data>
   <data name="NewSite_Underwater_Help" xml:space="preserve"><value>Percorso, profondità, parete, oggetti, pesci e piante.</value></data>

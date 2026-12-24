@@ -236,6 +236,18 @@ Das Skript `tools/bathymetry/contours.cs` rechnet einmalig Tiefenlinien. Die App
 - Damit ist offener Punkt #11 (Kartenkacheln) entschieden: swisstopo.
 - Google Maps und Apple Karten sind nur Links für die Route (`google.com/maps/dir/?api=1&destination=…`, `maps.apple.com/?daddr=…`). Kein API-Key, keine Kosten. Erst der Klick schickt die Koordinate an den Anbieter.
 
+### Modell eines ganzen Sees (swissBATHY3D)
+
+Das Skript `tools/bathymetry/lakes.cs` rechnet einmalig pro See ein grobes Modell für die 3D-Ansicht auf der Gewässerseite (`ux.md`, «Gewässerseite»). Es gibt keinen Job, keine Tabelle und keine Abfrage bei swisstopo aus der App.
+
+- **Seen:** alle Gewässer mit swissBATHY3D (19, Stand 24.12.2026). Der Bodensee ist beim Seerhein in Ober- und Untersee geteilt. Beim Zürichsee fehlt der Obersee, beim Lago Maggiore der italienische Teil. Für den Lac Brenet und den Luganersee gibt es keine Daten.
+- **Raster:** höchstens 1000 Punkte auf der langen Seite, je nach See alle 5 bis 75 m. Die Tiefe ist das Mittel der Zelle. Die Uferlinie mit Inseln stammt aus «Seen» des BAFU (`ch.bafu.vec25-seen`, einmal pro See abgefragt, Cache in `tools/bathymetry/out/shores/`).
+- **Streifen am Ufer:** swissBATHY3D endet vor dem Ufer, beim Zürichsee oft erst in 6 m Tiefe. Der Streifen fällt im Modell gleichmässig vom Seespiegel bis zur nächsten Messung ab, höchstens 400 m weit. Er ist geschätzt, nicht gemessen.
+- **Quellenangabe:** «swissBATHY3D © swisstopo, BAFU» unter dem Modell. Uferlinie und Mündungen stammen vom BAFU.
+- **Steilheit:** aus Blöcken von 5 m, nicht aus dem groben Raster. Es zählt der Grund bis 40 m Tiefe im Umkreis eines Punktes (30 m, bei grossen Seen bis rund 150 m): Die Hälfte der Tiefenmeter ist steiler als der Wert. So zählt eine Wand auch hinter einer breiten flachen Bank. Einzelne Stufen und Wände von wenigen Metern gehen unter.
+- **Ausgabe:** `wwwroot/lakes3d/{slug}.bin`, zuerst alle Tiefen (`Int16`, Dezimeter, −32768 = kein See), dann alle Neigungen (ein Byte, Grad, 255 = tiefer als 40 m). Zeilen von Süden nach Norden. Zusammen 26 MB, komprimiert 62 bis 264 KB pro See. Masse und Flüsse stehen in `Core/Features/WaterBodies/Seed/lake-models.json`.
+- **Zu- und Abflüsse:** eine Auswahl der grossen Flüsse, von Hand in `lake-models.json`. Das Skript lässt sie stehen. Die Mündungen stammen aus dem Gewässernetz des BAFU (`ch.bafu.vec25-gewaessernetz_2000`, `ch.bafu.mittlere-abfluesse`, einmal abgefragt am 24.12.2026), im Ausland und in Lücken aus Wikidata (CC0). Jede liegt auf dem nächsten Punkt des Ufers im Modell.
+
 ### Höhenraster für die 3D-Ansicht (swissBATHY3D, swissALTI3D)
 
 Der Job `GenerateTerrains` rechnet pro Platz ein Höhenraster für die 3D-Ansicht (`stories/007-platz-in-3d.md`, seit 30.11.2026; vorher das Skript `tools/bathymetry/terrain.cs`). Die Seite lädt nur die fertige Datei.

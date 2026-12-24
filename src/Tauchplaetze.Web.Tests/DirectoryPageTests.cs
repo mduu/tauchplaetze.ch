@@ -254,6 +254,25 @@ public class DirectoryPageTests : IClassFixture<WebApp>
     }
 
     [Fact]
+    public async Task Nur_ein_See_mit_Modell_hat_den_Sticker_3D()
+    {
+        // Arrange
+        var model = new LakeModel(2723380, 1219120, 30, 513, 100, [new LakeRiver(LakeRiverKind.Inflow, 47.119, 9.3, new LocalizedName("Seez", "Seez", "Seez", "Seez"))]);
+        app.WaterBody.Answer = query => new WaterBodyDetails(1, query.Slug, query.Slug, WaterBodyType.Lake, 47.12, 9.2, Model: query.Slug == "walensee" ? model : null);
+        using var browser = app.Browser();
+
+        // Act
+        var withModel = await browser.GetStringAsync("/de/gewaesser/walensee", TestContext.Current.CancellationToken);
+        var without = await browser.GetStringAsync("/de/gewaesser/luganersee", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Contains("data-lake-3d", withModel);
+        Assert.Contains("Seez", withModel);
+        Assert.DoesNotContain("data-lake-3d", without);
+        Assert.Contains("site-map", without);
+    }
+
+    [Fact]
     public async Task Die_Navigation_markiert_die_aktuelle_Seite()
     {
         // Arrange

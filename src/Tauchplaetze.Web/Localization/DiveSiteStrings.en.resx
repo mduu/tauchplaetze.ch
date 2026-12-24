@@ -381,6 +381,17 @@
   <data name="Site3d_Attribution" xml:space="preserve"><value>swissBATHY3D, swissALTI3D, SWISSIMAGE © swisstopo · Sketch, not for navigation</value></data>
   <data name="Site3d_Loading" xml:space="preserve"><value>Loading 3D view …</value></data>
   <data name="Site3d_Failed" xml:space="preserve"><value>The 3D view could not be loaded.</value></data>
+  <data name="Lake3d_Sticker_Sub" xml:space="preserve"><value>Explore the lake</value></data>
+  <data name="Lake3d_Label" xml:space="preserve"><value>3D model of {0} with depths, steep shores, dive sites, inflows and outflows. Drag to rotate, right mouse button to move, Ctrl/⌘ + mouse wheel to zoom; on touch, one finger rotates, two fingers zoom and move. Keyboard: arrow keys move. All dive sites are also in the list further down.</value></data>
+  <data name="Lake3d_Wall" xml:space="preserve"><value>steep shore to wall (down to 40 m)</value></data>
+  <data name="Lake3d_River" xml:space="preserve"><value>Inflow or outflow</value></data>
+  <data name="Lake3d_Site" xml:space="preserve"><value>Dive site</value></data>
+  <data name="Lake3d_Exaggerated" xml:space="preserve"><value>Depth exaggerated {0}×</value></data>
+  <data name="Lake3d_Deepest" xml:space="preserve"><value>deepest point</value></data>
+  <data name="Lake3d_Note" xml:space="preserve"><value>Colours and depths are coarse estimates. Single walls and ledges are missing.</value></data>
+  <data name="Lake3d_Gap_Obersee" xml:space="preserve"><value>The Obersee is missing: there is no depth data for it.</value></data>
+  <data name="Lake3d_Gap_Border" xml:space="preserve"><value>The model shows only the Swiss part of the lake.</value></data>
+  <data name="Lake3d_Attribution" xml:space="preserve"><value>swissBATHY3D © swisstopo, FOEN · not for navigation</value></data>
   <data name="NewSite_Details" xml:space="preserve"><value>Do you know more about the site?</value></data>
   <data name="NewSite_Details_Lead" xml:space="preserve"><value>Everything here is optional. If you know a site, you often know a lot that helps others. Feel free to write it here – keywords are enough. The moderators complete and translate it.</value></data>
   <data name="NewSite_Underwater_Help" xml:space="preserve"><value>Route, depths, wall, objects, fish and plants.</value></data>

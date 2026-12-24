@@ -13,6 +13,7 @@ internal static class RobotsTxt
         Disallow: /platform
         Disallow: /api
         Disallow: /3d/
+        Disallow: /lakes3d/
         Disallow: /de/account/
         Disallow: /en/account/
         Disallow: /fr/account/

@@ -3,64 +3,7 @@
 (function () {
   'use strict';
 
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let libraries = null;
-  const views = new Set();
-
-  function loadScript(src) {
-    return new Promise(function (resolve, reject) {
-      const existing = document.querySelector('script[data-src="' + src + '"]');
-      if (existing) {
-        if (existing.dataset.loaded) { resolve(); } else { existing.addEventListener('load', resolve); existing.addEventListener('error', reject); }
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = src;
-      script.dataset.src = src;
-      script.onload = function () { script.dataset.loaded = 'true'; resolve(); };
-      script.onerror = reject;
-      document.head.appendChild(script);
-    });
-  }
-
-  function loadLibraries(stage) {
-    if (!libraries) {
-      libraries = loadScript(stage.dataset.three).then(function () { return loadScript(stage.dataset.orbit); }).catch(function (error) {
-        libraries = null;
-        document.querySelectorAll('script[data-src]:not([data-loaded])').forEach(function (script) { script.remove(); });
-        throw error;
-      });
-    }
-    return libraries;
-  }
-
-  let webGl = null;
-
-  function webGlAvailable() {
-    if (webGl === null) {
-      webGl = hasWebGl();
-    }
-    return webGl;
-  }
-
-  function hasWebGl() {
-    try {
-      const canvas = document.createElement('canvas');
-      return !!(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')));
-    } catch (e) {
-      return false;
-    }
-  }
-
-  // LV95 aus WGS84, Näherungsformeln von swisstopo (rund 1 m genau).
-  function toLv95(lat, lng) {
-    const phi = (lat * 3600 - 169028.66) / 10000;
-    const lambda = (lng * 3600 - 26782.5) / 10000;
-    return {
-      e: 2600072.37 + 211455.93 * lambda - 10938.51 * lambda * phi - 0.36 * lambda * phi * phi - 44.54 * lambda * lambda * lambda,
-      n: 1200147.07 + 308807.95 * phi + 3745.25 * lambda * lambda + 76.63 * phi * phi - 194.56 * lambda * lambda * phi + 119.79 * phi * phi * phi
-    };
-  }
+  const { reduceMotion, toLv95, escapeHtml } = window.Viewer3d;
 
   function toWgs84(e, n) {
     const y = (e - 2600000) / 1000000;
@@ -78,10 +21,6 @@
     if (element.textContent !== value) {
       element.textContent = value;
     }
-  }
-
-  function escapeHtml(text) {
-    return String(text).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   }
 
   async function loadTerrain(stage) {
@@ -168,7 +107,8 @@
   }
 
   /** Baut die Szene. Was schon steht, kommt in `created`, damit ein Fehler beim Aufbau nichts liegen lässt. */
-  function build(stage, heights, aerial, created) {
+  function build(stage, loaded, created) {
+    const [heights, aerial] = loaded;
     const THREE = window.THREE;
     const text = JSON.parse(stage.dataset.texts);
     const map = stage.querySelector('[data-map]');
@@ -223,21 +163,11 @@
       return [raw[0] / length, raw[1] / length];
     }
 
-    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, 1, 1, 3000);
-    const controls = new THREE.OrbitControls(camera, canvas);
-    controls.enableDamping = true; controls.dampingFactor = 0.08;
-    controls.minDistance = 20; controls.maxDistance = 800 * ZOOM;
-    controls.minPolarAngle = 0; controls.maxPolarAngle = Math.PI;
-    controls.enablePan = true; controls.screenSpacePanning = true;
-    controls.rotateSpeed = 0.9; controls.autoRotateSpeed = 0.6;
-    controls.listenToKeyEvents(canvas);
-    controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
-    canvas.tabIndex = 0;
-    canvas.addEventListener('wheel', zoomOnlyWithModifier, { capture: true });
-    created.renderer = renderer; created.controls = controls; created.wheel = zoomOnlyWithModifier;
+    const rig = window.Viewer3d.createRig(stage, created, {
+      near: 1, far: 3000, minDistance: 20, maxDistance: 800 * ZOOM,
+      viewOf: viewOf, render: render, resized: resized, disposed: disposed
+    });
+    const { scene, camera } = rig;
 
     const uniforms = {
       uTime: { value: 0 },
@@ -696,6 +626,7 @@
     const hudDepth = viewer.querySelector('[data-3d-depth]');
     const hudMeta = viewer.querySelector('[data-3d-meta]');
     const profile = stage.querySelector('[data-3d-profile]');
+    const profileSvg = profile.querySelector('svg');
     let profileMarker = null, profileDot = null, px = null, py = null;
     drawProfile();
 
@@ -705,7 +636,8 @@
         const scaleMax = Math.max(10, Math.ceil(maxRoute / 10) * 10);
         px = function (s) { return route.cum[s] / route.length * 1000; };
         py = function (d) { return 8 + d / scaleMax * 132; };
-        const svg = profile.querySelector('svg');
+        const svg = profileSvg;
+        svg.replaceChildren();
         const ns = 'http://www.w3.org/2000/svg';
         let path = 'M0,' + py(0) + ' ';
         route.rough.forEach(function (r, s) { path += 'L' + px(s).toFixed(1) + ',' + py(-r[2]).toFixed(1) + ' '; });
@@ -732,16 +664,11 @@
       wall: { pos: new THREE.Vector3(down[0] * 110 * ZOOM, -Math.min(30, maxDepth / 2), -down[1] * 110 * ZOOM), target: new THREE.Vector3(-down[0] * 5, -Math.min(22, maxDepth / 3), down[1] * 5) },
       top: { pos: new THREE.Vector3(0, SIZE * 1.45, 1), target: new THREE.Vector3(0, -20, 0) }
     };
-    let fly = null;
-    function setView(name, instant) {
+    function viewOf(name) {
       const base = cameraViews[name];
       const factor = Math.pow(Math.max(1, 1.3 / (camera.aspect || 1.3)), 0.75);
-      const v = { pos: base.target.clone().add(base.pos.clone().sub(base.target).multiplyScalar(factor)), target: base.target };
-      viewer.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === name)); });
-      if (instant || reduceMotion) { camera.position.copy(v.pos); controls.target.copy(v.target); controls.update(); return; }
-      fly = { from: camera.position.clone(), fromT: controls.target.clone(), to: v.pos, toT: v.target, t: 0 };
+      return { pos: base.target.clone().add(base.pos.clone().sub(base.target).multiplyScalar(factor)), target: base.target };
     }
-    viewer.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = function () { setView(b.dataset.view); }; });
 
     let playing = !reduceMotion && !!route;
     let progress = reduceMotion ? 0.35 : 0;
@@ -749,102 +676,28 @@
     function syncPlay() { btnPlay.textContent = playing ? text.pause : text.play; btnPlay.setAttribute('aria-pressed', String(playing)); }
     btnPlay.onclick = function () { playing = !playing; syncPlay(); };
     syncPlay();
-    const btnSpin = viewer.querySelector('[data-3d-spin]');
-    btnSpin.onclick = function () { controls.autoRotate = !controls.autoRotate; btnSpin.setAttribute('aria-pressed', String(controls.autoRotate)); };
-    const hint = viewer.querySelector('[data-3d-hint]');
-    let nudgeTimer = 0;
-    function zoomOnlyWithModifier(event) {
-      if (!event.ctrlKey && !event.metaKey) {
-        event.stopImmediatePropagation();
-        nudgeHint();
-      }
-    }
-    function nudgeHint() {
-      hint.classList.remove('gone');
-      hint.classList.add('nudge');
-      clearTimeout(nudgeTimer);
-      nudgeTimer = setTimeout(function () { hint.classList.remove('nudge'); }, 1600);
-    }
-    canvas.onpointerdown = function () { hint.classList.add('gone'); canvas.onpointerdown = null; };
 
-    function resize() {
-      const w = canvas.clientWidth, h = canvas.clientHeight;
-      if (!w || !h) { return; }
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h; camera.updateProjectionMatrix();
-      bubbles.mat.uniforms.uScale.value = h * 0.9; wake.mat.uniforms.uScale.value = h * 0.9;
+    function resized(height) {
+      bubbles.mat.uniforms.uScale.value = height * 0.9; wake.mat.uniforms.uScale.value = height * 0.9;
     }
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(canvas);
-    resize();
-    setView('oblique', true);
 
-    let visible = true;
-    const intersection = new IntersectionObserver(function (items) { visible = items[0].isIntersecting; });
-    created.observers = [resizeObserver, intersection];
-    intersection.observe(viewer);
+    let breath = 0;
+    rig.start('oblique');
+    return rig.view;
 
-    let last = performance.now(), breath = 0, stopped = false, running = false;
-    function frame(now) {
-      if (stopped) { return; }
-      if (!document.body.contains(canvas)) {
-        dispose();
-        return;
-      }
-      if (stage.dataset.mode !== '3d') {
-        running = false;
-        return;
-      }
-      requestAnimationFrame(frame);
-      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
-      if (!visible || document.hidden) { return; }
+    function render(dt, now) {
       if (!reduceMotion) { uniforms.uTime.value += dt; }
-      if (fly) {
-        fly.t = Math.min(1, fly.t + dt / 1.4);
-        const e = fly.t < 0.5 ? 4 * fly.t * fly.t * fly.t : 1 - Math.pow(-2 * fly.t + 2, 3) / 2;
-        camera.position.lerpVectors(fly.from, fly.to, e); controls.target.lerpVectors(fly.fromT, fly.toT, e);
-        if (fly.t >= 1) { fly = null; }
-      }
-      controls.update();
-
       if (route) {
         updateRoute(now, dt);
       }
-
       updateParticles(now, dt);
       placeLabels();
-      renderer.render(scene, camera);
-    }
-    resume();
-    return { dispose: dispose, resume: resume };
-
-    function resume() {
-      if (running || stopped) { return; }
-      running = true;
-      last = performance.now();
-      requestAnimationFrame(frame);
     }
 
-    function dispose(releaseContext) {
-      stopped = true;
-      resizeObserver.disconnect();
-      intersection.disconnect();
-      controls.dispose();
-      scene.traverse(function (object) {
-        if (object.geometry) { object.geometry.dispose(); }
-        [].concat(object.material || []).forEach(function (material) {
-          Object.keys(material).forEach(function (key) { if (material[key] && material[key].isTexture) { material[key].dispose(); } });
-          material.dispose();
-        });
-      });
+    function disposed() {
       if (uniforms.uSat.value) { uniforms.uSat.value.dispose(); }
-      renderer.dispose();
-      if (releaseContext) { renderer.forceContextLoss(); }
-      labelsEl.replaceChildren();
-      profile.querySelector('svg').replaceChildren();
-      viewer.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = null; });
-      btnPlay.onclick = null; btnSpin.onclick = null; canvas.onpointerdown = null; canvas.removeEventListener('wheel', zoomOnlyWithModifier, { capture: true });
-      clearTimeout(nudgeTimer);
+      profileSvg.replaceChildren();
+      btnPlay.onclick = null;
     }
 
     function updateRoute(now, dt) {
@@ -933,78 +786,11 @@
     }
   }
 
-  async function open(stage, state) {
-    const status = stage.querySelector('[data-3d-status]');
-    stage.dataset.mode = '3d';
-    if (state.built) {
-      state.resume();
-      return;
-    }
-    state.built = true;
-    const created = {};
-    status.textContent = JSON.parse(stage.dataset.texts).loading;
-    status.hidden = false;
-    try {
-      const origin = { e: parseFloat(stage.dataset.e), n: parseFloat(stage.dataset.n) };
-      const size = (parseInt(stage.dataset.points, 10) - 1) * parseFloat(stage.dataset.cell);
-      const results = await Promise.all([loadLibraries(stage), loadTerrain(stage), loadAerial(origin, size, 768)]);
-      if (stage.__site3d !== state || !stage.isConnected) {
-        return;
-      }
-      const view = build(stage, results[1], results[2], created);
-      state.dispose = view.dispose;
-      state.resume = view.resume;
-      status.hidden = true;
-    } catch (e) {
-      discard(stage, created);
-      state.built = false;
-      status.textContent = JSON.parse(stage.dataset.texts).failed;
-      console.error('3D view failed', e);
-    }
+  function load(stage) {
+    const origin = { e: parseFloat(stage.dataset.e), n: parseFloat(stage.dataset.n) };
+    const size = (parseInt(stage.dataset.points, 10) - 1) * parseFloat(stage.dataset.cell);
+    return Promise.all([loadTerrain(stage), loadAerial(origin, size, 768)]);
   }
 
-  function discard(stage, created) {
-    (created.observers || []).forEach(function (observer) { observer.disconnect(); });
-    if (created.controls) { created.controls.dispose(); }
-    if (created.wheel) { stage.querySelector('canvas').removeEventListener('wheel', created.wheel, { capture: true }); }
-    if (created.renderer) { created.renderer.dispose(); }
-    stage.querySelector('[data-3d-labels]').replaceChildren();
-    stage.querySelector('[data-3d-profile] svg').replaceChildren();
-  }
-
-  // Enhanced Navigation gleicht Etiketten, HUD und Profil ans HTML des Servers an: darum jedes Mal neu aufbauen.
-  // Entfernte Elemente geben ihren WebGL-Kontext sofort frei.
-  function init() {
-    views.forEach(function (state) {
-      if (!state.stage.isConnected) {
-        state.dispose(true);
-        views.delete(state);
-      }
-    });
-    document.querySelectorAll('[data-3d-stage]').forEach(function (stage) {
-      if (stage.__site3d) {
-        stage.__site3d.dispose();
-        views.delete(stage.__site3d);
-      }
-      const state = { stage: stage, built: false, webGl: webGlAvailable(), dispose: function () {}, resume: function () {} };
-      stage.__site3d = state;
-      views.add(state);
-      stage.dataset.mode = 'map';
-      if (!state.webGl) {
-        return;
-      }
-      const sticker = stage.querySelector('[data-3d-open]');
-      const back = stage.querySelector('[data-3d-close]');
-      sticker.hidden = false;
-      sticker.onclick = function () { open(stage, state); };
-      back.onclick = function () { stage.dataset.mode = 'map'; sticker.focus(); };
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', function () {
-    init();
-    if (window.Blazor) {
-      window.Blazor.addEventListener('enhancedload', init);
-    }
-  });
+  window.Viewer3d.register('[data-3d-stage]', load, build);
 })();

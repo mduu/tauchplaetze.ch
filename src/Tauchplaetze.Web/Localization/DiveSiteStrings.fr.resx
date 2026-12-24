@@ -381,6 +381,17 @@
   <data name="Site3d_Attribution" xml:space="preserve"><value>swissBATHY3D, swissALTI3D, SWISSIMAGE © swisstopo · Croquis, pas pour la navigation</value></data>
   <data name="Site3d_Loading" xml:space="preserve"><value>Chargement de la vue 3D …</value></data>
   <data name="Site3d_Failed" xml:space="preserve"><value>La vue 3D n’a pas pu être chargée.</value></data>
+  <data name="Lake3d_Sticker_Sub" xml:space="preserve"><value>Explorer le lac</value></data>
+  <data name="Lake3d_Label" xml:space="preserve"><value>Modèle 3D de {0} avec profondeurs, rives abruptes, sites de plongée, affluents et émissaires. Glisser pour tourner, bouton droit pour déplacer, Ctrl/⌘ + molette pour zoomer, sur écran tactile un doigt pour tourner, deux doigts pour zoomer et déplacer. Au clavier: les flèches déplacent. Tous les sites de plongée figurent aussi dans la liste plus bas.</value></data>
+  <data name="Lake3d_Wall" xml:space="preserve"><value>rive raide à tombant (jusqu’à 40 m de fond)</value></data>
+  <data name="Lake3d_River" xml:space="preserve"><value>Affluent ou émissaire</value></data>
+  <data name="Lake3d_Site" xml:space="preserve"><value>Site de plongée</value></data>
+  <data name="Lake3d_Exaggerated" xml:space="preserve"><value>Profondeur exagérée {0}×</value></data>
+  <data name="Lake3d_Deepest" xml:space="preserve"><value>point le plus profond</value></data>
+  <data name="Lake3d_Note" xml:space="preserve"><value>Couleurs et profondeurs sont calculées grossièrement. Certains tombants et paliers manquent.</value></data>
+  <data name="Lake3d_Gap_Obersee" xml:space="preserve"><value>L’Obersee manque: il n’y a pas de données de profondeur.</value></data>
+  <data name="Lake3d_Gap_Border" xml:space="preserve"><value>Le modèle ne montre que la partie suisse du lac.</value></data>
+  <data name="Lake3d_Attribution" xml:space="preserve"><value>swissBATHY3D © swisstopo, OFEV · pas pour la navigation</value></data>
   <data name="NewSite_Details" xml:space="preserve"><value>Tu en sais plus sur ce site ?</value></data>
   <data name="NewSite_Details_Lead" xml:space="preserve"><value>Tout est facultatif ici. Qui connaît un site en sait souvent beaucoup, et cela aide les autres. Écris-le volontiers ici – des mots-clés suffisent. La modération complète et traduit.</value></data>
   <data name="NewSite_Underwater_Help" xml:space="preserve"><value>Parcours, profondeurs, tombant, objets, poissons et plantes.</value></data>

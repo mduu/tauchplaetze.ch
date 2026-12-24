@@ -27,7 +27,7 @@ due() {
 
 capture() {
   : "${APP_URL:?APP_URL fehlt}"
-  local out=$1 id path selector click ready center
+  local out=$1 id path selector click ready center width
   mkdir -p "$out"
   npm ci --prefix "$TOOL" --ignore-scripts --silent
   "$TOOL/node_modules/.bin/playwright" install --with-deps chromium > /dev/null
@@ -37,7 +37,8 @@ capture() {
     click=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .screenshot.click // ""' "$NEWS")
     ready=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .screenshot.ready // ""' "$NEWS")
     center=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .screenshot.center // ""' "$NEWS")
-    if ! URL="$APP_URL$path" SELECTOR="$selector" CLICK="$click" READY="$ready" CENTER="$center" FILE="$out/$id.png" node "$TOOL/news-screenshot.mjs"; then
+    width=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .screenshot.width // ""' "$NEWS")
+    if ! URL="$APP_URL$path" SELECTOR="$selector" CLICK="$click" READY="$ready" CENTER="$center" WIDTH="$width" FILE="$out/$id.png" node "$TOOL/news-screenshot.mjs"; then
       echo "::warning::Screenshot für $id gescheitert, der Post erscheint ohne Bild."
     fi
   done

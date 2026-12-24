@@ -245,6 +245,12 @@ Use-Case: stöbern nach See («Was ist los an meinem See?»). Die Suche nach Eig
 - «Jahr über Jahr» (unter der Karte): Median des Tauch-Index aller Plätze pro Tag, Januar bis Dezember, eine Linie pro Jahr (gemittelt über 7 Tage). Das aktuelle Jahr in `--color-primary`, frühere in `--color-border-strong`. Ohne zwei Werte fehlt der Abschnitt.
 - Die Plätze des Gewässers wie im Verzeichnis (eine spezialisierte Platzliste, Entscheid Marc, 13.12.2026): dieselben Filter, Legende der Symbole, Sortierung nach Index heute oder Name, Kacheln mit Symbolen, 30 pro Seite mit Seitenlinks. Parameter wie im Verzeichnis (`?schwierigkeit=einsteiger&f=wreck&sort=name`). Liste und Karte zeigen nur die passenden Plätze. Ohne Treffer «Keine Plätze gefunden.» und ein Link zu allen Plätzen. Ohne JavaScript ein Knopf «Filtern». Canonical ohne Filter.
 - Karte mit den Plätzen der Liste.
+- **See in 3D** (24.12.2026, 19 Seen mit swissBATHY3D): Auf der Karte liegt der gleiche Sticker «3D» wie bei einem Platz, mit dem Text «See erkunden» (`design-system.md`, `Stage3d`). Er öffnet ein drehbares Modell des ganzen Sees an der Stelle der Karte, «Karte» führt zurück. Die Daten lädt der Browser erst beim Klick.
+  - Die Farbe zeigt die Tiefe, für alle Seen gleich: hell im Flachen, dunkel in der Tiefe, mit Tiefenlinien. Steile Ufer bis 40 m Tiefe leuchten hell: fliessend ab 25° Neigung, ganz hell ab 50° (Wand). Regeln in `data-sources.md`, «Modell eines ganzen Sees».
+  - Plätze der Liste als Punkte mit Name und Index heute. Ein Klick öffnet den Platz. Verdeckte Namen erscheinen beim Überfahren und mit der Tastatur. Auf Touch zeigt der erste Tipp den Namen, der zweite öffnet den Platz.
+  - Grosse Zu- und Abflüsse als Pfeile mit Namen, dazu die tiefste Stelle und ein Kompass.
+  - Unter dem Modell stehen die Legende, die Überhöhung der Tiefe («Tiefe 4× überhöht», je nach See 2- bis 5-mal; bis 12-mal wirkten flache Ufer wie Wände, Marc, 24.12.2026) und der Hinweis, dass einzelne Wände fehlen. Beim Zürichsee steht dort, dass der Obersee fehlt, beim Lago Maggiore, dass nur der Schweizer Teil zu sehen ist.
+  - Ohne WebGL oder ohne Modell bleibt nur die Karte.
 
 ### Moderation (`/admin`)
 

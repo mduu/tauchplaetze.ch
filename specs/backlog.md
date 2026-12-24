@@ -2,10 +2,6 @@
 
 Ideen, die noch nicht eingeplant sind. Neue Einträge oben. Geplante Arbeit steht in [stories/](stories/).
 
-## Gewässer 3D
-- 3D Modelle (in kleinerer Auflösung als die der Tauchplätze)
-- Einschätzung wo ein Gewässer grob wie steil und tief abfällt
-
 ## iOS-App mit erweitertem watchOS-Support
 
 **Stand:** Idee, 05.12.2026 (Marc). Android später, das Konto ist noch nicht freigeschaltet.

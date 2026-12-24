@@ -23,7 +23,7 @@ public static class Extensions
     private const string HealthEndpointPath = "/health";
     private const string AlivenessEndpointPath = "/alive";
 
-    private static readonly string[] StaticPathPrefixes = ["/_framework", "/_content", "/_blazor", "/bathymetry"];
+    private static readonly string[] StaticPathPrefixes = ["/_framework", "/_content", "/_blazor", "/bathymetry", "/lakes3d"];
 
     private static readonly string[] StaticFileExtensions = [".css", ".js", ".woff2", ".png", ".webp", ".ico", ".svg"];
 

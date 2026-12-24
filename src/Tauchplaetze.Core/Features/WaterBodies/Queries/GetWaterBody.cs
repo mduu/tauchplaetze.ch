@@ -8,8 +8,8 @@ namespace Tauchplaetze.Core.Features.WaterBodies.Queries;
 /// <summary>Ein aktives Gewässer über seinen Slug, mit dem Namen in der Sprache <paramref name="Culture"/>. <c>null</c>, wenn es keines gibt.</summary>
 public record GetWaterBodyQuery(string Slug, string Culture);
 
-/// <summary>Ein Gewässer mit Mittelpunkt für die Karte und dem Steckbrief (Story 014).</summary>
-public record WaterBodyDetails(int Id, string Slug, string Name, WaterBodyType Type, double Latitude, double Longitude, WaterBodyProfile? Profile = null);
+/// <summary>Ein Gewässer mit Mittelpunkt für die Karte, dem Steckbrief (Story 014) und dem 3D-Modell, wenn es eines gibt.</summary>
+public record WaterBodyDetails(int Id, string Slug, string Name, WaterBodyType Type, double Latitude, double Longitude, WaterBodyProfile? Profile = null, LakeModel? Model = null);
 
 /// <summary>
 /// Steckbrief: Fakten aus dem Seed, Höhe des Seespiegels, Grund und «bekannt für» in der Sprache der Anfrage (sonst Deutsch).
@@ -72,7 +72,8 @@ internal class GetWaterBodyHandler(TauchplaetzeDbContext dbContext) : IQueryHand
                     water.KnownForDe,
                     water.KnownForEn,
                     water.KnownForFr,
-                    water.KnownForIt));
+                    water.KnownForIt),
+                LakeModels.For(water.Slug));
     }
 
     private static WaterBodyFacts ReadFacts(string? json) =>

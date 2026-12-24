@@ -48,6 +48,12 @@
   --color-difficulty-easy: var(--color-primary);
   --color-difficulty-medium: var(--color-sun);
   --color-difficulty-hard: var(--color-signal);
+  --color-lake-depth-0: #43A39B;
+  --color-lake-depth-10: #2A7F82;
+  --color-lake-depth-40: #174F60;
+  --color-lake-depth-100: #0E3345;
+  --color-lake-depth-250: #071B28;
+  --color-lake-wall: #E9FFFB;
 
   --font-display: "Bricolage Grotesque", system-ui, sans-serif;
   --font-body: "IBM Plex Sans", system-ui, sans-serif;
