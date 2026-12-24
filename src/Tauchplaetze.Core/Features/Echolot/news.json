@@ -1,49 +1,27 @@
 [
   {
-    "id": "filling-stations-edit",
-    "date": "2026-12-23",
-    "instagram": false,
-    "texts": {
-      "de": {
-        "title": "Füllstationen selbst ergänzen",
-        "text": "Gase, Preise, Öffnungszeiten oder Fotos fehlen? Mit einem Konto kannst du Füllstationen jetzt ergänzen und neue vorschlagen. Sind die Zeiten erfasst, siehst du gleich, ob eine Station jetzt offen ist."
-      },
-      "en": {
-        "title": "Add to the filling stations yourself",
-        "text": "Are gases, prices, opening hours or photos missing? With an account you can now complete filling stations and suggest new ones. Once the hours are entered, you see right away whether a station is open now."
-      },
-      "fr": {
-        "title": "Complète toi-même les stations de gonflage",
-        "text": "Il manque des gaz, des prix, des horaires ou des photos ? Avec un compte, tu peux maintenant compléter les stations de gonflage et en proposer de nouvelles. Une fois les horaires saisis, tu vois tout de suite si une station est ouverte."
-      },
-      "it": {
-        "title": "Completa tu le stazioni di ricarica",
-        "text": "Mancano gas, prezzi, orari o foto? Con un account ora puoi completare le stazioni di ricarica e proporne di nuove. Una volta inseriti gli orari, vedi subito se una stazione è aperta."
-      }
-    }
-  },
-  {
-    "id": "filling-stations",
-    "date": "2026-12-22",
+    "id": "fuellstationen",
+    "date": "2026-12-24",
     "screenshot": { "path": "/de/fuellstationen", "selector": ".finder-layout",
       "click": "label[for=finder-view-map]",
-      "ready": ".station-list li" },
+      "ready": ".station-list li",
+      "center": true },
     "texts": {
       "de": {
         "title": "Füllstationen auf der Karte",
-        "text": "Die neue Seite «Füllstationen» zeigt, wo du in der Schweiz Tauchflaschen füllen kannst, mit Gasen und Zugang. Die Platzseiten zeigen Füllstationen in der Nähe."
+        "text": "Finde, wo du Tauchflaschen füllen kannst, mit Gasen und Zeiten. Mit Konto ergänzt du, was fehlt."
       },
       "en": {
         "title": "Filling stations on the map",
-        "text": "The new page “Filling stations” shows where you can fill dive cylinders in Switzerland, with gases and access. Dive site pages show filling stations nearby."
+        "text": "Find out where to fill dive cylinders, with gases and opening hours. With an account you can add what is missing."
       },
       "fr": {
         "title": "Les stations de gonflage sur la carte",
-        "text": "La nouvelle page « Stations de gonflage » montre où tu peux faire gonfler tes bouteilles de plongée en Suisse, avec les gaz et l’accès. Les pages des sites indiquent les stations proches."
+        "text": "Trouve où faire gonfler tes bouteilles de plongée, avec les gaz et les horaires. Avec un compte, tu complètes ce qui manque."
       },
       "it": {
         "title": "Le stazioni di ricarica sulla mappa",
-        "text": "La nuova pagina «Stazioni di ricarica» mostra dove puoi ricaricare le bombole da immersione in Svizzera, con gas e accesso. Le pagine dei siti indicano le stazioni vicine."
+        "text": "Trova dove ricaricare le bombole da immersione, con gas e orari. Con un account completi ciò che manca."
       }
     }
   },

@@ -205,7 +205,7 @@ Die Story ist gross. Sie geht in Etappen, je ein Pull Request (Entscheid Marc, 2
 
 | Etappe | Inhalt |
 |---|---|
-| **1** | Datenmodell, Erstbestand aus dem SUSV mit Kanton von swisstopo, wöchentlicher Abgleich mit dem SUSV, Seite «Füllstationen» mit Karte, Liste und Filtern, Seite pro Station, Kachel auf der Platzseite, Navigation, Sitemap, Eintrag im Echolot (`filling-stations`). |
+| **1** | Datenmodell, Erstbestand aus dem SUSV mit Kanton von swisstopo, wöchentlicher Abgleich mit dem SUSV, Seite «Füllstationen» mit Karte, Liste und Filtern, Seite pro Station, Kachel auf der Platzseite, Navigation, Sitemap, Eintrag im Echolot (`fuellstationen`, am 24.12.2026 mit dem Eintrag zum Ergänzen zusammengelegt). |
 | **2** | Redaktion, in dieser Reihenfolge: Versionen und Abgleich mit dem SUSV darüber; Moderation mit Listen und Vermerk des SUSV entfernen (Admin); bearbeiten und vorschlagen auf der Website, Übersetzung der Texte; Fotos; Öffnungszeiten in fester Form. |
 | **3** | OSM als zweite Quelle, Prüfung beim Import, Zusammenführen der Doppelten, Liste «veraltet». |
 | **4** | Monatlicher Abruf der Websites mit Claude, Vorschläge zur Freigabe. |
@@ -228,7 +228,7 @@ Der Erstbestand kommt in Etappe 1 als Seed: Einträge aus SUSV und OSM, bereinig
 11. Jede Station aus dem SUSV trägt Signet, Vermerk und den Link auf ihren Eintrag bei susv.ch, auf der Seite der Station, in der Liste und auf der Platzseite. Unverändert heisst der Vermerk «Angaben des SUSV», nach einer Änderung von Name, Ort, Website oder Zugang «Grundlage: SUSV». Entfernen kann ihn nur ein Admin.
 12. Stationen für Mitglieder zeigen den Hinweis mit Link zur Mitgliedschaft, Stationen mit Zugang «unbekannt» nennen ihn unter «Noch nicht erfasst» mit Link «Ergänzen».
 13. Eine neue Station nach dem Erstbestand erscheint im Abendslot auf Instagram, höchstens einmal. Die Stationen des Erstbestands erscheinen nicht.
-14. Das Echolot hat einen Eintrag in den Neuigkeiten (`id` `filling-stations`, mit Screenshot der Karte).
+14. Das Echolot hat einen Eintrag in den Neuigkeiten (`id` `fuellstationen`, mit Screenshot der Karte).
 
 ## Offene Punkte
 

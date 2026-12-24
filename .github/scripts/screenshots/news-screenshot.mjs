@@ -1,8 +1,9 @@
 // Ein Screenshot für news-screenshots.sh: Seite in Handybreite, Bereich des Selektors oder die sichtbare Seite.
 // Optional zuerst ein Klick (CLICK) und das Warten auf ein Element (READY), etwa für die 3D-Ansicht.
+// CENTER: nur die Mitte des Bereichs im Seitenverhältnis des Posts (3:2). Sonst zeigt der Post den oberen Rand.
 import { chromium } from 'playwright';
 
-const { URL: url, SELECTOR: selector, CLICK: click, READY: ready, FILE: file } = process.env;
+const { URL: url, SELECTOR: selector, CLICK: click, READY: ready, CENTER: center, FILE: file } = process.env;
 
 // Ein Bot bekommt kein Höhenraster. Dieser Name zählt in der Analyse als Bot, bekommt die 3D-Ansicht aber (BotDetector.Screenshots).
 const userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1 tauchplaetze-screenshots';
@@ -21,8 +22,19 @@ try {
     await page.waitForTimeout(3_000);
   }
 
-  const target = selector ? page.locator(selector).first() : page;
-  await target.screenshot({ path: file, timeout: 30_000 });
+  if (center && selector) {
+    const area = page.locator(selector).first();
+    await area.scrollIntoViewIfNeeded();
+    const box = await area.evaluate((element) => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return { x: left + window.scrollX, y: top + window.scrollY, width, height };
+    });
+    const height = Math.min(box.height, (box.width * 2) / 3);
+    await page.screenshot({ path: file, fullPage: true, clip: { x: box.x, y: box.y + (box.height - height) / 2, width: box.width, height }, timeout: 30_000 });
+  } else {
+    const target = selector ? page.locator(selector).first() : page;
+    await target.screenshot({ path: file, timeout: 30_000 });
+  }
 } finally {
   await browser.close();
 }

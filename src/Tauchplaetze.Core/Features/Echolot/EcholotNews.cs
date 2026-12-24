@@ -18,7 +18,8 @@ internal record NewsText(string Title, string Text);
 /// <param name="Selector">CSS-Selektor des Bereichs, ohne: die sichtbare Seite.</param>
 /// <param name="Click">Vorher anklicken, etwa den Sticker «3D».</param>
 /// <param name="Ready">Erst aufnehmen, wenn dieses Element da ist, etwa die versteckte Ladeanzeige.</param>
-internal record NewsScreenshot(string Path, string? Selector = null, string? Click = null, string? Ready = null);
+/// <param name="Center">Nur die Mitte des Bereichs im Format des Posts, etwa bei einer hohen Karte.</param>
+internal record NewsScreenshot(string Path, string? Selector = null, string? Click = null, string? Ready = null, bool Center = false);
 
 /// <summary>Die Neuigkeiten für die Seite Echolot und für Instagram. Tests setzen eigene ein.</summary>
 internal interface IEcholotNews
