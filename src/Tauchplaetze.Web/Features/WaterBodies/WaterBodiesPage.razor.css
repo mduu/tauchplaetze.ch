@@ -20,8 +20,45 @@
     list-style: none;
 }
 
-.water-panels li {
-    flex: 1 1 200px;
+.water-panels > li {
+    flex: 1 1 220px;
+}
+
+.water-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.water-panel-index {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-top: 10px;
+    font-size: 40px;
+}
+
+.water-panel-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 12px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--color-divider);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    list-style: none;
+}
+
+.water-panel-day {
+    color: var(--color-text-muted);
+}
+
+.water-index-note {
+    margin-top: 6px;
+    color: var(--color-text-muted);
+    font-size: 14px;
 }
 
 .water-panels a {
@@ -29,14 +66,15 @@
     margin-top: 8px;
     color: var(--color-text);
     font-family: var(--font-display);
-    font-size: 28px;
+    font-size: 24px;
     font-weight: 700;
     text-decoration: none;
+    overflow-wrap: break-word;
 }
 
 .water-count {
-    margin-top: 6px;
     color: var(--color-text-muted);
+    font-size: 14px;
 }
 
 .water-jump {
@@ -65,6 +103,7 @@
 
 .water-groups {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 36px;
 }
 
@@ -91,11 +130,19 @@
 .water-list li {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 12px;
     break-inside: avoid;
     padding: 10px 0;
     border-bottom: 1px solid var(--color-divider);
+}
+
+.water-list-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+    min-width: 0;
 }
 
 .water-list a {
@@ -110,8 +157,15 @@
 }
 
 .water-list-count {
-    flex: none;
-    color: var(--color-text-subtle);
-    font-family: var(--font-mono);
+    color: var(--color-text-muted);
     font-size: 13px;
+}
+
+.water-list-index {
+    display: flex;
+    flex: none;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
 }

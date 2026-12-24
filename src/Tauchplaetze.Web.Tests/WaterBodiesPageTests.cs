@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using Tauchplaetze.Core.Features.DiveSites.Queries;
 using Tauchplaetze.Core.Features.Forecasts;
+using Tauchplaetze.Core.Features.Forecasts.Queries;
 using Tauchplaetze.Core.Features.WaterBodies;
 using Tauchplaetze.Core.Features.WaterBodies.Queries;
 
@@ -14,6 +15,7 @@ public class WaterBodiesPageTests : IClassFixture<WebApp>
     public WaterBodiesPageTests(WebApp app)
     {
         this.app = app;
+        app.WaterBodyOutlooks.Answer = _ => new Dictionary<int, WaterBodyOutlook>();
         app.WaterBodyGroups.Answer = _ =>
         [
             new WaterBodyGroup(WaterBodyGroupKind.LargeLakes, null, [Water("zuerichsee", "lac de Zurich", WaterBodyType.Lake, 45)]),
@@ -40,6 +42,40 @@ public class WaterBodiesPageTests : IClassFixture<WebApp>
         Assert.Contains("href=\"/fr/eaux/lago-di-vogorno\"", html);
         Assert.Contains("2 sites de plongée", VisibleText.Of(html));
     }
+
+    [Fact]
+    public async Task Die_Uebersicht_zeigt_den_Index_von_heute_mit_Tendenz_und_bei_grossen_Seen_auch_die_naechsten_Tage()
+    {
+        // Arrange
+        app.WaterBodyGroups.Answer = _ =>
+        [
+            new WaterBodyGroup(WaterBodyGroupKind.LargeLakes, null, [new WaterBodySummary(1, "zuerichsee", "Zürichsee", WaterBodyType.Lake, 47.28, 8.6, 45)]),
+            new WaterBodyGroup(WaterBodyGroupKind.Rivers, null,
+            [
+                new WaterBodySummary(2, "aare", "Aare", WaterBodyType.River, 46.9, 7.5, 14),
+                new WaterBodySummary(3, "limmat", "Limmat", WaterBodyType.River, 47.4, 8.4, 2),
+                new WaterBodySummary(4, "reuss", "Reuss", WaterBodyType.River, 47.1, 8.4, 1),
+            ]),
+        ];
+        app.WaterBodyOutlooks.Answer = _ => new Dictionary<int, WaterBodyOutlook>
+        {
+            [1] = Outlook(OutlookTrend.Same, 7.4m, 7.1m, 7.6m),
+            [2] = Outlook(OutlookTrend.Worse, 5.0m, 4.2m),
+            [3] = Outlook(OutlookTrend.Same, 6.0m, 6.1m),
+        };
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync("/de/gewaesser", TestContext.Current.CancellationToken);
+
+        // Assert
+        var text = Regex.Replace(VisibleText.Of(html), "[\\s\uFE0E]+", " ");
+        Assert.Contains("45 Tauchplätze Zürichsee Index heute: 7.4 → Etwa gleich So 7.1 Mo 7.6", text);
+        Assert.Contains("Aare 14 Tauchplätze Index heute: 5.0 ↘ Eher schlechter Limmat 2 Tauchplätze Index heute: 6.0 Reuss 1 Tauchplatz –", text);
+    }
+
+    private static WaterBodyOutlook Outlook(OutlookTrend trend, params decimal[] indexes) =>
+        new([.. indexes.Select((index, day) => new OutlookDay(new DateOnly(2026, 10, 17).AddDays(day), index, 3))], trend);
 
     [Fact]
     public async Task Die_Gewaesserseite_zeigt_den_Index_Jahr_ueber_Jahr_mit_einer_Linie_pro_Jahr()

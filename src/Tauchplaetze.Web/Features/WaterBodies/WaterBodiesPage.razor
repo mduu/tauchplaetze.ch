@@ -4,9 +4,12 @@
 @page "/it/acque"
 @attribute [Microsoft.AspNetCore.OutputCaching.OutputCache(PolicyName = Tauchplaetze.Web.CrossCutting.Caching.PublicPageCache.Policy)]
 @using Tauchplaetze.Core.CrossCutting.UseCases
+@using Tauchplaetze.Core.Features.Forecasts.Queries
 @using Tauchplaetze.Core.Features.WaterBodies
 @using Tauchplaetze.Core.Features.WaterBodies.Queries
+@using Tauchplaetze.Web.Features.Forecasts
 @inject IQueryHandler<GetWaterBodyGroupsQuery, IReadOnlyList<WaterBodyGroup>> WaterBodyGroups
+@inject IQueryHandler<GetWaterBodyOutlooksQuery, IReadOnlyDictionary<int, WaterBodyOutlook>> Outlooks
 @inject IStringLocalizer<SharedStrings> Shared
 @inject IStringLocalizer<DiveSiteStrings> L
 
@@ -18,6 +21,10 @@
 <section class="page-section">
     <h1 class="page-title">@L["WaterBodies_Title"]</h1>
     <p class="lead">@L["WaterBodies_Lead"]</p>
+    @if (outlooks.Count > 0)
+    {
+        <p class="water-index-note">@L["WaterBodies_IndexNote"]</p>
+    }
 
     @if (groups.Count > 1)
     {
@@ -41,9 +48,21 @@
                             @foreach (var water in group.Waters)
                             {
                                 <li class="tile">
-                                    <div class="tile-label">@L[$"WaterBody_{water.Type}"]</div>
+                                    <div class="water-panel-head">
+                                        <span class="tile-label">@L[$"WaterBody_{water.Type}"]</span>
+                                        <span class="water-count">@SiteCount(water.SiteCount)</span>
+                                    </div>
                                     <a href="@Link(water)">@water.Name</a>
-                                    <p class="water-count">@SiteCount(water.SiteCount)</p>
+                                    <div class="water-panel-index"><WaterIndex Outlook="OutlookOf(water)" ShowTrendText="true" /></div>
+                                    @if (OutlookOf(water) is { Days.Count: > 1 } outlook)
+                                    {
+                                        <ul class="water-panel-days" aria-label="@L["WaterOutlook_Title"]">
+                                            @foreach (var day in outlook.Days.Skip(1))
+                                            {
+                                                <li><span class="water-panel-day">@ForecastFormat.Weekday(day.Date)</span> @ForecastFormat.Number(day.MedianIndex)</li>
+                                            }
+                                        </ul>
+                                    }
                                 </li>
                             }
                         </ul>
@@ -54,9 +73,11 @@
                             @foreach (var water in group.Waters)
                             {
                                 <li>
-                                    <a href="@Link(water)">@water.Name</a>
-                                    <span class="water-list-count" aria-hidden="true">@water.SiteCount</span>
-                                    <span class="visually-hidden">@SiteCount(water.SiteCount)</span>
+                                    <div class="water-list-main">
+                                        <a href="@Link(water)">@water.Name</a>
+                                        <span class="water-list-count">@SiteCount(water.SiteCount)</span>
+                                    </div>
+                                    <div class="water-list-index"><WaterIndex Outlook="OutlookOf(water)" /></div>
                                 </li>
                             }
                         </ul>
@@ -73,6 +94,8 @@
 
     private IReadOnlyList<WaterBodySummary> allWaters = [];
 
+    private IReadOnlyDictionary<int, WaterBodyOutlook> outlooks = new Dictionary<int, WaterBodyOutlook>();
+
     private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
     private static string Path => $"/{Language}/{PublicRoutes.WaterBodies[Language]}";
@@ -81,7 +104,10 @@
     {
         groups = await WaterBodyGroups.Handle(new GetWaterBodyGroupsQuery(Language));
         allWaters = [.. groups.SelectMany(g => g.Waters)];
+        outlooks = await Outlooks.Handle(new GetWaterBodyOutlooksQuery());
     }
+
+    private WaterBodyOutlook? OutlookOf(WaterBodySummary water) => outlooks.GetValueOrDefault(water.Id);
 
     private static string Link(WaterBodySummary water) => $"{Path}/{water.Slug}";
 

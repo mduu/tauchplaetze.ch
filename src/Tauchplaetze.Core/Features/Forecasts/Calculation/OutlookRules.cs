@@ -11,6 +11,17 @@ internal static class OutlookRules
     /// <summary>Ab dieser Änderung des Medians gilt es als besser oder schlechter.</summary>
     public const decimal Threshold = 0.5m;
 
+    /// <summary>Der Ausblick eines Gewässers aus den Prognosen seiner Plätze: pro Tag Median und Grund, dazu die Tendenz. Ohne Gründe fehlt <see cref="OutlookDay.Reason"/>.</summary>
+    public static WaterBodyOutlook Outlook(IEnumerable<(DateOnly Date, decimal Index, IReadOnlyList<ReasonCode> Reasons)> forecasts)
+    {
+        var days = forecasts
+            .GroupBy(f => f.Date)
+            .OrderBy(g => g.Key)
+            .Select(g => new OutlookDay(g.Key, History.Median([.. g.Select(f => f.Index)]), g.Count(), Reason([.. g.Select(f => f.Reasons)])))
+            .ToList();
+        return new WaterBodyOutlook(days, Trend(days));
+    }
+
     /// <summary>Vergleicht heute mit dem letzten Tag mit Index. Mit weniger als zwei Tagen: keine Tendenz.</summary>
     public static OutlookTrend? Trend(IReadOnlyList<OutlookDay> days)
     {

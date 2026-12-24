@@ -1,0 +1,18 @@
+.water-index {
+    color: var(--color-text-subtle);
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.water-trend {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+[data-trend="Better"] .water-trend-arrow { color: var(--color-index-high); }
+
+[data-index-band="high"] { color: var(--color-index-high); }
+[data-index-band="mid"] { color: var(--color-index-mid); }
+[data-index-band="low"] { color: var(--color-index-low-text); }

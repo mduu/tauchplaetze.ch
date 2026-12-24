@@ -39,11 +39,6 @@ internal class GetWaterBodyOutlookHandler(TauchplaetzeDbContext dbContext, TimeP
                 (f, s) => new { f.Date, Index = f.DiveIndex!.Value, f.ReasonCodes })
             .ToListAsync(ct);
 
-        var days = forecasts
-            .GroupBy(f => f.Date)
-            .OrderBy(g => g.Key)
-            .Select(g => new OutlookDay(g.Key, History.Median([.. g.Select(f => f.Index)]), g.Count(), OutlookRules.Reason([.. g.Select(f => ReasonCodes.Parse(f.ReasonCodes))])))
-            .ToList();
-        return new WaterBodyOutlook(days, OutlookRules.Trend(days));
+        return OutlookRules.Outlook(forecasts.Select(f => (f.Date, f.Index, ReasonCodes.Parse(f.ReasonCodes))));
     }
 }

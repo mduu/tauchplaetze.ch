@@ -67,6 +67,8 @@ public sealed class WebApp : WebApplicationFactory<Program>
 
     public FakeQuery<GetWaterBodyIndexHistoryQuery, WaterBodyIndexHistory> WaterBodyHistory { get; } = new(_ => new WaterBodyIndexHistory([], []));
 
+    public FakeQuery<GetWaterBodyOutlooksQuery, IReadOnlyDictionary<int, WaterBodyOutlook>> WaterBodyOutlooks { get; } = new(_ => new Dictionary<int, WaterBodyOutlook>());
+
     public FakeQuery<GetWaterBodyOutlookQuery, WaterBodyOutlook> WaterBodyOutlook { get; } = new(_ => new WaterBodyOutlook([], null));
 
     public FakeBestSites BestSites { get; } = new();
@@ -217,6 +219,7 @@ public sealed class WebApp : WebApplicationFactory<Program>
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetDataHealthQuery, DataHealth>>(DataHealth));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetSiteIndexHistoryQuery, SiteIndexHistory>>(SiteHistory));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetWaterBodyIndexHistoryQuery, WaterBodyIndexHistory>>(WaterBodyHistory));
+            services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetWaterBodyOutlooksQuery, IReadOnlyDictionary<int, WaterBodyOutlook>>>(WaterBodyOutlooks));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetWaterBodyOutlookQuery, WaterBodyOutlook>>(WaterBodyOutlook));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetBestSitesQuery, BestSites>>(BestSites));
             services.Replace(ServiceDescriptor.Singleton<IQueryHandler<GetDiveSitesQuery, IReadOnlyList<DiveSiteListItem>>>(SiteList));

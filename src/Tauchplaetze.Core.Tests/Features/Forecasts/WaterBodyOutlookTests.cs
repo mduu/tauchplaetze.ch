@@ -54,6 +54,37 @@ public class WaterBodyOutlookTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal(OutlookTrend.Better, outlook.Trend);
     }
 
+    [SqlFact]
+    public async Task Der_Ausblick_aller_Gewaesser_trennt_die_Gewaesser_zaehlt_nur_oeffentliche_Plaetze_und_fehlt_ohne_Index_heute()
+    {
+        // Arrange
+        WaterBody lake = Water("see"), river = Water("fluss"), withoutIndex = Water("ohne-index");
+        await Sql.Arrange(db =>
+        {
+            var a = Site(db, lake, DiveSiteStatus.Published);
+            Forecast(db, a, Today, 4.0m);
+            Forecast(db, a, Today.AddDays(1), 9.0m);
+            Forecast(db, Site(db, lake, DiveSiteStatus.Published), Today, 7.0m);
+            Forecast(db, Site(db, lake, DiveSiteStatus.Published), Today, null);
+            Forecast(db, Site(db, lake, DiveSiteStatus.Draft), Today, 9.9m);
+            Forecast(db, Site(db, river, DiveSiteStatus.Published), Today, 3.0m);
+            var c = Site(db, withoutIndex, DiveSiteStatus.Published);
+            Forecast(db, c, Today, null);
+            Forecast(db, c, Today.AddDays(1), 8.0m);
+            return Task.CompletedTask;
+        });
+
+        // Act
+        var outlooks = await Query<GetWaterBodyOutlooksQuery, IReadOnlyDictionary<int, WaterBodyOutlook>>(new GetWaterBodyOutlooksQuery());
+
+        // Assert
+        Assert.Equal([lake.Id, river.Id], outlooks.Keys.Order());
+        Assert.Equal([(Today, 5.5m), (Today.AddDays(1), 9.0m)], outlooks[lake.Id].Days.Select(d => (d.Date, d.MedianIndex)));
+        Assert.Equal(OutlookTrend.Better, outlooks[lake.Id].Trend);
+        Assert.Equal([(Today, 3.0m)], outlooks[river.Id].Days.Select(d => (d.Date, d.MedianIndex)));
+        Assert.Null(outlooks[river.Id].Trend);
+    }
+
     private static WaterBody Water(string slug) =>
         new() { Slug = slug, NameDe = slug, WaterBodyType = WaterBodyType.Lake, Centroid = GeoPoints.Create(47.28, 8.6), IsActive = true };
 

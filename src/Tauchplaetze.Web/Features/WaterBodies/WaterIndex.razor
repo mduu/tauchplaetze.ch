@@ -1,0 +1,37 @@
+@using Tauchplaetze.Core.Features.Forecasts.Queries
+@using Tauchplaetze.Web.Features.Forecasts
+@inject IStringLocalizer<DiveSiteStrings> L
+
+@if (Outlook is { } outlook)
+{
+    var today = outlook.Days[0].MedianIndex;
+    <div class="water-index" data-index-band="@ForecastFormat.IndexBand(today)" title="@L["Index_Today"]"><span class="visually-hidden">@L["Index_Today"]: </span>@ForecastFormat.Number(today)</div>
+    @if (outlook.Trend is { } trend && (ShowTrendText || trend != OutlookTrend.Same))
+    {
+        <div class="water-trend" data-trend="@trend" title="@L[$"WaterOutlook_{trend}"]">
+            <span class="water-trend-arrow" aria-hidden="true">@Arrow(trend)</span>
+            <span class="@(ShowTrendText ? null : "visually-hidden")">@L[$"WaterOutlook_{trend}"]</span>
+        </div>
+    }
+}
+else
+{
+    <div class="water-index" aria-hidden="true">–</div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public WaterBodyOutlook? Outlook { get; set; }
+
+    /// <summary>Tendenz mit Pfeil und Wort. Sonst nur der Pfeil, und keiner bei «Etwa gleich».</summary>
+    [Parameter]
+    public bool ShowTrendText { get; set; }
+
+    /// <summary>U+FE0E hält den Pfeil als Text: iOS zeichnet ihn sonst als farbiges Emoji.</summary>
+    private static string Arrow(OutlookTrend trend) => trend switch
+    {
+        OutlookTrend.Better => "↗\uFE0E",
+        OutlookTrend.Worse => "↘\uFE0E",
+        _ => "→\uFE0E",
+    };
+}

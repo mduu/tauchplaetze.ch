@@ -26,6 +26,29 @@
     }
   },
   {
+    "id": "gewaesser-index",
+    "date": "2026-12-24",
+    "screenshot": { "path": "/de/gewaesser", "selector": ".water-panels", "center": true },
+    "texts": {
+      "de": {
+        "title": "Jeder See mit seinem Index",
+        "text": "Die Übersicht zeigt pro See und Fluss den Tauch-Index von heute und die Tendenz."
+      },
+      "en": {
+        "title": "Every lake with its index",
+        "text": "The overview shows today’s dive index and the trend for every lake and river."
+      },
+      "fr": {
+        "title": "Chaque lac avec son indice",
+        "text": "L’aperçu montre l’indice de plongée du jour et la tendance pour chaque lac et rivière."
+      },
+      "it": {
+        "title": "Ogni lago con il suo indice",
+        "text": "La panoramica mostra l’indice d’immersione di oggi e la tendenza per ogni lago e fiume."
+      }
+    }
+  },
+  {
     "id": "passkeys",
     "date": "2026-12-19",
     "instagram": false,

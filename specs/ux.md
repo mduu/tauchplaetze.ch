@@ -225,12 +225,14 @@ Seite «Füllstationen» (Story 016), Punkt im Kopf nach «Gewässer». Aufbau w
 Use-Case: stöbern nach See («Was ist los an meinem See?»). Die Suche nach Eigenschaften und Nähe gehört zu «Tauchplätze».
 
 - **Gruppen** (Regel im Core, `GetWaterBodyGroups`):
-  1. «Die grossen Seen»: Seen mit mindestens 8 veröffentlichten Plätzen, als grosse Kacheln (Art, Name, Zahl der Plätze).
+  1. «Die grossen Seen»: Seen mit mindestens 8 veröffentlichten Plätzen, als grosse Kacheln (Art, Name, Zahl der Plätze, Index heute, Tendenz, nächste Tage).
   2. Die übrigen Seen nach Grossregion des BFS, Name der Region als Überschrift (Genferseeregion, Espace Mittelland, Nordwestschweiz, Zürich, Ostschweiz, Zentralschweiz, Tessin). Die Region eines Sees ist die des Kantons mit den meisten seiner Plätze, bei Gleichstand das Kantonskürzel alphabetisch zuerst.
   3. «Flüsse»: alle Flüsse.
   4. «Weitere Gewässer»: Seen ohne Platz mit Kanton.
   Leere Gruppen fehlen. In jeder Gruppe nach Zahl der Plätze, dann nach Name.
-- Ausser den grossen Seen stehen die Gewässer als kompakte Liste (Name, Zahl der Plätze), auf breiten Bildschirmen in zwei Spalten.
+- Ausser den grossen Seen stehen die Gewässer als kompakte Liste (Name, Zahl der Plätze, Index heute mit Pfeil), auf breiten Bildschirmen in zwei Spalten.
+- **Index heute** pro Gewässer: der Median aller Plätze (`forecast.md`, «Verlauf»), in den Farben des Index, wie auf der Gewässerseite. Ohne Index heute steht «–». Ein Satz unter dem Lead erklärt die Zahl. Er fehlt, wenn kein Gewässer einen Index hat. Die Reihenfolge richtet sich nicht nach dem Index.
+- **Tendenz und nächste Tage** (Entscheid Marc, 24.12.2026): Kacheln zeigen neben der Zahl Pfeil und Wort («↗ Eher besser», «→ Etwa gleich», «↘ Eher schlechter») und unten die nächsten Tage mit Index («Fr 6.8»). Die Listen zeigen nur den Pfeil neben der Zahl, bei «Etwa gleich» keinen. So fällt auf, wo sich etwas ändert.
 - Oben eine Sprungnavigation zu den Gruppen (Anker `#largelakes`, `#region-ticino` …).
 - Zwei Spalten ab 960 px: links die Gruppen, rechts die Karte mit allen beschrifteten Gewässern. Die Karte bleibt beim Scrollen sichtbar. Schmal: zuerst die Gruppen, darunter die Karte.
 - Ein Klick auf eine Beschriftung öffnet die Gewässerseite.
