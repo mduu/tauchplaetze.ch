@@ -11,7 +11,7 @@ namespace Tauchplaetze.Core.Features.WaterBodies.Commands;
 /// <summary>
 /// Legt die Gewässer und BAFU-Stationen aus `Seed/water-bodies.json` an, die noch fehlen. Bestehende bleiben unverändert,
 /// nur leere Angaben kommen dazu: die Lage einer Station, die Schlüssel für Alplakes und der Satellitenpunkt.
-/// Der Steckbrief (<see cref="WaterBodyFacts"/>) gilt immer so, wie er im Seed steht.
+/// Der Steckbrief (<see cref="WaterBodyFacts"/>) und die Mündung eines Zuflusses gelten immer so, wie sie im Seed stehen.
 /// </summary>
 public record SeedWaterBodiesCommand;
 
@@ -41,7 +41,7 @@ internal class SeedWaterBodiesHandler(TauchplaetzeDbContext dbContext) : IComman
             waterBody.HydroStations.Add(station.ToEntity());
         }
 
-        AddMissingStationLocations(seeds, existing);
+        UpdateStationPoints(seeds, existing);
         RemoveRetiredStations(seeds, existing);
         AddMissingAlplakesKeys(seeds, existing);
         UpdateFacts(seeds, existing);
@@ -51,7 +51,7 @@ internal class SeedWaterBodiesHandler(TauchplaetzeDbContext dbContext) : IComman
         return new SeedWaterBodiesResult(missing.Count, missing.Sum(m => m.HydroStations?.Count ?? 0) + missingStations.Count);
     }
 
-    private static void AddMissingStationLocations(IReadOnlyList<WaterBodySeed> seeds, Dictionary<string, WaterBody> existing)
+    private static void UpdateStationPoints(IReadOnlyList<WaterBodySeed> seeds, Dictionary<string, WaterBody> existing)
     {
         var located = seeds
             .Where(s => existing.ContainsKey(s.Slug))
@@ -62,7 +62,7 @@ internal class SeedWaterBodiesHandler(TauchplaetzeDbContext dbContext) : IComman
             {
                 var entity = seed.ToEntity();
                 station.Location ??= entity.Location;
-                station.Mouth ??= entity.Mouth;
+                station.Mouth = entity.Mouth ?? station.Mouth;
             }
         }
     }

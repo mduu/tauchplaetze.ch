@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Tauchplaetze.Core.CrossCutting.Geo;
 using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.WaterBodies;
 using Tauchplaetze.Core.Features.WaterBodies.Commands;
@@ -27,9 +28,9 @@ public class SeedWaterBodiesTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
-    public async Task Der_Seed_entfernt_eine_ausgemusterte_Station_und_ergaenzt_die_Muendung_bestehender_Zufluesse()
+    public async Task Der_Seed_entfernt_eine_ausgemusterte_Station_und_setzt_die_Muendung_bestehender_Zufluesse()
     {
-        // Arrange: ein Stand von vor rules-1.5, mit dem Aabach am Hallwilersee und ohne Mündung der Linth.
+        // Arrange: ein Stand von vor rules-1.5, mit dem Aabach am Hallwilersee ohne Mündung der Linth und mit einer falschen Mündung der Kander.
         await Seed();
         await Sql.Arrange(async db =>
         {
@@ -37,6 +38,8 @@ public class SeedWaterBodiesTests(SqlServer sql) : SqlTest(sql)
             hallwilersee.HydroStations.Add(new WaterBodyHydroStation { StationId = "2416", Name = "Aabach – Hitzkirch, Richensee", Role = HydroStationRole.Inflow });
             var linth = await db.Set<WaterBodyHydroStation>().SingleAsync(s => s.StationId == "2104");
             linth.Mouth = null;
+            var kander = await db.Set<WaterBodyHydroStation>().SingleAsync(s => s.StationId == "2646");
+            kander.Mouth = GeoPoints.Create(46.693, 7.665);
             await db.SaveChangesAsync(TestContext.Current.CancellationToken);
         });
 
@@ -48,6 +51,8 @@ public class SeedWaterBodiesTests(SqlServer sql) : SqlTest(sql)
         {
             Assert.False(await db.Set<WaterBodyHydroStation>().AnyAsync(s => s.StationId == "2416"));
             Assert.NotNull((await db.Set<WaterBodyHydroStation>().SingleAsync(s => s.StationId == "2104")).Mouth);
+            var kander = (await db.Set<WaterBodyHydroStation>().SingleAsync(s => s.StationId == "2646")).Mouth!;
+            Assert.Equal((46.7171, 7.64), (kander.Y, kander.X));
         });
     }
 
