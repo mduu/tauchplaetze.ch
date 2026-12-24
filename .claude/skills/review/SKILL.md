@@ -56,6 +56,7 @@ Befunde selbst nachprüfen, bevor sie zählen.
 
 ```bash
 cd src && find . -maxdepth 3 -type d \( -name obj -o -name bin \) -exec rm -rf {} + && dotnet build && dotnet test --no-build
+node --test "Tauchplaetze.Web.Tests/js/*.test.mjs"
 ```
 
 Die Tests laufen wie in der CI: ohne Aspire, ohne Azurite, ohne Live-Aufruf einer Datenquelle. Die

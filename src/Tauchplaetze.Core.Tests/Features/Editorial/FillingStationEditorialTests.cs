@@ -59,7 +59,8 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
         // Arrange
         var (admin, anna) = await Prepare();
         var station = await Station(SevenOceans);
-        await Propose(anna, station.Id, ContentOf(station) with { Name = "7Oceans Horgen" });
+        var photo = (await Upload(anna, station.Id, MediaSection.Station)).MediaId!.Value;
+        await Propose(anna, station.Id, ContentOf(station) with { Name = "7Oceans Horgen", Media = [new(photo, MediaSection.Station)] });
         var proposal = await Latest(station.Id);
         Sql.Revisions.OnNextLoad = () => Command<WithdrawRevisionCommand, EditorialResult>(new WithdrawRevisionCommand(anna, proposal.Id));
 
@@ -70,6 +71,7 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal([EditorialError.Conflict], approved.Errors);
         Assert.Equal(RevisionStatus.Withdrawn, (await Latest(station.Id)).Status);
         Assert.Equal("7Oceans GmbH", (await Public(station.Slug))!.Name);
+        Assert.Empty(Sql.Media.Public);
     }
 
     [SqlFact]

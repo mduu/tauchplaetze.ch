@@ -118,6 +118,9 @@ internal class FillingStationRevisionWriter(TauchplaetzeDbContext dbContext, IRe
         HeroMediaId = station.HeroMediaId,
     };
 
+    /// <inheritdoc cref="MediaPublisher.TrySave"/>
+    public Task<bool> TrySave(CancellationToken ct) => media.TrySave(ct);
+
     public async Task<FillingStationContent> Load(FillingStationRevision revision, CancellationToken ct) =>
         FillingStationSnapshot.FromJson(await store.Load(revision.SnapshotPath, ct));
 

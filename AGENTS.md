@@ -27,6 +27,7 @@ The rules are in `specs/architecture.md`. Read the applicable section before you
 
 ```bash
 cd src && dotnet build && dotnet test --no-build
+node --test "Tauchplaetze.Web.Tests/js/*.test.mjs"
 ```
 
 The handler tests with a database need Docker (Testcontainers). Run the app with `cd src/Tauchplaetze.AppHost && dotnet run`. Aspire starts SQL Server and Azurite in containers.

@@ -14,7 +14,7 @@
     [Parameter, EditorRequired]
     public FillingStationAccess Access { get; set; }
 
-    private string Text => $"{S[$"Operator_{Operator}"]}, {S[$"Access_{Access}"]}";
+    private string Text => Access == FillingStationAccess.Unknown ? S[$"Operator_{Operator}"] : $"{S[$"Operator_{Operator}"]}, {S[$"Access_{Access}"]}";
 
     private static RenderFragment Icon(FillingStationOperator op) => op switch
     {

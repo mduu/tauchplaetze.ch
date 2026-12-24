@@ -722,7 +722,7 @@
   <data name="MediaSection_Station" xml:space="preserve"><value>Station</value></data>
   <data name="MediaSection_PriceList" xml:space="preserve"><value>Preisliste</value></data>
   <data name="MediaSection_Instructions" xml:space="preserve"><value>Anleitung</value></data>
-  <data name="Error_InvalidOpeningHours" xml:space="preserve"><value>Die Öffnungszeiten sind unvollständig oder überschneiden sich. Jede Zeit braucht Beginn und Ende, jede Ausnahme einen ersten Tag.</value></data>
+  <data name="Error_InvalidOpeningHours" xml:space="preserve"><value>Die Öffnungszeiten stimmen so nicht. Jede Zeit braucht Beginn und Ende, das Ende liegt nach dem Beginn, und Zeiten überschneiden sich nicht. Offen über Mitternacht: am ersten Tag bis 00:00, am nächsten ab 00:00. Jede Ausnahme braucht einen ersten Tag, und Ausnahmen überschneiden sich nicht.</value></data>
   <data name="Field_FillingPlan" xml:space="preserve"><value>Zeiten Füllanlage</value></data>
   <data name="Field_ShopPlan" xml:space="preserve"><value>Zeiten Shop</value></data>
   <data name="Field_AlwaysOpen" xml:space="preserve"><value>Rund um die Uhr</value></data>

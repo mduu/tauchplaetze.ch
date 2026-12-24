@@ -722,7 +722,7 @@
   <data name="MediaSection_Station" xml:space="preserve"><value>Station</value></data>
   <data name="MediaSection_PriceList" xml:space="preserve"><value>Liste de prix</value></data>
   <data name="MediaSection_Instructions" xml:space="preserve"><value>Mode d’emploi</value></data>
-  <data name="Error_InvalidOpeningHours" xml:space="preserve"><value>Les horaires sont incomplets ou se chevauchent. Chaque plage a besoin d’un début et d’une fin, chaque exception d’un premier jour.</value></data>
+  <data name="Error_InvalidOpeningHours" xml:space="preserve"><value>Les horaires ne sont pas valables. Chaque plage a besoin d’un début et d’une fin, la fin vient après le début et les plages ne se chevauchent pas. Ouvert après minuit : jusqu’à 00:00 le premier jour, dès 00:00 le lendemain. Chaque exception a besoin d’un premier jour et les exceptions ne se chevauchent pas.</value></data>
   <data name="Field_FillingPlan" xml:space="preserve"><value>Heures de la station de gonflage</value></data>
   <data name="Field_ShopPlan" xml:space="preserve"><value>Heures du magasin</value></data>
   <data name="Field_AlwaysOpen" xml:space="preserve"><value>24 heures sur 24</value></data>

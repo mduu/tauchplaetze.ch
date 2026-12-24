@@ -93,6 +93,9 @@ internal class RevisionWriter(TauchplaetzeDbContext dbContext, IRevisionStore st
         indexNow.DiveSiteChanged(site.Slug, oldSlug, site.WaterBodyId, oldWaterBodyId);
     }
 
+    /// <inheritdoc cref="MediaPublisher.TrySave"/>
+    public Task<bool> TrySave(CancellationToken ct) => media.TrySave(ct);
+
     public async Task<DiveSiteContent> Load(DiveSiteRevision revision, CancellationToken ct) =>
         DiveSiteSnapshot.FromJson(await store.Load(revision.SnapshotPath, ct));
 

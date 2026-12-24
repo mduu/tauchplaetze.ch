@@ -722,7 +722,7 @@
   <data name="MediaSection_Station" xml:space="preserve"><value>Stazione</value></data>
   <data name="MediaSection_PriceList" xml:space="preserve"><value>Listino prezzi</value></data>
   <data name="MediaSection_Instructions" xml:space="preserve"><value>Istruzioni</value></data>
-  <data name="Error_InvalidOpeningHours" xml:space="preserve"><value>Gli orari sono incompleti o si sovrappongono. Ogni fascia richiede un inizio e una fine, ogni eccezione un primo giorno.</value></data>
+  <data name="Error_InvalidOpeningHours" xml:space="preserve"><value>Gli orari non sono validi. Ogni fascia richiede un inizio e una fine, la fine viene dopo l’inizio e le fasce non si sovrappongono. Aperto oltre mezzanotte: fino alle 00:00 il primo giorno, dalle 00:00 il giorno dopo. Ogni eccezione richiede un primo giorno e le eccezioni non si sovrappongono.</value></data>
   <data name="Field_FillingPlan" xml:space="preserve"><value>Orari di ricarica</value></data>
   <data name="Field_ShopPlan" xml:space="preserve"><value>Orari del negozio</value></data>
   <data name="Field_AlwaysOpen" xml:space="preserve"><value>24 ore su 24</value></data>

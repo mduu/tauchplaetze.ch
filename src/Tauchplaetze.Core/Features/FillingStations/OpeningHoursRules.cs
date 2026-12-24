@@ -5,10 +5,6 @@ namespace Tauchplaetze.Core.Features.FillingStations;
 
 internal static class OpeningHoursRules
 {
-    public const int MaxWindowsPerDay = 4;
-
-    public const int MaxExceptions = 40;
-
     /// <summary>Eine Woche und heute: So findet die Seite auch bei einem Tag pro Woche den nächsten Termin.</summary>
     public const int UpcomingDays = 8;
 
@@ -39,7 +35,7 @@ internal static class OpeningHoursRules
         hours is null
         || (hours.Week.All(d => Enum.IsDefined(d.Day) && AreValid(d.Windows))
             && hours.Week.DistinctBy(d => d.Day).Count() == hours.Week.Count
-            && hours.Exceptions.Count <= MaxExceptions
+            && hours.Exceptions.Count <= OpeningHours.MaxExceptions
             && hours.Exceptions.All(e => e.From <= e.Until && AreValid(e.Windows))
             && AreApart(hours.Exceptions));
 
@@ -61,7 +57,7 @@ internal static class OpeningHoursRules
     private static bool AreValid(IReadOnlyList<TimeWindow> windows)
     {
         var sorted = Sorted(windows);
-        return windows.Count <= MaxWindowsPerDay
+        return windows.Count <= OpeningHours.MaxWindowsPerDay
                && sorted.All(w => w.From < w.To || w.To == TimeOnly.MinValue)
                && sorted.Zip(sorted.Skip(1)).All(pair => pair.First.To != TimeOnly.MinValue && pair.First.To <= pair.Second.From);
     }

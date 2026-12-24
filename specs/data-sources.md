@@ -216,7 +216,7 @@ Gemessene Werte ergänzen die Prognose. Sie zeigen den aktuellen Stand und den R
 | Landeskarte farbig und grau und Luftbild (WMTS: `ch.swisstopo.pixelkarte-farbe`, `ch.swisstopo.pixelkarte-grau`, `ch.swisstopo.swissimage`) | Karte auf Verzeichnis, Gewässer- und Platzseite sowie im CMS, mit Umschalter Karte/Karte grau/Luftbild (Standard Landeskarte; die Wahl bleibt im Browser. Ausschnitt auf die Schweiz begrenzt, kleinster Zoom 7, weil das Luftbild ausserhalb weiss ist) | WMTS von geo.admin.ch, ohne Registrierung | MVP |
 | swissTLM3D Gewässernetz | Stammdaten aller Seen und Flüsse (Name, Geometrie) | Download, STAC `ch.swisstopo.swisstlm3d` | MVP (Seed der Gewässer) |
 | swissBATHY3D | Tiefenlinien von 22 Seen (u.a. Zürichsee, Thunersee, Brienzersee, Walensee, Genfersee, Neuenburgersee, Vierwaldstättersee, Zugersee, Lago Maggiore, Bodensee) für Platzkarte und Tauchskizze | DTM als Download (STAC `ch.swisstopo.swissbathy3d`, ESRI ASCII Grid, LV95, 1 m); als WMTS nur Hillshade | MVP, siehe «Tiefenlinien» |
-| Kantonsgrenzen (`ch.swisstopo.swissboundaries3d-kanton-flaeche.fill`) | Kanton einer Füllstation zur Koordinate, für den Filter nach Region (Story 016) | REST `api3.geo.admin.ch/rest/services/api/MapServer/identify`, ohne Registrierung. Ein Call pro Station ohne Kanton, im Job, nie aus einer Seitenanfrage | Story 016 |
+| Kantonsgrenzen (`ch.swisstopo.swissboundaries3d-kanton-flaeche.fill`) | Kanton einer Füllstation zur Koordinate, für den Filter nach Region (Story 016) | REST `api3.geo.admin.ch/rest/services/api/MapServer/identify`, ohne Registrierung. Ein Call pro Tag und Station ohne Kanton, im Job, nie aus einer Seitenanfrage | Story 016 |
 
 - Bedingungen: Open Government Data. Quellenangabe «© swisstopo».
 

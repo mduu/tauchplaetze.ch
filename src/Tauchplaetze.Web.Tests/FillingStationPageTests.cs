@@ -172,6 +172,22 @@ public class FillingStationPageTests : IClassFixture<WebApp>
     }
 
     [Fact]
+    public async Task Nur_eine_Ausnahme_sagt_noch_nichts_ueber_die_normalen_Fuellzeiten()
+    {
+        // Arrange
+        var holidays = new OpeningHours(false, [], [new(new(2026, 12, 24), new(2027, 1, 2), [])]);
+        app.Station.Answer = _ => Detail(FillingStationAccess.Public) with { FillingHours = null, FillingPlan = holidays, OpenDays = [] };
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync("/de/fuellstationen/" + Wzt.Slug, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Contains("24.12.2026–02.01.2027", VisibleText.Of(html), StringComparison.Ordinal);
+        Assert.Matches("data-missing=\"[^\"]*FillingHours", html);
+    }
+
+    [Fact]
     public async Task Eine_unbekannte_Station_ergibt_404()
     {
         // Arrange

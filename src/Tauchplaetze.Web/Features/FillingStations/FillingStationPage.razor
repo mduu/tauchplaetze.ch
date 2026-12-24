@@ -257,7 +257,7 @@
         .. detail.Access == FillingStationAccess.Unknown ? ["Access"] : Array.Empty<string>(),
         .. detail.Gases.Count == 0 ? ["Gases"] : Array.Empty<string>(),
         .. HasPrices(detail) || detail.PriceListUrl is not null ? Array.Empty<string>() : ["Prices"],
-        .. detail.FillingHours is null && detail.FillingPlan is null ? ["FillingHours"] : Array.Empty<string>(),
+        .. detail.FillingHours is null && detail.OpenDays is not { Count: > 0 } ? ["FillingHours"] : Array.Empty<string>(),
     ];
 
     private static string? Where(FillingStationDetail detail) =>

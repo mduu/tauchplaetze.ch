@@ -5,17 +5,19 @@
     gap: 8px;
 }
 
-.filter-open {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-}
-
+.filter-open,
 .filter-open-label {
     display: none;
 }
 
 @media (max-width: 640px) {
+    .filter-open {
+        display: block;
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
     .filter-open-label {
         display: inline-flex;
         align-items: center;

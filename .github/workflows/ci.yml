@@ -32,5 +32,9 @@ jobs:
       - name: Test
         run: dotnet test --solution src/Tauchplaetze.slnx --no-build --configuration Release
 
+      # Ohne npm-Pakete: Node ist auf dem Runner vorhanden.
+      - name: Test des JavaScripts
+        run: node --test "src/Tauchplaetze.Web.Tests/js/*.test.mjs"
+
       - name: Test der Skripte
         run: python3 -m unittest discover -s .github/scripts/tests

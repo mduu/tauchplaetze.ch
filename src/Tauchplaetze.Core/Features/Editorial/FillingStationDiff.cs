@@ -72,5 +72,5 @@ internal static class FillingStationDiff
     }
 
     private static string Windows(IReadOnlyList<TimeWindow> windows) =>
-        windows.Count == 0 ? "Closed" : string.Join(", ", windows.Select(w => string.Create(CultureInfo.InvariantCulture, $"{w.From:HH:mm}–{w.To:HH:mm}")));
+        windows.Count == 0 ? "Closed" : string.Join(", ", windows.Select(w => string.Create(CultureInfo.InvariantCulture, $"{w.From:HH:mm}–{(w.To == TimeOnly.MinValue ? "24:00" : w.To.ToString("HH:mm", CultureInfo.InvariantCulture))}")));
 }

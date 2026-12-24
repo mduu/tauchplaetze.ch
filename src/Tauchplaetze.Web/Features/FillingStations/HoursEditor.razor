@@ -1,4 +1,5 @@
 @* Öffnungszeiten in fester Form: rund um die Uhr oder Wochenplan, dazu Ausnahmen mit Datum. *@
+@using Tauchplaetze.Core.Features.FillingStations
 @inject IStringLocalizer<FillingStationStrings> S
 @inject IStringLocalizer<AdminStrings> L
 
@@ -44,7 +45,10 @@
             }
         </ol>
     }
-    <button type="button" class="button secondary" data-add-exception @onclick="() => Set(() => Hours.Exceptions.Add(new HoursExceptionForm()))">@S["Hours_AddException"]</button>
+    @if (Hours.Exceptions.Count < OpeningHours.MaxExceptions)
+    {
+        <button type="button" class="button secondary" data-add-exception @onclick="() => Set(() => Hours.Exceptions.Add(new HoursExceptionForm()))">@S["Hours_AddException"]</button>
+    }
 </div>
 
 @code {
@@ -71,7 +75,10 @@
                 <button type="button" class="link-button danger" aria-label="@S["Hours_RemoveWindow", name]" @onclick="() => Set(() => windows.Remove(window))">×</button>
             </span>
         }
-        <button type="button" class="link-button" data-add-window aria-label="@S["Hours_AddWindow_Label", name]" @onclick="() => Set(() => windows.Add(new WindowForm()))">+ @S["Hours_AddWindow"]</button>
+        @if (windows.Count < OpeningHours.MaxWindowsPerDay)
+        {
+            <button type="button" class="link-button" data-add-window aria-label="@S["Hours_AddWindow_Label", name]" @onclick="() => Set(() => windows.Add(new WindowForm()))">+ @S["Hours_AddWindow"]</button>
+        }
     </div>;
 
     private static string DayName(DayOfWeek day) => CultureInfo.CurrentUICulture.DateTimeFormat.GetDayName(day);

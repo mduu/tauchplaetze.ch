@@ -39,7 +39,7 @@ internal class ApproveRevisionHandler(TauchplaetzeDbContext dbContext, RevisionW
         }
 
         await revisions.Approve(site, revision, content, command.ReviewerId, ct);
-        if (!await dbContext.TrySave(ct))
+        if (!await revisions.TrySave(ct))
         {
             return EditorialResult.Fail(EditorialError.Conflict);
         }
@@ -64,7 +64,7 @@ internal class ApproveRevisionHandler(TauchplaetzeDbContext dbContext, RevisionW
         var station = await dbContext.FillingStations.WithContent().SingleAsync(s => s.Id == revision.FillingStationId, ct);
         var content = await stationRevisions.Load(revision, ct);
         await stationRevisions.Approve(station, revision, content with { SusvAttributionRemoved = station.SusvAttributionRemoved }, command.ReviewerId, ct);
-        if (!await dbContext.TrySave(ct))
+        if (!await stationRevisions.TrySave(ct))
         {
             return EditorialResult.Fail(EditorialError.Conflict);
         }

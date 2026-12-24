@@ -44,7 +44,7 @@ internal class ProposeFillingStationHandler(
             await revisions.Approve(station, revision, content, command.EditorId, ct);
         }
 
-        if (!await dbContext.TrySave(ct))
+        if (!await revisions.TrySave(ct))
         {
             return EditorialResult.Fail(EditorialError.Conflict);
         }

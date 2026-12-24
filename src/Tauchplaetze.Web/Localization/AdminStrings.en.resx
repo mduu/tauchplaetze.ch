@@ -722,7 +722,7 @@
   <data name="MediaSection_Station" xml:space="preserve"><value>Station</value></data>
   <data name="MediaSection_PriceList" xml:space="preserve"><value>Price list</value></data>
   <data name="MediaSection_Instructions" xml:space="preserve"><value>Instructions</value></data>
-  <data name="Error_InvalidOpeningHours" xml:space="preserve"><value>The opening hours are incomplete or overlap. Each time needs a start and an end, each exception a first day.</value></data>
+  <data name="Error_InvalidOpeningHours" xml:space="preserve"><value>The opening hours are not valid. Each time needs a start and an end, the end is after the start, and times do not overlap. Open past midnight: until 00:00 on the first day, from 00:00 on the next. Each exception needs a first day, and exceptions do not overlap.</value></data>
   <data name="Field_FillingPlan" xml:space="preserve"><value>Filling station times</value></data>
   <data name="Field_ShopPlan" xml:space="preserve"><value>Shop times</value></data>
   <data name="Field_AlwaysOpen" xml:space="preserve"><value>Around the clock</value></data>

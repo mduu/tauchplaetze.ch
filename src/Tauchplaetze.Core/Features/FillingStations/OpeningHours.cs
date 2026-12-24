@@ -4,7 +4,12 @@ namespace Tauchplaetze.Core.Features.FillingStations;
 /// Öffnungszeiten in fester Form (Story 016, «Öffnungszeiten in fester Form»): Wochenplan oder rund um die Uhr, dazu Ausnahmen mit Datum.
 /// Ein Wochentag ohne Eintrag ist geschlossen. Was nicht hineinpasst, steht als Text bei der Station.
 /// </summary>
-public record OpeningHours(bool AlwaysOpen, IReadOnlyList<DayHours> Week, IReadOnlyList<HoursException> Exceptions);
+public record OpeningHours(bool AlwaysOpen, IReadOnlyList<DayHours> Week, IReadOnlyList<HoursException> Exceptions)
+{
+    public const int MaxWindowsPerDay = 4;
+
+    public const int MaxExceptions = 40;
+}
 
 public record DayHours(DayOfWeek Day, IReadOnlyList<TimeWindow> Windows);
 

@@ -10,6 +10,8 @@ namespace Tauchplaetze.Core.Features.Media;
 /// </summary>
 internal class MediaPublisher(TauchplaetzeDbContext dbContext, IMediaStore store)
 {
+    private readonly List<Guid> copied = [];
+
     /// <summary>
     /// Der Inhalt ohne Fotos, die es nicht mehr gibt (gelöscht). Ein Titelbild, das fehlt, fällt weg.
     /// So lässt sich auch eine alte Version mit gelöschten Fotos freigeben oder wiederherstellen.
@@ -38,6 +40,23 @@ internal class MediaPublisher(TauchplaetzeDbContext dbContext, IMediaStore store
         return allowed != ids.Distinct().Count();
     }
 
+    /// <summary>Speichert die Freigabe. Bei einem Konflikt (<c>false</c>) verschwinden die eben kopierten Fotos wieder, ausser ein anderer Entscheid hat sie veröffentlicht.</summary>
+    public async Task<bool> TrySave(CancellationToken ct)
+    {
+        if (await dbContext.TrySave(ct))
+        {
+            return true;
+        }
+
+        var published = await dbContext.MediaItems.AsNoTracking().Where(m => copied.Contains(m.Id) && m.IsPublic).Select(m => m.Id).ToListAsync(ct);
+        foreach (var id in copied.Except(published))
+        {
+            await store.DeletePublic(id, ct);
+        }
+
+        return false;
+    }
+
     private async Task<MediaSelection> Existing(MediaSelection selection, CancellationToken ct)
     {
         var ids = selection.MediaList.Select(m => m.MediaId).ToList();
@@ -63,6 +82,7 @@ internal class MediaPublisher(TauchplaetzeDbContext dbContext, IMediaStore store
             if (!item.IsPublic)
             {
                 await store.Publish(item.Id, [.. MediaFiles.WidthsFor(item.Width).Select(MediaFiles.Rendition)], ct);
+                copied.Add(item.Id);
                 item.IsPublic = true;
             }
 
