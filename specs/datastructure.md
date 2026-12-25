@@ -505,7 +505,7 @@ Ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Es gibt keine beza
 
 `FillingStationGases`: Schlüssel (`StationId`, `Gas`), `Gas` string(20) (`Air`, `Nitrox`, `Trimix`, `Oxygen`, `Argon`), `Price` string(200)? als Text auf Deutsch, dazu `PriceEn`, `PriceFr` und `PriceIt`. Eine Row heisst: Das Gas gibt es.
 
-`FillingStationTranslations`: Schlüssel (`StationId`, `Culture`). `SusvDescription` und `SusvDetailUrl` aus dem SUSV, dazu `FillingHours`, `ShopHours`, `AccessDetails`, `Requirements`, `Instructions`, `Directions` (je string(4000)?). Fehlt ein Text in der Sprache der Seite, gilt der deutsche. `IsMachineTranslated` wie bei den Plätzen.
+`FillingStationTranslations`: Schlüssel (`StationId`, `Culture`). `SusvDescription` und `SusvDetailUrl` aus dem SUSV, dazu `FillingHours`, `ShopHours`, `AccessDetails`, `Requirements`, `Instructions`, `Directions` (je string(4000)?, einfaches Markdown wie die Texte der Plätze). Der Text des SUSV und die Preise bleiben reiner Text. Fehlt ein Text in der Sprache der Seite, gilt der deutsche. `IsMachineTranslated` wie bei den Plätzen.
 
 `FillingStationRevisions`: eine Version einer Station, mit denselben Spalten wie `DiveSiteRevisions` (gemeinsame Basisklasse `Revision`) und denselben Regeln (`RevisionFlow`). Eigene Tabelle statt einer gemeinsamen (Entscheid Marc, 23.12.2026): Die Migration fügt nur hinzu, und jede Version gehört durch den Fremdschlüssel sicher zu einer Station. Was über ein ganzes Konto geht (Limite, Sperre, Auskunft, Löschung), liest `AccountRevisions` aus beiden Tabellen. Zusätzlich:
 - `Origin` string(20): `Account`, `InitialStock` oder `Susv`. Ohne Person nennt sie die Herkunft.

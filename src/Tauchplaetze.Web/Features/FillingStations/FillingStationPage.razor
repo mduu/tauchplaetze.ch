@@ -132,17 +132,17 @@
                 @if (station.AccessDetails is { } accessDetails)
                 {
                     <h2 class="section-heading">@S["Section_Access"]</h2>
-                    <p class="station-text">@accessDetails</p>
+                    <div class="site-text-body">@((MarkupString)SiteTextMarkup.ToHtml(accessDetails))</div>
                 }
                 @if (station.Requirements is { } requirements)
                 {
                     <h2 class="section-heading">@S["Requirements"]</h2>
-                    <p class="station-text">@requirements</p>
+                    <div class="site-text-body">@((MarkupString)SiteTextMarkup.ToHtml(requirements))</div>
                 }
                 @if (station.Instructions is { } instructions)
                 {
                     <h2 class="section-heading">@S["Instructions"]</h2>
-                    <p class="station-text">@instructions</p>
+                    <div class="site-text-body">@((MarkupString)SiteTextMarkup.ToHtml(instructions))</div>
                 }
 
                 @if (station.MachineTranslated)
@@ -171,7 +171,7 @@
                     </ul>
                     @if (station.Directions is { } directions)
                     {
-                        <p class="station-text">@directions</p>
+                        <div class="site-text-body">@((MarkupString)SiteTextMarkup.ToHtml(directions))</div>
                     }
                 </div>
                 @if (station.WebsiteUrl is not null || station.Phone is not null)
@@ -247,7 +247,7 @@
         }
         @if (remark is not null)
         {
-            <p class="station-text">@remark</p>
+            <div class="site-text-body">@((MarkupString)SiteTextMarkup.ToHtml(remark))</div>
         }
     </text>;
 

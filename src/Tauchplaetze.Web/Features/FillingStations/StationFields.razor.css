@@ -1,3 +1,9 @@
-.check-chip {
-    margin-top: 20px;
+.text-help {
+    margin: 0;
+}
+
+.check {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 12px;
 }

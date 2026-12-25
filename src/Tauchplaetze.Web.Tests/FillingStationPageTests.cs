@@ -134,6 +134,22 @@ public class FillingStationPageTests : IClassFixture<WebApp>
     }
 
     [Fact]
+    public async Task Die_Texte_einer_Station_zeigen_einfaches_Markdown_und_fremdes_HTML_bleibt_Text()
+    {
+        // Arrange
+        app.Station.Answer = _ => Detail(FillingStationAccess.Public) with { Instructions = "**Zuerst** lesen\n- Ventil öffnen\n<script>alert(1)</script>" };
+        using var browser = app.Browser();
+
+        // Act
+        var html = await browser.GetStringAsync("/de/fuellstationen/" + Wzt.Slug, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Contains("<strong>Zuerst</strong> lesen", html, StringComparison.Ordinal);
+        Assert.Contains("<ul><li>Ventil", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<script>alert(1)", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Die_Seite_einer_Station_zeigt_Gase_Stand_und_Anfahrt()
     {
         // Arrange

@@ -2,6 +2,7 @@
 @using Tauchplaetze.Core.Features.Editorial
 @using Tauchplaetze.Core.Features.FillingStations
 @using Tauchplaetze.Core.Features.Translations
+@using Tauchplaetze.Web.Features.DiveSites
 @inject IStringLocalizer<FillingStationStrings> S
 @inject IStringLocalizer<DiveSiteStrings> Site
 @inject IStringLocalizer<AdminStrings> L
@@ -77,10 +78,6 @@
             </div>
         </LanguageTabs>
     }
-    <div class="chips check-chip">
-        <FormChip Label="@L["Versions_ConfirmsCheck"]" @bind-Checked="Form.ConfirmsCheck" />
-    </div>
-    <p class="field-help">@S["Edit_Check_Help"]</p>
 </section>
 
 @code {
@@ -116,17 +113,24 @@
                     <FormText Label="@L["Field_Price", S[$"Gas_{gas}"]]" Value="@Form.Texts[culture].Prices.GetValueOrDefault(gas)" ValueChanged="@(v => Form.Texts[culture].Prices[gas] = v)" MaxLength="200" />
                 }
             </div>
-            <p class="field-help">@S["Edit_Price_Help"]</p>
+            <p class="field-help text-help">@S["Edit_Price_Help"]</p>
         }
-        <FormTextArea Label="@L["Field_FillingHours"]" @bind-Value="Form.Texts[culture].FillingHours" Rows="3" MaxLength="4000" Help="@S["Edit_Hours_Help"]" />
+        <div class="check">
+            <div class="chips">
+                <FormChip Label="@L["Versions_ConfirmsCheck"]" @bind-Checked="Form.ConfirmsCheck" />
+            </div>
+            <p class="field-help text-help">@S["Edit_Check_Help"]</p>
+        </div>
+        <p class="field-help text-help">@L["Field_Markdown_Help"]</p>
+        <FormTextArea Label="@L["Field_FillingHours"]" @bind-Value="Form.Texts[culture].FillingHours" Preview="SiteTextMarkup.ToHtml" PreviewLabel="@L["Field_Markdown_Preview"]" Rows="3" MaxLength="4000" Help="@S["Edit_Hours_Help"]" />
         @if (Form.Operator == FillingStationOperator.Shop)
         {
-            <FormTextArea Label="@L["Field_ShopHours"]" @bind-Value="Form.Texts[culture].ShopHours" Rows="3" MaxLength="4000" />
+            <FormTextArea Label="@L["Field_ShopHours"]" @bind-Value="Form.Texts[culture].ShopHours" Preview="SiteTextMarkup.ToHtml" PreviewLabel="@L["Field_Markdown_Preview"]" Rows="3" MaxLength="4000" />
         }
-        <FormTextArea Label="@L["Field_AccessDetails"]" @bind-Value="Form.Texts[culture].AccessDetails" Rows="3" MaxLength="4000" Help="@S["Edit_AccessDetails_Help"]" />
-        <FormTextArea Label="@L["Field_Requirements"]" @bind-Value="Form.Texts[culture].Requirements" Rows="2" MaxLength="4000" Help="@S["Edit_Requirements_Help"]" />
-        <FormTextArea Label="@L["Field_Instructions"]" @bind-Value="Form.Texts[culture].Instructions" Rows="3" MaxLength="4000" />
-        <FormTextArea Label="@L["Field_Directions"]" @bind-Value="Form.Texts[culture].Directions" Rows="3" MaxLength="4000" />
+        <FormTextArea Label="@L["Field_AccessDetails"]" @bind-Value="Form.Texts[culture].AccessDetails" Preview="SiteTextMarkup.ToHtml" PreviewLabel="@L["Field_Markdown_Preview"]" Rows="3" MaxLength="4000" Help="@S["Edit_AccessDetails_Help"]" />
+        <FormTextArea Label="@L["Field_Requirements"]" @bind-Value="Form.Texts[culture].Requirements" Preview="SiteTextMarkup.ToHtml" PreviewLabel="@L["Field_Markdown_Preview"]" Rows="2" MaxLength="4000" Help="@S["Edit_Requirements_Help"]" />
+        <FormTextArea Label="@L["Field_Instructions"]" @bind-Value="Form.Texts[culture].Instructions" Preview="SiteTextMarkup.ToHtml" PreviewLabel="@L["Field_Markdown_Preview"]" Rows="3" MaxLength="4000" />
+        <FormTextArea Label="@L["Field_Directions"]" @bind-Value="Form.Texts[culture].Directions" Preview="SiteTextMarkup.ToHtml" PreviewLabel="@L["Field_Markdown_Preview"]" Rows="3" MaxLength="4000" />
     </text>;
 
     private async Task Locate((double Latitude, double Longitude) point)
