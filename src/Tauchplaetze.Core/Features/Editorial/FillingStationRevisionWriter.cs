@@ -70,6 +70,11 @@ internal class FillingStationRevisionWriter(TauchplaetzeDbContext dbContext, IRe
         content = await media.WithoutDeleted(content, ct);
         await media.Publish(RevisionSubject.FillingStation, station.Id, content.MediaList, ct);
         var now = time.GetUtcNow();
+        if (IsFirstDescription(station, content))
+        {
+            station.FirstDescribedAt ??= now;
+        }
+
         FillingStationContentMapping.ApplyTo(station, content);
         if (station.Status == FillingStationStatus.Draft)
         {
@@ -89,6 +94,11 @@ internal class FillingStationRevisionWriter(TauchplaetzeDbContext dbContext, IRe
             indexNow.FillingStationChanged(station.Slug);
         }
     }
+
+    /// <summary>Ein Entwurf trägt seinen Inhalt schon vor der Freigabe, war aber noch nie öffentlich.</summary>
+    private static bool IsFirstDescription(FillingStation station, FillingStationContent content) =>
+        FillingStationDescriptionRule.IsDescribed(content)
+        && (station.Status == FillingStationStatus.Draft || !FillingStationDescriptionRule.IsDescribed(FillingStationContentMapping.FromEntity(station)));
 
     /// <summary>
     /// Version 1 aus dem heutigen Stand, für Stationen aus der Zeit vor den Versionen. Ein Entwurf wartet damit auf die Bestätigung.

@@ -34,7 +34,7 @@ internal record FeatureImage(string Label, string Title, string Text, byte[]? Sc
 /// <summary>Post zu einem Eintrag des SUSV (Story 013). <paramref name="Alert"/>: Sperrung oder Warnung, Plakette in der Signalfarbe.</summary>
 internal record SusvImage(string Badge, bool Alert, string Label, string Title, string? Period, string? Text, string SitesLabel, string Sites, string Source, string Footer);
 
-internal record NewSiteImage(string Badge, string Label, string Name, string Place, byte[]? Photo, string? PhotoCredit, string? Teaser, IReadOnlyList<string> Chips, string Footer);
+internal record NewSiteImage(string Badge, string Label, string Name, string Place, byte[]? Photo, string? PhotoCredit, string? Teaser, IReadOnlyList<string> Chips, string Footer, bool SusvLogo = false);
 
 /// <summary>Zeichnet die Bilder für Instagram in den Farben und Schriften der App (`design-system.md`). JPEG, weil Instagram nur JPEG annimmt.</summary>
 internal class SocialImageRenderer(SocialFonts fonts)
@@ -161,6 +161,11 @@ internal class SocialImageRenderer(SocialFonts fonts)
         if (site.PhotoCredit is not null)
         {
             DrawPill(canvas, site.PhotoCredit, Width - 40, 190, fonts.Mono, 22, Text, Background.WithAlpha(180), null, alignRight: true);
+        }
+
+        if (site.SusvLogo)
+        {
+            DrawSusvLogo(canvas, new SKRect(Width - 340, 40, Width - 40, 130));
         }
 
         DrawText(canvas, site.Label.ToUpperInvariant(), Margin, 590, fonts.Mono, 30, Accent);

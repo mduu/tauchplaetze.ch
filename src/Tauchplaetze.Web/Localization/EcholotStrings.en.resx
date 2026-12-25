@@ -53,10 +53,12 @@
   <data name="Source_LakeLevel_Text" xml:space="preserve"><value>Readings from {0} stations, latest {1}.</value></data>
   <data name="News_Eyebrow" xml:space="preserve"><value>News</value></data>
   <data name="News_Title" xml:space="preserve"><value>The latest news</value></data>
-  <data name="News_Lead" xml:space="preserve"><value>New features and dive sites that have a description for the first time.</value></data>
+  <data name="News_Lead" xml:space="preserve"><value>New features, dive sites with their first description and new or newly described filling stations.</value></data>
   <data name="Entry_Feature" xml:space="preserve"><value>New feature</value></data>
   <data name="Entry_Described_One" xml:space="preserve"><value>Newly described · 1 site</value></data>
   <data name="Entry_Described_Many" xml:space="preserve"><value>Newly described · {0} sites</value></data>
+  <data name="Entry_Stations_One" xml:space="preserve"><value>Update on a filling station</value></data>
+  <data name="Entry_Stations_Many" xml:space="preserve"><value>Updates on {0} filling stations</value></data>
   <data name="News_Older" xml:space="preserve"><value>This shows the latest {0} news items. Older ones are no longer listed.</value></data>
   <data name="News_Empty" xml:space="preserve"><value>No news yet.</value></data>
   <data name="Source_Susv_Label" xml:space="preserve"><value>SUSV</value></data>

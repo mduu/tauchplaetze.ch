@@ -253,6 +253,30 @@ Description, entry point and dive forecast: link in bio.
   <data name="Social_ChipEntryPoints" xml:space="preserve"><value>Entry point</value></data>
   <data name="Social_ChipSketch" xml:space="preserve"><value>Site sketch</value></data>
   <data name="Social_ChipApproach" xml:space="preserve"><value>Getting there</value></data>
+  <data name="Social_StationNewBadge" xml:space="preserve"><value>New filling station</value></data>
+  <data name="Social_StationDescribedBadge" xml:space="preserve"><value>Filling station described</value></data>
+  <data name="Social_StationFooter" xml:space="preserve"><value>To the station · link in bio</value></data>
+  <data name="Social_StationGases" xml:space="preserve"><value>Gases: {0}</value></data>
+  <data name="Social_ChipAccess" xml:space="preserve"><value>Access details</value></data>
+  <data name="Social_ChipMembers" xml:space="preserve"><value>Members only</value></data>
+  <data name="Social_ChipHours" xml:space="preserve"><value>Opening hours</value></data>
+  <data name="Social_ChipPrices" xml:space="preserve"><value>Prices</value></data>
+  <data name="Social_ChipRequirements" xml:space="preserve"><value>Requirements</value></data>
+  <data name="Social_ChipInstructions" xml:space="preserve"><value>Instructions</value></data>
+  <data name="Social_StationNewCaption" xml:space="preserve"><value>New filling station: {0}, {1}
+
+{2}
+
+All details of the filling station: link in bio.
+
+#diving #divingswitzerland #scubadiving #switzerland</value></data>
+  <data name="Social_StationDescribedCaption" xml:space="preserve"><value>Filling station newly described: {0}, {1}
+
+{2}
+
+All details of the filling station: link in bio.
+
+#diving #divingswitzerland #scubadiving #switzerland</value></data>
   <data name="Social_SusvLabel" xml:space="preserve"><value>SUSV notice · {0}</value></data>
   <data name="Social_SusvSite" xml:space="preserve"><value>Site</value></data>
   <data name="Social_SusvSites" xml:space="preserve"><value>Sites</value></data>

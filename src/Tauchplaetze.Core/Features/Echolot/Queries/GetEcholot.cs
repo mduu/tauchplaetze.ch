@@ -3,13 +3,14 @@ using Tauchplaetze.Core.CrossCutting.Time;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Features.DiveSites;
+using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.WaterBodies;
 
 namespace Tauchplaetze.Core.Features.Echolot.Queries;
 
 /// <summary>
 /// Die Seite «Echolot» (`ux.md`, «Echolot»): der Stand jeder Datenquelle und die letzten <see cref="EcholotRules.MaxEntries"/> Neuigkeiten,
-/// neueste zuerst. Neuigkeiten sind neue Funktionen aus `news.json` und Plätze mit erster Beschreibung, pro Tag gruppiert.
+/// neueste zuerst. Neuigkeiten sind neue Funktionen aus `news.json`, Plätze mit erster Beschreibung und Füllstationen, pro Tag gruppiert.
 /// </summary>
 public record GetEcholotQuery(string Culture);
 
@@ -60,15 +61,21 @@ internal class GetEcholotHandler(TauchplaetzeDbContext dbContext, IEcholotNews n
                 row.Top, row.Bottom, row.SurfaceTemperature, row.TemperatureAt30m);
     }
 
-    /// <summary>Am selben Tag steht eine neue Funktion vor den Plätzen.</summary>
+    /// <summary>Am selben Tag steht eine neue Funktion vor den Plätzen, danach die Füllstationen.</summary>
     private async Task<List<EcholotEntry>> Entries(string culture, CancellationToken ct)
     {
         var features = news.All.Select(n => Feature(n.Date, n.In(culture)));
         var described = await DescribedSites(culture, ct);
-        return [.. features.Concat(described).OrderByDescending(e => e.Date).ThenBy(e => e.Kind)];
+        return [.. features.Concat(described).Concat(await FillingStations(ct)).OrderByDescending(e => e.Date).ThenBy(e => e.Kind)];
     }
 
-    private static EcholotEntry Feature(DateOnly date, NewsText text) => new(date, EcholotEntryKind.Feature, text.Title, text.Text, []);
+    private static EcholotEntry Feature(DateOnly date, NewsText text) => new(date, EcholotEntryKind.Feature, text.Title, text.Text, [], []);
+
+    private async Task<IEnumerable<EcholotEntry>> FillingStations(CancellationToken ct) =>
+        (await FillingStationNews.Read(dbContext, ct))
+            .GroupBy(s => SwissTime.DayOf(s.At))
+            .Select(g => new EcholotEntry(g.Key, EcholotEntryKind.FillingStations, null, null, [],
+                [.. g.OrderBy(s => s.Name, StringComparer.InvariantCultureIgnoreCase).Select(s => new DescribedStation(s.Slug, s.Name, s.Locality))]));
 
     private async Task<IEnumerable<EcholotEntry>> DescribedSites(string culture, CancellationToken ct)
     {
@@ -91,6 +98,6 @@ internal class GetEcholotHandler(TauchplaetzeDbContext dbContext, IEcholotNews n
             .GroupBy(s => SwissTime.DayOf(s.DescribedAt))
             .Select(g => new EcholotEntry(g.Key, EcholotEntryKind.Described, null, null,
                 [.. g.OrderBy(s => s.Name, StringComparer.InvariantCultureIgnoreCase)
-                    .Select(s => new DescribedSite(s.Slug, s.Name, WaterBodyNames.In(culture, s.NameDe, s.NameEn, s.NameFr, s.NameIt)))]));
+                    .Select(s => new DescribedSite(s.Slug, s.Name, WaterBodyNames.In(culture, s.NameDe, s.NameEn, s.NameFr, s.NameIt)))], []));
     }
 }

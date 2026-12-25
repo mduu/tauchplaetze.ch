@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.Localization;
 using Tauchplaetze.Core.CrossCutting.UseCases;
 using Tauchplaetze.Core.Features.DiveSites;
+using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.Jobs;
 using Tauchplaetze.Core.Features.Social.Commands;
@@ -27,7 +28,10 @@ internal class InstagramWorker(JobRunner runner, TimeProvider time, ILogger<Inst
 
     private static async Task<JobResult> Publish(IServiceProvider services, bool onlySusv, CancellationToken ct)
     {
-        var texts = Texts(services.GetRequiredService<IStringLocalizer<ForecastStrings>>(), services.GetRequiredService<IStringLocalizer<DiveSiteStrings>>());
+        var texts = Texts(
+            services.GetRequiredService<IStringLocalizer<ForecastStrings>>(),
+            services.GetRequiredService<IStringLocalizer<DiveSiteStrings>>(),
+            services.GetRequiredService<IStringLocalizer<FillingStationStrings>>());
         var result = await services.GetRequiredService<ICommandHandler<PublishInstagramCommand, PublishInstagramResult>>()
             .Handle(new PublishInstagramCommand(texts, onlySusv), ct);
         return result switch
@@ -40,7 +44,7 @@ internal class InstagramWorker(JobRunner runner, TimeProvider time, ILogger<Inst
 
     private static readonly SusvTopic[] Projects = [.. Enum.GetValues<SusvTopic>().Where(topic => topic != SusvTopic.Restriction)];
 
-    private static SocialTexts Texts(IStringLocalizer<ForecastStrings> strings, IStringLocalizer<DiveSiteStrings> site)
+    private static SocialTexts Texts(IStringLocalizer<ForecastStrings> strings, IStringLocalizer<DiveSiteStrings> site, IStringLocalizer<FillingStationStrings> station)
     {
         var previous = CultureInfo.CurrentUICulture;
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(Culture);
@@ -81,6 +85,21 @@ internal class InstagramWorker(JobRunner runner, TimeProvider time, ILogger<Inst
                 ChipEntryPoints = strings["Social_ChipEntryPoints"],
                 ChipSketch = strings["Social_ChipSketch"],
                 ChipApproach = strings["Social_ChipApproach"],
+                StationNewBadge = strings["Social_StationNewBadge"],
+                StationDescribedBadge = strings["Social_StationDescribedBadge"],
+                StationFooter = strings["Social_StationFooter"],
+                StationNewCaption = strings["Social_StationNewCaption"],
+                StationDescribedCaption = strings["Social_StationDescribedCaption"],
+                StationGases = strings["Social_StationGases"],
+                ChipOutdoor = station["Outdoor"],
+                ChipAccess = strings["Social_ChipAccess"],
+                ChipMembers = strings["Social_ChipMembers"],
+                ChipHours = strings["Social_ChipHours"],
+                ChipPrices = strings["Social_ChipPrices"],
+                ChipRequirements = strings["Social_ChipRequirements"],
+                ChipInstructions = strings["Social_ChipInstructions"],
+                Gases = Enum.GetValues<FillingGas>().ToDictionary(gas => gas, gas => station[$"Gas_{gas}"].Value),
+                StationOperators = Enum.GetValues<FillingStationOperator>().ToDictionary(o => o, o => station[$"Operator_{o}"].Value),
                 SusvLabel = strings["Social_SusvLabel"],
                 SusvSite = strings["Social_SusvSite"],
                 SusvSites = strings["Social_SusvSites"],

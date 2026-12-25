@@ -25,21 +25,22 @@ public class EcholotPageTests : IClassFixture<WebApp>
                 new DataSourceStatus(DataSource.LakeLevel, DataHealth.Unknown, null),
             ],
             [
-                new EcholotEntry(new DateOnly(2026, 11, 21), EcholotEntryKind.Feature, "Hinweis bei sehr tiefem Seepegel", "Text zur Funktion.", []),
+                new EcholotEntry(new DateOnly(2026, 11, 21), EcholotEntryKind.Feature, "Hinweis bei sehr tiefem Seepegel", "Text zur Funktion.", [], []),
                 new EcholotEntry(new DateOnly(2026, 11, 19), EcholotEntryKind.Described, null, null,
-                    [new DescribedSite("park-horn", "Park Horn", "Zürichsee"), new DescribedSite("chappeli-oberaegeri", "Chappeli", "Ägerisee")]),
+                    [new DescribedSite("park-horn", "Park Horn", "Zürichsee"), new DescribedSite("chappeli-oberaegeri", "Chappeli", "Ägerisee")], []),
+                new EcholotEntry(new DateOnly(2026, 11, 18), EcholotEntryKind.FillingStations, null, null, [], [new DescribedStation("7oceans", "7Oceans", "Horgen")]),
             ],
             HasOlderEntries: true,
             new EcholotSounding("riff-williams-herrliberg", "Riff Williams", "Zürichsee", new DateOnly(2026, 10, 12), 12m, 16m, 15.2m, 6.1m));
     }
 
     [Theory]
-    [InlineData("/de/echolot", "Datenstand und Neuigkeiten", "Verspätet: Satellit.", "Neuestes Bild vom 15.11.", "Neu beschrieben · 2 Plätze", "Hier stehen die letzten 2 Neuigkeiten.")]
-    [InlineData("/en/sonar", "Data status and news", "Delayed: Satellite.", "Latest image from 15.11.", "Newly described · 2 sites", "This shows the latest 2 news items.")]
-    [InlineData("/fr/sondeur", "État des données et nouveautés", "En retard : Satellite.", "Dernière image du 15.11.", "Nouvellement décrits · 2 sites", "Voici les 2 dernières nouveautés.")]
-    [InlineData("/it/ecoscandaglio", "Stato dei dati e novità", "In ritardo: Satellite.", "Ultima immagine del 15.11.", "Descritti per la prima volta · 2 siti", "Qui ci sono le ultime 2 novità.")]
+    [InlineData("/de/echolot", "Datenstand und Neuigkeiten", "Verspätet: Satellit.", "Neuestes Bild vom 15.11.", "Neu beschrieben · 2 Plätze", "Neues bei einer Füllstation", "/de/fuellstationen/7oceans", "Hier stehen die letzten 3 Neuigkeiten.")]
+    [InlineData("/en/sonar", "Data status and news", "Delayed: Satellite.", "Latest image from 15.11.", "Newly described · 2 sites", "Update on a filling station", "/en/filling-stations/7oceans", "This shows the latest 3 news items.")]
+    [InlineData("/fr/sondeur", "État des données et nouveautés", "En retard : Satellite.", "Dernière image du 15.11.", "Nouvellement décrits · 2 sites", "Du nouveau pour une station de gonflage", "/fr/stations-de-gonflage/7oceans", "Voici les 3 dernières nouveautés.")]
+    [InlineData("/it/ecoscandaglio", "Stato dei dati e novità", "In ritardo: Satellite.", "Ultima immagine del 15.11.", "Descritti per la prima volta · 2 siti", "Novità su una stazione di ricarica", "/it/stazioni-di-ricarica/7oceans", "Qui ci sono le ultime 3 novità.")]
     public async Task Das_Echolot_zeigt_den_Datenstand_mit_Zusammenfassung_und_die_Neuigkeiten_mit_Hinweis_auf_aeltere(
-        string path, string subtitle, string summary, string satellite, string described, string older)
+        string path, string subtitle, string summary, string satellite, string described, string stations, string stationLink, string older)
     {
         // Arrange
         using var browser = app.Browser();
@@ -53,6 +54,8 @@ public class EcholotPageTests : IClassFixture<WebApp>
         Assert.Contains(summary, text);
         Assert.Contains(satellite, text);
         Assert.Contains(described, text);
+        Assert.Contains(stations, text);
+        Assert.Contains($"href=\"{stationLink}\"", html);
         Assert.Contains(older, text);
         Assert.Contains("data-health=\"Unknown\"", html);
         Assert.Contains($"href=\"{path[..3]}/", html);

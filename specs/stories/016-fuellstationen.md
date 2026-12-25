@@ -166,22 +166,27 @@ Regeln für den Abruf der Websites:
 - Claude schlägt nur Werte vor, die auf der Seite stehen. Findet Claude einen Wert nicht, bleibt der alte, mit dem Hinweis «auf der Website nicht gefunden».
 - Bittet eine Station, nicht abzurufen, setzt die Moderation «nicht abrufen» an der Station.
 
-## Instagram
+## Neuigkeiten und Instagram
 
-**Noch ausgeschaltet** (Entscheid Marc, 23.12.2026): Neue Füllstationen erscheinen vorerst nicht auf Instagram. Der Job kennt sie nicht. Etappe 5 schaltet die Posts ein. Dann zählen nur Stationen, die nach dem Einschalten zum ersten Mal öffentlich werden, damit keine Warteschlange aus der Zeit davor nachkommt.
+**Eingeschaltet** (Entscheid Marc, 25.12.2026, vorher «vorerst nicht» vom 23.12.2026). Füllstationen erscheinen in den Neuigkeiten des Echolots und auf Instagram wie neu beschriebene Plätze (Story 010). Beide nutzen dieselbe Regel (`FillingStationNews`). Die Slices `Echolot` und `Social` dürfen dafür `FillingStations` lesen (Entscheid Marc, 25.12.2026).
 
-Eine neue Füllstation nach dem Erstbestand erscheint auf Instagram wie ein neu beschriebener Platz (Story 010, Entscheid Marc, 21.12.2026).
+- **Neue Füllstation:** nach dem Erstbestand zum ersten Mal öffentlich (`FirstPublishedAt`), ab dem 25.12.2026. Angaben zum Füllen braucht sie nicht.
+- **Füllstation neu beschrieben:** Eine bestehende Station bekommt zum ersten Mal Angaben zum Füllen (`FirstDescribedAt`, Regel in `cms.md`, «Erste Beschreibung»). Das gilt auch für den Erstbestand.
+- Jede Station erscheint höchstens einmal. Eine neue Station, die später Angaben bekommt, erscheint nicht noch einmal.
+- Stationen mit Angaben aus der Zeit vor dem Einschalten erscheinen nicht.
+- **Echolot:** pro Tag ein Eintrag «Neues bei 3 Füllstationen» mit Links als Pillen (`ux.md`, «Echolot»).
+
+**Instagram:**
 
 - **Termin:** im Abendslot um 19:00, in derselben Warteschlange wie das Echolot. Höchstens ein Post pro Abend.
-- **Reihenfolge:** zuerst neue Funktionen, dann neu beschriebene Plätze und neue Füllstationen gemeinsam, je die ältesten zuerst.
-- **Was zählt als neu:** eine Station, die nach dem Erstbestand zum ersten Mal öffentlich wird. Das gilt für Vorschläge von Benutzern und für neue Einträge aus SUSV und OSM nach der Bestätigung durch die Moderation. Massgebend ist die erste Freigabe (`FirstPublishedAt`).
-- **Was nicht zählt:** die Stationen des Erstbestands, archivierte Stationen, Entwürfe und veraltete Stationen. Was älter als 60 Tage ist, fällt aus der Warteschlange.
+- **Reihenfolge:** zuerst neue Funktionen, dann neu beschriebene Plätze und Füllstationen gemeinsam, je die ältesten zuerst.
+- **Was nicht zählt:** archivierte Stationen und Entwürfe. Was älter als 60 Tage ist, fällt aus der Warteschlange.
 - Stationen nur für Mitglieder erscheinen auch. Sie zeigen, wo sich eine Mitgliedschaft lohnt.
 - **Nie doppelt:** Reservierung in `SocialPosts` wie Story 010, Gegenstand `station:{id}`.
 - **Bild** (1080 × 1350, Farben und Schriften wie Story 009):
-  - Oben das Titelbild der Station (nur mit `ChannelsAllowed`, sonst Fläche ohne Foto), darauf die Plakette «Neue Füllstation», Label «Echolot · {Datum}», Name und Ort.
-  - Darunter Betreiber, «Aussenfüllanlage» (falls vorhanden), Zugang und die Gase als Chips.
-  - Stammt die Station aus dem SUSV: das Logo des SUSV wie in Story 013.
+  - Oben das Titelbild der Station (nur mit `ChannelsAllowed`, sonst Fläche ohne Foto), darauf die Plakette «Neue Füllstation» oder «Füllstation neu beschrieben», Label «Echolot · {Datum}», Name, Ort und Betreiber.
+  - Darunter die Gase als Zeile und Chips mit dem, was erfasst ist: Aussenfüllanlage, nur für Mitglieder, Öffnungszeiten, Preise, Zugang, Voraussetzungen, Anleitung, Anfahrt. Es genügt, wenn die Angabe in einer Sprache erfasst ist.
+  - Stammt die Station aus dem SUSV: oben rechts das Logo des SUSV, ausser ein Admin hat den Vermerk entfernt.
   - Unten «tauchplaetze.ch» und «Zur Füllstation · Link im Profil».
 - **Bildtext:** Name, Ort, Gase, «Link im Profil» und wenige Hashtags. Texte aus `ForecastStrings` (Keys `Social_*`) in vier Sprachen.
 
@@ -189,7 +194,7 @@ Eine neue Füllstation nach dem Erstbestand erscheint auf Instagram wie ein neu 
 
 `FillingStation` ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Tauchshops ohne Füllanlage erscheinen nicht: Die Frage der Besucher ist «Wo fülle ich?».
 
-- `FillingStation`: `Id`, `Slug`, `Name`, `Operator` (`Shop`, `Club`, `Other`), `HasOutdoorFilling` (bool), `Access` (`Public`, `MembersOnly`, `Unknown`), `MembershipUrl` (optional), `Location` (geography), Adresse, Gemeinde, Kanton, `WebsiteUrl`, `PriceListUrl`, `Phone`, `SusvId`, `SusvDetailUrl` und `OsmId` (optional, eine Station kann beide haben), `SusvAttributionRemoved` (nur Admin), `FirstPublishedAt`, `Status` (Entwurf, öffentlich, archiviert), `CheckedAt`, `CrawlEnabled`.
+- `FillingStation`: `Id`, `Slug`, `Name`, `Operator` (`Shop`, `Club`, `Other`), `HasOutdoorFilling` (bool), `Access` (`Public`, `MembersOnly`, `Unknown`), `MembershipUrl` (optional), `Location` (geography), Adresse, Gemeinde, Kanton, `WebsiteUrl`, `PriceListUrl`, `Phone`, `SusvId`, `SusvDetailUrl` und `OsmId` (optional, eine Station kann beide haben), `SusvAttributionRemoved` (nur Admin), `FirstPublishedAt`, `FirstDescribedAt`, `Status` (Entwurf, öffentlich, archiviert), `CheckedAt`, `CrawlEnabled`.
 - **Kanton:** Der SUSV liefert nur PLZ und Ort. Der Import holt den Kanton zur Koordinate bei swisstopo (Kantonsgrenzen, Schnittstelle «identify» von geo.admin.ch), ein Call pro neue Station (Entscheid Marc, 22.12.2026). Bleibt der Kanton leer, fragt der Job am nächsten Tag wieder. Den Kanton braucht der Filter nach Region.
 - Stand des Abrufs: Hash des Texts, Zeit des letzten Abrufs, Fehler in Folge. Nicht Teil der Version.
 - Gase: pro Gas (`Air`, `Nitrox`, `Trimix`, `Oxygen`, `Argon`) verfügbar ja oder nein und Preis als Text in vier Sprachen.
@@ -209,7 +214,7 @@ Die Story ist gross. Sie geht in Etappen, je ein Pull Request (Entscheid Marc, 2
 | **2** | Redaktion, in dieser Reihenfolge: Versionen und Abgleich mit dem SUSV darüber; Moderation mit Listen und Vermerk des SUSV entfernen (Admin); bearbeiten und vorschlagen auf der Website, Übersetzung der Texte; Fotos; Öffnungszeiten in fester Form. |
 | **3** | OSM als zweite Quelle, Prüfung beim Import, Zusammenführen der Doppelten, Liste «veraltet». |
 | **4** | Monatlicher Abruf der Websites mit Claude, Vorschläge zur Freigabe. |
-| **5** | Instagram für neue Stationen nach dem Erstbestand. |
+| **5** | ✅ Neuigkeiten im Echolot und Instagram für neue und erstmals beschriebene Stationen (25.12.2026, vorgezogen). |
 
 Der Erstbestand kommt in Etappe 1 als Seed: Einträge aus SUSV und OSM, bereinigt von Marc am 22.12.2026 (84 Einträge, davon 69 öffentlich und 15 verworfen und archiviert). Doppelte sind zusammengeführt, die Station trägt dann `SusvId` und `OsmId`. So ist beim Go-live alles auf Stand. In Etappe 1 erscheinen die Einträge des SUSV ohne die Prüfung beim Import. Der SUSV pflegt seine Liste selbst. Die Prüfung aus Etappe 3 läuft danach auch über die bestehenden Stationen. Neue Einträge des SUSV nach dem Erstbestand warten als Entwurf, bis die Moderation sie bestätigt. Fehlt ein Eintrag zwei Abgleiche lang beim SUSV, bleibt die Station öffentlich, das Log nennt sie als Warnung, und die Moderation sieht sie als «beim SUSV entfernt». Der erste Lauf braucht mindestens 30 Einträge, sonst legt er keinen Erstbestand an. Ohne Moderation übernimmt der Abgleich in Etappe 1 Änderungen des SUSV an Name, Ort, Website, Zugang, Koordinate, PLZ, Telefon, Betreiber, Nitrox und Aussenfüllanlage direkt, solange die Redaktion das Feld nicht geändert hat. Ein gescheiterter Abgleich am Montag läuft am nächsten Tag erneut. Luft ist der Standard: Eine Station ohne Angaben zu Gasen oder mit Nitrox erscheint beim Filter «Luft» (Entscheid Marc, 22.12.2026). Die Seite einer Station zeigt keine nächsten Tauchplätze, die Karte steht rechts neben dem Kopf (Entscheid Marc, 22.12.2026). Der Filter zeigt nur Gase, die mindestens eine öffentliche Station füllt. «Füllen heute möglich» braucht Öffnungszeiten in fester Form. Es folgt mit der Redaktion, Etappe 1 zeigt die Zeiten nur als Text.
 
@@ -227,7 +232,7 @@ Der Erstbestand kommt in Etappe 1 als Seed: Einträge aus SUSV und OSM, bereinig
 10. Der Job findet eine geänderte Preisliste und legt einen Vorschlag zur Freigabe an. Eine unveränderte Seite erzeugt keinen Vorschlag.
 11. Jede Station aus dem SUSV trägt Signet, Vermerk und den Link auf ihren Eintrag bei susv.ch, auf der Seite der Station, in der Liste und auf der Platzseite. Unverändert heisst der Vermerk «Angaben des SUSV», nach einer Änderung von Name, Ort, Website oder Zugang «Grundlage: SUSV». Entfernen kann ihn nur ein Admin.
 12. Stationen für Mitglieder zeigen den Hinweis mit Link zur Mitgliedschaft, Stationen mit Zugang «unbekannt» nennen ihn unter «Noch nicht erfasst» mit Link «Ergänzen».
-13. Eine neue Station nach dem Erstbestand erscheint im Abendslot auf Instagram, höchstens einmal. Die Stationen des Erstbestands erscheinen nicht.
+13. Eine neue oder erstmals beschriebene Station erscheint im Echolot und im Abendslot auf Instagram, höchstens einmal. Eine Station des Erstbestands ohne neue Angaben erscheint nicht.
 14. Das Echolot hat einen Eintrag in den Neuigkeiten (`id` `fuellstationen`, mit Screenshot der Karte).
 
 ## Offene Punkte

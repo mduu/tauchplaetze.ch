@@ -253,6 +253,30 @@ Description, point d'entrée et prévision de plongée : lien dans la bio.
   <data name="Social_ChipEntryPoints" xml:space="preserve"><value>Point d'entrée</value></data>
   <data name="Social_ChipSketch" xml:space="preserve"><value>Croquis du site</value></data>
   <data name="Social_ChipApproach" xml:space="preserve"><value>Accès</value></data>
+  <data name="Social_StationNewBadge" xml:space="preserve"><value>Nouvelle station</value></data>
+  <data name="Social_StationDescribedBadge" xml:space="preserve"><value>Station de gonflage décrite</value></data>
+  <data name="Social_StationFooter" xml:space="preserve"><value>Vers la station · lien dans la bio</value></data>
+  <data name="Social_StationGases" xml:space="preserve"><value>Gaz : {0}</value></data>
+  <data name="Social_ChipAccess" xml:space="preserve"><value>Conditions d'accès</value></data>
+  <data name="Social_ChipMembers" xml:space="preserve"><value>Réservé aux membres</value></data>
+  <data name="Social_ChipHours" xml:space="preserve"><value>Horaires</value></data>
+  <data name="Social_ChipPrices" xml:space="preserve"><value>Prix</value></data>
+  <data name="Social_ChipRequirements" xml:space="preserve"><value>Conditions</value></data>
+  <data name="Social_ChipInstructions" xml:space="preserve"><value>Mode d'emploi</value></data>
+  <data name="Social_StationNewCaption" xml:space="preserve"><value>Nouvelle station de gonflage : {0}, {1}
+
+{2}
+
+Toutes les informations sur la station : lien dans la bio.
+
+#plongée #plongéesuisse #scubadiving #suisse</value></data>
+  <data name="Social_StationDescribedCaption" xml:space="preserve"><value>Station de gonflage nouvellement décrite : {0}, {1}
+
+{2}
+
+Toutes les informations sur la station : lien dans la bio.
+
+#plongée #plongéesuisse #scubadiving #suisse</value></data>
   <data name="Social_SusvLabel" xml:space="preserve"><value>Avis de la FSSS · {0}</value></data>
   <data name="Social_SusvSite" xml:space="preserve"><value>Site</value></data>
   <data name="Social_SusvSites" xml:space="preserve"><value>Sites</value></data>

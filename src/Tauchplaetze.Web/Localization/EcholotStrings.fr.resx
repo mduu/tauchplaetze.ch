@@ -53,10 +53,12 @@
   <data name="Source_LakeLevel_Text" xml:space="preserve"><value>Mesures de {0} stations, la dernière {1}.</value></data>
   <data name="News_Eyebrow" xml:space="preserve"><value>Nouveautés</value></data>
   <data name="News_Title" xml:space="preserve"><value>Les dernières nouveautés</value></data>
-  <data name="News_Lead" xml:space="preserve"><value>Nouvelles fonctions et sites qui ont une description pour la première fois.</value></data>
+  <data name="News_Lead" xml:space="preserve"><value>Nouvelles fonctions, sites décrits pour la première fois et stations de gonflage nouvelles ou nouvellement décrites.</value></data>
   <data name="Entry_Feature" xml:space="preserve"><value>Nouvelle fonction</value></data>
   <data name="Entry_Described_One" xml:space="preserve"><value>Nouvellement décrit · 1 site</value></data>
   <data name="Entry_Described_Many" xml:space="preserve"><value>Nouvellement décrits · {0} sites</value></data>
+  <data name="Entry_Stations_One" xml:space="preserve"><value>Du nouveau pour une station de gonflage</value></data>
+  <data name="Entry_Stations_Many" xml:space="preserve"><value>Du nouveau pour {0} stations de gonflage</value></data>
   <data name="News_Older" xml:space="preserve"><value>Voici les {0} dernières nouveautés. Les plus anciennes ne sont plus affichées.</value></data>
   <data name="News_Empty" xml:space="preserve"><value>Pas encore de nouveautés.</value></data>
   <data name="Source_Susv_Label" xml:space="preserve"><value>FSSS</value></data>

@@ -223,8 +223,8 @@ Ein Post auf Instagram (Story 009, Story 010, Story 013). Der Job reserviert die
 |---|---|---|
 | `Id` | long | Schlüssel (Identity) |
 | `Date` | date | Tag des Posts (Schweiz). Unique mit `Kind`, ausser bei `Susv` (gefiltert) |
-| `Kind` | enum (string(20)) | `Story` (täglich), `Weekend` (Freitag), `Echolot` (am Abend: neue Funktion oder neu beschriebener Platz), `Susv` (nach der Bestätigung eines Eintrags des SUSV, auch mehrere pro Tag) |
-| `Subject` | string(100), optional | Gegenstand eines Posts: `news:{id}` (Eintrag in `news.json`), `site:{id}` (Platz) oder `susv:{id}` (Eintrag des SUSV). Unique (gefiltert): Nichts erscheint zweimal. Leer bei `Story` und `Weekend` |
+| `Kind` | enum (string(20)) | `Story` (täglich), `Weekend` (Freitag), `Echolot` (am Abend: neue Funktion, neu beschriebener Platz oder Füllstation), `Susv` (nach der Bestätigung eines Eintrags des SUSV, auch mehrere pro Tag) |
+| `Subject` | string(100), optional | Gegenstand eines Posts: `news:{id}` (Eintrag in `news.json`), `site:{id}` (Platz), `station:{id}` (Füllstation) oder `susv:{id}` (Eintrag des SUSV). Unique (gefiltert): Nichts erscheint zweimal. Leer bei `Story` und `Weekend` |
 | `DiveSiteSlugs` | string(400) | Slugs der gezeigten Plätze, mit Komma |
 | `MediaId` | Guid, optional | gezeigtes Titelbild. Belegt, welches Foto mit welcher Erlaubnis erschien |
 | `ExternalId` | string(100), optional | ID des Posts bei Instagram. Leer: Das Veröffentlichen scheiterte oder läuft gerade, der Post ist vielleicht erschienen. Kein zweiter Versuch, damit nie ein Post doppelt erscheint |
@@ -494,8 +494,9 @@ Ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Es gibt keine beza
 | `SusvMissedRuns`, `SusvRemovedAt` | byte, datetimeoffset? | wie bei `SusvEntry` |
 | `SusvAttributionRemoved` | bool | Vermerk entfernt, nur Admin |
 | `Status` | string(20) | `Draft` (noch keine freigegebene Version, etwa ein neuer Eintrag des SUSV), `Published`, `Archived` (offline oder verworfen). Bis 23.12.2026 gab es nur `Hidden`: Die Migration macht daraus mit `SusvId` einen Entwurf, sonst archiviert |
-| `IsInitialStock` | bool | Erstbestand, nicht auf Instagram |
+| `IsInitialStock` | bool | Erstbestand. Gilt im Echolot und auf Instagram nicht als neue Station |
 | `FirstPublishedAt` | datetimeoffset? | erste Freigabe |
+| `FirstDescribedAt` | datetimeoffset? | Freigabe der ersten Version mit Angaben zum Füllen (`cms.md`, «Erste Beschreibung»). Bleibt danach unverändert. Für Echolot und Instagram |
 | `CheckedAt` | date? | letzte Prüfung von Preisen und Zeiten |
 | `HeroMediaId` | Guid? | Titelbild, ein `MediaItem` der Station (ohne FK, Teil der Version) |
 | `CreatedAt`, `UpdatedAt`, `RowVersion` | | |

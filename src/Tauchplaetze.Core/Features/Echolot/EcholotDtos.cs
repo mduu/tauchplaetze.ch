@@ -28,12 +28,15 @@ public record DataSourceStatus(DataSource Source, DataHealth Health, DateTimeOff
 
 /// <summary>
 /// Ein Eintrag der Neuigkeiten. Eine neue Funktion hat <see cref="Title"/> und <see cref="Text"/>,
-/// erstmals beschriebene Plätze haben <see cref="Sites"/> (alle eines Tages).
+/// erstmals beschriebene Plätze haben <see cref="Sites"/>, neue oder erstmals beschriebene Füllstationen <see cref="Stations"/> (alle eines Tages).
 /// </summary>
-public record EcholotEntry(DateOnly Date, EcholotEntryKind Kind, string? Title, string? Text, IReadOnlyList<DescribedSite> Sites);
+public record EcholotEntry(DateOnly Date, EcholotEntryKind Kind, string? Title, string? Text, IReadOnlyList<DescribedSite> Sites, IReadOnlyList<DescribedStation> Stations);
 
 /// <summary>Ein Platz, der an dem Tag zum ersten Mal eine Beschreibung bekam.</summary>
 public record DescribedSite(string Slug, string Name, string WaterBodyName);
+
+/// <summary>Eine Füllstation, die an dem Tag neu dazukam oder zum ersten Mal Angaben zum Füllen bekam.</summary>
+public record DescribedStation(string Slug, string Name, string? Locality);
 
 /// <summary>Datenquelle, wie Besucher sie kennen.</summary>
 public enum DataSource
@@ -84,4 +87,7 @@ public enum EcholotEntryKind
 
     /// <summary>Plätze mit erster Beschreibung.</summary>
     Described,
+
+    /// <summary>Neue oder erstmals beschriebene Füllstationen.</summary>
+    FillingStations,
 }

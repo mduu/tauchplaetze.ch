@@ -253,6 +253,30 @@ Beschreibung, Einstieg und Tauchprognose: Link im Profil.
   <data name="Social_ChipEntryPoints" xml:space="preserve"><value>Einstieg</value></data>
   <data name="Social_ChipSketch" xml:space="preserve"><value>Tauchskizze</value></data>
   <data name="Social_ChipApproach" xml:space="preserve"><value>Anfahrt</value></data>
+  <data name="Social_StationNewBadge" xml:space="preserve"><value>Neue Füllstation</value></data>
+  <data name="Social_StationDescribedBadge" xml:space="preserve"><value>Füllstation neu beschrieben</value></data>
+  <data name="Social_StationFooter" xml:space="preserve"><value>Zur Füllstation · Link im Profil</value></data>
+  <data name="Social_StationGases" xml:space="preserve"><value>Gase: {0}</value></data>
+  <data name="Social_ChipAccess" xml:space="preserve"><value>Zugang</value></data>
+  <data name="Social_ChipMembers" xml:space="preserve"><value>Nur für Mitglieder</value></data>
+  <data name="Social_ChipHours" xml:space="preserve"><value>Öffnungszeiten</value></data>
+  <data name="Social_ChipPrices" xml:space="preserve"><value>Preise</value></data>
+  <data name="Social_ChipRequirements" xml:space="preserve"><value>Voraussetzungen</value></data>
+  <data name="Social_ChipInstructions" xml:space="preserve"><value>Anleitung</value></data>
+  <data name="Social_StationNewCaption" xml:space="preserve"><value>Neue Füllstation: {0}, {1}
+
+{2}
+
+Alle Angaben zur Füllstation: Link im Profil.
+
+#tauchen #tauchenschweiz #scubadiving #schweiz</value></data>
+  <data name="Social_StationDescribedCaption" xml:space="preserve"><value>Füllstation neu beschrieben: {0}, {1}
+
+{2}
+
+Alle Angaben zur Füllstation: Link im Profil.
+
+#tauchen #tauchenschweiz #scubadiving #schweiz</value></data>
   <data name="Social_SusvLabel" xml:space="preserve"><value>Meldung des SUSV · {0}</value></data>
   <data name="Social_SusvSite" xml:space="preserve"><value>Platz</value></data>
   <data name="Social_SusvSites" xml:space="preserve"><value>Plätze</value></data>

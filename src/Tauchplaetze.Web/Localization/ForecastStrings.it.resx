@@ -253,6 +253,30 @@ Descrizione, punto d'entrata e previsione d'immersione: link nella bio.
   <data name="Social_ChipEntryPoints" xml:space="preserve"><value>Punto d'entrata</value></data>
   <data name="Social_ChipSketch" xml:space="preserve"><value>Schizzo del sito</value></data>
   <data name="Social_ChipApproach" xml:space="preserve"><value>Come arrivare</value></data>
+  <data name="Social_StationNewBadge" xml:space="preserve"><value>Nuova stazione</value></data>
+  <data name="Social_StationDescribedBadge" xml:space="preserve"><value>Stazione di ricarica descritta</value></data>
+  <data name="Social_StationFooter" xml:space="preserve"><value>Alla stazione · link nella bio</value></data>
+  <data name="Social_StationGases" xml:space="preserve"><value>Gas: {0}</value></data>
+  <data name="Social_ChipAccess" xml:space="preserve"><value>Accesso</value></data>
+  <data name="Social_ChipMembers" xml:space="preserve"><value>Solo per soci</value></data>
+  <data name="Social_ChipHours" xml:space="preserve"><value>Orari</value></data>
+  <data name="Social_ChipPrices" xml:space="preserve"><value>Prezzi</value></data>
+  <data name="Social_ChipRequirements" xml:space="preserve"><value>Requisiti</value></data>
+  <data name="Social_ChipInstructions" xml:space="preserve"><value>Istruzioni</value></data>
+  <data name="Social_StationNewCaption" xml:space="preserve"><value>Nuova stazione di ricarica: {0}, {1}
+
+{2}
+
+Tutte le informazioni sulla stazione: link nella bio.
+
+#immersioni #immersionisvizzera #scubadiving #svizzera</value></data>
+  <data name="Social_StationDescribedCaption" xml:space="preserve"><value>Stazione di ricarica descritta ora: {0}, {1}
+
+{2}
+
+Tutte le informazioni sulla stazione: link nella bio.
+
+#immersioni #immersionisvizzera #scubadiving #svizzera</value></data>
   <data name="Social_SusvLabel" xml:space="preserve"><value>Avviso della FSSS · {0}</value></data>
   <data name="Social_SusvSite" xml:space="preserve"><value>Sito</value></data>
   <data name="Social_SusvSites" xml:space="preserve"><value>Siti</value></data>

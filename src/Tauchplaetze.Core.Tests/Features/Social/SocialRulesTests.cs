@@ -1,4 +1,5 @@
 using Tauchplaetze.Core.Features.Echolot;
+using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.Forecasts.Queries;
 using Tauchplaetze.Core.Features.Social;
 
@@ -7,7 +8,7 @@ namespace Tauchplaetze.Core.Tests.Features.Social;
 public class SocialRulesTests
 {
     [Fact]
-    public void Das_Echolot_nimmt_zuerst_Funktionen_dann_Plaetze_je_die_aeltesten_und_nichts_Gepostetes()
+    public void Das_Echolot_nimmt_zuerst_Funktionen_dann_Plaetze_und_Fuellstationen_gemeinsam_je_die_aeltesten_und_nichts_Gepostetes()
     {
         // Arrange
         var today = new DateOnly(2026, 12, 20);
@@ -15,18 +16,20 @@ public class SocialRulesTests
         var early = Guid.NewGuid();
         var late = Guid.NewGuid();
         var sites = new[] { new DescribedSiteRef(late, new DateTimeOffset(2026, 12, 12, 8, 0, 0, TimeSpan.Zero)), new DescribedSiteRef(early, new DateTimeOffset(2026, 12, 6, 8, 0, 0, TimeSpan.Zero)) };
+        var station = Guid.NewGuid();
+        var stations = new[] { new StationNews(station, "horgen", "Horgen", "Horgen", new DateTimeOffset(2026, 12, 9, 8, 0, 0, TimeSpan.Zero), IsNew: true) };
         var posted = new HashSet<string>();
 
         // Act
         var order = new List<string>();
-        while (SocialRules.EcholotNext(news, sites, posted, today) is { } next)
+        while (SocialRules.EcholotNext(news, sites, stations, posted, today) is { } next)
         {
             order.Add(next.Subject);
             posted.Add(next.Subject);
         }
 
         // Assert
-        Assert.Equal(["news:a", "news:b", $"site:{early}", $"site:{late}"], order);
+        Assert.Equal(["news:a", "news:b", $"site:{early}", $"station:{station}", $"site:{late}"], order);
     }
 
     [Fact]
@@ -42,9 +45,10 @@ public class SocialRulesTests
             News("alt", new DateOnly(2026, 11, 10)),
         };
         var sites = new[] { new DescribedSiteRef(Guid.NewGuid(), new DateTimeOffset(2026, 12, 4, 22, 0, 0, TimeSpan.Zero)) };
+        var stations = new[] { new StationNews(Guid.NewGuid(), "alt", "Alt", null, new DateTimeOffset(2026, 11, 10, 8, 0, 0, TimeSpan.Zero), IsNew: false) };
 
         // Act
-        var next = SocialRules.EcholotNext(news, sites, new HashSet<string>(), today);
+        var next = SocialRules.EcholotNext(news, sites, stations, new HashSet<string>(), today);
 
         // Assert
         Assert.Null(next);

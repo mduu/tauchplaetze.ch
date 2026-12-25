@@ -7,6 +7,8 @@ using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.Accounts;
 using Tauchplaetze.Core.Features.Accounts.Commands;
 using Tauchplaetze.Core.Features.Accounts.Queries;
+using Tauchplaetze.Core.Features.Echolot;
+using Tauchplaetze.Core.Features.Echolot.Queries;
 using Tauchplaetze.Core.Features.Editorial;
 using Tauchplaetze.Core.Features.Editorial.Commands;
 using Tauchplaetze.Core.Features.Editorial.Queries;
@@ -17,6 +19,7 @@ using Tauchplaetze.Core.Features.Media;
 using Tauchplaetze.Core.Features.Media.Commands;
 using Tauchplaetze.Core.Features.Media.Queries;
 using Tauchplaetze.Core.Features.Susv.Commands;
+using Tauchplaetze.Core.Features.Translations;
 using Tauchplaetze.Core.Features.Translations.Commands;
 using Tauchplaetze.Core.Features.WaterBodies.Commands;
 using Tauchplaetze.Core.Tests.Features.Forecasts;
@@ -122,6 +125,81 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
         Assert.Equal((FillingStationStatus.Published, "ZH", false), (station.Status, station.Canton, station.IsInitialStock));
         Assert.NotNull(await Public("neu-2"));
     }
+
+    [SqlFact]
+    public async Task Eine_Station_erscheint_im_Echolot_am_Tag_ihrer_ersten_Angaben_zum_Fuellen_Kontakt_und_spaetere_Aenderungen_nicht()
+    {
+        // Arrange
+        var (admin, _) = await Prepare();
+        var station = await Station(SevenOceans);
+        var content = ContentOf(station) with { WebsiteUrl = "https://example.org/" };
+        Sql.Time.Now = new DateTimeOffset(2026, 12, 26, 9, 0, 0, TimeSpan.Zero);
+        await Propose(admin, station.Id, content);
+        var withContact = await StationNews();
+        Sql.Time.Now = Sql.Time.Now.AddDays(1);
+        await Propose(admin, station.Id, content with { Gases = [new(FillingGas.Air, [new("de", "CHF 8.–")])] });
+        Sql.Time.Now = Sql.Time.Now.AddDays(1);
+        await Propose(admin, station.Id, content with { Gases = [new(FillingGas.Air, [new("de", "CHF 9.–")])] });
+
+        // Act
+        var news = await StationNews();
+
+        // Assert
+        Assert.Empty(withContact);
+        var entry = Assert.Single(news);
+        Assert.Equal((new DateOnly(2026, 12, 27), station.Slug), (entry.Date, Assert.Single(entry.Stations).Slug));
+    }
+
+    [SqlFact]
+    public async Task Eine_neue_Station_erscheint_im_Echolot_erst_nach_der_Freigabe_auch_ohne_Angaben_zum_Fuellen()
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        var content = ContentOf(await Station(SevenOceans)) with { Name = "Neu", Latitude = 47.1, Longitude = 8.2 };
+        Sql.Time.Now = new DateTimeOffset(2026, 12, 26, 9, 0, 0, TimeSpan.Zero);
+        var proposed = await Command<ProposeFillingStationCommand, EditorialResult>(new ProposeFillingStationCommand(anna, content, null));
+
+        // Act
+        var before = await StationNews();
+        await Command<ApproveRevisionCommand, EditorialResult>(new ApproveRevisionCommand(admin, (await Latest(proposed.FillingStationId!.Value)).Id));
+        var after = await StationNews();
+
+        // Assert
+        Assert.Empty(before);
+        Assert.Equal("Neu", Assert.Single(Assert.Single(after).Stations).Name);
+    }
+
+    [SqlFact]
+    public async Task Eine_schon_frueher_beschriebene_Station_und_eine_nur_mit_maschinell_uebersetztem_Text_erscheinen_nicht_im_Echolot()
+    {
+        // Arrange
+        var (admin, _) = await Prepare();
+        var described = await Station(SevenOceans);
+        await Sql.Arrange(async db => (await db.FillingStations.Include(s => s.Gases).SingleAsync(s => s.Id == described.Id)).Gases.Add(new() { Gas = FillingGas.Air, Price = "CHF 8.–" }));
+        var translated = await Read(d => d.FillingStations.AsNoTracking().Include(s => s.Gases).FirstAsync(s => s.Id != described.Id && s.FillingPlan == null));
+        var french = new StationTexts("fr", null, null, null, null, "Sonner à la porte.", null, IsMachineTranslated: true);
+        await Sql.Arrange(db =>
+        {
+            db.MachineTranslations.Add(new MachineTranslation
+            {
+                Id = Guid.CreateVersion7(), SourceCulture = "de", TargetCulture = "fr", SourceHash = $"{1:D64}", ResultHash = StationTextFields.HashOf(french), ResultJson = "{}", Model = "test",
+            });
+            return Task.CompletedTask;
+        });
+        Sql.Time.Now = new DateTimeOffset(2026, 12, 26, 9, 0, 0, TimeSpan.Zero);
+
+        // Act
+        await Propose(admin, described.Id, ContentOf(described) with { Gases = [new(FillingGas.Air, [new("de", "CHF 9.–")])] });
+        await Propose(admin, translated.Id, ContentOf(translated) with { Translations = [french] });
+
+        // Assert
+        Assert.Equal("CHF 9.–", (await Station(SevenOceans)).Gases.Single().Price);
+        Assert.Equal("Sonner à la porte.", await Read(d => d.FillingStations.Where(s => s.Id == translated.Id).SelectMany(s => s.Translations).Where(t => t.Culture == "fr").Select(t => t.Instructions).SingleAsync()));
+        Assert.Empty(await StationNews());
+    }
+
+    private async Task<List<EcholotEntry>> StationNews() =>
+        [.. (await Query<GetEcholotQuery, EcholotReport>(new GetEcholotQuery("de"))).Entries.Where(e => e.Kind == EcholotEntryKind.FillingStations)];
 
     [SqlFact]
     public async Task Der_Abgleich_legt_nur_bei_einer_Aenderung_eine_Version_mit_Herkunft_SUSV_an_und_laesst_Werte_der_Redaktion()

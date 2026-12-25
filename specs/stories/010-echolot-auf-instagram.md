@@ -18,12 +18,12 @@ Vor der Umsetzung entstanden Skizzen im Artifact zu Story 009 (Boards «Echolot�
 
 - Eigener Termin um **19:00**, nur für Meldungen ohne Bezug zum Tag. Der Job `Instagram` läuft neu um 07:00, 13:30 und 19:00. Vor 18:00 postet er Story und Ausblick, ab 18:00 nur das Echolot. «Jetzt posten» folgt derselben Regel.
 - **Höchstens ein Post pro Abend.** Die übrigen Einträge warten als Warteschlange auf die nächsten Abende. Fünf an einem Tag beschriebene Plätze reichen so für fünf Abende.
-- **Reihenfolge:** zuerst neue Funktionen, dann neu beschriebene Plätze, je die ältesten zuerst.
+- **Reihenfolge:** zuerst neue Funktionen, dann neu beschriebene Plätze und Füllstationen (Story 016) gemeinsam, je die ältesten zuerst.
 - **Nur Neues:**
   - Funktionen: nur Einträge mit `id` in `news.json`. Ab dem 05.12.2026 bekommt jeder Eintrag eine `id` (Regeltest). Ältere Einträge ohne `id` erscheinen nie, ausser man ergänzt sie von Hand. `"instagram": false` lässt einen Eintrag aus.
   - Plätze: nur mit erster Beschreibung ab dem 05.12.2026.
   - Was älter als 60 Tage ist, fällt aus der Warteschlange.
-- **Nie doppelt:** wie Story 009. Der Job reserviert den Post in `SocialPosts` (Art `Echolot`, unique pro Tag) mit dem Gegenstand (`Subject`: `news:{id}` oder `site:{id}`, unique). Scheitert die Vorbereitung, gibt er die Reservierung frei, und der nächste Abend holt den Post nach.
+- **Nie doppelt:** wie Story 009. Der Job reserviert den Post in `SocialPosts` (Art `Echolot`, unique pro Tag) mit dem Gegenstand (`Subject`: `news:{id}`, `site:{id}` oder `station:{id}`, unique). Scheitert die Vorbereitung, gibt er die Reservierung frei, und der nächste Abend holt den Post nach.
 
 ## Bilder
 

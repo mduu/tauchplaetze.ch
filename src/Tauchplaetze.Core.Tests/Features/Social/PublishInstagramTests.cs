@@ -4,6 +4,7 @@ using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Echolot;
+using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.Media;
 using Tauchplaetze.Core.Features.Social;
@@ -30,6 +31,11 @@ public class PublishInstagramTests(SqlServer sql) : SqlTest(sql)
         Sources = "Daten: Eawag Alplakes", Caption = "{0}\n{1}", CaptionLine = "{0}: {1}, {2} – {3}",
         FeatureLabel = "Echolot · {0}", FeatureFooter = "Ausprobieren", FeatureCaption = "Neu: {0}\n{1}", NewSiteBadge = "Neuer Platz", NewSiteLabel = "Echolot · {0}",
         NewSiteFooter = "Zum Platz", NewSiteCaption = "Neu beschrieben: {0}, {1}\n{2}", ChipDepth = "bis {0} m", ChipEntryPoints = "Einstieg", ChipSketch = "Skizze",
+        StationNewBadge = "Neue Füllstation", StationDescribedBadge = "Neu beschrieben", StationFooter = "Zur Füllstation", StationNewCaption = "Neue Füllstation: {0}, {1}\n{2}",
+        StationDescribedCaption = "Füllstation neu beschrieben: {0}, {1}\n{2}", StationGases = "Gase: {0}", ChipOutdoor = "Aussenfüllanlage", ChipAccess = "Zugang", ChipMembers = "Nur für Mitglieder",
+        ChipHours = "Öffnungszeiten", ChipPrices = "Preise", ChipRequirements = "Voraussetzungen", ChipInstructions = "Anleitung",
+        Gases = new Dictionary<FillingGas, string> { [FillingGas.Air] = "Luft", [FillingGas.Nitrox] = "Nitrox" },
+        StationOperators = new Dictionary<FillingStationOperator, string> { [FillingStationOperator.Shop] = "Shop" },
         ChipApproach = "Anfahrt", SusvLabel = "Meldung des SUSV · {0}", SusvSite = "Platz", SusvSites = "Plätze", SusvMoreSites = "und {0} weitere",
         SusvSource = "Quelle: SUSV", SusvCaption = "Meldung des SUSV: {0}\n{1}\n{2}: {3}\nQuelle: SUSV, susv.ch", SusvFrom = "ab {0}", SusvUntil = "bis {0}",
         SusvPeriod = "{0} bis {1}", SusvYearly = "jedes Jahr {0}–{1}",
@@ -189,6 +195,39 @@ public class PublishInstagramTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
+    public async Task Am_Abend_postet_der_Job_jede_neue_oder_erstmals_beschriebene_Fuellstation_einmal_und_den_Erstbestand_sonst_nicht()
+    {
+        // Arrange
+        var day = new DateTimeOffset(2026, 12, 27, 9, 0, 0, TimeSpan.Zero);
+        Sql.Time.Now = day.AddHours(9);
+        await Sql.Arrange(db =>
+        {
+            db.FillingStations.AddRange(
+                Station("Erstbestand", initial: true, day.AddDays(-5), describedAt: null),
+                Station("Ergänzt", initial: true, day.AddDays(-5), describedAt: day),
+                Station("Neu", initial: false, day.AddHours(-1), describedAt: day.AddHours(1)),
+                Station("Vor dem Start", initial: false, day.AddDays(-4), describedAt: null),
+                Station("Archiviert", initial: false, day, describedAt: day, FillingStationStatus.Archived));
+            return Task.CompletedTask;
+        });
+        Sql.Sources.Overrides[Instagram] = Answer;
+
+        // Act
+        var results = new List<int>();
+        for (var evening = 0; evening < 3; evening++)
+        {
+            results.Add((await Publish()).Posted);
+            Sql.Time.Now = Sql.Time.Now.AddDays(1);
+        }
+
+        // Assert
+        Assert.Equal([1, 1, 0], results);
+        var captions = Sql.Sources.Posts.Where(p => p.Url.EndsWith("/42/media", StringComparison.Ordinal)).Select(p => Uri.UnescapeDataString(p.Body.Replace('+', ' '))).Order(StringComparer.Ordinal).ToList();
+        Assert.Contains("caption=Neue Füllstation: Neu, Horgen, Shop", captions[0], StringComparison.Ordinal);
+        Assert.Contains("caption=Füllstation neu beschrieben: Ergänzt, Horgen, Shop\nGase: Luft, Nitrox", captions[1], StringComparison.Ordinal);
+    }
+
+    [SqlFact]
     public async Task Am_Abend_postet_der_Job_keine_Story_und_am_Morgen_kein_Echolot()
     {
         // Arrange
@@ -260,6 +299,12 @@ public class PublishInstagramTests(SqlServer sql) : SqlTest(sql)
     {
         Id = Guid.CreateVersion7(), Slug = slug, Name = slug, WaterBody = lake, Location = GeoPoints.Create(47.12, 9.2), Status = DiveSiteStatus.Published,
         FirstDescribedAt = describedAt, MaxDepth = 40,
+    };
+
+    private static FillingStation Station(string name, bool initial, DateTimeOffset publishedAt, DateTimeOffset? describedAt, FillingStationStatus status = FillingStationStatus.Published) => new()
+    {
+        Id = Guid.CreateVersion7(), Slug = name.ToLowerInvariant().Replace(' ', '-').Replace('ä', 'a'), Name = name, Locality = "Horgen", Location = GeoPoints.Create(47.26, 8.6),
+        IsInitialStock = initial, FirstPublishedAt = publishedAt, FirstDescribedAt = describedAt, Status = status, Gases = [new() { Gas = FillingGas.Nitrox }],
     };
 
     private Task<PublishInstagramResult> Publish() =>

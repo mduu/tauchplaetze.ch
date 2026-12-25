@@ -8,6 +8,7 @@ using Tauchplaetze.Core.Data;
 using Tauchplaetze.Core.Data.Entities;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Echolot;
+using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.Forecasts;
 using Tauchplaetze.Core.Features.Forecasts.Queries;
 using Tauchplaetze.Core.Features.Media;
@@ -92,6 +93,36 @@ public record SocialTexts
     public required string ChipSketch { get; init; }
 
     public required string ChipApproach { get; init; }
+
+    public required string StationNewBadge { get; init; }
+
+    public required string StationDescribedBadge { get; init; }
+
+    public required string StationFooter { get; init; }
+
+    public required string StationNewCaption { get; init; }
+
+    public required string StationDescribedCaption { get; init; }
+
+    public required string StationGases { get; init; }
+
+    public required string ChipOutdoor { get; init; }
+
+    public required string ChipAccess { get; init; }
+
+    public required string ChipMembers { get; init; }
+
+    public required string ChipHours { get; init; }
+
+    public required string ChipPrices { get; init; }
+
+    public required string ChipRequirements { get; init; }
+
+    public required string ChipInstructions { get; init; }
+
+    public required IReadOnlyDictionary<FillingGas, string> Gases { get; init; }
+
+    public required IReadOnlyDictionary<FillingStationOperator, string> StationOperators { get; init; }
 
     public required string SusvLabel { get; init; }
 
@@ -446,14 +477,19 @@ internal class PublishInstagramHandler(
             .Where(s => s.Status == DiveSiteStatus.Published && s.FirstDescribedAt >= from)
             .Select(s => new DescribedSiteRef(s.Id, s.FirstDescribedAt!.Value))
             .ToListAsync(ct);
-        var next = SocialRules.EcholotNext(news.All, sites, posted.ToHashSet(), today);
+        var next = SocialRules.EcholotNext(news.All, sites, await FillingStationNews.Read(dbContext, ct), posted.ToHashSet(), today);
         if (next is null)
         {
             logger.LogInformation("Nothing new in the Echolot, no Instagram post");
             return null;
         }
 
-        return next.News is { } item ? await Feature(texts, item, next.Subject, ct) : await NewSite(texts, next.SiteId!.Value, next.Subject, ct);
+        return next switch
+        {
+            { News: { } item } => await Feature(texts, item, next.Subject, ct),
+            { Station: { } station } => await Station(texts, station, next.Subject, ct),
+            _ => await NewSite(texts, next.SiteId!.Value, next.Subject, ct),
+        };
     }
 
     private async Task<RenderedPost> Feature(SocialTexts texts, NewsItem item, string subject, CancellationToken ct)
@@ -504,6 +540,52 @@ internal class PublishInstagramHandler(
         return new RenderedPost(renderer.NewSite(image), caption, [site.Slug], photo?.Id, subject);
     }
 
+    private async Task<RenderedPost> Station(SocialTexts texts, StationNews item, string subject, CancellationToken ct)
+    {
+        var station = await dbContext.FillingStations.AsNoTracking()
+            .Include(s => s.Gases)
+            .Include(s => s.Translations)
+            .AsSplitQuery()
+            .SingleAsync(s => s.Id == item.Id, ct);
+        var culture = CultureInfo.GetCultureInfo(texts.Culture);
+        var offered = station.Gases.Select(g => g.Gas).ToList();
+        var gases = offered.Count == 0 ? [] : texts.Gases.Where(g => FillingStationRules.Fills(offered, g.Key)).OrderBy(g => g.Key).Select(g => g.Value).ToList();
+        var gasLine = gases.Count == 0 ? null : string.Format(culture, texts.StationGases, string.Join(", ", gases));
+        var place = string.Join(" · ", new[] { station.Locality, texts.StationOperators[station.Operator] }.Where(p => !string.IsNullOrEmpty(p)));
+        var photo = await LoadPhoto(station.HeroMediaId, ct);
+        var image = new NewSiteImage(
+            item.IsNew ? texts.StationNewBadge : texts.StationDescribedBadge,
+            string.Format(culture, texts.NewSiteLabel, $"{SwissTime.DayOf(item.At):dd.MM.}"),
+            station.Name,
+            place,
+            photo?.Content,
+            photo is null ? null : string.Format(culture, texts.Photo, photo.Photographer),
+            gasLine,
+            StationChips(texts, station),
+            texts.StationFooter,
+            SusvLogo: FillingStationRules.AttributionOf(station) != SusvAttribution.None);
+        var caption = string.Format(culture, item.IsNew ? texts.StationNewCaption : texts.StationDescribedCaption, station.Name, place.Replace(" · ", ", ", StringComparison.Ordinal), gasLine ?? "")
+            .Replace("\n\n\n\n", "\n\n", StringComparison.Ordinal);
+        return new RenderedPost(renderer.NewSite(image), caption, [], photo?.Id, subject);
+    }
+
+    private static IReadOnlyList<string> StationChips(SocialTexts texts, FillingStation station)
+    {
+        bool Has(Func<FillingStationTranslation, string?> text) => station.Translations.Any(t => !string.IsNullOrWhiteSpace(text(t)));
+        var chips = new (bool Shown, string Text)[]
+        {
+            (station.HasOutdoorFilling, texts.ChipOutdoor),
+            (station.Access == FillingStationAccess.MembersOnly, texts.ChipMembers),
+            (station.FillingPlan is not null || Has(t => t.FillingHours), texts.ChipHours),
+            (station.Gases.Any(g => new[] { g.Price, g.PriceEn, g.PriceFr, g.PriceIt }.Any(price => !string.IsNullOrWhiteSpace(price))), texts.ChipPrices),
+            (Has(t => t.AccessDetails), texts.ChipAccess),
+            (Has(t => t.Requirements), texts.ChipRequirements),
+            (Has(t => t.Instructions), texts.ChipInstructions),
+            (Has(t => t.Directions), texts.ChipApproach),
+        };
+        return [.. chips.Where(c => c.Shown).Select(c => c.Text)];
+    }
+
     private async Task<byte[]?> LoadScreenshot(string newsId, CancellationToken ct)
     {
         try
@@ -517,12 +599,15 @@ internal class PublishInstagramHandler(
         }
     }
 
+    private async Task<HeroPhoto?> LoadHeroPhoto(string slug, CancellationToken ct) =>
+        await LoadPhoto(await dbContext.DiveSites.AsNoTracking().Where(d => d.Slug == slug).Select(d => d.HeroMediaId).FirstOrDefaultAsync(ct), ct);
+
     /// <summary>Das Titelbild, wenn es öffentlich ist und in den Kanälen erscheinen darf (`cms.md`, «Medien»).</summary>
-    private async Task<HeroPhoto?> LoadHeroPhoto(string slug, CancellationToken ct)
+    private async Task<HeroPhoto?> LoadPhoto(Guid? heroId, CancellationToken ct)
     {
-        var hero = await dbContext.DiveSites.AsNoTracking()
-            .Where(d => d.Slug == slug && d.HeroMediaId != null)
-            .Join(dbContext.MediaItems.Where(m => m.IsPublic && m.ChannelsAllowed && m.Kind == MediaKind.Photo), d => d.HeroMediaId, m => m.Id, (d, m) => new { m.Id, m.Width, m.Photographer })
+        var hero = heroId is null ? null : await dbContext.MediaItems.AsNoTracking()
+            .Where(m => m.Id == heroId && m.IsPublic && m.ChannelsAllowed && m.Kind == MediaKind.Photo)
+            .Select(m => new { m.Id, m.Width, m.Photographer })
             .FirstOrDefaultAsync(ct);
         if (hero is null)
         {
@@ -538,7 +623,7 @@ internal class PublishInstagramHandler(
         }
         catch (Exception ex) when (InstagramClient.IsFailure(ex, ct))
         {
-            logger.LogWarning(ex, "Hero photo {MediaId} not loaded, the story shows no photo", hero.Id);
+            logger.LogWarning(ex, "Hero photo {MediaId} not loaded, the post shows no photo", hero.Id);
             return null;
         }
     }

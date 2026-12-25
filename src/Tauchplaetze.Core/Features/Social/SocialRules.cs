@@ -3,6 +3,7 @@ using Tauchplaetze.Core.CrossCutting.Time;
 using Tauchplaetze.Core.Features.DiveSites;
 using Tauchplaetze.Core.Features.Susv;
 using Tauchplaetze.Core.Features.Echolot;
+using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.Forecasts.Queries;
 
 namespace Tauchplaetze.Core.Features.Social;
@@ -78,22 +79,25 @@ public static partial class SocialRules
     public static DateOnly EcholotOldest(DateOnly today) => today.AddDays(-EcholotMaxAgeDays);
 
     /// <summary>
-    /// Der nächste Eintrag der Warteschlange: zuerst neue Funktionen mit <c>id</c>, dann neu beschriebene Plätze, je die ältesten zuerst.
+    /// Der nächste Eintrag der Warteschlange: zuerst neue Funktionen mit <c>id</c>, dann neu beschriebene Plätze und Füllstationen gemeinsam, je die ältesten zuerst.
     /// Ohne Bereits-Gepostetes, ohne Einträge aus der Zukunft und ohne solche älter als <see cref="EcholotMaxAgeDays"/>.
     /// </summary>
-    internal static EcholotSubject? EcholotNext(IEnumerable<NewsItem> news, IEnumerable<DescribedSiteRef> sites, IReadOnlySet<string> posted, DateOnly today)
+    internal static EcholotSubject? EcholotNext(
+        IEnumerable<NewsItem> news, IEnumerable<DescribedSiteRef> sites, IEnumerable<StationNews> stations, IReadOnlySet<string> posted, DateOnly today)
     {
         var oldest = EcholotOldest(today);
         bool Fresh(DateOnly day) => day >= oldest && day <= today;
         var features = news
             .Where(n => n is { Id: not null, Instagram: true } && Fresh(n.Date))
             .OrderBy(n => n.Date)
-            .Select(n => new EcholotSubject($"news:{n.Id}", n, null));
+            .Select(n => new EcholotSubject($"news:{n.Id}", News: n));
         var described = sites
-            .Select(s => (s.Id, Day: SwissTime.DayOf(s.DescribedAt), s.DescribedAt))
-            .Where(s => s.Day >= EcholotStart && Fresh(s.Day))
-            .OrderBy(s => s.DescribedAt)
-            .Select(s => new EcholotSubject($"site:{s.Id}", null, s.Id));
+            .Where(s => SwissTime.DayOf(s.DescribedAt) >= EcholotStart)
+            .Select(s => (At: s.DescribedAt, Subject: new EcholotSubject($"site:{s.Id}", SiteId: s.Id)))
+            .Concat(stations.Select(s => (s.At, Subject: new EcholotSubject($"station:{s.Id}", Station: s))))
+            .Where(e => Fresh(SwissTime.DayOf(e.At)))
+            .OrderBy(e => e.At)
+            .Select(e => e.Subject);
         return features.Concat(described).FirstOrDefault(s => !posted.Contains(s.Subject));
     }
 
@@ -138,5 +142,5 @@ public record WeekendPick(DateOnly Date, RankedSite Site);
 
 internal record DescribedSiteRef(Guid Id, DateTimeOffset DescribedAt);
 
-/// <summary>Der Gegenstand eines Echolot-Posts: eine neue Funktion oder ein neu beschriebener Platz.</summary>
-internal record EcholotSubject(string Subject, NewsItem? News, Guid? SiteId);
+/// <summary>Der Gegenstand eines Echolot-Posts: eine neue Funktion, ein neu beschriebener Platz oder eine Füllstation.</summary>
+internal record EcholotSubject(string Subject, NewsItem? News = null, Guid? SiteId = null, StationNews? Station = null);

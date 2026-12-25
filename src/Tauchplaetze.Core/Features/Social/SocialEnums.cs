@@ -9,7 +9,7 @@ public enum SocialPostKind
     /// <summary>Feed-Post «Ausblick aufs Wochenende», am Freitag.</summary>
     Weekend,
 
-    /// <summary>Feed-Post am Abend: neue Funktion oder neu beschriebener Platz aus dem Echolot (Story 010).</summary>
+    /// <summary>Feed-Post am Abend: neue Funktion, neu beschriebener Platz oder Füllstation aus dem Echolot (Story 010 und 016).</summary>
     Echolot,
 
     /// <summary>Feed-Post nach der Bestätigung eines Eintrags des SUSV, auch mehrere pro Tag (Story 013).</summary>

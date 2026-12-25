@@ -53,10 +53,12 @@
   <data name="Source_LakeLevel_Text" xml:space="preserve"><value>Messwerte von {0} Stationen, zuletzt {1}.</value></data>
   <data name="News_Eyebrow" xml:space="preserve"><value>Neuigkeiten</value></data>
   <data name="News_Title" xml:space="preserve"><value>Die letzten Neuigkeiten</value></data>
-  <data name="News_Lead" xml:space="preserve"><value>Neue Funktionen und Plätze, die zum ersten Mal eine Beschreibung haben.</value></data>
+  <data name="News_Lead" xml:space="preserve"><value>Neue Funktionen, Plätze mit der ersten Beschreibung und neue oder neu beschriebene Füllstationen.</value></data>
   <data name="Entry_Feature" xml:space="preserve"><value>Neue Funktion</value></data>
   <data name="Entry_Described_One" xml:space="preserve"><value>Neu beschrieben · 1 Platz</value></data>
   <data name="Entry_Described_Many" xml:space="preserve"><value>Neu beschrieben · {0} Plätze</value></data>
+  <data name="Entry_Stations_One" xml:space="preserve"><value>Neues bei einer Füllstation</value></data>
+  <data name="Entry_Stations_Many" xml:space="preserve"><value>Neues bei {0} Füllstationen</value></data>
   <data name="News_Older" xml:space="preserve"><value>Hier stehen die letzten {0} Neuigkeiten. Ältere sind nicht mehr aufgeführt.</value></data>
   <data name="News_Empty" xml:space="preserve"><value>Noch keine Neuigkeiten.</value></data>
   <data name="Source_Susv_Label" xml:space="preserve"><value>SUSV</value></data>

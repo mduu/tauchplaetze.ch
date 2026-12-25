@@ -760,6 +760,9 @@ namespace Tauchplaetze.Core.Data.Migrations
                     b.Property<string>("FillingPlan")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTimeOffset?>("FirstDescribedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<DateTimeOffset?>("FirstPublishedAt")
                         .HasColumnType("datetimeoffset");
 

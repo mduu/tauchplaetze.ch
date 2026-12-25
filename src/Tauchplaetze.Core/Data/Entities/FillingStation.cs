@@ -87,6 +87,9 @@ internal class FillingStation
 
     public DateTimeOffset? FirstPublishedAt { get; set; }
 
+    /// <summary>Freigabe der ersten Version mit Angaben zum Füllen (`cms.md`, «Erste Beschreibung»).</summary>
+    public DateTimeOffset? FirstDescribedAt { get; set; }
+
     /// <summary>Letzte Prüfung von Preisen und Öffnungszeiten.</summary>
     public DateOnly? CheckedAt { get; set; }
 

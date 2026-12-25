@@ -85,6 +85,24 @@
                             <h3>@entry.Title</h3>
                             <p>@entry.Text</p>
                         }
+                        else if (entry.Kind == EcholotEntryKind.FillingStations)
+                        {
+                            <p class="kind">@(entry.Stations.Count == 1 ? L["Entry_Stations_One"] : L["Entry_Stations_Many", entry.Stations.Count])</p>
+                            <ul class="sites">
+                                @foreach (var station in entry.Stations)
+                                {
+                                    <li>
+                                        <a href="@PublicRoutes.FillingStation(Language, station.Slug)">
+                                            @station.Name
+                                            @if (!string.IsNullOrEmpty(station.Locality))
+                                            {
+                                                <span>@station.Locality</span>
+                                            }
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        }
                         else
                         {
                             <p class="kind">@(entry.Sites.Count == 1 ? L["Entry_Described_One"] : L["Entry_Described_Many", entry.Sites.Count])</p>
