@@ -27,7 +27,9 @@ public record FillingStationContent(
     IReadOnlyList<MediaUse>? Media = null,
     Guid? HeroMediaId = null,
     OpeningHours? FillingPlan = null,
-    OpeningHours? ShopPlan = null)
+    OpeningHours? ShopPlan = null,
+    string? ContactUrl = null,
+    string? Email = null)
 {
     [JsonIgnore]
     public IReadOnlyList<MediaUse> MediaList => Media ?? [];

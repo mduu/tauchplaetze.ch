@@ -1,8 +1,10 @@
 using System.Net;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Tauchplaetze.Web.Features.About;
 using Tauchplaetze.Web.Features.Accounts;
+using Tauchplaetze.Web.Features.FillingStations;
 using Tauchplaetze.Web.Features.Platform;
 using Tauchplaetze.Web.Features.Reports;
 
@@ -24,6 +26,7 @@ internal static class RateLimits
             AccountFormsRateLimit.AddPolicy(options);
             ReportRateLimit.AddPolicy(options);
             PublicFiles.AddRateLimitPolicy(options);
+            StationContactEndpoints.AddRateLimitPolicy(options);
             options.OnRejected = Reject;
         });
 
@@ -50,6 +53,7 @@ internal static class RateLimits
     {
         if (context.HttpContext.Request.Path.StartsWithSegments("/api"))
         {
+            context.HttpContext.Features.Get<IStatusCodePagesFeature>()?.Enabled = false;
             context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
             return ValueTask.CompletedTask;
         }

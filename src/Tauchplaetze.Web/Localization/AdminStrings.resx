@@ -697,6 +697,11 @@
   <data name="Field_MembershipUrl" xml:space="preserve"><value>Mitglied werden (Link)</value></data>
   <data name="Field_PriceListUrl" xml:space="preserve"><value>Preisliste (Link)</value></data>
   <data name="Field_Phone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="Error_ContactNotConfirmed" xml:space="preserve"><value>Bitte bestätige, dass der Betreiber E-Mail und Telefon selbst veröffentlicht.</value></data>
+  <data name="Error_InvalidContact" xml:space="preserve"><value>Die E-Mail-Adresse ist ungültig. Oder es stehen Kontaktseite und E-Mail oder Telefon zugleich da: Wähle eines davon.</value></data>
+  <data name="Value_Hidden" xml:space="preserve"><value>nicht öffentlich</value></data>
+  <data name="Field_Email" xml:space="preserve"><value>E-Mail</value></data>
+  <data name="Field_ContactUrl" xml:space="preserve"><value>Kontaktseite (Link)</value></data>
   <data name="Field_Gases" xml:space="preserve"><value>Gase</value></data>
   <data name="Field_Price" xml:space="preserve"><value>Preis {0}</value></data>
   <data name="Field_SusvAttributionRemoved" xml:space="preserve"><value>Vermerk des SUSV entfernt</value></data>

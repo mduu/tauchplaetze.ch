@@ -58,7 +58,17 @@
   <data name="Section_Directions" xml:space="preserve"><value>Itinéraire</value></data>
   <data name="Section_Contact" xml:space="preserve"><value>Contact</value></data>
   <data name="Website" xml:space="preserve"><value>Site web</value></data>
-  <data name="Phone" xml:space="preserve"><value>Téléphone</value></data>
+  <data name="Edit_ConfirmsContact" xml:space="preserve"><value>L’exploitant publie lui-même ces indications</value></data>
+  <data name="Edit_DirectContact_Help" xml:space="preserve"><value>De préférence un lien : les indications restent à jour. N’indique un e-mail ou un téléphone que si l’exploitant les publie lui-même. Pas de données privées.</value></data>
+  <data name="Edit_ContactUrl_Help" xml:space="preserve"><value>Laisse vide si le site web suffit.</value></data>
+  <data name="Edit_ContactVia_Direct" xml:space="preserve"><value>E-mail ou téléphone</value></data>
+  <data name="Edit_ContactVia_Link" xml:space="preserve"><value>Lien (recommandé)</value></data>
+  <data name="Edit_ContactVia" xml:space="preserve"><value>Contact par</value></data>
+  <data name="Contact_NoScript" xml:space="preserve"><value>L’e-mail et le téléphone ne s’affichent qu’avec JavaScript.</value></data>
+  <data name="Contact_Failed" xml:space="preserve"><value>Cela n’a pas fonctionné. Réessaie plus tard.</value></data>
+  <data name="Contact_ShowPhone" xml:space="preserve"><value>Afficher le téléphone</value></data>
+  <data name="Contact_ShowEmail" xml:space="preserve"><value>Afficher l’e-mail</value></data>
+  <data name="Contact_Page" xml:space="preserve"><value>Page de contact</value></data>
   <data name="Checked" xml:space="preserve"><value>État au {0}</value></data>
   <data name="Stale" xml:space="preserve"><value>Informations de plus d’un an, vérifie auprès de la station.</value></data>
   <data name="NotChecked" xml:space="preserve"><value>Pas encore vérifié, vérifie auprès de la station.</value></data>
@@ -78,7 +88,6 @@
   <data name="New_Submit_Moderator" xml:space="preserve"><value>Créer la station de gonflage</value></data>
   <data name="Edit_Location_Help" xml:space="preserve"><value>Clique sur la station de gonflage dans la carte ou saisis la latitude et la longitude.</value></data>
   <data name="Edit_Access" xml:space="preserve"><value>Qui peut gonfler ici ?</value></data>
-  <data name="Edit_Phone_Help" xml:space="preserve"><value>Le numéro de la station, pas un numéro privé.</value></data>
   <data name="Edit_Section_Texts" xml:space="preserve"><value>Gaz, prix et horaires</value></data>
   <data name="Edit_Check_Help" xml:space="preserve"><value>Coche cette case si tu as vérifié les prix et les horaires auprès de la station. La page affiche alors cette date.</value></data>
   <data name="Edit_Price_Help" xml:space="preserve"><value>Par exemple « CHF 8.– par bouteille jusqu’à 12 l ».</value></data>

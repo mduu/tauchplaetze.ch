@@ -697,6 +697,11 @@
   <data name="Field_MembershipUrl" xml:space="preserve"><value>Become a member (link)</value></data>
   <data name="Field_PriceListUrl" xml:space="preserve"><value>Price list (link)</value></data>
   <data name="Field_Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Error_ContactNotConfirmed" xml:space="preserve"><value>Please confirm that the operator publishes the email address and phone number themselves.</value></data>
+  <data name="Error_InvalidContact" xml:space="preserve"><value>The email address is not valid. Or there is both a contact page and an email address or phone number: choose one.</value></data>
+  <data name="Value_Hidden" xml:space="preserve"><value>not public</value></data>
+  <data name="Field_Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Field_ContactUrl" xml:space="preserve"><value>Contact page (link)</value></data>
   <data name="Field_Gases" xml:space="preserve"><value>Gases</value></data>
   <data name="Field_Price" xml:space="preserve"><value>Price {0}</value></data>
   <data name="Field_SusvAttributionRemoved" xml:space="preserve"><value>SUSV credit removed</value></data>

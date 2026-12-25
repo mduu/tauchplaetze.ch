@@ -9,9 +9,9 @@ namespace Tauchplaetze.Core.Features.Editorial.Commands;
 
 /// <summary>
 /// Schlägt eine neue Füllstation vor (Story 016, «Redaktion»). Sie bleibt Entwurf bis zur Freigabe. Moderation und Admin geben beim Speichern selbst frei.
-/// <paramref name="ConfirmsCheck"/>: Preise und Zeiten sind geprüft.
+/// <paramref name="ConfirmsCheck"/>: Preise und Zeiten sind geprüft. <paramref name="ConfirmsContact"/>: Der Betreiber veröffentlicht E-Mail und Telefon selbst.
 /// </summary>
-public record ProposeFillingStationCommand(string EditorId, FillingStationContent Content, string? Comment, bool ConfirmsCheck = false);
+public record ProposeFillingStationCommand(string EditorId, FillingStationContent Content, string? Comment, bool ConfirmsCheck = false, bool ConfirmsContact = false);
 
 internal class ProposeFillingStationHandler(
     TauchplaetzeDbContext dbContext, FillingStationRevisionWriter revisions, AccountRoles roles, AccountRevisions accountRevisions, EditorialNotifications notifications)
@@ -31,7 +31,12 @@ internal class ProposeFillingStationHandler(
         }
 
         var content = Proposals.WithoutMachineTranslation(command.Content) with { SusvAttributionRemoved = false, Media = null, HeroMediaId = null };
-        var errors = FillingStationValidation.Errors(content);
+        var errors = FillingStationValidation.Errors(content).ToList();
+        if (!command.ConfirmsContact && FillingStationValidation.NeedsContactConfirmation(content, current: null))
+        {
+            errors.Add(EditorialError.ContactNotConfirmed);
+        }
+
         if (errors.Count > 0)
         {
             return new EditorialResult(errors);

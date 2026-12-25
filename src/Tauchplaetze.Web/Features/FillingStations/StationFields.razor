@@ -39,9 +39,25 @@
     <h2 id="station-contact" class="edit-section-title">@S["Section_Contact"]</h2>
     <div class="edit-grid">
         <FormText Label="@L["Field_WebsiteUrl"]" @bind-Value="Form.WebsiteUrl" MaxLength="500" />
-        <FormText Label="@L["Field_Phone"]" @bind-Value="Form.Phone" MaxLength="30" Help="@S["Edit_Phone_Help"]" />
         <FormText Label="@L["Field_PriceListUrl"]" @bind-Value="Form.PriceListUrl" MaxLength="500" />
+        <FormSelect TValue="bool" Label="@S["Edit_ContactVia"]" @bind-Value="Form.UsesDirectContact"
+                    Options="@([(false, S["Edit_ContactVia_Link"].Value), (true, S["Edit_ContactVia_Direct"].Value)])" />
+        @if (!Form.UsesDirectContact)
+        {
+            <FormText Label="@L["Field_ContactUrl"]" @bind-Value="Form.ContactUrl" MaxLength="500" Help="@S["Edit_ContactUrl_Help"]" />
+        }
     </div>
+    @if (Form.UsesDirectContact)
+    {
+        <p class="callout" data-contact-hint>@S["Edit_DirectContact_Help"]</p>
+        <div class="edit-grid">
+            <FormText Label="@L["Field_Email"]" @bind-Value="Form.Email" MaxLength="200" />
+            <FormText Label="@L["Field_Phone"]" @bind-Value="Form.Phone" MaxLength="30" />
+        </div>
+        <div class="contact-check">
+            <FormChip Label="@S["Edit_ConfirmsContact"]" @bind-Checked="Form.ConfirmsContact" />
+        </div>
+    }
 </section>
 
 <section class="page-section edit-section" aria-labelledby="station-hours">

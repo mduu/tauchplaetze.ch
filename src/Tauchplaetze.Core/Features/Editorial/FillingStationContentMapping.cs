@@ -24,7 +24,9 @@ internal static class FillingStationContentMapping
         [.. station.Translations.Select(t => new StationTexts(t.Culture, t.FillingHours, t.ShopHours, t.AccessDetails, t.Requirements, t.Instructions, t.Directions, t.IsMachineTranslated))],
         station.SusvAttributionRemoved,
         FillingPlan: station.FillingPlan,
-        ShopPlan: station.ShopPlan));
+        ShopPlan: station.ShopPlan,
+        ContactUrl: station.ContactUrl,
+        Email: station.Email));
 
     public static void ApplyTo(FillingStation station, FillingStationContent proposed)
     {
@@ -38,6 +40,8 @@ internal static class FillingStationContentMapping
         station.Locality = content.Locality;
         station.WebsiteUrl = content.WebsiteUrl;
         station.PriceListUrl = content.PriceListUrl;
+        station.ContactUrl = content.ContactUrl;
+        station.Email = content.Email;
         station.Phone = content.Phone;
         station.SusvAttributionRemoved = content.SusvAttributionRemoved;
         station.HeroMediaId = content.HeroMediaId;

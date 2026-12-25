@@ -58,7 +58,17 @@
   <data name="Section_Directions" xml:space="preserve"><value>Directions</value></data>
   <data name="Section_Contact" xml:space="preserve"><value>Contact</value></data>
   <data name="Website" xml:space="preserve"><value>Website</value></data>
-  <data name="Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Edit_ConfirmsContact" xml:space="preserve"><value>The operator publishes these details themselves</value></data>
+  <data name="Edit_DirectContact_Help" xml:space="preserve"><value>A link is best: the details stay up to date. Only enter an email address or phone number that the operator publishes themselves. No private details.</value></data>
+  <data name="Edit_ContactUrl_Help" xml:space="preserve"><value>Leave empty if the website is enough.</value></data>
+  <data name="Edit_ContactVia_Direct" xml:space="preserve"><value>Email or phone</value></data>
+  <data name="Edit_ContactVia_Link" xml:space="preserve"><value>Link (recommended)</value></data>
+  <data name="Edit_ContactVia" xml:space="preserve"><value>Contact via</value></data>
+  <data name="Contact_NoScript" xml:space="preserve"><value>Email and phone number only appear with JavaScript.</value></data>
+  <data name="Contact_Failed" xml:space="preserve"><value>That did not work. Please try again later.</value></data>
+  <data name="Contact_ShowPhone" xml:space="preserve"><value>Show phone number</value></data>
+  <data name="Contact_ShowEmail" xml:space="preserve"><value>Show email</value></data>
+  <data name="Contact_Page" xml:space="preserve"><value>Contact page</value></data>
   <data name="Checked" xml:space="preserve"><value>As of {0}</value></data>
   <data name="Stale" xml:space="preserve"><value>Information older than a year, please check with the station.</value></data>
   <data name="NotChecked" xml:space="preserve"><value>Not yet checked, please check with the station.</value></data>
@@ -78,7 +88,6 @@
   <data name="New_Submit_Moderator" xml:space="preserve"><value>Create filling station</value></data>
   <data name="Edit_Location_Help" xml:space="preserve"><value>Click the filling station on the map or type latitude and longitude.</value></data>
   <data name="Edit_Access" xml:space="preserve"><value>Who may fill here?</value></data>
-  <data name="Edit_Phone_Help" xml:space="preserve"><value>The number of the station, not a private number.</value></data>
   <data name="Edit_Section_Texts" xml:space="preserve"><value>Gases, prices and hours</value></data>
   <data name="Edit_Check_Help" xml:space="preserve"><value>Tick this if you have checked prices and hours with the station. The page then shows this date.</value></data>
   <data name="Edit_Price_Help" xml:space="preserve"><value>For example “CHF 8.– per cylinder up to 12 l”.</value></data>

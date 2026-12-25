@@ -11,8 +11,9 @@ namespace Tauchplaetze.Core.Features.Editorial.Commands;
 /// <summary>
 /// Speichert eine Änderung an einer Füllstation als neue Version auf der Basis <paramref name="BaseNumber"/>, wie bei den Plätzen (`cms.md`, «Ablauf»).
 /// Ohne Änderung entsteht nur eine Version, wenn <paramref name="ConfirmsCheck"/> Preise und Zeiten als geprüft meldet.
+/// <paramref name="ConfirmsContact"/>: Der Betreiber veröffentlicht E-Mail und Telefon selbst.
 /// </summary>
-public record ProposeFillingStationChangeCommand(string EditorId, Guid FillingStationId, int BaseNumber, FillingStationContent Content, string? Comment, bool ConfirmsCheck = false);
+public record ProposeFillingStationChangeCommand(string EditorId, Guid FillingStationId, int BaseNumber, FillingStationContent Content, string? Comment, bool ConfirmsCheck = false, bool ConfirmsContact = false);
 
 internal class ProposeFillingStationChangeHandler(
     TauchplaetzeDbContext dbContext, FillingStationRevisionWriter revisions, AccountRoles roles, AccountRevisions accountRevisions, MediaPublisher media, EditorialNotifications notifications)
@@ -46,6 +47,11 @@ internal class ProposeFillingStationChangeHandler(
         if (!errors.Contains(EditorialError.InvalidMedia) && await media.UsesForbidden(RevisionSubject.FillingStation, station.Id, content.MediaList, command.EditorId, rights.IsModerator, ct))
         {
             errors.Add(EditorialError.InvalidMedia);
+        }
+
+        if (!command.ConfirmsContact && FillingStationValidation.NeedsContactConfirmation(content, current))
+        {
+            errors.Add(EditorialError.ContactNotConfirmed);
         }
 
         if (errors.Count > 0)

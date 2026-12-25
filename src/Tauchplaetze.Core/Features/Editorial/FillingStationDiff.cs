@@ -20,6 +20,8 @@ internal static class FillingStationDiff
             ["WebsiteUrl"] = content.WebsiteUrl,
             ["MembershipUrl"] = content.MembershipUrl,
             ["PriceListUrl"] = content.PriceListUrl,
+            ["ContactUrl"] = content.ContactUrl,
+            ["Email"] = content.Email,
             ["Phone"] = content.Phone,
             ["Gases"] = string.Join(", ", content.Gases.Select(g => g.Gas)),
             ["SusvAttributionRemoved"] = content.SusvAttributionRemoved ? bool.TrueString : null,
@@ -51,6 +53,12 @@ internal static class FillingStationDiff
         fields["HeroMediaId"] = content.HeroMediaId?.ToString();
         return fields.Where(f => !string.IsNullOrWhiteSpace(f.Value)).ToDictionary(f => f.Key, f => f.Value);
     }
+
+    /// <summary>Für die öffentliche History: E-Mail und Telefon nur als geändert, ohne die Werte.</summary>
+    public static IReadOnlyList<FieldChange> WithoutContactValues(IReadOnlyList<FieldChange> changes) =>
+        [.. changes.Select(c => c.Field is "Email" or "Phone" ? c with { Old = Hidden(c.Old), New = Hidden(c.New) } : c)];
+
+    private static string? Hidden(string? value) => value is null ? null : "Hidden";
 
     private static void AddPlan(Dictionary<string, string?> fields, string name, OpeningHours? plan)
     {

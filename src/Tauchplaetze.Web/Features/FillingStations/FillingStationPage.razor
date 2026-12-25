@@ -174,7 +174,7 @@
                         <div class="site-text-body">@((MarkupString)SiteTextMarkup.ToHtml(directions))</div>
                     }
                 </div>
-                @if (station.WebsiteUrl is not null || station.Phone is not null)
+                @if (station.WebsiteUrl is not null || station.ContactUrl is not null || station.HasEmail || station.HasPhone)
                 {
                     <div class="tile">
                         <div class="tile-label">@S["Section_Contact"]</div>
@@ -183,18 +183,24 @@
                             {
                                 <li><a href="@website" rel="noopener" target="_blank">@S["Website"]: @Host(website)</a></li>
                             }
-                            @if (station.Phone is { } phone)
+                            @if (station.ContactUrl is { } contactPage)
                             {
-                                @if (station.PhoneLink is { } dial)
-                                {
-                                    <li><a href="tel:@dial">@S["Phone"]: @phone</a></li>
-                                }
-                                else
-                                {
-                                    <li>@S["Phone"]: @phone</li>
-                                }
+                                <li><a href="@contactPage" rel="noopener" target="_blank">@S["Contact_Page"]: @Host(contactPage)</a></li>
+                            }
+                            @if (station.HasEmail)
+                            {
+                                <li data-contact="email"><button type="button" class="link-button" data-contact-endpoint="@StationContactEndpoints.Path(station.Slug)">@S["Contact_ShowEmail"]</button></li>
+                            }
+                            @if (station.HasPhone)
+                            {
+                                <li data-contact="phone"><button type="button" class="link-button" data-contact-endpoint="@StationContactEndpoints.Path(station.Slug)">@S["Contact_ShowPhone"]</button></li>
                             }
                         </ul>
+                        @if (station.HasEmail || station.HasPhone)
+                        {
+                            <p class="contact-error" role="alert" data-contact-error hidden>@S["Contact_Failed"]</p>
+                            <noscript><p>@S["Contact_NoScript"]</p></noscript>
+                        }
                     </div>
                 }
             </aside>

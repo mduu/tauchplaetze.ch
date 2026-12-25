@@ -36,6 +36,8 @@ internal class FillingStationConfiguration : IEntityTypeConfiguration<FillingSta
         builder.Property(s => s.SusvWebsiteUrl).HasMaxLength(FillingStationRules.UrlLength);
         builder.Property(s => s.PriceListUrl).HasMaxLength(FillingStationRules.UrlLength);
         builder.Property(s => s.MembershipUrl).HasMaxLength(FillingStationRules.UrlLength);
+        builder.Property(s => s.ContactUrl).HasMaxLength(FillingStationRules.UrlLength);
+        builder.Property(s => s.Email).HasMaxLength(FillingStationRules.EmailLength);
         builder.Property(s => s.Phone).HasMaxLength(FillingStationRules.PhoneLength);
         builder.Property(s => s.SusvPhone).HasMaxLength(30);
         builder.Property(s => s.FillingPlan).HasConversion(PlanConverter, PlanComparer);

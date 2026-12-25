@@ -254,8 +254,28 @@ public class FillingStationPageTests : IClassFixture<WebApp>
         Assert.Contains("data-lightbox", with, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Kontaktangaben_kommen_auf_Klick_und_hoechstens_30_Mal_pro_Stunde()
+    {
+        // Arrange
+        app.StationContact.Answer = _ => new FillingStationContact("fuellen@example.org", null, null);
+        using var browser = app.Browser();
+        var statuses = new List<HttpStatusCode>();
+
+        // Act
+        for (var i = 0; i < 31; i++)
+        {
+            using var response = await browser.PostAsync($"/api/filling-stations/{Wzt.Slug}/contact", null, TestContext.Current.CancellationToken);
+            statuses.Add(response.StatusCode);
+        }
+
+        // Assert
+        Assert.All(statuses.Take(30), s => Assert.Equal(HttpStatusCode.OK, s));
+        Assert.Equal(HttpStatusCode.TooManyRequests, statuses[30]);
+    }
+
     private static FillingStationDetail Detail(FillingStationAccess access) => new(
-        Wzt.Slug, Wzt.Name, FillingStationOperator.Other, true, access, null, 47.346, 8.5635, "8008", "Zürich", "ZH", "https://wzt.ch", null, null, null,
+        Wzt.Slug, Wzt.Name, FillingStationOperator.Other, true, access, null, 47.346, 8.5635, "8008", "Zürich", "ZH", "https://wzt.ch", null, null, false, false,
         [new FillingStationGasItem(FillingGas.Air, "CHF 8.– pro Flasche"), new FillingStationGasItem(FillingGas.Nitrox, null)],
         "Tauchflaschen können an der Aussenfüllanlage gefüllt werden.", null, null, null, null, null, null,
         new SusvCredit(SusvAttribution.FromSusv, "https://susv.ch/de/wzt/"), null, new DateOnly(2025, 1, 10), true, DateTimeOffset.UtcNow);

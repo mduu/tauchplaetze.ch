@@ -32,7 +32,17 @@ public class StationForm : IPhotoForm
 
     public string? PriceListUrl { get; set; }
 
+    /// <summary>Der Kontakt läuft über E-Mail oder Telefon statt über einen Link.</summary>
+    public bool UsesDirectContact { get; set; }
+
+    public string? ContactUrl { get; set; }
+
+    public string? Email { get; set; }
+
     public string? Phone { get; set; }
+
+    /// <summary>Der Betreiber veröffentlicht E-Mail und Telefon selbst.</summary>
+    public bool ConfirmsContact { get; set; }
 
     public HashSet<FillingGas> Gases { get; } = [];
 
@@ -68,6 +78,9 @@ public class StationForm : IPhotoForm
             WebsiteUrl = content.WebsiteUrl,
             MembershipUrl = content.MembershipUrl,
             PriceListUrl = content.PriceListUrl,
+            UsesDirectContact = content.Email is not null || content.Phone is not null,
+            ContactUrl = content.ContactUrl,
+            Email = content.Email,
             Phone = content.Phone,
             HeroMediaId = content.HeroMediaId,
             FillingPlan = HoursForm.From(content.FillingPlan),
@@ -92,7 +105,7 @@ public class StationForm : IPhotoForm
         return form;
     }
 
-    /// <summary>Texte und Preise, die gerade nicht sichtbar sind (Zeiten des Shops ohne Shop, Preise abgewählter Gase), gehen nicht mit.</summary>
+    /// <summary>Texte und Preise, die gerade nicht sichtbar sind (Zeiten des Shops ohne Shop, Preise abgewählter Gase, die andere Art von Kontakt), gehen nicht mit.</summary>
     public FillingStationContent ToContent() => new(
         Name ?? "",
         Operator,
@@ -105,14 +118,16 @@ public class StationForm : IPhotoForm
         Locality,
         WithScheme(WebsiteUrl),
         WithScheme(PriceListUrl),
-        Phone,
+        UsesDirectContact ? Phone : null,
         [.. Gases.Order().Select(g => new StationGasContent(g, [.. Texts.Select(t => new StationPriceText(t.Key, t.Value.Prices.GetValueOrDefault(g)))]))],
         [.. Texts.Select(t => t.Value.ToContent(t.Key) is var texts && Operator == FillingStationOperator.Shop ? texts : texts with { ShopHours = null })],
         susvAttributionRemoved,
         [.. Media.Select(m => new MediaUse(m.MediaId, m.Section))],
         HeroMediaId,
         FillingPlan.ToContent(),
-        Operator == FillingStationOperator.Shop ? ShopPlan.ToContent() : null);
+        Operator == FillingStationOperator.Shop ? ShopPlan.ToContent() : null,
+        UsesDirectContact ? null : WithScheme(ContactUrl),
+        UsesDirectContact ? Email : null);
 
     public bool HasText(string language) => Texts[language].HasText(Gases);
 

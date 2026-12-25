@@ -44,8 +44,8 @@ internal class GetPublicStationRevisionsHandler(TauchplaetzeDbContext dbContext,
             return null;
         }
 
-        return ContentDiff.Between(
+        return FillingStationDiff.WithoutContactValues(ContentDiff.Between(
             from is null ? [] : FillingStationDiff.Flatten(await revisions.Load(from, ct)),
-            FillingStationDiff.Flatten(await revisions.Load(selected, ct)));
+            FillingStationDiff.Flatten(await revisions.Load(selected, ct))));
     }
 }

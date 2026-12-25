@@ -10,7 +10,7 @@ public record FillingStationGasItem(FillingGas Gas, string? Price);
 
 /// <summary>
 /// Eine Station mit allen Angaben. Texte in der Sprache der Seite, sonst auf Deutsch.
-/// <see cref="IsStale"/>: Die letzte Prüfung ist älter als ein Jahr oder fehlt. <see cref="PhoneLink"/>: Ziel für <c>tel:</c>, nur bei einer wählbaren Nummer.
+/// <see cref="IsStale"/>: Die letzte Prüfung ist älter als ein Jahr oder fehlt. <see cref="HasEmail"/> und <see cref="HasPhone"/>: Die Werte liefert erst <see cref="GetFillingStationContactQuery"/>.
 /// <see cref="OpenDays"/>: die Füllzeiten ab heute, leer ohne feste Zeiten. <see cref="OsmUrl"/>: Objekt in OpenStreetMap, wenn Angaben von dort stammen (ODbL).
 /// </summary>
 public record FillingStationDetail(
@@ -27,8 +27,9 @@ public record FillingStationDetail(
     string? Canton,
     string? WebsiteUrl,
     string? PriceListUrl,
-    string? Phone,
-    string? PhoneLink,
+    string? ContactUrl,
+    bool HasEmail,
+    bool HasPhone,
     IReadOnlyList<FillingStationGasItem> Gases,
     string? Description,
     string? FillingHours,
@@ -75,8 +76,9 @@ internal class GetFillingStationHandler(PublicFillingStations publicStations, Ti
             station.Canton?.Trim(),
             station.WebsiteUrl,
             station.PriceListUrl,
-            station.Phone,
-            FillingStationRules.PhoneLinkOf(station.Phone),
+            station.ContactUrl,
+            station.Email is not null,
+            station.Phone is not null,
             [.. station.Gases.OrderBy(g => g.Gas).Select(g => new FillingStationGasItem(g.Gas, FillingStationProjection.PriceOf(g, query.Culture)))],
             Text(t => t.SusvDescription),
             Text(t => t.FillingHours),

@@ -754,8 +754,16 @@ namespace Tauchplaetze.Core.Data.Migrations
                     b.Property<DateOnly?>("CheckedAt")
                         .HasColumnType("date");
 
+                    b.Property<string>("ContactUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("FillingPlan")
                         .HasColumnType("nvarchar(max)");

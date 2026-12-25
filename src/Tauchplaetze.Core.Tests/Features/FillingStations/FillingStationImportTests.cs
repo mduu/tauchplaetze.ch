@@ -169,7 +169,7 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
     }
 
     [SqlFact]
-    public async Task Eine_neue_Koordinate_und_ein_neues_Telefon_des_SUSV_kommen_an_und_der_Kanton_wird_neu_bestimmt()
+    public async Task Eine_neue_Koordinate_des_SUSV_kommt_an_der_Kanton_wird_neu_bestimmt_und_ein_Telefon_bleibt_unveroeffentlicht()
     {
         // Arrange
         await Import();
@@ -182,7 +182,7 @@ public class FillingStationImportTests(SqlServer sql) : SqlTest(sql)
 
         // Assert
         var station = (await Stations()).Single(s => s.SusvId == SevenOceans);
-        Assert.Equal((47.270666, "Telefon neu", "SO"), (station.Location.Y, station.Phone, station.Canton));
+        Assert.Equal((47.270666, null, "Telefon neu", "SO"), (station.Location.Y, station.Phone, station.SusvPhone, station.Canton));
     }
 
     [SqlFact]

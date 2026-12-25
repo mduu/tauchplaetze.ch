@@ -5,7 +5,7 @@ using Tauchplaetze.Core.Features.Accounts;
 
 namespace Tauchplaetze.Core.Features.Editorial.Commands;
 
-/// <summary>Stellt eine frühere Version einer Füllstation als neue, freigegebene Version wieder her. Der Vermerk des SUSV bleibt, wie er ist. Nur Moderation und Admin.</summary>
+/// <summary>Stellt eine frühere Version einer Füllstation als neue, freigegebene Version wieder her. Der Vermerk des SUSV und die Kontaktangaben bleiben, wie sie sind: Eine entfernte Nummer kommt so nicht zurück. Nur Moderation und Admin.</summary>
 public record RestoreFillingStationRevisionCommand(string EditorId, Guid FillingStationId, int Number);
 
 internal class RestoreFillingStationRevisionHandler(TauchplaetzeDbContext dbContext, FillingStationRevisionWriter revisions, AccountRoles roles, EditorialNotifications notifications)
@@ -30,7 +30,13 @@ internal class RestoreFillingStationRevisionHandler(TauchplaetzeDbContext dbCont
             return EditorialResult.Fail(EditorialError.RedactedRevision);
         }
 
-        var content = await revisions.Load(source, ct) with { SusvAttributionRemoved = station.SusvAttributionRemoved };
+        var content = await revisions.Load(source, ct) with
+        {
+            SusvAttributionRemoved = station.SusvAttributionRemoved,
+            ContactUrl = station.ContactUrl,
+            Email = station.Email,
+            Phone = station.Phone,
+        };
         var revision = await revisions.Append(station, content, await revisions.LatestApproved(station.Id, ct), command.EditorId, $"#{source.Number}", ct);
         await revisions.Approve(station, revision, content, command.EditorId, ct);
         if (!await revisions.TrySave(ct))

@@ -697,6 +697,11 @@
   <data name="Field_MembershipUrl" xml:space="preserve"><value>Devenir membre (lien)</value></data>
   <data name="Field_PriceListUrl" xml:space="preserve"><value>Liste de prix (lien)</value></data>
   <data name="Field_Phone" xml:space="preserve"><value>Téléphone</value></data>
+  <data name="Error_ContactNotConfirmed" xml:space="preserve"><value>Confirme que l’exploitant publie lui-même l’e-mail et le téléphone.</value></data>
+  <data name="Error_InvalidContact" xml:space="preserve"><value>L’adresse e-mail n’est pas valable. Ou il y a à la fois une page de contact et un e-mail ou un téléphone : choisis l’un des deux.</value></data>
+  <data name="Value_Hidden" xml:space="preserve"><value>non public</value></data>
+  <data name="Field_Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Field_ContactUrl" xml:space="preserve"><value>Page de contact (lien)</value></data>
   <data name="Field_Gases" xml:space="preserve"><value>Gaz</value></data>
   <data name="Field_Price" xml:space="preserve"><value>Prix {0}</value></data>
   <data name="Field_SusvAttributionRemoved" xml:space="preserve"><value>Mention FSSS retirée</value></data>

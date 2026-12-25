@@ -102,7 +102,7 @@
         }
     }
 
-    private static string Serialized(StationForm form) => System.Text.Json.JsonSerializer.Serialize(new { Content = form.ToContent(), form.Comment, form.ConfirmsCheck });
+    private static string Serialized(StationForm form) => System.Text.Json.JsonSerializer.Serialize(new { Content = form.ToContent(), form.Comment, form.ConfirmsCheck, form.ConfirmsContact });
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -142,7 +142,7 @@
         EditorialResult result;
         try
         {
-            result = await Command<ProposeFillingStationCommand, EditorialResult>(new ProposeFillingStationCommand(UserId, form.ToContent(), form.Comment, form.ConfirmsCheck));
+            result = await Command<ProposeFillingStationCommand, EditorialResult>(new ProposeFillingStationCommand(UserId, form.ToContent(), form.Comment, form.ConfirmsCheck, form.ConfirmsContact));
         }
         catch (Exception exception)
         {

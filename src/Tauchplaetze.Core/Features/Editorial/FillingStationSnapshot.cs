@@ -35,6 +35,8 @@ internal static class FillingStationSnapshot
         Locality = Clean(content.Locality),
         WebsiteUrl = Clean(content.WebsiteUrl),
         PriceListUrl = Clean(content.PriceListUrl),
+        ContactUrl = Clean(content.ContactUrl),
+        Email = Clean(content.Email),
         Phone = Clean(content.Phone),
         Gases = [.. content.Gases.OrderBy(g => g.Gas).Select(g => g with
         {

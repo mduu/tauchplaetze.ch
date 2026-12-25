@@ -58,7 +58,17 @@
   <data name="Section_Directions" xml:space="preserve"><value>Itinerario</value></data>
   <data name="Section_Contact" xml:space="preserve"><value>Contatto</value></data>
   <data name="Website" xml:space="preserve"><value>Sito web</value></data>
-  <data name="Phone" xml:space="preserve"><value>Telefono</value></data>
+  <data name="Edit_ConfirmsContact" xml:space="preserve"><value>Il gestore stesso pubblica questi dati</value></data>
+  <data name="Edit_DirectContact_Help" xml:space="preserve"><value>Meglio un link: così i dati restano aggiornati. Inserisci e-mail e telefono solo se è il gestore stesso a pubblicarli. Nessun dato privato.</value></data>
+  <data name="Edit_ContactUrl_Help" xml:space="preserve"><value>Lascia vuoto se basta il sito web.</value></data>
+  <data name="Edit_ContactVia_Direct" xml:space="preserve"><value>E-mail o telefono</value></data>
+  <data name="Edit_ContactVia_Link" xml:space="preserve"><value>Link (consigliato)</value></data>
+  <data name="Edit_ContactVia" xml:space="preserve"><value>Contatto tramite</value></data>
+  <data name="Contact_NoScript" xml:space="preserve"><value>E-mail e telefono appaiono solo con JavaScript.</value></data>
+  <data name="Contact_Failed" xml:space="preserve"><value>Non ha funzionato. Riprova più tardi.</value></data>
+  <data name="Contact_ShowPhone" xml:space="preserve"><value>Mostra telefono</value></data>
+  <data name="Contact_ShowEmail" xml:space="preserve"><value>Mostra e-mail</value></data>
+  <data name="Contact_Page" xml:space="preserve"><value>Pagina di contatto</value></data>
   <data name="Checked" xml:space="preserve"><value>Stato al {0}</value></data>
   <data name="Stale" xml:space="preserve"><value>Informazioni di oltre un anno, verifica presso la stazione.</value></data>
   <data name="NotChecked" xml:space="preserve"><value>Non ancora verificato, verifica presso la stazione.</value></data>
@@ -78,7 +88,6 @@
   <data name="New_Submit_Moderator" xml:space="preserve"><value>Crea la stazione di ricarica</value></data>
   <data name="Edit_Location_Help" xml:space="preserve"><value>Clicca sulla stazione di ricarica nella mappa o inserisci latitudine e longitudine.</value></data>
   <data name="Edit_Access" xml:space="preserve"><value>Chi può ricaricare qui?</value></data>
-  <data name="Edit_Phone_Help" xml:space="preserve"><value>Il numero della stazione, non un numero privato.</value></data>
   <data name="Edit_Section_Texts" xml:space="preserve"><value>Gas, prezzi e orari</value></data>
   <data name="Edit_Check_Help" xml:space="preserve"><value>Spunta la casella se hai verificato prezzi e orari presso la stazione. La pagina mostra allora questa data.</value></data>
   <data name="Edit_Price_Help" xml:space="preserve"><value>Per esempio «CHF 8.– per bombola fino a 12 l».</value></data>

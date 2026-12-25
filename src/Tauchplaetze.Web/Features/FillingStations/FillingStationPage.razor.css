@@ -157,11 +157,17 @@
     list-style: none;
 }
 
-.route-links a {
+.route-links ::deep a,
+.route-links .link-button {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     overflow-wrap: anywhere;
+}
+
+.route-links .link-button {
+    color: var(--color-primary);
+    text-decoration: underline;
 }
 
 .station-footer {
@@ -188,4 +194,9 @@
     .station-head {
         align-items: stretch;
     }
+}
+
+.contact-error {
+    margin: 8px 0 0;
+    font-size: 0.875rem;
 }

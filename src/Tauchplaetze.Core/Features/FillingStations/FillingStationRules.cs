@@ -19,6 +19,8 @@ internal static class FillingStationRules
 
     public const int PhoneLength = 30;
 
+    public const int EmailLength = 200;
+
     /// <summary>Filter «alle Füllstationen» der Karte des SUSV.</summary>
     public const int SusvFilter = 15726;
 

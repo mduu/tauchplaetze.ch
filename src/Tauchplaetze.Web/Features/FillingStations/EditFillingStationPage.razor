@@ -134,7 +134,7 @@
         }
     }
 
-    private static string Serialized(StationForm form) => System.Text.Json.JsonSerializer.Serialize(new { Content = form.ToContent(), form.Comment, form.ConfirmsCheck });
+    private static string Serialized(StationForm form) => System.Text.Json.JsonSerializer.Serialize(new { Content = form.ToContent(), form.Comment, form.ConfirmsCheck, form.ConfirmsContact });
 
     private Task<TranslationError?> Translate(string source, string target) =>
         form!.Translate(UserId, source, target, Command<TranslateStationTextsCommand, StationTranslationResult>);
@@ -153,7 +153,7 @@
         try
         {
             var result = await Command<ProposeFillingStationChangeCommand, EditorialResult>(
-                new ProposeFillingStationChangeCommand(UserId, editing!.Id, editing.BaseNumber, form!.ToContent(), form.Comment, form.ConfirmsCheck));
+                new ProposeFillingStationChangeCommand(UserId, editing!.Id, editing.BaseNumber, form!.ToContent(), form.Comment, form.ConfirmsCheck, form.ConfirmsContact));
             if (!result.Succeeded)
             {
                 Show([.. result.Errors.Select(e => L[$"Error_{e}"].Value)], error: true);

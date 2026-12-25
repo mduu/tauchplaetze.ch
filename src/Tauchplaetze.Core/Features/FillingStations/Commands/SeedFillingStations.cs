@@ -43,7 +43,7 @@ internal class SeedFillingStationsHandler(TauchplaetzeDbContext dbContext, TimeP
     }
 
     /// <summary>
-    /// Ohne <see cref="FillingStation.SusvSyncedAt"/>: Der nächste Abgleich läuft sofort und bringt Texte und Telefonnummern des SUSV.
+    /// Ohne <see cref="FillingStation.SusvSyncedAt"/>: Der nächste Abgleich läuft sofort und bringt die Texte des SUSV.
     /// Die Felder <c>Susv*</c> halten den Stand des SUSV bei der Bereinigung. Was davon abweicht, gilt als Änderung der Redaktion und bleibt.
     /// </summary>
     private static FillingStation Create(FillingStationSeed seed, DateTimeOffset now, HashSet<string> slugs)

@@ -58,7 +58,17 @@
   <data name="Section_Directions" xml:space="preserve"><value>Anfahrt</value></data>
   <data name="Section_Contact" xml:space="preserve"><value>Kontakt</value></data>
   <data name="Website" xml:space="preserve"><value>Website</value></data>
-  <data name="Phone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="Edit_ConfirmsContact" xml:space="preserve"><value>Der Betreiber veröffentlicht diese Angaben selbst</value></data>
+  <data name="Edit_DirectContact_Help" xml:space="preserve"><value>Am liebsten ein Link: So bleiben die Angaben aktuell. Trage E-Mail und Telefon nur ein, wenn der Betreiber sie selbst veröffentlicht. Keine privaten Angaben.</value></data>
+  <data name="Edit_ContactUrl_Help" xml:space="preserve"><value>Leer lassen, wenn die Website genügt.</value></data>
+  <data name="Edit_ContactVia_Direct" xml:space="preserve"><value>E-Mail oder Telefon</value></data>
+  <data name="Edit_ContactVia_Link" xml:space="preserve"><value>Link (empfohlen)</value></data>
+  <data name="Edit_ContactVia" xml:space="preserve"><value>Kontakt über</value></data>
+  <data name="Contact_NoScript" xml:space="preserve"><value>E-Mail und Telefon erscheinen nur mit JavaScript.</value></data>
+  <data name="Contact_Failed" xml:space="preserve"><value>Das hat nicht geklappt. Bitte versuche es später nochmals.</value></data>
+  <data name="Contact_ShowPhone" xml:space="preserve"><value>Telefon anzeigen</value></data>
+  <data name="Contact_ShowEmail" xml:space="preserve"><value>E-Mail anzeigen</value></data>
+  <data name="Contact_Page" xml:space="preserve"><value>Kontaktseite</value></data>
   <data name="Checked" xml:space="preserve"><value>Stand {0}</value></data>
   <data name="Stale" xml:space="preserve"><value>Stand älter als ein Jahr, bitte bei der Station prüfen.</value></data>
   <data name="NotChecked" xml:space="preserve"><value>Noch nicht geprüft, bitte bei der Station prüfen.</value></data>
@@ -78,7 +88,6 @@
   <data name="New_Submit_Moderator" xml:space="preserve"><value>Füllstation anlegen</value></data>
   <data name="Edit_Location_Help" xml:space="preserve"><value>Klicke in der Karte auf die Füllanlage oder tippe Breite und Länge ein.</value></data>
   <data name="Edit_Access" xml:space="preserve"><value>Wer darf füllen?</value></data>
-  <data name="Edit_Phone_Help" xml:space="preserve"><value>Nummer der Station, keine private Nummer.</value></data>
   <data name="Edit_Section_Texts" xml:space="preserve"><value>Gase, Preise und Zeiten</value></data>
   <data name="Edit_Check_Help" xml:space="preserve"><value>Setze das Häkchen, wenn du Preise und Zeiten bei der Station geprüft hast. Die Seite zeigt dann dieses Datum.</value></data>
   <data name="Edit_Price_Help" xml:space="preserve"><value>Zum Beispiel «CHF 8.– pro Flasche bis 12 l».</value></data>

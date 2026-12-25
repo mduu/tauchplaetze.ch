@@ -481,6 +481,64 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
         Assert.Single(await Revisions(station.Id));
     }
 
+    [SqlTheory]
+    [InlineData(null, "fuellen@example.org", null, false, EditorialError.ContactNotConfirmed)]
+    [InlineData(null, null, "044 000 00 00", false, EditorialError.ContactNotConfirmed)]
+    [InlineData(null, "fuellen@example.org?cc=alle@example.org", null, true, EditorialError.InvalidContact)]
+    [InlineData("https://example.org/kontakt", null, "044 000 00 00", true, EditorialError.InvalidContact)]
+    [InlineData("https://example.org/kontakt", "fuellen@example.org", null, true, EditorialError.InvalidContact)]
+    public async Task Kontakt_ist_ein_Link_oder_eine_bestaetigte_Angabe_zu_E_Mail_und_Telefon(string? link, string? email, string? phone, bool confirmed, EditorialError expected)
+    {
+        // Arrange
+        var (admin, _) = await Prepare();
+        var station = await Station(SevenOceans);
+
+        // Act
+        var result = await Propose(admin, station.Id, ContentOf(station) with { ContactUrl = link, Email = email, Phone = phone }, confirmed);
+
+        // Assert
+        Assert.Equal([expected], result.Errors);
+    }
+
+    [SqlFact]
+    public async Task E_Mail_und_Telefon_gibt_es_nur_auf_Klick_nie_in_den_oeffentlichen_Versionen_und_unveraendert_ohne_neue_Bestaetigung()
+    {
+        // Arrange
+        var (admin, _) = await Prepare();
+        var station = await Station(SevenOceans);
+        var content = ContentOf(station) with { Email = "fuellen@example.org", Phone = "044 000 00 00" };
+        await Propose(admin, station.Id, content);
+
+        // Act
+        var unchanged = await Propose(admin, station.Id, content with { Name = "7Oceans Horgen" }, confirmsContact: false);
+        var detail = await Query<GetFillingStationQuery, FillingStationDetail?>(new GetFillingStationQuery(station.Slug, "de"));
+        var contact = await Query<GetFillingStationContactQuery, FillingStationContact?>(new GetFillingStationContactQuery(station.Slug));
+        var history = await Query<GetPublicStationRevisionsQuery, PublicStationRevisions?>(new GetPublicStationRevisionsQuery(station.Slug, 2));
+
+        // Assert
+        Assert.True(unchanged.Succeeded);
+        Assert.Equal((true, true), (detail!.HasEmail, detail.HasPhone));
+        Assert.Equal(new FillingStationContact("fuellen@example.org", "044 000 00 00", "0440000000"), contact);
+        Assert.Equal([new("Email", null, "Hidden"), new("Phone", null, "Hidden")], history!.Changes!.Where(c => c.Field is "Email" or "Phone"));
+    }
+
+    [SqlFact]
+    public async Task Wiederherstellen_bringt_ein_entferntes_Telefon_nicht_zurueck()
+    {
+        // Arrange
+        var (admin, _) = await Prepare();
+        var station = await Station(SevenOceans);
+        await Propose(admin, station.Id, ContentOf(station) with { Phone = "044 000 00 00" });
+        await Propose(admin, station.Id, ContentOf(station));
+
+        // Act
+        var result = await Command<RestoreFillingStationRevisionCommand, EditorialResult>(new RestoreFillingStationRevisionCommand(admin, station.Id, 2));
+
+        // Assert
+        Assert.True(result.Succeeded);
+        Assert.Null((await Station(SevenOceans)).Phone);
+    }
+
     [SqlFact]
     public async Task Die_Limite_offener_Vorschlaege_zaehlt_Plaetze_und_Stationen_zusammen()
     {
@@ -755,9 +813,9 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
     private Task<BackfillFillingStationRevisionsResult> Backfill() =>
         Command<BackfillFillingStationRevisionsCommand, BackfillFillingStationRevisionsResult>(new BackfillFillingStationRevisionsCommand());
 
-    private async Task<EditorialResult> Propose(string editor, Guid stationId, FillingStationContent content) =>
+    private async Task<EditorialResult> Propose(string editor, Guid stationId, FillingStationContent content, bool confirmsContact = true) =>
         await Command<ProposeFillingStationChangeCommand, EditorialResult>(
-            new ProposeFillingStationChangeCommand(editor, stationId, (await Revisions(stationId)).Last(r => r.Status == RevisionStatus.Approved).Number, content, null), CancellationToken.None);
+            new ProposeFillingStationChangeCommand(editor, stationId, (await Revisions(stationId)).Last(r => r.Status == RevisionStatus.Approved).Number, content, null, ConfirmsContact: confirmsContact), CancellationToken.None);
 
     private Task<EditorialResult> Archive(string editor, Guid stationId, bool archived) =>
         Command<ArchiveFillingStationCommand, EditorialResult>(new ArchiveFillingStationCommand(editor, stationId, archived));

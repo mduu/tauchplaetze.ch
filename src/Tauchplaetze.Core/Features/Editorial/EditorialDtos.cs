@@ -166,8 +166,14 @@ public enum EditorialError
     /// <summary>Jemand hat gleichzeitig dasselbe geändert. Neu laden und nochmals speichern.</summary>
     Conflict,
 
-    /// <summary>Website, Preisliste oder Mitgliedschaft einer Füllstation ist keine absolute http- oder https-Adresse oder zu lang.</summary>
+    /// <summary>Website, Kontaktseite, Preisliste oder Mitgliedschaft einer Füllstation ist keine absolute http- oder https-Adresse oder zu lang.</summary>
     InvalidLink,
+
+    /// <summary>Die E-Mail-Adresse ist ungültig, oder neben der Kontaktseite stehen noch E-Mail oder Telefon.</summary>
+    InvalidContact,
+
+    /// <summary>Für neue Angaben zu E-Mail oder Telefon fehlt die Bestätigung, dass der Betreiber sie selbst veröffentlicht.</summary>
+    ContactNotConfirmed,
 
     /// <summary>Eine Angabe zur Füllstation ist zu lang, doppelt oder unbekannt.</summary>
     InvalidStationDetails,

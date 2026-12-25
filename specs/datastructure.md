@@ -485,7 +485,8 @@ Ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Es gibt keine beza
 | `Canton` | char(2)? | von swisstopo zur Koordinate, `null` ausserhalb der Schweiz |
 | `WebsiteUrl`, `PriceListUrl` | string(500)? | |
 | `FillingPlan`, `ShopPlan` | JSON (nvarchar(max)), optional | Öffnungszeiten in fester Form (`OpeningHours`): `alwaysOpen`, `week` (Wochentag mit bis zu 4 Zeitfenstern, 00:00 als Ende heisst Mitternacht), `exceptions` (von, bis, Zeitfenster; leer heisst geschlossen; höchstens 40, ohne Überschneidung). Teil der Version. Leer: nicht erfasst |
-| `Phone` | string(30)? | Telefon der Station |
+| `ContactUrl` | string(500)? | Kontaktseite. Schliesst `Email` und `Phone` aus |
+| `Email`, `Phone` | string(200)?, string(30)? | Nur Angaben, die der Betreiber selbst veröffentlicht. Öffentlich erst auf Klick. Ein Telefon des SUSV steht nur in `SusvPhone`. Vor dem 25.12.2026 übernommene Nummern bleiben in `Phone` (Entscheid Marc, 25.12.2026) |
 | `SusvId` | int?, eindeutig | Nummer des Eintrags beim SUSV |
 | `OsmId` | string(30)? | Objekt in OpenStreetMap, etwa `node/123`. Die Seite der Station nennt dann «© OpenStreetMap-Mitwirkende, ODbL» |
 | `SusvName`, `SusvLocality`, `SusvWebsiteUrl`, `SusvAccess` | | Stand des SUSV beim letzten Abgleich. Weicht ein Feld der Station davon ab, hat die Redaktion es geändert: Vermerk «Grundlage: SUSV», und der Abgleich überschreibt es nicht. |
@@ -501,7 +502,7 @@ Ersetzt das geplante `DiveShop` (Entscheid Marc, 22.12.2026). Es gibt keine beza
 | `HeroMediaId` | Guid? | Titelbild, ein `MediaItem` der Station (ohne FK, Teil der Version) |
 | `CreatedAt`, `UpdatedAt`, `RowVersion` | | |
 
-**Erstbestand:** `Features/FillingStations/Seed/filling-stations.json`, nur in eine leere Tabelle (`SeedFillingStations`, beim Start). Bereinigt aus SUSV und OSM am 22.12.2026 (Story 016). Die Felder `Susv*` halten den Stand des SUSV bei der Bereinigung, `SusvSyncedAt` bleibt leer: Der erste Abgleich läuft sofort und bringt Texte und Telefonnummern. Verworfene Einträge liegen archiviert im Seed. Keine Telefonnummern, keine E-Mail-Adressen.
+**Erstbestand:** `Features/FillingStations/Seed/filling-stations.json`, nur in eine leere Tabelle (`SeedFillingStations`, beim Start). Bereinigt aus SUSV und OSM am 22.12.2026 (Story 016). Die Felder `Susv*` halten den Stand des SUSV bei der Bereinigung, `SusvSyncedAt` bleibt leer: Der erste Abgleich läuft sofort und bringt Texte. Verworfene Einträge liegen archiviert im Seed. Keine Telefonnummern, keine E-Mail-Adressen.
 
 `FillingStationGases`: Schlüssel (`StationId`, `Gas`), `Gas` string(20) (`Air`, `Nitrox`, `Trimix`, `Oxygen`, `Argon`), `Price` string(200)? als Text auf Deutsch, dazu `PriceEn`, `PriceFr` und `PriceIt`. Eine Row heisst: Das Gas gibt es.
 

@@ -1,9 +1,10 @@
+using System.Text.RegularExpressions;
 using Tauchplaetze.Core.Features.FillingStations;
 using Tauchplaetze.Core.Features.Media;
 
 namespace Tauchplaetze.Core.Features.Editorial;
 
-internal static class FillingStationValidation
+internal static partial class FillingStationValidation
 {
     public const int MaxTextLength = FillingStationRules.TextLength;
 
@@ -24,9 +25,14 @@ internal static class FillingStationValidation
             errors.Add(EditorialError.LocationOutsideSwitzerland);
         }
 
-        if (new[] { content.WebsiteUrl, content.PriceListUrl, content.MembershipUrl }.Any(IsInvalidLink))
+        if (new[] { content.WebsiteUrl, content.PriceListUrl, content.MembershipUrl, content.ContactUrl }.Any(IsInvalidLink))
         {
             errors.Add(EditorialError.InvalidLink);
+        }
+
+        if (HasInvalidContact(content))
+        {
+            errors.Add(EditorialError.InvalidContact);
         }
 
         if (HasInvalidMedia(content))
@@ -46,6 +52,24 @@ internal static class FillingStationValidation
 
         return errors;
     }
+
+    /// <summary>Neue oder geänderte Angaben zu E-Mail und Telefon brauchen eine Bestätigung, unveränderte und entfernte nicht.</summary>
+    public static bool NeedsContactConfirmation(FillingStationContent content, FillingStationContent? current)
+    {
+        var (proposed, published) = (FillingStationSnapshot.Normalize(content), current is null ? null : FillingStationSnapshot.Normalize(current));
+        return (proposed.Email is not null && proposed.Email != published?.Email)
+               || (proposed.Phone is not null && proposed.Phone != published?.Phone);
+    }
+
+    private static bool HasInvalidContact(FillingStationContent content)
+    {
+        var hasEmail = !string.IsNullOrWhiteSpace(content.Email);
+        return (hasEmail && (IsTooLong(content.Email, FillingStationRules.EmailLength) || !Email().IsMatch(content.Email!.Trim())))
+               || (!string.IsNullOrWhiteSpace(content.ContactUrl) && (hasEmail || !string.IsNullOrWhiteSpace(content.Phone)));
+    }
+
+    [GeneratedRegex(@"\A[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+\z")]
+    private static partial Regex Email();
 
     /// <summary>Links stehen öffentlich auf der Seite: nur absolute Adressen mit http oder https, ohne Benutzername.</summary>
     private static bool IsInvalidLink(string? url) =>

@@ -242,7 +242,6 @@ internal class ImportSusvFillingStationsHandler(
             PostalCode = source.PostalCode,
             Locality = source.Locality,
             WebsiteUrl = source.Website,
-            Phone = source.Phone,
             SusvId = source.Id,
             Status = initial ? FillingStationStatus.Published : FillingStationStatus.Draft,
             IsInitialStock = initial,
@@ -260,7 +259,6 @@ internal class ImportSusvFillingStationsHandler(
         station.Locality = Follow(station.Locality, station.SusvLocality, source.Locality);
         station.WebsiteUrl = Follow(station.WebsiteUrl, station.SusvWebsiteUrl, source.Website);
         station.PostalCode = Follow(station.PostalCode, station.SusvPostalCode, source.PostalCode);
-        station.Phone = Follow(station.Phone, station.SusvPhone, source.Phone);
         station.Access = Follow(station.Access, station.SusvAccess, FillingStationRules.AccessOf(source.Tags));
         station.Operator = Follow(station.Operator, station.SusvOperator, FillingStationRules.OperatorOf(source.Tags));
         station.HasOutdoorFilling = Follow(station.HasOutdoorFilling, station.SusvOutdoorFilling, FillingStationRules.MentionsOutdoorFilling(source.Description));

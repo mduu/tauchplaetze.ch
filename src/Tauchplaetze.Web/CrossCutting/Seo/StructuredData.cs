@@ -132,11 +132,6 @@ internal static class StructuredData
             place["sameAs"] = website;
         }
 
-        if (station.Phone is { } phone)
-        {
-            place["telephone"] = phone;
-        }
-
         return Serialize(new Dictionary<string, object>
         {
             ["@context"] = "https://schema.org",

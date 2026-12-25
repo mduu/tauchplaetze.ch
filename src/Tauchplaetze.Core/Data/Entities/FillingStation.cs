@@ -33,6 +33,11 @@ internal class FillingStation
 
     public string? PriceListUrl { get; set; }
 
+    /// <summary>Kontaktseite des Betreibers. Schliesst <see cref="Email"/> und <see cref="Phone"/> aus.</summary>
+    public string? ContactUrl { get; set; }
+
+    public string? Email { get; set; }
+
     public string? Phone { get; set; }
 
     /// <summary>Öffnungszeiten der Füllanlage in fester Form. <c>null</c>: nicht erfasst.</summary>

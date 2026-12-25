@@ -38,6 +38,7 @@ internal static class FieldLabels
         ("Access", "Public" or "MembersOnly" or "Unknown") => l[$"StationAccess_{value}"],
         ("Gases", { } gases) => string.Join(", ", gases.Split(", ").Select(g => l[$"Gas_{g}"].Value)),
         ({ } plan, { } hours) when plan.Contains("Plan.Exception.", StringComparison.Ordinal) => hours.Replace("Closed", l["Value_Closed"], StringComparison.Ordinal),
+        ("Email" or "Phone", "Hidden") => l["Value_Hidden"],
         ("HeroMediaId", { } id) => ShortId(id),
         ({ } media, { } id) when IsMedia(media, "Photo") => ShortId(id),
         ({ } media, { } section) when IsMedia(media, "Section") => l[$"MediaSection_{section}"],
