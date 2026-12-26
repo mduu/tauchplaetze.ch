@@ -539,6 +539,31 @@ public class FillingStationEditorialTests(SqlServer sql) : SqlTest(sql)
         Assert.Null((await Station(SevenOceans)).Phone);
     }
 
+    [SqlTheory]
+    [InlineData(null, null)]
+    [InlineData("fuellen@example.org", "fuellen@example.org")]
+    public async Task Die_Freigabe_eines_aelteren_Vorschlags_bringt_ein_entferntes_Telefon_nicht_zurueck(string? newEmail, string? expectedEmail)
+    {
+        // Arrange
+        var (admin, anna) = await Prepare();
+        var station = await Station(SevenOceans);
+        var withPhone = ContentOf(station) with { Phone = "044 000 00 00" };
+        await Propose(admin, station.Id, withPhone);
+        await Propose(anna, station.Id, withPhone with { Name = "Neuer Name", Email = newEmail });
+        var proposal = await Latest(station.Id);
+        await Propose(admin, station.Id, ContentOf(station));
+
+        // Act
+        var result = await Command<ApproveRevisionCommand, EditorialResult>(new ApproveRevisionCommand(admin, proposal.Id));
+        var approved = await Station(SevenOceans);
+        var editing = await Query<GetFillingStationForEditingQuery, FillingStationForEditing?>(new GetFillingStationForEditingQuery(station.Id));
+
+        // Assert
+        Assert.True(result.Succeeded);
+        Assert.Equal(("Neuer Name", expectedEmail, null), (approved.Name, approved.Email, approved.Phone));
+        Assert.Null(editing!.Content.Phone);
+    }
+
     [SqlFact]
     public async Task Die_Limite_offener_Vorschlaege_zaehlt_Plaetze_und_Stationen_zusammen()
     {

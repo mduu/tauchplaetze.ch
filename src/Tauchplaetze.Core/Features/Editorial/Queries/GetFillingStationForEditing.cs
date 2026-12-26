@@ -6,7 +6,7 @@ using Tauchplaetze.Core.Features.FillingStations;
 namespace Tauchplaetze.Core.Features.Editorial.Queries;
 
 /// <summary>
-/// Eine Füllstation zum Bearbeiten, gesucht über die Id oder als öffentliche Station über den Slug: Inhalt der neuesten freigegebenen Version (die Basis). Ein Entwurf liefert den Inhalt des neuesten wartenden Vorschlags.
+/// Eine Füllstation zum Bearbeiten, gesucht über die Id oder als öffentliche Station über den Slug: Inhalt der neuesten freigegebenen Version (die Basis) mit den heutigen Kontaktangaben der Station. Ein Entwurf liefert den Inhalt des neuesten wartenden Vorschlags.
 /// <c>null</c>: Es gibt die Station nicht, oder ihre Vorschläge sind alle abgelehnt oder geschwärzt.
 /// </summary>
 public record GetFillingStationForEditingQuery(Guid? FillingStationId, string? Slug = null);
@@ -30,8 +30,13 @@ internal class GetFillingStationForEditingHandler(TauchplaetzeDbContext dbContex
             .OrderByDescending(r => r.Status == RevisionStatus.Approved)
             .ThenByDescending(r => r.Number)
             .FirstOrDefaultAsync(ct);
-        return baseRevision is null
-            ? null
-            : new FillingStationForEditing(station.Id, station.Slug, station.Status, baseRevision.Number, await revisions.Load(baseRevision, ct), station.SusvId is not null);
+        if (baseRevision is null)
+        {
+            return null;
+        }
+
+        var content = await revisions.Load(baseRevision, ct);
+        content = baseRevision.Status == RevisionStatus.Approved ? content.WithContactOf(station) : content;
+        return new FillingStationForEditing(station.Id, station.Slug, station.Status, baseRevision.Number, content, station.SusvId is not null);
     }
 }

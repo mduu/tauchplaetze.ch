@@ -28,6 +28,28 @@ internal static class FillingStationContentMapping
         ContactUrl: station.ContactUrl,
         Email: station.Email));
 
+    /// <summary>Die Kontaktangaben der Station statt jener der Version.</summary>
+    public static FillingStationContent WithContactOf(this FillingStationContent content, FillingStation station) =>
+        content with { ContactUrl = station.ContactUrl, Email = station.Email, Phone = station.Phone };
+
+    /// <summary>
+    /// Kontaktangaben eines Vorschlags bei der Freigabe: Was er gegenüber seiner Basis nicht geändert hat, bleibt auf dem Stand der Station.
+    /// So kommt eine inzwischen entfernte Nummer nicht zurück.
+    /// </summary>
+    public static FillingStationContent WithUnchangedContactOf(this FillingStationContent proposed, FillingStation station, FillingStationContent basis)
+    {
+        if ((proposed.ContactUrl, proposed.Email, proposed.Phone) == (basis.ContactUrl, basis.Email, basis.Phone))
+        {
+            return proposed.WithContactOf(station);
+        }
+
+        return proposed with
+        {
+            Email = proposed.Email is not null && proposed.Email == basis.Email ? station.Email : proposed.Email,
+            Phone = proposed.Phone is not null && proposed.Phone == basis.Phone ? station.Phone : proposed.Phone,
+        };
+    }
+
     public static void ApplyTo(FillingStation station, FillingStationContent proposed)
     {
         var content = FillingStationSnapshot.Normalize(proposed);

@@ -30,13 +30,7 @@ internal class RestoreFillingStationRevisionHandler(TauchplaetzeDbContext dbCont
             return EditorialResult.Fail(EditorialError.RedactedRevision);
         }
 
-        var content = await revisions.Load(source, ct) with
-        {
-            SusvAttributionRemoved = station.SusvAttributionRemoved,
-            ContactUrl = station.ContactUrl,
-            Email = station.Email,
-            Phone = station.Phone,
-        };
+        var content = (await revisions.Load(source, ct) with { SusvAttributionRemoved = station.SusvAttributionRemoved }).WithContactOf(station);
         var revision = await revisions.Append(station, content, await revisions.LatestApproved(station.Id, ct), command.EditorId, $"#{source.Number}", ct);
         await revisions.Approve(station, revision, content, command.EditorId, ct);
         if (!await revisions.TrySave(ct))
